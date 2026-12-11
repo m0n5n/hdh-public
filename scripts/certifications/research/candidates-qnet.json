@@ -1,0 +1,334 @@
+[
+ {
+  "id": "info-processing-engineer",
+  "candidate": "정보처리기사"
+ },
+ {
+  "id": "info-processing-industrial",
+  "candidate": "정보처리산업기사"
+ },
+ {
+  "id": "info-processing-craftsman",
+  "candidate": "정보처리기능사"
+ },
+ {
+  "id": "info-management-pe",
+  "candidate": "정보관리기술사"
+ },
+ {
+  "id": "info-security-engineer",
+  "candidate": "정보보안기사"
+ },
+ {
+  "id": "info-security-industrial",
+  "candidate": "정보보안산업기사"
+ },
+ {
+  "id": "info-comm-engineer",
+  "candidate": "정보통신기사"
+ },
+ {
+  "id": "broadcast-comm-engineer",
+  "candidate": "방송통신기사"
+ },
+ {
+  "id": "broadcast-comm-craftsman",
+  "candidate": "방송통신기능사"
+ },
+ {
+  "id": "radio-equipment-engineer",
+  "candidate": "무선설비기사"
+ },
+ {
+  "id": "electronics-engineer",
+  "candidate": "전자기사"
+ },
+ {
+  "id": "computer-engineer",
+  "candidate": "전자계산기기사"
+ },
+ {
+  "id": "computer-organization-engineer",
+  "candidate": "전자계산기조직응용기사"
+ },
+ {
+  "id": "embedded-engineer",
+  "candidate": "임베디드기사"
+ },
+ {
+  "id": "semiconductor-design-engineer",
+  "candidate": "반도체설계기사"
+ },
+ {
+  "id": "semiconductor-design-industrial",
+  "candidate": "반도체설계산업기사"
+ },
+ {
+  "id": "semiconductor-equipment-craftsman",
+  "candidate": "반도체장비유지보수기능사"
+ },
+ {
+  "id": "biomedical-engineer",
+  "candidate": "의공기사"
+ },
+ {
+  "id": "electrical-engineer",
+  "candidate": "전기기사"
+ },
+ {
+  "id": "electrical-construction-engineer",
+  "candidate": "전기공사기사"
+ },
+ {
+  "id": "electric-railway-engineer",
+  "candidate": "전기철도기사"
+ },
+ {
+  "id": "computer-graphics-craftsman",
+  "candidate": "컴퓨터그래픽스운용기능사"
+ },
+ {
+  "id": "web-design-craftsman",
+  "candidate": "웹디자인기능사(현 웹디자인개발기능사일 수 있음)"
+ },
+ {
+  "id": "e-publishing-craftsman",
+  "candidate": "전자출판기능사"
+ },
+ {
+  "id": "multimedia-content-expert",
+  "candidate": "멀티미디어콘텐츠제작전문가"
+ },
+ {
+  "id": "game-planning-expert",
+  "candidate": "게임기획전문가"
+ },
+ {
+  "id": "game-graphics-expert",
+  "candidate": "게임그래픽전문가"
+ },
+ {
+  "id": "game-programming-expert",
+  "candidate": "게임프로그래밍전문가"
+ },
+ {
+  "id": "colorist-engineer",
+  "candidate": "컬러리스트기사"
+ },
+ {
+  "id": "colorist-industrial",
+  "candidate": "컬러리스트산업기사"
+ },
+ {
+  "id": "visual-design-engineer",
+  "candidate": "시각디자인기사"
+ },
+ {
+  "id": "product-design-engineer",
+  "candidate": "제품디자인기사"
+ },
+ {
+  "id": "product-design-industrial",
+  "candidate": "제품디자인산업기사"
+ },
+ {
+  "id": "product-design-pe",
+  "candidate": "제품디자인기술사"
+ },
+ {
+  "id": "product-modeling-craftsman",
+  "candidate": "제품응용모델링기능사"
+ },
+ {
+  "id": "service-experience-design-engineer",
+  "candidate": "서비스·경험디자인기사"
+ },
+ {
+  "id": "interior-industrial",
+  "candidate": "실내건축산업기사"
+ },
+ {
+  "id": "interior-craftsman",
+  "candidate": "실내건축기능사"
+ },
+ {
+  "id": "arch-cad-craftsman",
+  "candidate": "전산응용건축제도기능사"
+ },
+ {
+  "id": "architecture-engineer",
+  "candidate": "건축기사"
+ },
+ {
+  "id": "machine-design-engineer",
+  "candidate": "기계설계기사"
+ },
+ {
+  "id": "machine-design-industrial",
+  "candidate": "기계설계산업기사"
+ },
+ {
+  "id": "general-machinery-engineer",
+  "candidate": "일반기계기사"
+ },
+ {
+  "id": "mechatronics-engineer",
+  "candidate": "메카트로닉스기사"
+ },
+ {
+  "id": "mechatronics-industrial",
+  "candidate": "메카트로닉스산업기사(있는지 확인)"
+ },
+ {
+  "id": "factory-automation-engineer",
+  "candidate": "공장자동화기사(있는지 확인)"
+ },
+ {
+  "id": "factory-automation-industrial",
+  "candidate": "공장자동화산업기사(있는지 확인)"
+ },
+ {
+  "id": "mechanical-pe",
+  "candidate": "기계기술사"
+ },
+ {
+  "id": "machine-safety-pe",
+  "candidate": "기계안전기술사"
+ },
+ {
+  "id": "precision-measurement-pe",
+  "candidate": "정밀측정기술사(있는지 확인)"
+ },
+ {
+  "id": "cad-cam-pe",
+  "candidate": "CAD/CAM 기술사(있는지 확인)"
+ },
+ {
+  "id": "robot-mechanism-engineer",
+  "candidate": "로봇기구개발기사(페이지 표기 \"로봇기구설계기사\")"
+ },
+ {
+  "id": "energy-management-engineer",
+  "candidate": "에너지관리기사(옛 열관리기사)"
+ },
+ {
+  "id": "hvac-engineer",
+  "candidate": "공조냉동기계기사"
+ },
+ {
+  "id": "mech-cad-craftsman",
+  "candidate": "전산응용기계제도기능사(페이지 표기 \"컴퓨터응용기계제도사\")"
+ },
+ {
+  "id": "quality-management-engineer",
+  "candidate": "품질경영기사"
+ },
+ {
+  "id": "industrial-safety-engineer",
+  "candidate": "산업안전기사"
+ },
+ {
+  "id": "ergonomics-engineer",
+  "candidate": "인간공학기사"
+ },
+ {
+  "id": "social-research-analyst",
+  "candidate": "사회조사분석사(1급·2급)"
+ },
+ {
+  "id": "urban-planning-engineer",
+  "candidate": "도시계획기사"
+ },
+ {
+  "id": "traffic-engineer",
+  "candidate": "교통기사(페이지 표기 \"교통계획기사\")"
+ },
+ {
+  "id": "cadastral-engineer",
+  "candidate": "지적기사"
+ },
+ {
+  "id": "convention-planner",
+  "candidate": "컨벤션기획사(1급·2급)"
+ },
+ {
+  "id": "hotel-service",
+  "candidate": "호텔서비스사"
+ },
+ {
+  "id": "consumer-counselor",
+  "candidate": "소비자전문상담사(1급·2급)"
+ },
+ {
+  "id": "big-data-analyst-engineer",
+  "candidate": "빅데이터분석기사"
+ },
+ {
+  "id": "beauty-general",
+  "candidate": "미용사(일반)"
+ },
+ {
+  "id": "beauty-makeup",
+  "candidate": "미용사(메이크업)"
+ },
+ {
+  "id": "beauty-skin",
+  "candidate": "미용사(피부)"
+ },
+ {
+  "id": "beauty-nail",
+  "candidate": "미용사(네일)"
+ },
+ {
+  "id": "logistics-manager",
+  "candidate": "물류관리사"
+ },
+ {
+  "id": "management-consultant",
+  "candidate": "경영지도사"
+ },
+ {
+  "id": "technical-consultant",
+  "candidate": "기술지도사"
+ },
+ {
+  "id": "labor-attorney",
+  "candidate": "공인노무사"
+ },
+ {
+  "id": "appraiser",
+  "candidate": "감정평가사"
+ },
+ {
+  "id": "customs-broker",
+  "candidate": "관세사"
+ },
+ {
+  "id": "tax-accountant",
+  "candidate": "세무사"
+ },
+ {
+  "id": "patent-attorney",
+  "candidate": "변리사"
+ },
+ {
+  "id": "administrative-agent",
+  "candidate": "행정사"
+ },
+ {
+  "id": "realtor",
+  "candidate": "공인중개사"
+ },
+ {
+  "id": "domestic-tour-guide",
+  "candidate": "국내여행안내사"
+ },
+ {
+  "id": "tour-interpreter",
+  "candidate": "관광통역안내사"
+ },
+ {
+  "id": "curator-associate",
+  "candidate": "박물관 및 미술관 준학예사"
+ }
+]

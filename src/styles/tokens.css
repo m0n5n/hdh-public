@@ -1,0 +1,550 @@
+/*
+  HDH 디자인 기준값 (Tailwind CSS v4). D-011에서 색·글꼴·움직임을 더했다.
+  원본은 design/tokens.json. 값을 바꿀 때는 두 파일을 함께 고친다(tests/design-tokens.test.ts가 같은지 확인한다).
+  static: 쓰지 않은 값도 CSS 변수로 내보내 globals.css 등에서 var(--color-ink)처럼 쓸 수 있게 한다.
+  쓰는 예: bg-page bg-card text-ink border-line rounded-card text-title text-display font-display shadow-e1 ease-standard
+
+  규칙(D-011)
+  - 가독성이 먼저다. 한 화면에서 뜻을 가진 색조는 4~5가지 안쪽.
+  - 파랑(blue)은 주요 버튼, 링크, 고른 상태, 총 학점 막대. deep은 제목 글자색.
+  - 트랙·학과는 cat-* 색(고른 순서대로 파랑 → 호박 → 초록 …, src/lib/curriculum/hues.ts, D-011b), 핵심역량은 comp-*, 이수구분 칩은 ck-*, 교양 영역은 la-*, 로드맵 학년은 year-*.
+  - 상태 색(success·warn·danger·info)과 항목 종류 색(kind-*)은 칩과 아이콘에만 쓴다.
+  - 화면 코드에 색 값(#…), 임의 px, 임의 시간(ms)을 직접 적지 않는다.
+  - 여백은 8px 단위(칩 안의 아이콘 간격만 4px).
+  - 깊이(D-013): 바닥 → 카드 e1 → 떠 있음 e2 → 덮음 e3 네 단계만. 표면은 globals.css의 surface-1·2·3 또는 ui.tsx의 Surface. 유리는 시트 머리에만.
+  - 홈페이지형(D-017): 흰 바탕, 카드 대신 구역, 그림자는 떠 있는 것(펼침 메뉴·시트·토스트)에만. 머리는 흰 바탕 + 아래 선.
+  - 레퍼런스 다듬기(D-018): 글자 네 단계, 구역 사이 64px(휴대폰 40px), 모서리 12, 주색 남색 하나 + 회색 다섯(ink·muted·line·line-soft·band) + 상태 셋. 이수구분 색은 작은 점에만. 움직임은 화면 전환·시트·숫자 올라감만 200~300ms.
+  - Hallmark Cobalt 기반 정돈(D-019): 규칙 요약은 저장소 루트 design.md(잠금). 모서리 card 8 · box 6 · chip 6, 얇은 1px 선, 입력 칸 테두리는 field(3:1). 글꼴·주색은 그대로.
+  - 움직임은 transform과 opacity만. 움직임 줄이기(prefers-reduced-motion, 설정)면 끈다(globals.css).
+  - 섹션 색(D-014) sec-*: 묶음 허브 머리, 탭·상단 메뉴의 고른 표시, 화면 머리의 얇은 띠, 아이콘 배지 바탕에만. 본문 카드에는 쓰지 않는다.
+*/
+@theme static {
+  /* 바탕과 글자 */
+  --color-page: #FFFFFF;
+  /* 구역 번갈아 바탕·바닥(D-017, 아주 옅은 회색) */
+  --color-band: #F4F6F9;
+  --color-card: #FFFFFF;
+  --color-ink: #172033;
+  --color-muted: #576173;
+  --color-line: #D9DEE7;
+  --color-line-soft: #EBEEF3;
+  /* 입력 칸·고르기 칸 테두리(D-019, Hallmark Cobalt): 흰 바탕·band 위에서 3:1 이상 */
+  --color-field: #7F8899;
+  --color-deep: #121A2C;
+  /* D-022 면 네 가지: 흰색(page) · 아주 옅은 회색(band) · 남색이 옅게 번지는 면(wash-*) · 짙은 남색 면(night)에 흰 글자 */
+  --color-night: #101B3F;
+  --color-night-2: #1A2A5E;
+  --color-on-night: #FFFFFF;
+  --color-on-night-muted: #C3CDEA;
+  --color-wash-from: #EEF2FD;
+  --color-wash-to: #F7F9FE;
+  /* 움직이는 바탕(AuroraBackdrop)의 세 색: 남색·하늘색·옅은 보라 */
+  --color-aurora-1: #C7D4FA;
+  --color-aurora-2: #CDE7FA;
+  --color-aurora-3: #E3DCFB;
+
+  /* 주색(D-018 남색 하나): 주요 버튼과 강조 한 곳, 링크, 고른 상태, 총 학점 막대. 이름은 예전 그대로 blue */
+  --color-blue: #2342A8;
+  --color-blue-soft: #A9B8E4;
+  --color-tint: #EDF1FB;
+  --color-tint2: #F4F6F9;
+  --color-on-blue: #FFFFFF;
+  --color-needle: #7FA6FF;
+  /* 첫 화면 그림의 옅은 하늘색 */
+  --color-sky: #DCE7FB;
+  /* 뼈대 화면 위를 지나가는 빛 */
+  --color-shimmer: #F8FAFE;
+  /* 첫 화면·빈 화면 그림의 그러데이션 세 색 */
+  --color-grad-from: #DCE7FB;
+  --color-grad-via: #E3F4F4;
+  --color-grad-to: #EFE9FC;
+
+  /* 표면 네 가지(D-013): canvas 페이지 바탕(위쪽 canvas-top에서 아래로), raised 카드, overlay 시트·모달, sunken 입력 칸. edge 카드 테두리(line보다 옅게) */
+  --color-canvas: #FFFFFF;
+  --color-canvas-top: #FFFFFF;
+  --color-raised: #FFFFFF;
+  --color-overlay: #FFFFFF;
+  --color-sunken: #F4F6F9;
+  --color-edge: #EBEEF3;
+  /* 입체 주요 버튼(D-013): 위 → 아래 그러데이션, 아래쪽 1px 진한 선 */
+  --color-btn-top: #2342A8;
+  --color-btn-bottom: #2342A8;
+  --color-btn-edge: #1A3184;
+  /* 키보드 포커스 바깥의 옅은 빛 */
+  --color-focus-glow: rgba(35, 66, 168, 0.22);
+  /* 가이드 투어가 밝힌 부분 둘레를 어둡게(U-2). 순수 검정 대신 제목색(deep) 바탕 */
+  --color-scrim: rgba(18, 26, 44, 0.55);
+
+  /* 상태 색(D-007). 글자/배경 대비 4.5:1 이상. 칩과 아이콘에만 */
+  --color-success: #147A49;
+  --color-success-bg: #E7F6EE;
+  --color-success-line: #A9DCC0;
+  --color-warn: #9A4707;
+  --color-warn-bg: #FFF3E0;
+  --color-warn-line: #F0D5A0;
+  --color-danger: #B42318;
+  --color-danger-bg: #FDECEC;
+  --color-danger-line: #F4B8B2;
+  --color-info: #2342A8;
+  --color-info-bg: #EDF1FB;
+  --color-info-line: #BCC8EE;
+
+  /* 항목 종류 색(D-007, D-011b): 교과 파랑, 비교과 노랑, 학사제도 보라, 교외활동 초록, 해외 하늘. 칩과 점(dot)에만 */
+  --color-kind-course: #1D4ED8;
+  --color-kind-course-bg: #EAF1FE;
+  --color-kind-course-dot: #1D4ED8;
+  --color-kind-activity: #6B5300;
+  --color-kind-activity-bg: #FFF7D1;
+  --color-kind-activity-dot: #9A7B00;
+  --color-kind-program: #5B3BA8;
+  --color-kind-program-bg: #F1ECFB;
+  --color-kind-program-dot: #7445DB;
+  --color-kind-external: #147A49;
+  --color-kind-external-bg: #E7F6EE;
+  --color-kind-external-dot: #1E8746;
+  --color-kind-overseas: #0B5E80;
+  --color-kind-overseas-bg: #E5F3FA;
+  --color-kind-overseas-dot: #0E7FAE;
+
+  /* 트랙·학과 색(category) */
+  --color-cat-blue: #1D4ED8;
+  --color-cat-blue-bg: #EAF1FE;
+  --color-cat-blue-line: #9DB8F2;
+  --color-cat-blue-solid: #1D4ED8;
+  --color-cat-teal: #0B6B70;
+  --color-cat-teal-bg: #E2F4F4;
+  --color-cat-teal-line: #8BCFD1;
+  --color-cat-teal-solid: #0E8388;
+  --color-cat-violet: #6331C4;
+  --color-cat-violet-bg: #F1ECFC;
+  --color-cat-violet-line: #BFA8F0;
+  --color-cat-violet-solid: #7445DB;
+  --color-cat-orange: #A3410B;
+  --color-cat-orange-bg: #FFF0E6;
+  --color-cat-orange-line: #F2B88E;
+  --color-cat-orange-solid: #C9540F;
+  --color-cat-rose: #B0153E;
+  --color-cat-rose-bg: #FDECF0;
+  --color-cat-rose-line: #F0A5B7;
+  --color-cat-rose-solid: #D3214F;
+  --color-cat-green: #17703A;
+  --color-cat-green-bg: #E7F5EC;
+  --color-cat-green-line: #9CD2AE;
+  --color-cat-green-solid: #1E8746;
+  --color-cat-indigo: #3A33A8;
+  --color-cat-indigo-bg: #EDEDFC;
+  --color-cat-indigo-line: #AFB2EF;
+  --color-cat-indigo-solid: #4B44D0;
+  --color-cat-amber: #8A4A06;
+  --color-cat-amber-bg: #FDF4DF;
+  --color-cat-amber-line: #E8C77A;
+  --color-cat-amber-solid: #B06A00;
+
+  /* 핵심역량 색(competency) */
+  --color-comp-creativity: #7A1F98;
+  --color-comp-creativity-bg: #F7ECFB;
+  --color-comp-creativity-line: #D7A9E8;
+  --color-comp-creativity-solid: #8E2AB0;
+  --color-comp-convergence: #7A1F98;
+  --color-comp-convergence-bg: #FBF3FD;
+  --color-comp-convergence-line: #E5C4F0;
+  --color-comp-convergence-solid: #B45ACF;
+  --color-comp-self-management: #0D625E;
+  --color-comp-self-management-bg: #E3F3F1;
+  --color-comp-self-management-line: #93CFC8;
+  --color-comp-self-management-solid: #0F766E;
+  --color-comp-interpersonal: #0D625E;
+  --color-comp-interpersonal-bg: #EEF8F6;
+  --color-comp-interpersonal-line: #B5DFD9;
+  --color-comp-interpersonal-solid: #2A9D92;
+  --color-comp-global-communication: #963A0A;
+  --color-comp-global-communication-bg: #FDEEE4;
+  --color-comp-global-communication-line: #EFB48C;
+  --color-comp-global-communication-solid: #B9470B;
+  --color-comp-global-citizenship: #963A0A;
+  --color-comp-global-citizenship-bg: #FEF5EF;
+  --color-comp-global-citizenship-line: #F4CDB2;
+  --color-comp-global-citizenship-solid: #DB6A1F;
+  --color-comp-creative-convergence: #7A1F98;
+  --color-comp-creative-convergence-bg: #F7ECFB;
+  --color-comp-creative-convergence-line: #D7A9E8;
+  --color-comp-creative-convergence-solid: #8E2AB0;
+  --color-comp-community: #0D625E;
+  --color-comp-community-bg: #E3F3F1;
+  --color-comp-community-line: #93CFC8;
+  --color-comp-community-solid: #0F766E;
+  --color-comp-global: #963A0A;
+  --color-comp-global-bg: #FDEEE4;
+  --color-comp-global-line: #EFB48C;
+  --color-comp-global-solid: #B9470B;
+
+  /* 이수구분 칩(creditKind, D-011b): 전공기초 보라, 전공필수 주황, 전공선택 청록, 교양 초록, 일반선택 회색, 학점 출처 분홍 */
+  --color-ck-major-basic: #6331C4;
+  --color-ck-major-basic-bg: #F1ECFC;
+  --color-ck-major-basic-line: #BFA8F0;
+  --color-ck-major-required: #A3410B;
+  --color-ck-major-required-bg: #FFF0E6;
+  --color-ck-major-required-line: #F2B88E;
+  --color-ck-major-elective: #087481;
+  --color-ck-major-elective-bg: #E2F4F4;
+  --color-ck-major-elective-line: #8BCFD1;
+  --color-ck-liberal-required: #17703A;
+  --color-ck-liberal-required-bg: #E7F5EC;
+  --color-ck-liberal-required-line: #9CD2AE;
+  --color-ck-liberal-elective: #17703A;
+  --color-ck-liberal-elective-bg: #F0F9F3;
+  --color-ck-liberal-elective-line: #AEDDBB;
+  --color-ck-liberal: #17703A;
+  --color-ck-liberal-bg: #F0F9F3;
+  --color-ck-liberal-line: #AEDDBB;
+  --color-ck-free: #3A4256;
+  --color-ck-free-bg: #F1F3F7;
+  --color-ck-free-line: #D3DBEA;
+  --color-ck-source: #A8186E;
+  --color-ck-source-bg: #FDECF6;
+  --color-ck-source-line: #F0A8D0;
+
+  /* 교양 영역(liberalArea) */
+  --color-la-humanities: #B0153E;
+  --color-la-humanities-bg: #FDECF0;
+  --color-la-humanities-line: #F0A5B7;
+  --color-la-social: #8A4A06;
+  --color-la-social-bg: #FDF4DF;
+  --color-la-social-line: #E8C77A;
+  --color-la-science: #0B6B70;
+  --color-la-science-bg: #E2F4F4;
+  --color-la-science-line: #8BCFD1;
+  --color-la-arts: #6331C4;
+  --color-la-arts-bg: #F1ECFC;
+  --color-la-arts-line: #BFA8F0;
+  --color-la-convergence: #3A33A8;
+  --color-la-convergence-bg: #EDEDFC;
+  --color-la-convergence-line: #AFB2EF;
+
+  /* 로드맵 학기 칸 머리의 학년 바탕(D-011b: 1학년 하늘, 2학년 민트, 3학년 라벤더, 4학년 살구) */
+  --color-year-1: #E8F3FC;
+  --color-year-2: #E3F5EE;
+  --color-year-3: #EEEAFB;
+  --color-year-4: #FDEDE0;
+
+  /* 섹션 색(D-014): 계획 파랑 · 확인 청록 · 활동 주황 · 도움 보라. 묶음 허브 머리, 탭·상단 메뉴의 고른 표시, 화면 머리의 얇은 띠, 아이콘 배지 바탕에만.
+     ring-from → ring-to는 진행 고리 그러데이션(총학점 plan · 전공 check · 교양 help) */
+  --color-sec-plan: #24408F;
+  --color-sec-plan-bg: #E9EFFC;
+  --color-sec-plan-line: #B7C8F3;
+  --color-sec-plan-solid: #3A5FD0;
+  --color-sec-plan-ring-from: #5A7CE4;
+  --color-sec-plan-ring-to: #2445B5;
+  --color-sec-check: #0F5A70;
+  --color-sec-check-bg: #E1F1F6;
+  --color-sec-check-line: #9CCFDF;
+  --color-sec-check-solid: #2B7F9E;
+  --color-sec-check-ring-from: #3A8FAD;
+  --color-sec-check-ring-to: #1E6A86;
+  --color-sec-act: #8A3A12;
+  --color-sec-act-bg: #FBEEE6;
+  --color-sec-act-line: #EFC0A2;
+  --color-sec-act-solid: #C4672F;
+  --color-sec-act-ring-from: #C96A2A;
+  --color-sec-act-ring-to: #9A4A12;
+  --color-sec-help: #5A2FA8;
+  --color-sec-help-bg: #F1ECFB;
+  --color-sec-help-line: #CDBDF2;
+  --color-sec-help-solid: #7A52D4;
+  --color-sec-help-ring-from: #8B67DC;
+  --color-sec-help-ring-to: #5F37BD;
+
+  /* 한성 Wrapped 카드 바탕(D-012): 카드마다 from → to 그러데이션, 제목 글자 accent. 본문은 deep·muted */
+  --color-wr-term-from: #D6E3FC;
+  --color-wr-term-to: #F1F6FE;
+  --color-wr-term-accent: #1D4ED8;
+  --color-wr-competency-from: #E9DFFB;
+  --color-wr-competency-to: #F8F4FE;
+  --color-wr-competency-accent: #6331C4;
+  --color-wr-style-from: #D3EEEE;
+  --color-wr-style-to: #F0F9F9;
+  --color-wr-style-accent: #0B6B70;
+  --color-wr-points-from: #FDE3D1;
+  --color-wr-points-to: #FFF6EF;
+  --color-wr-points-accent: #A3410B;
+  --color-wr-bingo-from: #D9EFE1;
+  --color-wr-bingo-to: #F2FAF5;
+  --color-wr-bingo-accent: #17703A;
+  --color-wr-nav-from: #E1E1FA;
+  --color-wr-nav-to: #F5F5FE;
+  --color-wr-nav-accent: #3A33A8;
+  --color-wr-todo-from: #FAEBC7;
+  --color-wr-todo-to: #FEF9EE;
+  --color-wr-todo-accent: #8A4A06;
+
+  /* 글꼴 두 가지(@font-face는 fonts.css). 본문 Pretendard, 제목·큰 숫자 Wanted Sans */
+  --font-sans: "Pretendard Variable", Pretendard, "Pretendard Fallback", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  /* D-022: 서체는 Pretendard 하나(제목·큰 숫자는 굵기 800). 이름 font-display는 옛 클래스를 살려 둔 것 */
+  --font-display: "Pretendard Variable", Pretendard, "Pretendard Fallback", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+
+  /* 글자 크기 네 단계(D-018): 결론 28~32 굵게(display·title·figure) / 구역 제목 20(section) / 본문 16(body·card) / 보조 14(caption·chip·small).
+     display-lg·title-lg는 예전 클래스 이름을 살려 둔 것(값은 같은 단계). 휴대폰 단계는 아래 text-mobile(한 단계 작게) */
+  --text-display: 32px;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 800;
+  --text-display--letter-spacing: -0.025em;
+  --text-display-lg: 32px;
+  --text-display-lg--line-height: 1.25;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg--letter-spacing: -0.025em;
+  --text-title: 28px;
+  --text-title--line-height: 1.3;
+  --text-title--font-weight: 800;
+  --text-title--letter-spacing: -0.02em;
+  --text-title-lg: 28px;
+  --text-title-lg--line-height: 1.3;
+  --text-title-lg--font-weight: 800;
+  --text-title-lg--letter-spacing: -0.02em;
+  --text-section: 20px;
+  --text-section--line-height: 1.4;
+  --text-section--font-weight: 700;
+  --text-section--letter-spacing: -0.015em;
+  --text-body: 16px;
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: -0.01em;
+  --text-caption: 14px;
+  --text-caption--line-height: 1.5;
+  /* 단계 넷(K-5): PC에서는 위 단계와 같은 크기. 휴대폰에서만 따로 줄어든다(아래 @media) */
+  --text-card: 16px;
+  --text-card--line-height: 1.5;
+  --text-card--font-weight: 700;
+  --text-chip: 14px;
+  --text-chip--line-height: 1.5;
+  --text-small: 14px;
+  --text-small--line-height: 1.5;
+  /* D-022 글자 여섯 단계 가운데 새로 생긴 큰 단계: 장면 제목 · 화면 제목 · 구역 제목 · 큰 본문(본문 16·보조 14는 위 body·caption) */
+  --text-scene: clamp(30px, 4.2vw, 56px);
+  --text-scene--line-height: 1.12;
+  --text-scene--font-weight: 800;
+  --text-scene--letter-spacing: -0.035em;
+  --text-screen: clamp(28px, 3.2vw, 40px);
+  --text-screen--line-height: 1.16;
+  --text-screen--font-weight: 700;
+  --text-screen--letter-spacing: -0.03em;
+  --text-heading: clamp(24px, 2.4vw, 28px);
+  --text-heading--line-height: 1.25;
+  --text-heading--font-weight: 700;
+  --text-heading--letter-spacing: -0.025em;
+  --text-lead: 17px;
+  --text-lead--line-height: 1.6;
+  --text-lead--letter-spacing: -0.012em;
+  /* 숫자 띠(StatBand)의 큰 숫자 */
+  --text-stat: clamp(36px, 4vw, 48px);
+  --text-stat--line-height: 1.05;
+  --text-stat--font-weight: 800;
+  --text-stat--letter-spacing: -0.035em;
+  --text-figure: 24px;
+  --text-figure--line-height: 1.2;
+  --text-figure--font-weight: 800;
+  --text-figure--letter-spacing: -0.02em;
+
+  /* 모서리 세 가지(D-019, Hallmark Cobalt 기반 정돈): 카드·구역 상자 8, 버튼·입력·안쪽 상자 6, 칩 6 */
+  /* D-022 웹사이트형: 카드는 테두리 대신 옅은 면과 큰 둥글기. panel은 큰 장면 카드·화면 머리, pill은 주요 버튼 */
+  --radius-card: 20px;
+  --radius-box: 12px;
+  --radius-chip: 8px;
+  --radius-panel: 28px;
+  --radius-pill: 999px;
+
+  /* 깊이 네 단계(D-013): e0 바닥 · e1 카드 · e2 떠 있음(호버, 드롭다운, sticky 옆 열) · e3 덮음(시트, 모달, 알림).
+     잉크색(#172033)의 낮은 투명도 두 겹. 한 화면에서 e2 이상은 두 개까지. pressed 누르는 순간의 안쪽 그림자, highlight 위쪽 안쪽 밝은 선 */
+  /* D-022 내용 폭 세 가지(max-w-read · max-w-site · max-w-wide) */
+  --container-read: 720px;
+  --container-site: 1080px;
+  --container-wide: 1280px;
+  /* D-022 → D-024 구역 사이(휴대폰 64 · PC 112)와 구역 안 블록 사이(40~64).
+     이름에 block·inline을 쓰지 않는다: Tailwind가 inline-block을 inline-size: var(--spacing-block)로도 읽어 모든 inline-block 요소가 48px가 된다 */
+  --spacing-scene: 64px;
+  --spacing-scene-lg: 112px;
+  --spacing-stack: 40px;
+  --spacing-stack-lg: 64px;
+  /* D-022 움직임: 스크롤 등장(아래 24px, 흐림 8px, 500ms) · 움직이는 바탕 한 바퀴 */
+  --duration-reveal: 500ms;
+  --duration-aurora: 26s;
+  --motion-reveal: 24px;
+  /* D-022 큰 화면 틀(Showcase)의 부드러운 그림자 하나 */
+  --shadow-showcase: 0 24px 60px rgba(23, 32, 51, 0.14);
+  --shadow-e0: none;
+  --shadow-e1: 0 1px 2px rgba(23, 32, 51, 0.06), 0 2px 6px rgba(23, 32, 51, 0.04);
+  --shadow-e2: 0 2px 4px rgba(23, 32, 51, 0.06), 0 8px 20px rgba(23, 32, 51, 0.08);
+  --shadow-e3: 0 4px 8px rgba(23, 32, 51, 0.08), 0 16px 40px rgba(23, 32, 51, 0.16);
+  --shadow-pressed: inset 0 1px 2px rgba(23, 32, 51, 0.10);
+  --shadow-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+
+  /* 움직임 곡선 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root {
+  /* 누르는 영역 최소 높이 */
+  --touch-min: 48px;
+  --table-row-min: 48px;
+  --page-max: 1200px;
+  /* 머리 높이(D-017, 위에 고정) */
+  --header-height: 64px;
+  /* PC에서 긴 글 한 줄의 최대 폭 */
+  --measure-prose: 680px;
+  /* 구역 사이 여백(D-018): 휴대폰 40px, PC 64px */
+  --space-section: 40px;
+  --space-section-lg: 64px;
+
+  /* 움직임 시간(D-018: 200~300ms로 통일). 움직임 줄이기면 globals.css에서 모두 0으로 바꾼다 */
+  --duration-fast: 200ms;
+  --duration-base: 250ms;
+  --duration-slow: 300ms;
+  --duration-count: 300ms;
+  --duration-stagger: 40ms;
+  /* 작은 축하(D-014): 홈 hero 안의 별 6개 */
+  --duration-celebrate: 500ms;
+  /* AE-3 디자인 예외(결과가 바뀌는 순간): 선 그리기·막대 차오름 draw, 숫자 넘김 drum, 바뀐 결과 한 줄이 떠 있는 시간 notice. 곡선은 emphasized */
+  --duration-draw: 900ms;
+  --duration-drum: 600ms;
+  --duration-notice: 2000ms;
+  --motion-enter: 8px;
+  --motion-lift: 2px;
+  --motion-press: 0.98;
+
+  /* 누르는 반응(D-013): 누름 press · 호버 떠오름 lift-hover · 놓을 때 스프링 spring-release */
+  --duration-press: 100ms;
+  --duration-lift-hover: 200ms;
+  --duration-spring-release: 250ms;
+  --motion-press-down: 1px;
+  --motion-hop: 2px;
+  /* 스프링 곡선: linear()를 쓸 수 있으면 spring-curve, 아니면 spring-fallback(아래 @supports) */
+  --ease-spring-curve: linear(0, 0.279, 0.706, 0.981, 1.078, 1.073, 1.037, 1.008, 0.995, 0.993, 0.996, 0.999, 1);
+  --ease-spring-fallback: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: var(--ease-spring-fallback);
+
+  /* 유리 막대(D-013): 상단 메뉴, 하단 메뉴, 시트 머리에만. card의 85% + 뒤 흐림 */
+  --glass-alpha: 85%;
+  --glass-blur: 14px;
+  /* 키보드 포커스 빛의 크기(선 바깥으로 4px 보인다) */
+  --focus-glow-size: 8px;
+
+  /* 입체 움직임(D-013 L-2): 한 화면에 크게 움직이는 것은 하나. 움직임 줄이기면 끄고, 저사양(html[data-lowend])이면 기울기·흐림을 끈다 */
+  --duration-morph: 300ms;
+  --duration-float: 4000ms;
+  --tilt-perspective: 900px;
+  --tilt-max: 3.5deg;
+  --tilt-sheen: 0.1;
+  --deck-rotate: 12deg;
+  --deck-peek-y: 12px;
+  --deck-peek-scale: 0.04;
+  --pick-scale: 1.03;
+  --pick-rotate: 1deg;
+  --motion-float: 2px;
+  /* 진행 표시의 광택: 채워진 부분 위쪽 옅은 흰 그러데이션, 끝의 광택점 */
+  --color-gloss-soft: rgba(255, 255, 255, 0.22);
+  --color-gloss-dot: rgba(255, 255, 255, 0.7);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: var(--ease-spring-curve);
+  }
+}
+
+/*
+  휴대폰 글자 단계(K-5 → D-018, 화면 폭 768px 미만): PC 네 단계를 한 단계씩 작게(결론 24~28 / 구역 제목 18 / 본문 15~16 / 보조 13).
+  13px(caption·small)이 가장 작다. 글자색은 모두 4.5:1 이상(tests/design-tokens.test.ts).
+  위계는 크기보다 굵기로 나눈다: 제목 700, 카드 제목 600, 본문 400. 누르는 영역(44~48px)은 그대로다.
+*/
+:root {
+  --text-mobile-body: 14px;
+  --text-mobile-body--line-height: 1.5;
+  --text-mobile-caption: 13px;
+  --text-mobile-small: 13px;
+  --text-mobile-chip: 13px;
+  --text-mobile-card: 15px;
+  --text-mobile-card--font-weight: 600;
+  --text-mobile-section: 17px;
+  --text-mobile-section--line-height: 1.3;
+  --text-mobile-title: 22px;
+  --text-mobile-title--font-weight: 700;
+  --text-mobile-display: 26px;
+  --text-mobile-figure: 22px;
+  --text-mobile-unit: 13px;
+  /* D-024: 휴대폰 큰 제목(웹사이트 단계) */
+  --text-mobile-screen: 24px;
+  --text-mobile-heading: 20px;
+  /* D-024: 촘촘한 단계(로그인 뒤 화면) */
+  --text-compact-screen: clamp(26px, 2.4vw, 32px);
+  --text-compact-heading: clamp(18px, 1.6vw, 22px);
+  --text-compact-lead: 16px;
+  --text-compact-body: 15px;
+  --text-compact-caption: 13px;
+  --text-compact-section: 18px;
+  --text-compact-title: 24px;
+  --text-compact-display: 28px;
+  --text-compact-stat: clamp(32px, 3vw, 40px);
+  --text-compact-mobile-screen: 20px;
+  --text-compact-mobile-heading: 16px;
+  /* 휴대폰 카드 사이·카드 안 여백 */
+  --space-mobile-card-gap: 24px;
+  --space-mobile-card-pad: 16px;
+}
+@media (max-width: 767.98px) {
+  :root {
+    --text-body: var(--text-mobile-body);
+    --text-body--line-height: var(--text-mobile-body--line-height);
+    --text-caption: var(--text-mobile-caption);
+    --text-small: var(--text-mobile-small);
+    --text-chip: var(--text-mobile-chip);
+    --text-card: var(--text-mobile-card);
+    --text-card--font-weight: var(--text-mobile-card--font-weight);
+    --text-section: var(--text-mobile-section);
+    --text-section--line-height: var(--text-mobile-section--line-height);
+    --text-title: var(--text-mobile-title);
+    --text-title--font-weight: var(--text-mobile-title--font-weight);
+    --text-display: var(--text-mobile-display);
+    --text-figure: var(--text-mobile-figure);
+    /* D-024: 휴대폰은 큰 제목만 한 단계 더 작게(장면 제목은 clamp의 가장 작은 값 30px) */
+    --text-screen: var(--text-mobile-screen);
+    --text-heading: var(--text-mobile-heading);
+  }
+}
+
+/*
+  촘촘한 글자 단계(D-024, 로그인 뒤 화면): 문선 "글씨가 아직도 큰 것 같다". 전체 틀(features/demo/Shell.tsx)이 로그인 뒤 화면에 data-density="compact"를 붙인다
+  (서비스 소개·사용 가이드는 빼고). 화면 제목 26~32 / 구역 제목 18~22 / 큰 본문 16 / 본문 15 / 보조 13. 구역 사이 PC 64 · 휴대폰 40.
+  누르는 영역(44px 이상)은 그대로다. 글자색 대비는 크기와 상관없이 4.5:1 이상(tests/design-tokens.test.ts).
+*/
+[data-density='compact'] {
+  --text-scene: var(--text-compact-screen);
+  --text-screen: var(--text-compact-screen);
+  --text-heading: var(--text-compact-heading);
+  --text-lead: var(--text-compact-lead);
+  --text-body: var(--text-compact-body);
+  --text-card: var(--text-compact-body);
+  --text-caption: var(--text-compact-caption);
+  --text-small: var(--text-compact-caption);
+  --text-chip: var(--text-compact-caption);
+  --text-section: var(--text-compact-section);
+  --text-title: var(--text-compact-title);
+  --text-title-lg: var(--text-compact-title);
+  --text-display: var(--text-compact-display);
+  --text-display-lg: var(--text-compact-display);
+  --text-stat: var(--text-compact-stat);
+  --spacing-scene: 40px;
+  --spacing-scene-lg: 64px;
+}
+@media (max-width: 767.98px) {
+  [data-density='compact'] {
+    --text-scene: var(--text-compact-mobile-screen);
+    --text-screen: var(--text-compact-mobile-screen);
+    --text-heading: var(--text-compact-mobile-heading);
+    /* 2026-12-04 문선 "휴대폰 글자를 조금 더 줄여 줘"(AF-2, 디자인 예외): 본문 15 → 14, 구역 제목 18 → 17, 제목 22 → 20, 큰 숫자 24 → 22. 보조 13은 바닥 */
+    --text-body: var(--text-mobile-body);
+    --text-card: var(--text-mobile-body);
+    /* AF-5(2026-12-04 문선 "모바일 글자를 조금 더 줄여 줘", 디자인 예외): 화면 제목 22 → 20, 구역 제목 17 → 16, 제목 20 → 19, 큰 숫자 22 → 20. 본문 14 · 보조 13은 그대로 */
+    --text-section: 16px;
+    --text-title: 19px;
+    --text-display: 20px;
+  }
+}

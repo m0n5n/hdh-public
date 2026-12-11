@@ -1,0 +1,908 @@
+{
+  "_source": [
+    "졸업 및 학위 https://www.hansung.ac.kr/hansung/6234/subview.do",
+    "비교과교육과정 https://www.hansung.ac.kr/css/2639/subview.do",
+    "비교과 포인트(학기당 200포인트, 초과분 200포인트까지 다음 학기 이월) https://hansung.ac.kr/hansung/6220/subview.do",
+    "비교과 FAQ(이월 예시: 500포인트 → 200 인정, 200 이월, 100 소멸) https://hansung.ac.kr/hansung/6148/subview.do",
+    "2026학년도 1학기 수강신청 안내 및 학업이수가이드 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do",
+    "학생 포털 「개인별 교육과정 이수 현황 조회」 화면(2021학번 팀원 화면, 2026-11 확인)",
+    "교양교육과정 이수학점 https://www.hansung.ac.kr/hansung/6219/subview.do",
+    "평점(A+ 4.5 ~ F 0, 11학번 이후 F 포함) https://www.hansung.ac.kr/hansung/6231/subview.do",
+    "교양 과목: 상상력교양대학 교육과정소개 https://hansung.ac.kr/LibArt/5417/subview.do https://hansung.ac.kr/LibArt/5432/subview.do https://hansung.ac.kr/LibArt/5437/subview.do",
+    "교양 과목코드·영역·개설 학기: 학교 시간표 조회 https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp (2016-1~2026-겨울)"
+  ],
+  "updatedAt": "2026-11-27",
+  "versions": [
+    {
+      "id": "common-2016",
+      "years": {
+        "from": 2016,
+        "to": 2016
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 24,
+      "termCreditCap": 18,
+      "retake": {
+        "eligibleUpTo": "C+",
+        "maxGrade": "A0",
+        "perTermCredits": 3,
+        "totalCredits": 12,
+        "noTermLimitFromYear": 4,
+        "excludedFromTotal": [
+          "F 재수강",
+          "계절학기 재수강"
+        ],
+        "source": "학업이수가이드(2026-1) p.13 재수강, 수강신청 https://www.hansung.ac.kr/hansung/6225/subview.do"
+      },
+      "registration": {
+        "minCredits": 6,
+        "honors": {
+          "minGpa": 4,
+          "minCredits": 15,
+          "extra": 3,
+          "noF": true
+        },
+        "probation": {
+          "gpaBelow": 1.75,
+          "maxCredits": 15
+        },
+        "carryOver": {
+          "max": 3,
+          "totalMax": 21,
+          "exclusiveWithHonors": true
+        },
+        "seasonalMaxCredits": 6,
+        "source": "학업이수가이드(2026-1) p.7 수강신청 학점(16학번 이후 6~18학점), p.12 학점이월, 수강학점(학점이월제) https://www.hansung.ac.kr/hansung/6226/subview.do(최종 수정 2026.01.23: 이월 = 18 − 직전 학기 신청 학점, 최대 3 · 성적우수는 직전 학기 15학점 이상·평점 4.0 이상·F 없음 · 둘은 중복 불가 · 최대 21), 계절학기 https://www.hansung.ac.kr/hansung/6224/subview.do"
+      },
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "liberalRules": {
+        "label": "16학번",
+        "required": [
+          {
+            "label": "사고와 표현Ⅰ",
+            "credits": 2,
+            "oneOf": [
+              "REQ0001",
+              "REQ0013",
+              "REQ0020",
+              "REQ0021",
+              "GEN0925"
+            ],
+            "note": "2024학년도 이후: 옛 사고와 표현 두 과목 중 하나를 듣지 않았으면 사고와 표현(GEN0925, 3학점)을, 둘 다 듣지 않았으면 사고와 표현(3학점)과 선택필수교양 4과목(융복합적 사고와 글쓰기, 성찰을 위한 자기서사, 논리적 사고와 토의 토론, 교양인을 위한 세상읽기) 중 1과목을 듣는다. 한 과목은 한 묶음에만 센다."
+          },
+          {
+            "label": "사고와 표현Ⅱ",
+            "credits": 2,
+            "oneOf": [
+              "REQ0002",
+              "REQ0014",
+              "REQ0022",
+              "REQ0023",
+              "GEN0925",
+              "GEN0942",
+              "GEN0852",
+              "GEN0677",
+              "GEN0749",
+              "GEN0750"
+            ],
+            "note": "2024학년도 이후: 옛 사고와 표현 두 과목 중 하나를 듣지 않았으면 사고와 표현(GEN0925, 3학점)을, 둘 다 듣지 않았으면 사고와 표현(3학점)과 선택필수교양 4과목(융복합적 사고와 글쓰기, 성찰을 위한 자기서사, 논리적 사고와 토의 토론, 교양인을 위한 세상읽기) 중 1과목을 듣는다. 한 과목은 한 묶음에만 센다."
+          },
+          {
+            "label": "영어커뮤니케이션 독해/작문",
+            "credits": 2,
+            "oneOf": [
+              "REQ0311",
+              "REQ0312",
+              "REQ0313"
+            ],
+            "english": true
+          },
+          {
+            "label": "영어커뮤니케이션 청취/회화",
+            "credits": 2,
+            "oneOf": [
+              "REQ0421",
+              "REQ0422",
+              "REQ0423"
+            ],
+            "english": true
+          },
+          {
+            "label": "소프트웨어의 이해",
+            "credits": 2,
+            "oneOf": [
+              "REQ0017",
+              "REQ0018",
+              "GEN0926"
+            ]
+          },
+          {
+            "label": "디자인",
+            "credits": 2,
+            "oneOf": [
+              "REQ0016",
+              "REQ0019",
+              "REQ0024",
+              "REQ0025",
+              "GEN0934",
+              "GEN0991"
+            ]
+          }
+        ],
+        "distribution": null,
+        "freeCredits": 12,
+        "freeNote": "선택필수교양·일반교양 구분 없이 12학점 이상(2020 개편으로 토대/인재 구분 없앰)",
+        "englishExemption": null,
+        "variants": [],
+        "legacyAreaCredit": [],
+        "offeringByCollege": [],
+        "areaAliases": {
+          "인문학": [
+            "인문학적 상상력",
+            "인문학 과목"
+          ],
+          "사회과학": [
+            "사회과학적 상상력",
+            "사회과학 과목"
+          ],
+          "자연과학 및 정보기술": [
+            "과학기술 상상력",
+            "자연과학 및 공학 과목",
+            "자연과학 및 공학(포털 표기)"
+          ],
+          "예술과 체육": [
+            "예술과 스포츠 상상력",
+            "예술 및 체육 과목"
+          ],
+          "융합교양": [
+            "융합적 상상력",
+            "융합교양 과목"
+          ]
+        },
+        "source": "2026-1학기 수강신청 안내 및 학업이수가이드(data-sources/school/PDF_텍스트/교육과정표/) p.16~26 p.21 / 과목코드: https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp 2016-1~2026-겨울 교양 개설 기록(교양과목_2016-2026_이력.csv)"
+      }
+    },
+    {
+      "id": "common-2017",
+      "years": {
+        "from": 2017,
+        "to": 2018
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 22,
+      "termCreditCap": 18,
+      "retake": {
+        "eligibleUpTo": "C+",
+        "maxGrade": "A0",
+        "perTermCredits": 3,
+        "totalCredits": 12,
+        "noTermLimitFromYear": 4,
+        "excludedFromTotal": [
+          "F 재수강",
+          "계절학기 재수강"
+        ],
+        "source": "학업이수가이드(2026-1) p.13 재수강, 수강신청 https://www.hansung.ac.kr/hansung/6225/subview.do"
+      },
+      "registration": {
+        "minCredits": 6,
+        "honors": {
+          "minGpa": 4,
+          "minCredits": 15,
+          "extra": 3,
+          "noF": true
+        },
+        "probation": {
+          "gpaBelow": 1.75,
+          "maxCredits": 15
+        },
+        "carryOver": {
+          "max": 3,
+          "totalMax": 21,
+          "exclusiveWithHonors": true
+        },
+        "seasonalMaxCredits": 6,
+        "source": "학업이수가이드(2026-1) p.7 수강신청 학점(16학번 이후 6~18학점), p.12 학점이월, 수강학점(학점이월제) https://www.hansung.ac.kr/hansung/6226/subview.do(최종 수정 2026.01.23: 이월 = 18 − 직전 학기 신청 학점, 최대 3 · 성적우수는 직전 학기 15학점 이상·평점 4.0 이상·F 없음 · 둘은 중복 불가 · 최대 21), 계절학기 https://www.hansung.ac.kr/hansung/6224/subview.do"
+      },
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "liberalRules": {
+        "label": "17~18학번",
+        "required": [
+          {
+            "label": "상상력이노베이터",
+            "credits": 2,
+            "oneOf": [
+              "CCB0001",
+              "CCB0002",
+              "CCB0003",
+              "CCB0004",
+              "GEN0724",
+              "GEN0966",
+              "GEN0924"
+            ],
+            "note": "2024-1까지 상상력이노베이터, 2024-2부터 영화로 보는 사회이슈(3)로 대체. 1학기 한성 이마기난스(3)도 서면신청으로 대체 인정(p.20)"
+          },
+          {
+            "label": "사고와 표현Ⅰ",
+            "credits": 2,
+            "oneOf": [
+              "REQ0001",
+              "REQ0013",
+              "REQ0020",
+              "REQ0021",
+              "GEN0925"
+            ],
+            "note": "2024학년도 이후: 옛 사고와 표현 두 과목 중 하나를 듣지 않았으면 사고와 표현(GEN0925, 3학점)을, 둘 다 듣지 않았으면 사고와 표현(3학점)과 선택필수교양 4과목(융복합적 사고와 글쓰기, 성찰을 위한 자기서사, 논리적 사고와 토의 토론, 교양인을 위한 세상읽기) 중 1과목을 듣는다. 한 과목은 한 묶음에만 센다."
+          },
+          {
+            "label": "사고와 표현Ⅱ",
+            "credits": 2,
+            "oneOf": [
+              "REQ0002",
+              "REQ0014",
+              "REQ0022",
+              "REQ0023",
+              "GEN0925",
+              "GEN0942",
+              "GEN0852",
+              "GEN0677",
+              "GEN0749",
+              "GEN0750"
+            ],
+            "note": "2024학년도 이후: 옛 사고와 표현 두 과목 중 하나를 듣지 않았으면 사고와 표현(GEN0925, 3학점)을, 둘 다 듣지 않았으면 사고와 표현(3학점)과 선택필수교양 4과목(융복합적 사고와 글쓰기, 성찰을 위한 자기서사, 논리적 사고와 토의 토론, 교양인을 위한 세상읽기) 중 1과목을 듣는다. 한 과목은 한 묶음에만 센다."
+          },
+          {
+            "label": "영어커뮤니케이션 독해/작문",
+            "credits": 2,
+            "oneOf": [
+              "REQ0311",
+              "REQ0312",
+              "REQ0313"
+            ],
+            "english": true
+          },
+          {
+            "label": "영어커뮤니케이션 청취/회화",
+            "credits": 2,
+            "oneOf": [
+              "REQ0421",
+              "REQ0422",
+              "REQ0423"
+            ],
+            "english": true
+          },
+          {
+            "label": "소프트웨어의 이해",
+            "credits": 2,
+            "oneOf": [
+              "REQ0017",
+              "REQ0018",
+              "GEN0926"
+            ],
+            "note": "학교 홈페이지 표기는 \"문제해결을 위한 코딩 첫 걸음\". 2024 이후 미이수자는 AI와 SW 기초(3)"
+          },
+          {
+            "label": "디자인",
+            "credits": 2,
+            "oneOf": [
+              "REQ0016",
+              "REQ0019",
+              "REQ0024",
+              "REQ0025",
+              "GEN0934",
+              "GEN0991"
+            ],
+            "note": "학교 홈페이지 표기는 \"디자인 Thinking\". 2024 생각을 디자인하는 디자인씽킹, 2025부터 생성형 AI와 디자인씽킹(3)"
+          },
+          {
+            "label": "삶과 꿈",
+            "credits": 2,
+            "oneOf": [
+              "CCA0005",
+              "CCA0006",
+              "GEN0927"
+            ],
+            "note": "2024부터 3학점 선택필수교양으로 개설"
+          }
+        ],
+        "distribution": null,
+        "freeCredits": 6,
+        "freeNote": "자율교양(핵심역량별 개설 과목) 자율 이수, 합계 22학점 이상",
+        "englishExemption": null,
+        "variants": [],
+        "legacyAreaCredit": [],
+        "offeringByCollege": [],
+        "areaAliases": {
+          "인문학": [
+            "인문학적 상상력",
+            "인문학 과목"
+          ],
+          "사회과학": [
+            "사회과학적 상상력",
+            "사회과학 과목"
+          ],
+          "자연과학 및 정보기술": [
+            "과학기술 상상력",
+            "자연과학 및 공학 과목",
+            "자연과학 및 공학(포털 표기)"
+          ],
+          "예술과 체육": [
+            "예술과 스포츠 상상력",
+            "예술 및 체육 과목"
+          ],
+          "융합교양": [
+            "융합적 상상력",
+            "융합교양 과목"
+          ]
+        },
+        "source": "https://www.hansung.ac.kr/hansung/6219/subview.do / 2026-1학기 수강신청 안내 및 학업이수가이드(data-sources/school/PDF_텍스트/교육과정표/) p.16~26 p.19~20 / 과목코드: https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp 2016-1~2026-겨울 교양 개설 기록(교양과목_2016-2026_이력.csv)"
+      }
+    },
+    {
+      "id": "common-2019",
+      "years": {
+        "from": 2019,
+        "to": 2023
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 28,
+      "termCreditCap": 18,
+      "retake": {
+        "eligibleUpTo": "C+",
+        "maxGrade": "A0",
+        "perTermCredits": 3,
+        "totalCredits": 12,
+        "noTermLimitFromYear": 4,
+        "excludedFromTotal": [
+          "F 재수강",
+          "계절학기 재수강"
+        ],
+        "source": "학업이수가이드(2026-1) p.13 재수강, 수강신청 https://www.hansung.ac.kr/hansung/6225/subview.do"
+      },
+      "registration": {
+        "minCredits": 6,
+        "honors": {
+          "minGpa": 4,
+          "minCredits": 15,
+          "extra": 3,
+          "noF": true
+        },
+        "probation": {
+          "gpaBelow": 1.75,
+          "maxCredits": 15
+        },
+        "carryOver": {
+          "max": 3,
+          "totalMax": 21,
+          "exclusiveWithHonors": true
+        },
+        "seasonalMaxCredits": 6,
+        "source": "학업이수가이드(2026-1) p.7 수강신청 학점(16학번 이후 6~18학점), p.12 학점이월, 수강학점(학점이월제) https://www.hansung.ac.kr/hansung/6226/subview.do(최종 수정 2026.01.23: 이월 = 18 − 직전 학기 신청 학점, 최대 3 · 성적우수는 직전 학기 15학점 이상·평점 4.0 이상·F 없음 · 둘은 중복 불가 · 최대 21), 계절학기 https://www.hansung.ac.kr/hansung/6224/subview.do"
+      },
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "liberalRules": {
+        "label": "19~23학번",
+        "required": [
+          {
+            "label": "사고와 표현",
+            "credits": 2,
+            "oneOf": [
+              "GEN0925",
+              "REQ0020",
+              "REQ0021",
+              "REQ0022",
+              "REQ0023",
+              "REQ0001",
+              "REQ0013",
+              "REQ0002",
+              "REQ0014"
+            ],
+            "note": "사고와 표현(3) / 사고와 표현(읽기와 쓰기)(2) / 사고와 표현(발표와 토론)(2) 중 1과목. 2019년 개설 이름은 사고와 표현I·II"
+          },
+          {
+            "label": "영어커뮤니케이션 독해·작문",
+            "credits": 2,
+            "oneOf": [
+              "REQ0311",
+              "REQ0312",
+              "REQ0313"
+            ],
+            "english": true
+          },
+          {
+            "label": "영어커뮤니케이션 청취·회화",
+            "credits": 2,
+            "oneOf": [
+              "REQ0421",
+              "REQ0422",
+              "REQ0423"
+            ],
+            "english": true
+          },
+          {
+            "label": "AI와 SW 기초 또는 코딩",
+            "credits": 2,
+            "oneOf": [
+              "GEN0926",
+              "REQ0018"
+            ],
+            "note": "AI와 SW 기초(3) / 문제해결을 위한 코딩 첫 걸음(2) 중 1과목"
+          }
+        ],
+        "distribution": {
+          "areas": [
+            "인문학",
+            "사회과학",
+            "자연과학 및 정보기술",
+            "예술과 체육",
+            "융합교양"
+          ],
+          "minAreas": 3,
+          "minCredits": null,
+          "rule": "배분이수 5개 영역 중 3개 영역에서 1과목 이상(소계 7~9학점은 안내 숫자)"
+        },
+        "freeCredits": null,
+        "freeNote": "일반교양 및 일반선택 자율 이수",
+        "englishExemption": null,
+        "variants": [],
+        "legacyAreaCredit": [
+          {
+            "name": "디자인 Thinking·디자인씽킹(2019~2023 교양필수)",
+            "area": "융합교양",
+            "codes": [
+              "REQ0019",
+              "REQ0024",
+              "REQ0025"
+            ]
+          },
+          {
+            "name": "삶과 꿈(2학점 교양필수)",
+            "area": "인문학",
+            "codes": [
+              "CCA0005",
+              "CCA0006"
+            ]
+          },
+          {
+            "name": "상상력이노베이터(2학점 교양필수)",
+            "area": "융합교양",
+            "codes": [
+              "CCB0001",
+              "CCB0002",
+              "CCB0003",
+              "CCB0004"
+            ]
+          },
+          {
+            "name": "글로벌 이슈와 시민의식, 세계화와 세계시민, 글로벌 협력과 국제활동, 글로벌 시대의 젠더와 정의, 다문화 여행과 세계시민성, 국제사회와 인도주의",
+            "area": "사회과학",
+            "codes": [
+              "GEN0656",
+              "GEN0657",
+              "GEN0671",
+              "GEN0672",
+              "GEN0834",
+              "GEN0856"
+            ]
+          },
+          {
+            "name": "문화다양성 공간탐방과 디지털 노마드",
+            "area": "융합교양",
+            "codes": [
+              "GEN0833"
+            ]
+          },
+          {
+            "name": "호모 미그란스:이주하는 인간, 문화다양성과 문화 간 대화, 세계시민을 위한 세계문학",
+            "area": "인문학",
+            "codes": [
+              "GEN0655",
+              "GEN0670",
+              "GEN0832"
+            ]
+          },
+          {
+            "name": "사회봉사Ⅰ, 사회봉사Ⅱ",
+            "area": "예술과 체육",
+            "codes": [
+              "GEN0654",
+              "GEN0673"
+            ]
+          }
+        ],
+        "offeringByCollege": [],
+        "areaAliases": {
+          "인문학": [
+            "인문학적 상상력",
+            "인문학 과목"
+          ],
+          "사회과학": [
+            "사회과학적 상상력",
+            "사회과학 과목"
+          ],
+          "자연과학 및 정보기술": [
+            "과학기술 상상력",
+            "자연과학 및 공학 과목",
+            "자연과학 및 공학(포털 표기)"
+          ],
+          "예술과 체육": [
+            "예술과 스포츠 상상력",
+            "예술 및 체육 과목"
+          ],
+          "융합교양": [
+            "융합적 상상력",
+            "융합교양 과목"
+          ]
+        },
+        "source": "https://www.hansung.ac.kr/hansung/6219/subview.do / 2026-1학기 수강신청 안내 및 학업이수가이드(data-sources/school/PDF_텍스트/교육과정표/) p.16~26 p.17~18 / 과목코드: https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp 2016-1~2026-겨울 교양 개설 기록(교양과목_2016-2026_이력.csv)"
+      }
+    },
+    {
+      "id": "common-2024",
+      "years": {
+        "from": 2024
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 31,
+      "termCreditCap": 18,
+      "retake": {
+        "eligibleUpTo": "C+",
+        "maxGrade": "A0",
+        "perTermCredits": 3,
+        "totalCredits": 12,
+        "noTermLimitFromYear": 4,
+        "excludedFromTotal": [
+          "F 재수강",
+          "계절학기 재수강"
+        ],
+        "source": "학업이수가이드(2026-1) p.13 재수강, 수강신청 https://www.hansung.ac.kr/hansung/6225/subview.do"
+      },
+      "registration": {
+        "minCredits": 6,
+        "honors": {
+          "minGpa": 4,
+          "minCredits": 15,
+          "extra": 3,
+          "noF": true
+        },
+        "probation": {
+          "gpaBelow": 1.75,
+          "maxCredits": 15
+        },
+        "carryOver": {
+          "max": 3,
+          "totalMax": 21,
+          "exclusiveWithHonors": true
+        },
+        "seasonalMaxCredits": 6,
+        "source": "학업이수가이드(2026-1) p.7 수강신청 학점(16학번 이후 6~18학점), p.12 학점이월, 수강학점(학점이월제) https://www.hansung.ac.kr/hansung/6226/subview.do(최종 수정 2026.01.23: 이월 = 18 − 직전 학기 신청 학점, 최대 3 · 성적우수는 직전 학기 15학점 이상·평점 4.0 이상·F 없음 · 둘은 중복 불가 · 최대 21), 계절학기 https://www.hansung.ac.kr/hansung/6224/subview.do"
+      },
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "liberalRules": {
+        "label": "24학번 이후",
+        "required": [
+          {
+            "label": "사고와 표현",
+            "credits": 3,
+            "oneOf": [
+              "GEN0925"
+            ]
+          },
+          {
+            "label": "영어커뮤니케이션 독해·작문",
+            "credits": 2,
+            "oneOf": [
+              "REQ0311",
+              "REQ0312",
+              "REQ0313"
+            ],
+            "english": true,
+            "note": "Ⅰ~Ⅲ은 반편성 수준별 반. 하나를 들으면 된다"
+          },
+          {
+            "label": "영어커뮤니케이션 청취·회화",
+            "credits": 2,
+            "oneOf": [
+              "REQ0421",
+              "REQ0422",
+              "REQ0423"
+            ],
+            "english": true,
+            "note": "Ⅰ~Ⅲ은 수준별 반"
+          },
+          {
+            "label": "AI와 SW 기초",
+            "credits": 3,
+            "oneOf": [
+              "GEN0926"
+            ]
+          },
+          {
+            "label": "한성 이마기난스",
+            "credits": 3,
+            "oneOf": [
+              "GEN0924"
+            ],
+            "note": "상상력인재학부(2025학번부터)는 이 과목 대신 대체 과목을 듣는다(variants)"
+          }
+        ],
+        "distribution": {
+          "areas": [
+            "인문학",
+            "사회과학",
+            "자연과학 및 정보기술",
+            "예술과 체육",
+            "융합교양"
+          ],
+          "minAreas": 4,
+          "minCredits": 15,
+          "rule": "선택필수교양 배분이수 5개 영역 중 4개 영역 이상에서 1과목 이상, 총 15학점 이상"
+        },
+        "freeCredits": 3,
+        "freeNote": "자율선택 3학점 이상(일반교양·일반선택)",
+        "englishExemption": {
+          "who": [
+            "영어권 국적자",
+            "영어권 고등학교 과정 등 3년 이상 이수자",
+            "영어커뮤니케이션 반배치고사 만점자",
+            "공인 영어시험: TOEIC 850, TEPS 700, TOEFL 99, New TEPS 338, IELTS 6.5 이상"
+          ],
+          "effect": "영어커뮤니케이션 두 묶음 면제. 교양 31학점은 그대로 채워야 한다"
+        },
+        "variants": [
+          {
+            "who": "상상력인재학부(2025학번부터)",
+            "affiliation": "상상력인재학부",
+            "fromYear": 2025,
+            "replace": [
+              {
+                "label": "한성 이마기난스",
+                "oneOf": [
+                  "GEN0988",
+                  "GEN1041"
+                ]
+              }
+            ],
+            "note": "학교 홈페이지는 \"창의융합 전공탐색\", 학업이수가이드는 \"AI+X 전공탐색\"으로 적음. 시간표에는 창의융합 전공탐색(GEN0988) 2025-1, AI＋X 전공탐색(GEN1041) 2026-1로 이름이 바뀌어 열림. 상상력인재학부 학생이 한성 이마기난스를 들으면 일반교양으로 인정"
+          },
+          {
+            "who": "글로벌인재학부(외국인 유학생)",
+            "affiliation": "글로벌인재학부",
+            "required": [
+              {
+                "label": "창의적 사고와 한국어 작문",
+                "credits": 3,
+                "oneOf": [
+                  "GEN0996"
+                ]
+              },
+              {
+                "label": "학술적 소통을 위한 한국어 청취",
+                "credits": 3,
+                "oneOf": [
+                  "GEN0995"
+                ]
+              },
+              {
+                "label": "비판적 사고와 한국어 독해",
+                "credits": 3,
+                "oneOf": [
+                  "GEN0999"
+                ]
+              },
+              {
+                "label": "한국어 발표와 토론",
+                "credits": 3,
+                "oneOf": [
+                  "GEN1000"
+                ]
+              },
+              {
+                "label": "유학생을 위한 대학생활 길라잡이",
+                "credits": 1,
+                "oneOf": [
+                  "GEN0994"
+                ]
+              }
+            ],
+            "distribution": {
+              "areas": [
+                "인문학",
+                "사회과학",
+                "자연과학 및 정보기술",
+                "예술과 체육",
+                "융합교양",
+                "한국어 집중 과목군"
+              ],
+              "minAreas": 3,
+              "minCredits": 15,
+              "rule": "배분이수 영역 중 3개 영역 이상에서 1과목 이상, 총 15학점(한국어 집중 과목군(한국어 텍스트 이해, 한국어 회화, 한국어 작문))"
+            },
+            "_unverified": [
+              "글로벌인재학부 배분이수 학점: 학업이수가이드 표에는 배분이수 (6), 한국어 집중 과목 (9)로 적혀 있음. 확인 필요"
+            ],
+            "freeCredits": 3,
+            "liberalArtsCredits": 31
+          }
+        ],
+        "legacyAreaCredit": [],
+        "offeringByCollege": [
+          {
+            "codes": [
+              "GEN0925",
+              "REQ0421",
+              "REQ0422",
+              "REQ0423",
+              "GEN0924"
+            ],
+            "terms": {
+              "1": [
+                "크리에이티브인문예술대학",
+                "미래융합사회과학대학",
+                "디자인대학"
+              ],
+              "2": [
+                "IT공과대학",
+                "창의융합대학"
+              ]
+            }
+          },
+          {
+            "codes": [
+              "REQ0311",
+              "REQ0312",
+              "REQ0313",
+              "GEN0926"
+            ],
+            "terms": {
+              "1": [
+                "IT공과대학",
+                "창의융합대학"
+              ],
+              "2": [
+                "크리에이티브인문예술대학",
+                "미래융합사회과학대학",
+                "디자인대학"
+              ]
+            }
+          }
+        ],
+        "areaAliases": {
+          "인문학": [
+            "인문학적 상상력",
+            "인문학 과목"
+          ],
+          "사회과학": [
+            "사회과학적 상상력",
+            "사회과학 과목"
+          ],
+          "자연과학 및 정보기술": [
+            "과학기술 상상력",
+            "자연과학 및 공학 과목",
+            "자연과학 및 공학(포털 표기)"
+          ],
+          "예술과 체육": [
+            "예술과 스포츠 상상력",
+            "예술 및 체육 과목"
+          ],
+          "융합교양": [
+            "융합적 상상력",
+            "융합교양 과목"
+          ]
+        },
+        "source": "https://www.hansung.ac.kr/hansung/6219/subview.do / 2026-1학기 수강신청 안내 및 학업이수가이드(data-sources/school/PDF_텍스트/교육과정표/) p.16~26 p.16~17 / 과목코드: https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp 2016-1~2026-겨울 교양 개설 기록(교양과목_2016-2026_이력.csv)"
+      }
+    }
+  ]
+}

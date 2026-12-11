@@ -1,0 +1,64 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md. 시간표 짜 보기(AF-6).",
+  "id": "timetable",
+  "title": "시간표 짜 보기",
+  "lead": "다음 학기 과목을 격자에 놓아 봐요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "grid",
+      "screen": "timetable",
+      "caption": "과목을 끌어 요일 · 교시 칸에 놓아요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "timetable-grid"
+        },
+        {
+          "type": "bubble",
+          "target": "timetable-grid",
+          "text": "월~금 · 1교시부터 저녁까지"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "screen": "timetable",
+      "continue": true,
+      "caption": "학점 · 공강 · 겹침이 맨 위 요약에 바로 보여요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "timetable-summary"
+        },
+        {
+          "type": "bubble",
+          "target": "timetable-summary",
+          "text": "K-MOOC는 학점에서 빼요"
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "screen": "timetable",
+      "continue": true,
+      "caption": "판 A · B · C로 나눠 짜고 로드맵에 반영해요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "timetable-plans"
+        },
+        {
+          "type": "bubble",
+          "target": "timetable-plans",
+          "text": "판끼리 나란히 비교"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "과목을 끌어 시간표 칸에 놓아요",
+    "요약에서 학점 · 공강 · 겹침을 봐요",
+    "판을 비교하고 로드맵에 반영해요"
+  ]
+}

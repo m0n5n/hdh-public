@@ -1,0 +1,96 @@
+// 학교 홈페이지의 전체 트랙·학과 목록(directory.json). 단위를 고르는 화면이 단과대학·학부별로 묶고 이름으로 찾는 데 쓴다.
+// 고를 수 있는 단위는 units/*.json에 있는 것뿐이고, 과목코드가 없어 넣지 못한 단위는 "아직 지원하지 않음"으로 따로 돌려준다.
+import { z } from 'zod';
+import directoryJson from '../../data/curriculum/directory.json';
+
+export const DirectoryEntrySchema = z.object({
+  college: z.string().min(1),
+  affiliation: z.string().min(1),
+  name: z.string().min(1),
+  status: z.string(),
+  /** 앱에 있는 단위 ID. 과목코드가 없어 넣지 못한 단위는 null */
+  unitId: z.string().regex(/^[a-z0-9-]+$/).nullable(),
+  url: z.string().url(),
+  /** 졸업 규칙이 일반 트랙과 다를 수 있어 "졸업요건 계산 확인 필요"를 보일 단위 */
+  graduationCheck: z.boolean(),
+  /** 단위 고르기에서 이 단위 옆에 보일 안내(예: "시간표에 전공으로 나오지 않음(개편된 트랙으로 보임)") */
+  notice: z.string().nullable().default(null),
+});
+export type DirectoryEntry = z.infer<typeof DirectoryEntrySchema>;
+export const DirectorySchema = z.object({ units: z.array(DirectoryEntrySchema).min(1) });
+
+export interface Directory {
+  entries: DirectoryEntry[];
+  byUnit: Map<string, DirectoryEntry>;
+}
+
+export function loadDirectory(raw: unknown = directoryJson): Directory {
+  const { units } = DirectorySchema.parse(raw);
+  const byUnit = new Map<string, DirectoryEntry>();
+  for (const e of units) if (e.unitId) byUnit.set(e.unitId, e);
+  return { entries: units, byUnit };
+}
+
+/** 이름 찾기용: 띄어쓰기와 가운뎃점(ㆍ·)을 무시하고, 영문은 대소문자를 가리지 않는다 */
+export const nameKey = (s: string) => s.normalize('NFC').replace(/[\sㆍ·‧・&]/g, '').toLowerCase();
+const matches = (query: string, ...texts: string[]) => {
+  const q = nameKey(query);
+  return q === '' || texts.some((t) => nameKey(t).includes(q));
+};
+
+export interface UnitChoice {
+  id: string;
+  name: string;
+  kind: string;
+  /** 마이크로디그리 유형(units/md-*.json의 md). 단위 고르기에서 유형별로 묶는다 */
+  md?: { type: string; form: string };
+}
+export interface UnitGroup {
+  /** 단과대학. 목록에 없는 단위(마이크로디그리, 예시 단위)는 null */
+  college: string | null;
+  affiliation: string | null;
+  units: (UnitChoice & { graduationCheck: boolean; notice: string | null })[];
+}
+
+/**
+ * 고를 수 있는 단위를 단과대학 → 학부(과) 순서(학교 목록 순서)로 묶는다. query가 있으면 단위·학부·단과대학 이름에 들어 있는 것만 남긴다.
+ * keep에 준 단위는 검색에 걸리지 않아도 남긴다(지금 고른 단위가 목록에서 사라지지 않게).
+ */
+export function groupUnits(dir: Directory, choices: UnitChoice[], query = '', keep: string[] = []): UnitGroup[] {
+  const groups: UnitGroup[] = [];
+  const order = new Map(dir.entries.map((e, i) => [e.unitId ?? `#${i}`, i]));
+  const sorted = [...choices].sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+  for (const u of sorted) {
+    const e = dir.byUnit.get(u.id) ?? null;
+    if (!keep.includes(u.id) && !matches(query, u.name, e?.affiliation ?? '', e?.college ?? '')) continue;
+    const college = e?.college ?? null;
+    const affiliation = e?.affiliation ?? null;
+    let g = groups.find((x) => x.college === college && x.affiliation === affiliation);
+    if (!g) groups.push((g = { college, affiliation, units: [] }));
+    g.units.push({ ...u, graduationCheck: e?.graduationCheck ?? false, notice: e?.notice ?? null });
+  }
+  return groups;
+}
+
+/** 학교 홈페이지에 과목코드가 없어 아직 고를 수 없는 단위. 단과대학별로 묶는다 */
+export function unsupportedUnits(dir: Directory, query = ''): { college: string; units: DirectoryEntry[] }[] {
+  const out: { college: string; units: DirectoryEntry[] }[] = [];
+  for (const e of dir.entries) {
+    if (e.unitId || !matches(query, e.name, e.affiliation, e.college)) continue;
+    let g = out.find((x) => x.college === e.college);
+    if (!g) out.push((g = { college: e.college, units: [] }));
+    g.units.push(e);
+  }
+  return out;
+}
+
+export const needsGraduationCheck = (dir: Directory, unitId: string | undefined | null): boolean => !!unitId && (dir.byUnit.get(unitId)?.graduationCheck ?? false);
+
+let cachedDirectory: Directory | null = null;
+/**
+ * 학생의 단과대학. 학생 정보에 없으면(트랙제 학부 학생) 학교 목록에서 소속 학부의 단과대학을 찾는다.
+ * 1학년 교양필수 일괄 등록 학기가 단과대학마다 다르다(학업이수가이드 p.16).
+ */
+export function collegeOf(student: { college: string | null; affiliation: string }, dir: Directory = (cachedDirectory ??= loadDirectory())): string | null {
+  return student.college ?? dir.entries.find((e) => e.affiliation === student.affiliation)?.college ?? null;
+}

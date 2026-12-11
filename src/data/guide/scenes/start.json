@@ -1,0 +1,82 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "start",
+  "title": "시작하기",
+  "lead": "체험 학생으로 들어가 홈을 읽어요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "pick",
+      "screen": "login",
+      "guest": true,
+      "coach": {
+        "target": "pick-song",
+        "mode": "click"
+      },
+      "caption": "체험 학생을 누르면 그 학생의 화면이 열려요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "pick-song"
+        },
+        {
+          "type": "click",
+          "target": "pick-song",
+          "real": true
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "screen": "home",
+      "continue": true,
+      "caption": "홈 맨 위에서 졸업 시기와 남은 것을 바로 봐요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "home-plan"
+        },
+        {
+          "type": "bubble",
+          "target": "home-plan",
+          "text": "내 졸업 계획"
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "screen": "home",
+      "caption": "아래에서 지금 할 일과 다음 학기 과목을 봐요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "home-cards"
+        },
+        {
+          "type": "highlight",
+          "target": "home-cards"
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "screen": "home",
+      "caption": "메뉴 다섯 개로 로드맵·졸업요건·비교과·상담에 가요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "site-menu"
+        },
+        {
+          "type": "highlight",
+          "target": "site-menu"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "체험 학생을 고르면 바로 시작해요",
+    "홈 맨 위가 내 졸업 계획이에요",
+    "메뉴 다섯 개로 다른 화면에 가요"
+  ]
+}

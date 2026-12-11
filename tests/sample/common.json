@@ -1,0 +1,191 @@
+{
+  "_source": [
+    "졸업 및 학위 https://www.hansung.ac.kr/hansung/6234/subview.do",
+    "비교과교육과정 https://www.hansung.ac.kr/css/2639/subview.do",
+    "비교과 포인트(학기당 200포인트, 초과분 200포인트까지 다음 학기 이월) https://hansung.ac.kr/hansung/6220/subview.do",
+    "비교과 FAQ(이월 예시: 500포인트 → 200 인정, 200 이월, 100 소멸) https://hansung.ac.kr/hansung/6148/subview.do",
+    "2026학년도 1학기 수강신청 안내 및 학업이수가이드 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do",
+    "학생 포털 「개인별 교육과정 이수 현황 조회」 화면(2021학번 팀원 화면, 2026-11 확인)"
+  ],
+  "updatedAt": "2026-11-26",
+  "versions": [
+    {
+      "id": "common-2016",
+      "years": {
+        "from": 2016,
+        "to": 2018
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 31,
+      "termCreditCap": 18,
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "_unverified": [
+        "liberalArtsCredits 31은 130 - 전공 78 - 자유선택 21로 맞춘 가상 값이다. 학번별 교양 최소 학점으로 바꿔야 한다.",
+        "gpaScale 4.5는 확인이 필요하다."
+      ]
+    },
+    {
+      "id": "common-2019",
+      "years": {
+        "from": 2019,
+        "to": 2023
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 31,
+      "termCreditCap": 18,
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "_unverified": [
+        "liberalArtsCredits 31은 130 - 전공 78 - 자유선택 21로 맞춘 가상 값이다. 학번별 교양 최소 학점으로 바꿔야 한다.",
+        "gpaScale 4.5는 확인이 필요하다.",
+        "필수교양 묶음과 묶음별 학점(각 2학점, 합계 8학점)은 2021학번 포털 화면 한 건으로 확인했다. 19~23학번 전체에 같은지 확인해야 한다.",
+        "필수교양 묶음에 넣은 과목 코드(GE110 등)는 가상 값이다. 실제 과목 코드로 바꾼다."
+      ],
+      "liberalRules": {
+        "required": [
+          {
+            "label": "사고와 표현",
+            "oneOf": [
+              "GE110",
+              "GE140"
+            ],
+            "credits": 2
+          },
+          {
+            "label": "코딩·AI 기초",
+            "oneOf": [
+              "GE130",
+              "GE131"
+            ],
+            "credits": 2
+          },
+          {
+            "label": "영어 독해·작문",
+            "oneOf": [
+              "GE120"
+            ],
+            "credits": 2
+          },
+          {
+            "label": "영어 청취·회화",
+            "oneOf": [
+              "GE121"
+            ],
+            "credits": 2
+          }
+        ],
+        "distribution": {
+          "areas": [
+            "예술과 체육",
+            "인문학",
+            "사회과학",
+            "자연과학 및 공학",
+            "융합교양"
+          ],
+          "minAreas": 3
+        },
+        "source": "학생 포털 「개인별 교육과정 이수 현황 조회」 화면(2021학번 팀원 화면, 2026-11 확인)"
+      },
+      "_note": "선택필수교양 \"최소 3개 분야에서 1개 교과목 이상(총 7~9학점 이상)\"은 포털 화면에 19~23학번 기준으로 적혀 있다. 학점은 과목 학점에 따라 달라지므로 분야 수만 규칙으로 둔다."
+    },
+    {
+      "id": "common-2024",
+      "years": {
+        "from": 2024
+      },
+      "totalCredits": 130,
+      "minGpa": 2,
+      "gpaScale": 4.5,
+      "liberalArtsCredits": 31,
+      "termCreditCap": 18,
+      "extracurricular": {
+        "target": 800,
+        "perTermCap": 200,
+        "carryOverCap": 200,
+        "finalTermFrom": 8,
+        "finalTermCap": 400,
+        "graduatingDeadline": {
+          "1": "07-10",
+          "2": "01-10"
+        }
+      },
+      "overseasCredits": {
+        "exchangePerTerm": 18,
+        "exchangeMaxShareOfTotal": 0.5,
+        "internationalPerTerm": 18,
+        "internationalTotal": 36,
+        "koicaTotal": 15,
+        "practicumTotal": 24,
+        "practicumPerTerm": 15,
+        "practicumMajorPerTerm": 12,
+        "globalLeaderCredits": 12,
+        "globalLeaderMajorCredits": 90,
+        "source": "교환·방문 학기당 18학점, 졸업 이수학점의 2분의 1 이내(교환학생제 시행세칙 제5조, 학점상호교류 시행세칙 제7조 https://hansung.ac.kr/international/4493/subview.do). 국제교류지원팀 프로그램 1학기 2~18학점·재학 중 36학점, KOICA 재학 중 15학점, 현장실습 한 프로그램 학기 15학점(전공선택 12 이내)·현장실습·IPP 합산 24학점, 교환·방문 12학점 이상이면 글로벌리더, 심화전공(글로벌리더) 전공 90학점(2026-1학기 학업이수가이드 25~26·45~47쪽 https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do)"
+      },
+      "manualChecks": [
+        "졸업종합시험 또는 졸업논문(작품) 심사 합격"
+      ],
+      "_unverified": [
+        "liberalArtsCredits 31은 130 - 전공 78 - 자유선택 21로 맞춘 가상 값이다. 학번별 교양 최소 학점으로 바꿔야 한다.",
+        "gpaScale 4.5는 확인이 필요하다.",
+        "24학번 이후 교양 세부 요건(필수교양 묶음, 선택필수교양 분야)은 확인 전이라 넣지 않았다. 확인되면 liberalRules를 채운다."
+      ]
+    }
+  ],
+  "_note": "예시 교육과정 전용 학교 공통 규칙. 실제 교양 요건을 넣기 전(2026-11-26)의 common.json 그대로이고, 가상 교양 과목(GE…)으로 교양 세부 요건 계산을 검증하려고 남겼다. 실제 규칙은 src/data/curriculum/common.json."
+}

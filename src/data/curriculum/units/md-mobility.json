@@ -1,0 +1,48 @@
+{
+  "id": "md-mobility",
+  "name": "이동약자 이동편의 증진 MD",
+  "kind": "md",
+  "affiliation": "스마트융합교육센터",
+  "college": null,
+  "keywords": [],
+  "_note": "과정 이름·유형·과목 구성은 학교 Micro Degree과정 안내(https://hansung.ac.kr/hansung/6215/subview.do, 2026-11-27 원문은 data-sources/school/학사안내)의 2026학년도 운영 과정 그대로다. 과목코드·학점은 2025~2026 학교 시간표(https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp)에서 과목명으로 찾았다(data-sources/school/시간표/마이크로디그리_과목코드_2026.csv). scripts/curriculum-md.mts로 넣었다. 마이크로디그리 판정은 과목코드로만 세므로 category는 쓰지 않는다(형식을 맞추려고 전공선택으로 적었다).",
+  "_source": [
+    "https://hansung.ac.kr/hansung/6215/subview.do",
+    "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+  ],
+  "_unverified": [
+    "과목코드를 찾지 못한 과목 2개(이동약자 이동성 문제발굴과 기초방법론, 이동편의 정책혁신 리빙랩)는 uncodedCourses에 두었다. 이수 여부를 계산하지 못하므로 스마트융합교육센터 확인 필요.",
+    "융합형은 \"융합선택 또는 융합교양 1과목 이상 필수 수강\" 조건이 있다. 이 조건은 계산하지 않는다(확인 필요)."
+  ],
+  "md": {
+    "type": "유형1",
+    "form": "융합형",
+    "credits": 9,
+    "category": "전공선택"
+  },
+  "versions": [
+    {
+      "years": {
+        "from": 2017
+      },
+      "operatingYears": [
+        2026
+      ],
+      "courses": [
+        {
+          "code": "Y050033",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y050032",
+          "category": "전공선택"
+        }
+      ],
+      "uncodedCourses": [
+        "이동약자 이동성 문제발굴과 기초방법론",
+        "이동편의 정책혁신 리빙랩"
+      ],
+      "prerequisites": []
+    }
+  ]
+}

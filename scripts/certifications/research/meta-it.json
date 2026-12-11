@@ -1,0 +1,1401 @@
+{
+ "checkedAt": "2026-11-26",
+ "certifications": [
+  {
+   "id": "ieq",
+   "status": "renamed",
+   "name": "DEQ(디지털윤리자격)",
+   "kind": "national-accredited",
+   "issuer": "한국생산성본부",
+   "applyUrl": "https://license.kpc.or.kr/",
+   "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-04-02",
+     "applyTo": "2026-04-08",
+     "examDate": "2026-05-09",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-08",
+     "examDate": "2026-08-08",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-10-08",
+     "applyTo": "2026-10-14",
+     "examDate": "2026-11-14",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-07",
+     "applyTo": "2027-01-13",
+     "examDate": "2027-02-13",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-04-01",
+     "applyTo": "2027-04-07",
+     "examDate": "2027-05-08",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-07",
+     "examDate": "2027-08-07",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-10-07",
+     "applyTo": "2027-10-13",
+     "examDate": "2027-11-13",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    }
+   ],
+   "note": "옛 이름: 인터넷윤리자격(IEQ). KPC 자격 사이트의 옛 IEQ 안내 주소(selectIeqinfomg.do)가 지금 DEQ(디지털윤리자격) 메뉴로 쓰임. 변경 공지 원문은 확인 못함. 공인은 지도사 등급만, 2·3급은 등록 민간자격(일정 페이지 표기)."
+  },
+  {
+   "id": "sap-certification",
+   "status": "active",
+   "name": "SAP Certification",
+   "kind": "international",
+   "issuer": "SAP",
+   "applyUrl": "https://learning.sap.com/",
+   "_source": "https://training.sap.com/course/cer006-sap-certification-exam-six-attempts-certification-online-010-us-en",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). SAP Learning(learning.sap.com)의 Get Certified에서 예약·온라인 감독 응시. 2025-11부터 일부 시험이 시나리오 기반 평가로 바뀌었다는 SAP Community 글이 있음(공식 공지 원문은 확인 못함)."
+  },
+  {
+   "id": "sas-certification",
+   "status": "active",
+   "name": "SAS Certification",
+   "kind": "international",
+   "issuer": "SAS Institute",
+   "applyUrl": "https://www.sas.com/en_us/certification.html",
+   "_source": "http://support.sas.com/kb/66/441.html",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). Pearson VUE 시험 센터 또는 OnVUE 온라인 응시(SAS Certification Manager에서 예약)."
+  },
+  {
+   "id": "adsp",
+   "status": "active",
+   "name": "데이터분석 준전문가(ADsP)",
+   "kind": "national-accredited",
+   "issuer": "한국데이터산업진흥원",
+   "applyUrl": "https://www.dataq.or.kr/",
+   "_source": "https://www.dataq.or.kr/www/accept/schedule.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제48회",
+     "applyFrom": "2026-01-05",
+     "applyTo": "2026-01-09",
+     "examDate": "2026-02-07",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제49회",
+     "applyFrom": "2026-04-13",
+     "applyTo": "2026-04-17",
+     "examDate": "2026-05-17",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제50회",
+     "applyFrom": "2026-07-06",
+     "applyTo": "2026-07-10",
+     "examDate": "2026-08-08",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제51회",
+     "applyFrom": "2026-09-28",
+     "applyTo": "2026-10-02",
+     "examDate": "2026-10-31",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    }
+   ],
+   "note": "2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "adp",
+   "status": "active",
+   "name": "데이터분석 전문가(ADP)",
+   "kind": "national-accredited",
+   "issuer": "한국데이터산업진흥원",
+   "applyUrl": "https://www.dataq.or.kr/",
+   "_source": "https://www.dataq.or.kr/www/accept/schedule.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제36회 필기",
+     "applyFrom": "2026-01-05",
+     "applyTo": "2026-01-09",
+     "examDate": "2026-02-07",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제37회 필기",
+     "applyFrom": "2026-07-06",
+     "applyTo": "2026-07-10",
+     "examDate": "2026-08-08",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    }
+   ],
+   "note": "필기만 적음. 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "sqld",
+   "status": "active",
+   "name": "SQL 개발자(SQLD)",
+   "kind": "national-accredited",
+   "issuer": "한국데이터산업진흥원",
+   "applyUrl": "https://www.dataq.or.kr/",
+   "_source": "https://www.dataq.or.kr/www/accept/schedule.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제60회",
+     "applyFrom": "2026-02-02",
+     "applyTo": "2026-02-06",
+     "examDate": "2026-03-07",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제61회",
+     "applyFrom": "2026-04-27",
+     "applyTo": "2026-05-01",
+     "examDate": "2026-05-31",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제62회",
+     "applyFrom": "2026-07-20",
+     "applyTo": "2026-07-24",
+     "examDate": "2026-08-22",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제63회",
+     "applyFrom": "2026-10-12",
+     "applyTo": "2026-10-16",
+     "examDate": "2026-11-14",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    }
+   ],
+   "note": "2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "sqlp",
+   "status": "active",
+   "name": "SQL 전문가(SQLP)",
+   "kind": "national-accredited",
+   "issuer": "한국데이터산업진흥원",
+   "applyUrl": "https://www.dataq.or.kr/",
+   "_source": "https://www.dataq.or.kr/www/accept/schedule.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제54회",
+     "applyFrom": "2026-02-02",
+     "applyTo": "2026-02-06",
+     "examDate": "2026-03-07",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    },
+    {
+     "year": 2026,
+     "round": "제55회",
+     "applyFrom": "2026-07-20",
+     "applyTo": "2026-07-24",
+     "examDate": "2026-08-22",
+     "_source": "https://www.dataq.or.kr/www/accept/schedule.do"
+    }
+   ],
+   "note": "필기만 적음. 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "linux-master",
+   "status": "active",
+   "name": "리눅스마스터",
+   "kind": "national-accredited",
+   "issuer": "한국정보통신진흥협회(KAIT)",
+   "applyUrl": "https://www.ihd.or.kr/",
+   "_source": "https://www.ihd.or.kr/guidecert1.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "2601회 1급 1차",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-02-06",
+     "examDate": "2026-03-14",
+     "_source": "https://www.ihd.or.kr/guidecert1.do"
+    },
+    {
+     "year": 2026,
+     "round": "2602회 1급 1차",
+     "applyFrom": "2026-07-27",
+     "applyTo": "2026-08-07",
+     "examDate": "2026-09-12",
+     "_source": "https://www.ihd.or.kr/guidecert1.do"
+    },
+    {
+     "year": 2026,
+     "round": "2601회 2급 1차",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-02-04",
+     "examDate": "2026-01-27",
+     "_source": "https://www.ihd.or.kr/guidecert1.do",
+     "note": "시험일자가 기간(01.27~02.05)으로 표기됨. examDate는 시작일"
+    },
+    {
+     "year": 2026,
+     "round": "2602회 2급 1차",
+     "applyFrom": "2026-04-06",
+     "applyTo": "2026-04-17",
+     "examDate": "2026-05-02",
+     "_source": "https://www.ihd.or.kr/guidecert1.do"
+    },
+    {
+     "year": 2026,
+     "round": "2603회 2급 1차",
+     "applyFrom": "2026-07-06",
+     "applyTo": "2026-07-17",
+     "examDate": "2026-08-01",
+     "_source": "https://www.ihd.or.kr/guidecert1.do"
+    },
+    {
+     "year": 2026,
+     "round": "2604회 2급 1차",
+     "applyFrom": "2026-10-05",
+     "applyTo": "2026-10-16",
+     "examDate": "2026-10-31",
+     "_source": "https://www.ihd.or.kr/guidecert1.do"
+    }
+   ],
+   "note": "1급·2급, 1차만 적음. 일정 페이지에 연도 표기는 없고 회차 번호(26xx)로 2026년 일정으로 판단. 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "network-manager",
+   "status": "active",
+   "name": "네트워크관리사",
+   "kind": "national-accredited",
+   "issuer": "한국정보통신자격협회(ICQA)",
+   "applyUrl": "https://www.icqa.or.kr/cn/page/accept",
+   "_source": "https://www.icqa.or.kr/cn/page/network",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제01회 1급 필기",
+     "applyFrom": "2026-03-10",
+     "applyTo": "2026-03-13",
+     "examDate": "2026-04-19",
+     "_source": "https://www.icqa.or.kr/cn/page/network"
+    },
+    {
+     "year": 2026,
+     "round": "제02회 1급 필기",
+     "applyFrom": "2026-09-15",
+     "applyTo": "2026-09-18",
+     "examDate": "2026-10-25",
+     "_source": "https://www.icqa.or.kr/cn/page/network"
+    },
+    {
+     "year": 2026,
+     "round": "제01회 2급 필기",
+     "applyFrom": "2026-01-06",
+     "applyTo": "2026-01-09",
+     "examDate": "2026-02-01",
+     "_source": "https://www.icqa.or.kr/cn/page/network"
+    },
+    {
+     "year": 2026,
+     "round": "제02회 2급 필기",
+     "applyFrom": "2026-04-07",
+     "applyTo": "2026-04-10",
+     "examDate": "2026-05-17",
+     "_source": "https://www.icqa.or.kr/cn/page/network"
+    },
+    {
+     "year": 2026,
+     "round": "제03회 2급 필기",
+     "applyFrom": "2026-06-30",
+     "applyTo": "2026-07-03",
+     "examDate": "2026-08-02",
+     "_source": "https://www.icqa.or.kr/cn/page/network"
+    },
+    {
+     "year": 2026,
+     "round": "제04회 2급 필기",
+     "applyFrom": "2026-09-29",
+     "applyTo": "2026-10-02",
+     "examDate": "2026-11-01",
+     "_source": "https://www.icqa.or.kr/cn/page/network"
+    }
+   ],
+   "note": "2급은 국가공인(과학기술정보통신부 제2023-02호), 1급은 등록 민간자격. 필기만 적음. 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "info-search",
+   "status": "abolished",
+   "name": "인터넷정보관리사",
+   "kind": "private",
+   "issuer": "한국정보통신진흥협회(KAIT)",
+   "applyUrl": "",
+   "_source": "https://www.ihd.or.kr/abolision.do",
+   "sessions": [],
+   "note": "\"정보검색사\"는 KAIT의 옛 인터넷정보검색사로 보고, 그 뒤 이름인 인터넷정보관리사(등록 제2008-0267호)가 KAIT 폐지자격 목록에 있음. 폐지 시점은 페이지에 없어 확인 못함. 이름 변경 경위는 공식 출처로 확인 못함. 이름이 비슷한 IP정보검색사(특허정보 분야)는 별개 자격."
+  },
+  {
+   "id": "pct",
+   "status": "active",
+   "name": "PC활용능력평가시험(PCT)",
+   "kind": "private",
+   "issuer": "(주)피씨티",
+   "applyUrl": "https://www.pct.or.kr/",
+   "_source": "https://www.pct.or.kr/sub.html?page=exam_intro",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제104회",
+     "applyFrom": "2026-01-19",
+     "applyTo": "2026-01-23",
+     "examDate": "2026-02-07",
+     "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제105회",
+     "applyFrom": "2026-03-23",
+     "applyTo": "2026-03-27",
+     "examDate": "2026-04-18",
+     "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제106회",
+     "applyFrom": "2026-05-18",
+     "applyTo": "2026-05-22",
+     "examDate": "2026-06-20",
+     "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제107회",
+     "applyFrom": "2026-07-20",
+     "applyTo": "2026-07-24",
+     "examDate": "2026-08-22",
+     "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제108회",
+     "applyFrom": "2026-09-21",
+     "applyTo": "",
+     "examDate": "2026-10-17",
+     "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule",
+     "note": "접수 마감일이 \"9월 21일 ~ 2일\"로 잘못 표기돼 비움"
+    },
+    {
+     "year": 2026,
+     "round": "제109회",
+     "applyFrom": "2026-11-16",
+     "applyTo": "2026-11-20",
+     "examDate": "2026-12-19",
+     "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule"
+    }
+   ],
+   "note": "등록 민간자격(제2008-0643호). 국가공인 아님. 같은 회사가 국가공인 e-Test Professionals도 시행(별개 자격). 필기·실기 같은 날. 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "mobile-app-expert",
+   "status": "abolished",
+   "name": "모바일앱개발전문가",
+   "kind": "private",
+   "issuer": "한국정보통신진흥협회(KAIT)",
+   "applyUrl": "",
+   "_source": "https://www.ihd.or.kr/abolision.do",
+   "sessions": [],
+   "note": "KAIT 폐지자격 목록에 모바일앱개발전문가(등록 제2014-1239호, 전문가/1급/2급)가 있음. 폐지 시점은 페이지에 없어 확인 못함. \"MAP\" 약칭은 확인 못함."
+  },
+  {
+   "id": "gtq",
+   "status": "active",
+   "name": "GTQ(그래픽기술자격)",
+   "kind": "national-accredited",
+   "issuer": "한국생산성본부",
+   "applyUrl": "https://license.kpc.or.kr/",
+   "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2025-12-24",
+     "applyTo": "2025-12-31",
+     "examDate": "2026-01-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-01-28",
+     "applyTo": "2026-02-04",
+     "examDate": "2026-02-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-02-25",
+     "applyTo": "2026-03-04",
+     "examDate": "2026-03-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-03-25",
+     "applyTo": "2026-04-01",
+     "examDate": "2026-04-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제5회",
+     "applyFrom": "2026-04-29",
+     "applyTo": "2026-05-06",
+     "examDate": "2026-05-30",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제6회",
+     "applyFrom": "2026-05-27",
+     "applyTo": "2026-06-04",
+     "examDate": "2026-06-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제7회",
+     "applyFrom": "2026-06-24",
+     "applyTo": "2026-07-01",
+     "examDate": "2026-07-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제8회",
+     "applyFrom": "2026-07-22",
+     "applyTo": "2026-07-29",
+     "examDate": "2026-08-22",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제9회",
+     "applyFrom": "2026-08-19",
+     "applyTo": "2026-08-26",
+     "examDate": "2026-09-19",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제10회",
+     "applyFrom": "2026-09-23",
+     "applyTo": "2026-09-30",
+     "examDate": "2026-10-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제11회",
+     "applyFrom": "2026-10-28",
+     "applyTo": "2026-11-04",
+     "examDate": "2026-11-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제12회",
+     "applyFrom": "2026-11-18",
+     "applyTo": "2026-11-25",
+     "examDate": "2026-12-19",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2026-12-23",
+     "applyTo": "2026-12-30",
+     "examDate": "2027-01-23",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-01-27",
+     "applyTo": "2027-02-03",
+     "examDate": "2027-02-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-02-24",
+     "applyTo": "2027-03-03",
+     "examDate": "2027-03-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-03-24",
+     "applyTo": "2027-03-31",
+     "examDate": "2027-04-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제5회",
+     "applyFrom": "2027-04-28",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-05-29",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제6회",
+     "applyFrom": "2027-05-26",
+     "applyTo": "2027-06-02",
+     "examDate": "2027-06-26",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제7회",
+     "applyFrom": "2027-06-23",
+     "applyTo": "2027-06-30",
+     "examDate": "2027-07-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제8회",
+     "applyFrom": "2027-07-28",
+     "applyTo": "2027-08-04",
+     "examDate": "2027-08-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제9회",
+     "applyFrom": "2027-08-25",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-09-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제10회",
+     "applyFrom": "2027-09-22",
+     "applyTo": "2027-09-29",
+     "examDate": "2027-10-23",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제11회",
+     "applyFrom": "2027-10-27",
+     "applyTo": "2027-11-03",
+     "examDate": "2027-11-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제12회",
+     "applyFrom": "2027-11-17",
+     "applyTo": "2027-11-24",
+     "examDate": "2027-12-18",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    }
+   ],
+   "note": "1·2급 국가공인, 3급 등록 민간자격. GTQi와 같은 날 시행."
+  },
+  {
+   "id": "gtqi",
+   "status": "active",
+   "name": "GTQi(그래픽기술자격 일러스트)",
+   "kind": "national-accredited",
+   "issuer": "한국생산성본부",
+   "applyUrl": "https://license.kpc.or.kr/",
+   "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2025-12-24",
+     "applyTo": "2025-12-31",
+     "examDate": "2026-01-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-01-28",
+     "applyTo": "2026-02-04",
+     "examDate": "2026-02-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-02-25",
+     "applyTo": "2026-03-04",
+     "examDate": "2026-03-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-03-25",
+     "applyTo": "2026-04-01",
+     "examDate": "2026-04-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제5회",
+     "applyFrom": "2026-04-29",
+     "applyTo": "2026-05-06",
+     "examDate": "2026-05-30",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제6회",
+     "applyFrom": "2026-05-27",
+     "applyTo": "2026-06-04",
+     "examDate": "2026-06-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제7회",
+     "applyFrom": "2026-06-24",
+     "applyTo": "2026-07-01",
+     "examDate": "2026-07-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제8회",
+     "applyFrom": "2026-07-22",
+     "applyTo": "2026-07-29",
+     "examDate": "2026-08-22",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제9회",
+     "applyFrom": "2026-08-19",
+     "applyTo": "2026-08-26",
+     "examDate": "2026-09-19",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제10회",
+     "applyFrom": "2026-09-23",
+     "applyTo": "2026-09-30",
+     "examDate": "2026-10-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제11회",
+     "applyFrom": "2026-10-28",
+     "applyTo": "2026-11-04",
+     "examDate": "2026-11-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제12회",
+     "applyFrom": "2026-11-18",
+     "applyTo": "2026-11-25",
+     "examDate": "2026-12-19",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2026-12-23",
+     "applyTo": "2026-12-30",
+     "examDate": "2027-01-23",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-01-27",
+     "applyTo": "2027-02-03",
+     "examDate": "2027-02-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-02-24",
+     "applyTo": "2027-03-03",
+     "examDate": "2027-03-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-03-24",
+     "applyTo": "2027-03-31",
+     "examDate": "2027-04-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제5회",
+     "applyFrom": "2027-04-28",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-05-29",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제6회",
+     "applyFrom": "2027-05-26",
+     "applyTo": "2027-06-02",
+     "examDate": "2027-06-26",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제7회",
+     "applyFrom": "2027-06-23",
+     "applyTo": "2027-06-30",
+     "examDate": "2027-07-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제8회",
+     "applyFrom": "2027-07-28",
+     "applyTo": "2027-08-04",
+     "examDate": "2027-08-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제9회",
+     "applyFrom": "2027-08-25",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-09-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제10회",
+     "applyFrom": "2027-09-22",
+     "applyTo": "2027-09-29",
+     "examDate": "2027-10-23",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제11회",
+     "applyFrom": "2027-10-27",
+     "applyTo": "2027-11-03",
+     "examDate": "2027-11-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제12회",
+     "applyFrom": "2027-11-17",
+     "applyTo": "2027-11-24",
+     "examDate": "2027-12-18",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    }
+   ],
+   "note": "일정 페이지에 GTQ/GTQi를 묶어 \"1·2급 공인 · 3급 등록\"으로 표기. GTQi만의 공인 여부는 따로 확인 못함."
+  },
+  {
+   "id": "gtqid",
+   "status": "active",
+   "name": "GTQid(그래픽기술자격 인디자인)",
+   "kind": "private",
+   "issuer": "한국생산성본부",
+   "applyUrl": "https://license.kpc.or.kr/",
+   "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2025-12-24",
+     "applyTo": "2025-12-31",
+     "examDate": "2026-01-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-04-29",
+     "applyTo": "2026-05-06",
+     "examDate": "2026-05-30",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-08-19",
+     "applyTo": "2026-08-26",
+     "examDate": "2026-09-19",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-10-28",
+     "applyTo": "2026-11-04",
+     "examDate": "2026-11-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2026-12-23",
+     "applyTo": "2026-12-30",
+     "examDate": "2027-01-23",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-04-28",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-05-29",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-08-25",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-09-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-10-27",
+     "applyTo": "2027-11-03",
+     "examDate": "2027-11-27",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do?year=2027"
+    }
+   ],
+   "note": "등록 민간자격(일정 페이지 표기). 연 4회."
+  },
+  {
+   "id": "iot-knowledge",
+   "status": "active",
+   "name": "IoT지식능력검정",
+   "kind": "private",
+   "issuer": "한국AI사물인터넷협회(옛 한국지능형사물인터넷협회)",
+   "applyUrl": "http://cp.kiot.or.kr/exam/exam.list",
+   "_source": "http://cp.kiot.or.kr/cms/html?CM_CODE=w3cefs",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "21회",
+     "applyFrom": "2026-04-06",
+     "applyTo": "2026-05-15",
+     "examDate": "2026-06-14",
+     "_source": "http://cp.kiot.or.kr/cms/html?CM_CODE=j11gu0"
+    },
+    {
+     "year": 2026,
+     "round": "22회",
+     "applyFrom": "2026-10-05",
+     "applyTo": "2026-11-13",
+     "examDate": "2026-12-13",
+     "_source": "http://cp.kiot.or.kr/cms/html?CM_CODE=j11gu0"
+    }
+   ],
+   "note": "등록 민간자격(제2015-002492호). 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "gl-customer-db",
+   "status": "renamed",
+   "name": "고객DB 분석가",
+   "kind": "private",
+   "issuer": "(사)한국CRM·디지털마케팅협회",
+   "applyUrl": "https://www.crm.or.kr/",
+   "_source": "https://www.crm.or.kr/sub2/qualification_overview.php?QualificationNumber=4",
+   "sessions": [],
+   "note": "옛 표기: 고객DB분석가 GL. 등록 민간자격(제2014-4151호). 상시 응시(KCDMA 온라인 인증센터 crm.or.kr에서 원하는 때 온라인 응시, 협회 안내 기준). 옛 등급 표기 GL(General Level)은 지금 2급으로 표기(협회 옛 안내 페이지에 GL/XL 표기가 남아 있음). 고객DB 분석가 페이지의 현재 등급 표기는 확인 못함."
+  },
+  {
+   "id": "gl-marketing-stats",
+   "status": "renamed",
+   "name": "마케팅 통계분석가 2급",
+   "kind": "private",
+   "issuer": "(사)한국CRM·디지털마케팅협회",
+   "applyUrl": "https://www.crm.or.kr/",
+   "_source": "https://www.crm.or.kr/sub2/qualification_overview.php?QualificationNumber=2",
+   "sessions": [],
+   "note": "옛 이름: 마케팅통계분석가 GL. 등록 민간자격(제2014-4155호). 상시 응시(KCDMA 온라인 인증센터 crm.or.kr에서 원하는 때 온라인 응시, 협회 안내 기준). 옛 등급 표기 GL(General Level)은 지금 2급으로 표기(협회 옛 안내 페이지에 GL/XL 표기가 남아 있음)."
+  },
+  {
+   "id": "gl-crm",
+   "status": "renamed",
+   "name": "CRM 전문가",
+   "kind": "private",
+   "issuer": "(사)한국CRM·디지털마케팅협회",
+   "applyUrl": "https://www.crm.or.kr/",
+   "_source": "https://www.crm.or.kr/sub2/qualification_overview.php?QualificationNumber=1",
+   "sessions": [],
+   "note": "옛 표기: CRM전문가 GL. 등록 민간자격(제2014-4150호). 상시 응시(KCDMA 온라인 인증센터 crm.or.kr에서 원하는 때 온라인 응시, 협회 안내 기준). 옛 등급 표기 GL(General Level)은 지금 2급으로 표기(협회 옛 안내 페이지에 GL/XL 표기가 남아 있음). CRM 전문가 페이지의 현재 등급 표기는 확인 못함."
+  },
+  {
+   "id": "gl-data-mining",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.kcdma.or.kr/certification-4",
+   "sessions": [],
+   "note": "한국CRM·디지털마케팅협회 현재 종목(CRM 전문가, 멤버십 관리사, 마케팅 통계분석가, 비즈니스 머신러닝, 고객DB 분석가)과 민간자격정보서비스 검색에서 \"데이터마이닝전문가\"를 찾지 못함. 비즈니스 머신러닝(제2014-4154호)의 옛 이름일 가능성이 있으나 확인 못함."
+  },
+  {
+   "id": "gl-business-ml",
+   "status": "renamed",
+   "name": "비즈니스 머신러닝 2급",
+   "kind": "private",
+   "issuer": "(사)한국CRM·디지털마케팅협회",
+   "applyUrl": "https://www.crm.or.kr/",
+   "_source": "https://www.crm.or.kr/sub2/qualification_overview.php?QualificationNumber=3",
+   "sessions": [],
+   "note": "옛 표기: 비즈니스 머신러닝 GL. 등록 민간자격(제2014-4154호). 상시 응시(KCDMA 온라인 인증센터 crm.or.kr에서 원하는 때 온라인 응시, 협회 안내 기준). 옛 등급 표기 GL(General Level)은 지금 2급으로 표기(협회 옛 안내 페이지에 GL/XL 표기가 남아 있음)."
+  },
+  {
+   "id": "rfid-gl",
+   "status": "active",
+   "name": "RFID 기술자격검정 RFID-GL(Generalist Level)",
+   "kind": "national-accredited",
+   "issuer": "한국AI사물인터넷협회",
+   "applyUrl": "http://cp.kiot.or.kr/exam/exam.list",
+   "_source": "http://cp.kiot.or.kr/cms/html?CM_CODE=0tme3m",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "39회",
+     "applyFrom": "2026-04-06",
+     "applyTo": "2026-05-15",
+     "examDate": "2026-06-14",
+     "_source": "http://cp.kiot.or.kr/cms/html?CM_CODE=j11gu0"
+    },
+    {
+     "year": 2026,
+     "round": "40회",
+     "applyFrom": "2026-10-05",
+     "applyTo": "2026-11-13",
+     "examDate": "2026-12-13",
+     "_source": "http://cp.kiot.or.kr/cms/html?CM_CODE=j11gu0"
+    }
+   ],
+   "note": "공인 민간자격(등록 제2009-0203호, 공인 과학기술정보통신부 제2022-03호). 상위 등급 RFID-SL은 2026년 23회(12-13) 한 번. 2027년 일정은 2026-11-26 현재 공식 일정 페이지에 없음."
+  },
+  {
+   "id": "ism",
+   "status": "active",
+   "name": "정보보안관리사",
+   "kind": "private",
+   "issuer": "(주)엘리트코리아",
+   "applyUrl": "",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "민간자격정보서비스에서 같은 이름의 등록 민간자격(제2023-003326호) 1건만 찾음. \"ISM\" 약칭, 시험 방식·일정, 접수 사이트는 확인 못함. 대학 페이지가 가리키는 자격이 맞는지 확인 필요."
+  },
+  {
+   "id": "sis",
+   "status": "abolished",
+   "name": "정보보호전문가(SIS)",
+   "kind": "private",
+   "issuer": "한국인터넷진흥원(KISA)",
+   "applyUrl": "",
+   "_source": "https://m.boannews.com/html/detail.html?idx=40019",
+   "sessions": [],
+   "note": "2012년을 끝으로 폐지되고 2013년부터 국가기술자격 정보보안기사·정보보안산업기사로 바뀜(보안뉴스 보도 기준, 기관 공지 원문은 확인 못함). 정보보안기사는 지금 한국방송통신전파진흥원이 시행."
+  },
+  {
+   "id": "robot-tech-rbt",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.etnews.com/200801220045",
+   "sessions": [],
+   "note": "한국로봇산업협회가 시행하는 \"로봇기술자격(RBT)\"을 찾지 못함. 비슷한 이름으로 2008년 전자신문 주최·제어로봇시스템학회 주관 로봇기술자격증이 있었으나(2008~2011년 기사) 지금 시행 여부는 확인 못함. 민간자격정보서비스에는 정보문화협동조합의 ICU로봇기술자격증(제2015-000641호)이 있음."
+  },
+  {
+   "id": "u-robot",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "민간자격정보서비스와 웹 검색에서 \"U-로봇\" 자격을 찾지 못함. 한국정보통신자격협회(ICQA)의 지능형로봇·모바일로보틱스 자격이 비슷한 분야임(대학 학과 안내 페이지 기준)."
+  },
+  {
+   "id": "intelligent-system-cert",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "민간자격정보서비스와 웹 검색에서 \"지능시스템 기술 자격\"을 찾지 못함. 이름이 비슷한 것은 한국생산성본부 ASAT(인공지능시스템반도체응용전문가, 제2025-001351호)뿐."
+  },
+  {
+   "id": "robot-instructor",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "\"로봇지도자\"라는 이름의 자격은 찾지 못함. 비슷한 것: 정보문화협동조합 ICU로봇지도사, 여러 민간기관의 로봇운용지도사·로봇코딩지도사 등(대부분 2025~2026년 신규 등록 민간자격)."
+  },
+  {
+   "id": "ccna",
+   "status": "active",
+   "name": "Cisco Certified Network Associate(CCNA)",
+   "kind": "international",
+   "issuer": "Cisco",
+   "applyUrl": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/index.html",
+   "_source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). Pearson VUE. CCNA 페이지에 v1.1 마지막 응시일 2027-02-02, v2.0 첫 응시일 2027-02-03 안내."
+  },
+  {
+   "id": "ccnp",
+   "status": "active",
+   "name": "Cisco Certified Network Professional(CCNP)",
+   "kind": "international",
+   "issuer": "Cisco",
+   "applyUrl": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/index.html",
+   "_source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/faq.html",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). Pearson VUE. 분야별(Enterprise, Security 등) 코어+집중 시험."
+  },
+  {
+   "id": "ccie",
+   "status": "active",
+   "name": "Cisco Certified Internetwork Expert(CCIE)",
+   "kind": "international",
+   "issuer": "Cisco",
+   "applyUrl": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/index.html",
+   "_source": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/faq.html",
+   "sessions": [],
+   "note": "필기(코어)는 상시 응시(Pearson VUE). 실기(lab)는 Cisco 지정 장소에서만, CCIE 사이트에서 따로 예약."
+  },
+  {
+   "id": "oca",
+   "status": "active",
+   "name": "Oracle Certified Associate",
+   "kind": "international",
+   "issuer": "Oracle(Oracle University)",
+   "applyUrl": "https://education.oracle.com/",
+   "_source": "https://docs.oracle.com/en/education/customer-success/digital-learning-kit/ml-cert-faq/topics/OracleCertViewRelated.html",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). 하나의 자격이 아니라 Oracle 자격의 등급 이름(제품별로 따로 있음). 2022-04부터 자격 이름이 Associate/Professional 두 단계 중심으로 정리됨(Oracle CertView FAQ). oracle.com 일부 페이지는 접속이 막혀 직접 확인 못함."
+  },
+  {
+   "id": "ocp",
+   "status": "active",
+   "name": "Oracle Certified Professional",
+   "kind": "international",
+   "issuer": "Oracle(Oracle University)",
+   "applyUrl": "https://education.oracle.com/",
+   "_source": "https://docs.oracle.com/en/education/customer-success/digital-learning-kit/ml-cert-faq/topics/OracleCertViewRelated.html",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). 제품별 등급 이름(예: Oracle Certified Professional: Java SE 21 Developer). 온라인 감독 응시."
+  },
+  {
+   "id": "ocm",
+   "status": "active",
+   "name": "Oracle Certified Master",
+   "kind": "international",
+   "issuer": "Oracle(Oracle University)",
+   "applyUrl": "https://education.oracle.com/",
+   "_source": "https://www.oracle.com/cn/education/database-19c-oracle-certified-master-exam/",
+   "sessions": [],
+   "note": "Oracle 사이트에 Oracle Database 19c Certified Master(2일 실기) 안내가 있으나 날짜 없는 페이지라 2026년 현재 응시 가능 여부·일정은 확인 못함. 11g OCM은 2019-12-31 폐지(Oracle 블로그). 상시 응시 아님(지정 장소 실기)."
+  },
+  {
+   "id": "ocjp",
+   "status": "renamed",
+   "name": "Oracle Certified Professional: Java SE 21 Developer(1Z0-830)",
+   "kind": "international",
+   "issuer": "Oracle(Oracle University)",
+   "applyUrl": "https://education.oracle.com/java-se-21-developer-professional/pexam_1Z0-830",
+   "_source": "https://mylearn.oracle.com/ou/exam/java-se-21-developer-professional-1z0-830/105037/139080/220555",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). 옛 이름: SCJP → OCJP(Oracle Certified Java Programmer). 지금은 Java SE 버전별 Oracle Certified Professional. 온라인 감독, 120분 50문항."
+  },
+  {
+   "id": "ocwcd",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.oracle.com/a/ocom/docs/ou-certification-catalog.pdf",
+   "sessions": [],
+   "note": "현재 Oracle 자격 목록에서 OCWCD(Java EE Web Component Developer)를 찾지 못함. Java EE 계열은 카탈로그에 Java EE 7 Application Developer(1Z0-900)만 보임(검색 결과 기준, 카탈로그 PDF는 접속이 막혀 직접 열지 못함). 폐지 시점 공식 공지는 확인 못함."
+  },
+  {
+   "id": "ocbcd",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.oracle.com/a/ocom/docs/ou-certification-catalog.pdf",
+   "sessions": [],
+   "note": "현재 Oracle 자격 목록에서 OCBCD(Java EE Business Component Developer, EJB)를 찾지 못함. Java EE 계열은 Java EE 7 Application Developer(1Z0-900)만 보임(검색 결과 기준). 폐지 시점 공식 공지는 확인 못함."
+  },
+  {
+   "id": "mcp",
+   "status": "abolished",
+   "name": "Microsoft Certified Professional(MCP)",
+   "kind": "international",
+   "issuer": "Microsoft",
+   "applyUrl": "",
+   "_source": "https://learn.microsoft.com/en-us/answers/questions/5924941/certification-renewal-retired-certification-progra",
+   "sessions": [],
+   "note": "Microsoft Q&A 답변 기준 MCP는 폐지된 옛 자격 프로그램이며 지금은 역할 기반 자격(Microsoft Certified: ...)으로 바뀜. 정확한 폐지 날짜는 공식 공지로 확인 못함."
+  },
+  {
+   "id": "mcsa",
+   "status": "abolished",
+   "name": "Microsoft Certified Solutions Associate(MCSA)",
+   "kind": "international",
+   "issuer": "Microsoft",
+   "applyUrl": "",
+   "_source": "https://learn.microsoft.com/en-us/credentials/certifications/posts/mcsa-mcsd-mcse-certifications-retire-with-continued-investment-to-role-based-certifications",
+   "sessions": [],
+   "note": "2021-01-31 폐지(남은 시험 종료). 역할 기반 자격으로 바뀜."
+  },
+  {
+   "id": "mcse",
+   "status": "abolished",
+   "name": "Microsoft Certified Solutions Expert(MCSE)",
+   "kind": "international",
+   "issuer": "Microsoft",
+   "applyUrl": "",
+   "_source": "https://learn.microsoft.com/en-us/credentials/certifications/posts/mcsa-mcsd-mcse-certifications-retire-with-continued-investment-to-role-based-certifications",
+   "sessions": [],
+   "note": "2021-01-31 폐지(남은 시험 종료). 역할 기반 자격으로 바뀜."
+  },
+  {
+   "id": "mcsd",
+   "status": "abolished",
+   "name": "Microsoft Certified Solutions Developer(MCSD)",
+   "kind": "international",
+   "issuer": "Microsoft",
+   "applyUrl": "",
+   "_source": "https://learn.microsoft.com/en-us/credentials/certifications/posts/mcsa-mcsd-mcse-certifications-retire-with-continued-investment-to-role-based-certifications",
+   "sessions": [],
+   "note": "2021-01-31 폐지(남은 시험 종료). 역할 기반 자격으로 바뀜."
+  },
+  {
+   "id": "mcitp",
+   "status": "abolished",
+   "name": "Microsoft Certified IT Professional(MCITP)",
+   "kind": "international",
+   "issuer": "Microsoft",
+   "applyUrl": "",
+   "_source": "https://learn.microsoft.com/en-us/answers/questions/5924941/certification-renewal-retired-certification-progra",
+   "sessions": [],
+   "note": "Microsoft Q&A 답변 기준 폐지된 옛 자격(MCTS·MCITP 세대). 정확한 폐지 날짜는 공식 공지로 확인 못함."
+  },
+  {
+   "id": "mos",
+   "status": "active",
+   "name": "Microsoft Office Specialist(MOS)",
+   "kind": "international",
+   "issuer": "Microsoft·Certiport(국내 시행: YBM)",
+   "applyUrl": "https://www.ybmit.com/",
+   "_source": "https://www.ybmit.com/mos/int_test.jsp",
+   "sessions": [],
+   "note": "국내는 YBM IT가 시행. 시험 센터별 일정으로 응시(시험센터/시험일정 조회: https://www.ybmit.com/test_rec/search_schedule.jsp). 회차형 정기 일정은 확인 못해 sessions 비움. MCSA 등 폐지 때 MOS는 해당 없음(Microsoft 공지)."
+  },
+  {
+   "id": "novell-cne",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.novell.com/community/cert/login_how2.html",
+   "sessions": [],
+   "note": "현재 시행 중인 CNE(Certified Novell Engineer)를 찾지 못함. Novell은 Micro Focus를 거쳐 OpenText에 합쳐졌고, NetWare 계열 CNE는 Legacy(신규 취득 불가)로 바뀌었다는 옛 공지 인용만 있음. 폐지 시점 공식 공지는 확인 못함."
+  },
+  {
+   "id": "lpic",
+   "status": "active",
+   "name": "LPIC(LPIC-1·LPIC-2·LPIC-3)",
+   "kind": "international",
+   "issuer": "Linux Professional Institute(LPI)",
+   "applyUrl": "https://www.lpi.org/",
+   "_source": "https://www.lpi.org/our-certifications/lpic-2-overview/",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). Pearson VUE 시험 센터 또는 OnVUE 온라인."
+  },
+  {
+   "id": "cisa",
+   "status": "active",
+   "name": "Certified Information Systems Auditor(CISA)",
+   "kind": "international",
+   "issuer": "ISACA",
+   "applyUrl": "https://www.isaca.org/credentialing/cisa",
+   "_source": "https://www.isaca.org/credentialing/cisa",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). 접수는 상시, 접수 후 6개월 안에 PSI 시험 센터·원격 감독으로 응시."
+  },
+  {
+   "id": "cissp",
+   "status": "active",
+   "name": "Certified Information Systems Security Professional(CISSP)",
+   "kind": "international",
+   "issuer": "ISC2",
+   "applyUrl": "https://www.isc2.org/certifications/cissp",
+   "_source": "https://www.isc2.org/Insights/2025/05/New-ISC2-Exam-Registration-Process-for-2025",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). Pearson VUE 시험 센터. ISC2 안내에 일부 경우 응시 가능 기간을 3·6·9·12월로 제한하는 표기가 있어 한국 응시 조건은 확인 필요."
+  },
+  {
+   "id": "scsa",
+   "status": "renamed",
+   "name": "Oracle Certified Associate/Professional, Oracle Solaris 11 System Administrator",
+   "kind": "international",
+   "issuer": "Oracle(Oracle University)",
+   "applyUrl": "https://education.oracle.com/",
+   "_source": "https://www.oracle.com/jp/education/certification/certification-exam-list/solaris-11-sys-admin-1z0-821-exam/",
+   "sessions": [],
+   "note": "옛 이름: SCSA(Sun Certified Solaris Administrator). Oracle 인수 뒤 Solaris 11 System Administrator(1Z0-821·1Z0-822)로 바뀜. 2026년 현재 응시 가능 여부는 확인 못함."
+  },
+  {
+   "id": "scna",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.oracle.com/jp/education/certification/certification-exam-list/solaris-11-sys-admin-1z0-821-exam/",
+   "sessions": [],
+   "note": "현재 Oracle 자격 목록에서 SCNA(Sun Certified Network Administrator for Solaris)에 해당하는 자격을 찾지 못함. Solaris 계열은 System Administrator 자격만 확인됨. 폐지 시점 공식 공지는 확인 못함."
+  },
+  {
+   "id": "aws-ml-specialty",
+   "status": "abolished",
+   "name": "AWS Certified Machine Learning – Specialty(MLS-C01)",
+   "kind": "international",
+   "issuer": "Amazon Web Services",
+   "applyUrl": "",
+   "_source": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
+   "sessions": [],
+   "note": "마지막 응시일 2026-03-31로 폐지(2025-10 발표). 이미 딴 자격은 원래 만료일까지 유효. 후속으로 AWS Certified Machine Learning Engineer – Associate, AI Practitioner, Generative AI Developer – Professional 등을 안내."
+  },
+  {
+   "id": "tensorflow-developer",
+   "status": "abolished",
+   "name": "TensorFlow Developer Certificate",
+   "kind": "international",
+   "issuer": "Google(TensorFlow)",
+   "applyUrl": "",
+   "_source": "https://www.tensorflow.org/certificate",
+   "sessions": [],
+   "note": "tensorflow.org 안내: 시험 종료. 수험자 안내서 인용 기준 구매 마감 2024-04-30, 마지막 응시 2024-05-31(포럼 인용, 공식 날짜 원문은 확인 못함). 후속 프로그램 공식 발표 없음."
+  },
+  {
+   "id": "python-institute",
+   "status": "active",
+   "name": "PCAP(Certified Associate Python Programmer)·PCPP(Certified Professional Python Programmer)",
+   "kind": "international",
+   "issuer": "Python Institute(OpenEDG)",
+   "applyUrl": "https://pythoninstitute.org/",
+   "_source": "https://pythoninstitute.org/pvue-testing-policies",
+   "sessions": [],
+   "note": "상시 응시(시험 센터·온라인 감독 예약). PCAP는 Pearson VUE/OnVUE. PCPP1은 페이지에 따라 Pearson VUE 또는 OpenEDG TestNow로 표기가 달라 확인 필요."
+  },
+  {
+   "id": "ros-certification",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://discourse.openrobotics.org/t/new-ros-2-skills-certification-courses/42181",
+   "sessions": [],
+   "note": "ROS를 만드는 Open Robotics가 직접 주는 공식 ROS 자격은 찾지 못함. 민간 교육업체 The Construct가 과정 수료·시험으로 ROS 인증서를 줌(ROS Discourse에 홍보 글)."
+  },
+  {
+   "id": "fanuc-robot",
+   "status": "active",
+   "name": "FANUC Certified Robot Operator(FCR-O1·O2)·FANUC Certified Technician(FCR-T1·T2)",
+   "kind": "international",
+   "issuer": "FANUC America·NOCTI",
+   "applyUrl": "https://www.fanucamerica.com/education",
+   "_source": "https://www.fanucamerica.com/docs/default-source/default-document-library/fanuc-america-cert-catalog-2025.pdf",
+   "sessions": [],
+   "note": "FANUC America의 학교용 CERT 프로그램 안에서 NOCTI가 시험을 주관. 주로 미국 제휴 학교 대상이라 국내 응시 방법·일정은 확인 못함."
+  },
+  {
+   "id": "siemens-plc",
+   "status": "active",
+   "name": "Siemens Mechatronic Systems Certification Program(SMSCP)·Siemens Certified Programmer in TIA Portal",
+   "kind": "international",
+   "issuer": "Siemens(SCE·SITRAIN)",
+   "applyUrl": "https://sitrain.siemens.com/",
+   "_source": "https://sitrain.siemens.com/gb/web/en/app/toc/siemens-certified-programmer-in-tia-portal/overview",
+   "sessions": [],
+   "note": "하나의 \"Siemens PLC 자격\"은 없고, 제휴 학교에서 보는 SMSCP(3단계)와 SITRAIN 과정 뒤 실기 시험인 TIA Portal 프로그래머 인증이 있음. 국내 일정은 확인 못함."
+  }
+ ]
+}

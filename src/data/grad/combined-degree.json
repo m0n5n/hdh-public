@@ -1,0 +1,73 @@
+{
+  "_note": "학석사연계과정(학부 + 석사를 5~5.5년에) 규칙. 학교 학사안내 원문(data-sources/school/학사안내/학교홈페이지_학사안내_원문_2026-11-27.md의 6216·6234·6236)과 data-sources/school/대학원/README.md에 있는 값만 옮겼다. 원문의 표기는 text 칸에 그대로 둔다.",
+  "_source": ["https://www.hansung.ac.kr/hansung/6216/subview.do", "https://www.hansung.ac.kr/hansung/6234/subview.do", "https://www.hansung.ac.kr/hansung/6236/subview.do"],
+  "_unverified": [
+    "조기트랙 학생에게 일반 조기졸업 요건(평점 4.0 이상 등, 6236)이 함께 적용되는지: 6234는 조기졸업과 학석사연계과정생 졸업 기준을 따로 적고(학석사 7학기 내 졸업 3.5 이상), 6236은 '학석사 연계과정생의 경우는 학석사연계과정 요건을 갖추어야함'이라고만 적었다. 화면은 두 요건을 함께 보이고 대학원 교학팀 확인을 붙인다.",
+    "대학원 과목 6학점이 학부 졸업 학점(130)이나 학기 수강 한도에 들어가는지는 원문에 없다(6226은 학석사 연계과정자를 학점이월과 별도로 학점 초과취득이 가능한 자로 적었다). 로드맵에서는 학부 학점에 넣지 않고 대학원 교학팀 확인을 보인다.",
+    "모집 기간은 원문에 없다(대학원 공지 확인)."
+  ],
+  "checkedAt": "2026-11-27",
+  "url": "https://www.hansung.ac.kr/hansung/6216/subview.do",
+  "gradSchoolUrl": "https://www.hansung.ac.kr/hansung/6092/subview.do",
+  "summary": "학사와 석사를 5년(또는 5.5년)만에 취득하는 Fast Track",
+  "tracks": [
+    {
+      "id": "early",
+      "name": "조기트랙",
+      "mode": "학부 조기졸업트랙 7+3, 학부 1학기·대학원 1학기 단축, 학부 3.5년 + 대학원 1.5년(총 5년과정)",
+      "applyTerm": 5,
+      "applyText": "학부 5학기 이수 예정자(7학기 내 학부 졸업요건 충족)",
+      "finishWithin": 7,
+      "applyGpa": 3.3,
+      "graduateGpa": 3.5,
+      "researchPlans": 2,
+      "enrollText": "학부 조기졸업(4학년 1학기) 직후 학기 대학원 입학/등록",
+      "earlyGraduation": true
+    },
+    {
+      "id": "regular1",
+      "name": "정규트랙1",
+      "mode": "학부 정규졸업트랙 8+3, 대학원 1학기 단축, 학부 4년 + 대학원 1.5년(총 5.5년과정)",
+      "applyTerm": 7,
+      "applyText": "학부 7학기 이수 예정자(8학기 내 학부 졸업요건 충족)",
+      "finishWithin": 8,
+      "applyGpa": 3.0,
+      "graduateGpa": 3.3,
+      "researchPlans": 1,
+      "enrollText": "학부 일반졸업(4학년 2학기) 직후 학기 대학원 입학/등록",
+      "earlyGraduation": false
+    },
+    {
+      "id": "regular2",
+      "name": "정규트랙2",
+      "mode": "학부 정규졸업트랙 8+3, 대학원 1학기 단축, 학부 4년 + 대학원 1.5년(총 5.5년과정)",
+      "applyTerm": 6,
+      "applyText": "학부 6학기 이수 예정자(8학기 내 학부 졸업요건 충족)",
+      "finishWithin": 8,
+      "applyGpa": 3.0,
+      "graduateGpa": 3.3,
+      "researchPlans": 2,
+      "enrollText": "학부 조기졸업(4학년 2학기) 직후 학기 대학원 입학/등록",
+      "earlyGraduation": false
+    }
+  ],
+  "graduateCourses": { "courses": 2, "credits": 6, "text": "재학 중 대학원 과목 2과목 6학점 이상 취득" },
+  "common": {
+    "relatedOnly": "대학원 지원학과(전공)는 학부의 주전공, 복수전공, 연계전공 및 부전공과 관련된 학과(전공)에 한함",
+    "excluded": ["transfer", "international"],
+    "excludedText": "학부 편입생 및 외국인 유학생 지원 불가",
+    "apply": "모집기간 내 해당 학과(전공) 사무실로 신청",
+    "contact": "대학원 교학팀"
+  },
+  "benefits": ["대학원 입학금 및 첫 학기 수업료 70% 이내에 해당하는 장학금 지급", "둘째 학기부터는 직전 학기 성적에 따라 장학금 차등 지급(자세한 사항은 대학원학칙 시행세칙 참고)"],
+  "earlyGraduation": {
+    "_source": ["https://www.hansung.ac.kr/hansung/6234/subview.do", "https://www.hansung.ac.kr/hansung/6236/subview.do"],
+    "terms": 7,
+    "gpa": 4.0,
+    "noFail": true,
+    "maxSeasonalTerms": 3,
+    "text": "신입학한 자로 7학기만에 4학년 전과정을 이수하고 전체 성적 총 평점평균이 4.0이상이며 수강 과목 성적이 과락(F학점)이 없는 학생으로서 졸업사정기준을 충족한 경우",
+    "noteText": "수강과목 중 과락(F학점, Non-pass)이 없는 자. 따라서 F학점 재수강 이력자는 신청자격 없음. 계절학기를 3학기 이내로 수강한 자(6236)",
+    "url": "https://www.hansung.ac.kr/hansung/6236/subview.do"
+  }
+}

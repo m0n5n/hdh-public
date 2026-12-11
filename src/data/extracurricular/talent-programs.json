@@ -1,0 +1,78 @@
+{
+  "_note": "한성인재인증 영역별 인증 조건. 2026학년도 HS 학생성공 비교과 교육과정 가이드북 p.11~13의 표를 그대로 옮겼다. 영역 id는 programs.json talent.areas와 같다.",
+  "_source": "data-sources/school/PDF_텍스트/비교과프로그램/2026학년도_HS학생성공_비교과_교육과정_가이드북.md p.11~13 (https://hsportal.hansung.ac.kr/ko/board/notice/view/23439)",
+  "_unverified": "가이드북 p.12 공동체(포용적 사회인) 영역의 비교과 조건이 \"창의융합역량 250 포인트\"로 적혀 있다. 오기로 보고 공동체역량 250포인트로 계산한다(docs/verified-facts.md, 가이드북 원문 확인 필요).",
+  "minGpa": 3.0,
+  "majorCourses": ["캡스톤디자인", "종합설계"],
+  "areas": [
+    {
+      "id": "creative-convergence",
+      "title": "창의적 전문인",
+      "liberalCourses": [
+        { "name": "AI와 SW 기초", "accepted": ["AI와 SW 기초"] },
+        { "name": "한성 이마기난스", "accepted": ["한성 이마기난스", "창의융합 전공탐색(상상력인재학부 학생)"] }
+      ],
+      "programs": [
+        { "name": "상상독서 나의리뷰", "group": "대학생활적응" },
+        { "name": "테마가 있는 독서 아카데미", "group": "대학생활적응" },
+        { "name": "저자와의 만남", "group": "대학생활적응" },
+        { "name": "자기효능감 증진 프로그램", "group": "대학생활적응" },
+        { "name": "이마기난스데이", "group": "대학생활적응" },
+        { "name": "한성인글쓰기대회", "group": "역량개발" },
+        { "name": "한성인프레젠테이션대회", "group": "역량개발" },
+        { "name": "상상독서브이로그 공모전", "group": "역량개발" },
+        { "name": "현직자 직무 토크콘서트", "group": "역량개발" },
+        { "name": "창업동아리", "group": "역량개발" },
+        { "name": "창의융합 성과경진대회", "group": "도전과 성취" },
+        { "name": "High Success Project", "group": "도전과 성취" },
+        { "name": "IPP장기현장 실습", "group": "도전과 성취" },
+        { "name": "창업아이디어경진대회", "group": "도전과 성취" },
+        { "name": "교내외 공모전", "group": "도전과 성취" }
+      ]
+    },
+    {
+      "id": "community",
+      "title": "포용적 사회인",
+      "liberalCourses": [{ "name": "사고와 표현", "accepted": ["사고와 표현"] }],
+      "programs": [
+        { "name": "신입생오리엔테이션", "group": "대학생활적응" },
+        { "name": "진로멘토링", "group": "대학생활적응" },
+        { "name": "집단상담 프로그램", "group": "대학생활적응" },
+        { "name": "학습능력향상튜터링", "group": "대학생활적응" },
+        { "name": "학생홍보대사 하랑", "group": "대학생활적응" },
+        { "name": "독서클럽", "group": "대학생활적응" },
+        { "name": "표현능력상담", "group": "역량개발" },
+        { "name": "사회봉사단", "group": "역량개발" },
+        { "name": "한성튜터링", "group": "역량개발" },
+        { "name": "학과전공튜터링", "group": "역량개발" },
+        { "name": "취업멘토링", "group": "역량개발" },
+        { "name": "낙산리더십프로그램", "group": "도전과 성취" },
+        { "name": "독서클럽 발표대회", "group": "도전과 성취" },
+        { "name": "한성인의 도전이야기", "group": "도전과 성취" },
+        { "name": "LBT", "group": "도전과 성취" }
+      ]
+    },
+    {
+      "id": "global",
+      "title": "열린 세계인",
+      "liberalCourses": [
+        { "name": "영어커뮤니케이션(독해/작문)", "accepted": ["영어커뮤니케이션 독해/작문Ⅰ", "영어커뮤니케이션 독해/작문 Ⅱ", "영어커뮤니케이션 독해/작문 Ⅲ"] },
+        { "name": "영어커뮤니케이션(청취/회화)", "accepted": ["영어커뮤니케이션 청취/회화 Ⅰ", "영어커뮤니케이션 청취/회화 Ⅱ", "영어커뮤니케이션 청취/회화 Ⅲ"] }
+      ],
+      "programs": [
+        { "name": "유학생 멘토링", "group": "대학생활적응" },
+        { "name": "한성 앰버서더", "group": "대학생활적응" },
+        { "name": "글로벌 튜터링", "group": "대학생활적응" },
+        { "name": "글로벌 Conversation partner", "group": "대학생활적응" },
+        { "name": "영어 캠프", "group": "역량개발" },
+        { "name": "English Corner", "group": "역량개발" },
+        { "name": "Group Speak", "group": "역량개발" },
+        { "name": "Open Activity", "group": "역량개발" },
+        { "name": "영어 스피치 대회", "group": "도전과 성취" },
+        { "name": "Virtual Exchange", "group": "도전과 성취" },
+        { "name": "TED", "group": "도전과 성취" },
+        { "name": "서비스러닝 프로젝트", "group": "도전과 성취" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "hdh",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "((node --experimental-strip-types scripts/qa-index.mts --write && node --experimental-strip-types scripts/sources-index.mts --write) || node -e \"console.warn('경고: 질문 색인·자료 목록을 다시 만들지 못했어요. 저장소에 있는 파일로 빌드를 계속해요(CI에서는 실패로 멈춰요)'); process.exit(process.env.CI && process.env.CI !== 'false' ? 1 : 0)\") && node --experimental-strip-types scripts/test-count.mts",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:count": "node --experimental-strip-types scripts/test-count.mts",
+    "typecheck": "tsc --noEmit",
+    "curriculum:import": "node --experimental-strip-types scripts/curriculum-csv.mts",
+    "liberal:import": "node --experimental-strip-types scripts/liberal-import.mts",
+    "style:import": "node --experimental-strip-types scripts/course-style.mts",
+    "certifications:build": "node --experimental-strip-types scripts/certifications-build.mts",
+    "sources:index": "node --experimental-strip-types scripts/sources-index.mts --write",
+    "qa:index": "node --experimental-strip-types scripts/qa-index.mts --write",
+    "dummy:generate": "node --experimental-strip-types scripts/dummy-students.mts",
+    "e2e": "playwright test --trace off",
+    "text-budget": "node --experimental-strip-types scripts/text-budget.mts",
+    "perf-budget": "node --experimental-strip-types scripts/perf-budget.mts",
+    "guide:record": "node --experimental-strip-types scripts/guide/record.mts",
+    "screen-check": "node --experimental-strip-types scripts/run-screen-check.mts",
+    "check-links": "node --experimental-strip-types scripts/check-links.mts",
+    "judging": "playwright test -c playwright.judging.config.ts --trace off"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "qrcode-generator": "1.4.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "4.14.1",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

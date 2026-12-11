@@ -1,0 +1,284 @@
+// 성적표 붙여넣기·온보딩 화면에 보일 값. 계산은 lib/entry(인식·검산)와 lib/engine(판정)이 하고, 여기서는 문장과 줄을 만든다.
+import { ko } from '../../content/ko';
+import type { Directory } from '../../lib/curriculum/directory';
+import { selectBundle, type Curriculum } from '../../lib/curriculum/load';
+import type { Area, Category, Student } from '../../lib/curriculum/schema';
+import { assess, type Report } from '../../lib/engine';
+import { attendedTerms, checkTotals, sumCourses, unknownCourses, type CheckStatus, type ParsedTerm, type TotalsCheck, type TranscriptParse } from '../../lib/entry/parse-transcript';
+
+const e = ko.entry.paste;
+
+export type RowTone = 'ok' | 'warn' | 'muted';
+export interface CheckRow {
+  key: string;
+  label: string;
+  /** "17학점 · 평점총계 63.5" */
+  line: string;
+  status: CheckStatus;
+  text: string;
+  tone: RowTone;
+}
+export interface CourseRow {
+  key: string;
+  term: string;
+  name: string;
+  code: string;
+  credits: number;
+  grade: string;
+  category: string;
+  area: string;
+  retake: boolean;
+  /** 확인이 필요한 까닭(트랙 칸 없음 등). 없으면 null */
+  note: string | null;
+}
+export interface UnknownRow {
+  /** buildStudent choices의 열쇠("학기:코드") */
+  key: string;
+  term: string;
+  name: string;
+  code: string;
+  credits: number;
+  grade: string;
+}
+export interface TranscriptView {
+  /** 과목이 하나라도 있으면 true */
+  any: boolean;
+  summary: string;
+  /** 입학년도 확인 질문. 학번이 없으면 null */
+  yearAsk: string | null;
+  admissionYear: number | null;
+  affiliation: string | null;
+  terms: CheckRow[];
+  overall: CheckRow;
+  /** 계절학기가 있으면 안내 문장 */
+  seasonNote: string | null;
+  courses: CourseRow[];
+  unknown: UnknownRow[];
+  unread: string[];
+  ungraded: { code: string; name: string; credits: number; area: Area }[];
+}
+
+function statusText(c: TotalsCheck): { text: string; tone: RowTone } {
+  switch (c.status) {
+    case 'match':
+      return { text: e.status.match, tone: 'ok' };
+    case 'fewer':
+      return { text: e.status.fewer(c.creditGap), tone: 'warn' };
+    case 'more':
+      return { text: e.status.more(-c.creditGap), tone: 'warn' };
+    case 'no-total':
+      return { text: e.status.noTotal, tone: 'muted' };
+    default:
+      return { text: e.status.empty, tone: 'muted' };
+  }
+}
+
+const termLabel = (t: Pick<ParsedTerm, 'year' | 'semester' | 'season'>) => e.termLabel(t.year, t.semester, t.season);
+
+export function buildTranscriptView(p: TranscriptParse, isKnown: (code: string) => boolean, isDept = false): TranscriptView {
+  const check = checkTotals(p);
+  const total = sumCourses(p.courses);
+  const labelOf = new Map(p.terms.map((t) => [t.key, termLabel(t)]));
+  const row = (c: TotalsCheck, label: string): CheckRow => ({ key: c.key, label, line: e.line(c.site.earned, c.site.points), status: c.status, ...statusText(c) });
+  const areaText = isDept ? e.areaDept : e.area;
+  return {
+    any: p.courses.length > 0,
+    summary: p.courses.length > 0 ? e.summary(p.courses.length, total.earned) : e.nothing,
+    yearAsk: p.header.admissionYear !== null ? e.yearAsk(p.header.admissionYear) : null,
+    admissionYear: p.header.admissionYear,
+    affiliation: p.header.affiliation,
+    terms: check.terms.map((c) => row(c, labelOf.get(c.key) ?? c.key)),
+    overall: row(check.overall, e.overall),
+    seasonNote: p.terms.some((t) => t.season) ? e.seasonNote : null,
+    courses: p.courses.map((c) => ({
+      key: `${c.termKey}:${c.code}:${c.line}`,
+      term: labelOf.get(c.termKey) ?? c.term,
+      name: c.name,
+      code: c.code,
+      credits: c.credits,
+      grade: c.grade ?? '',
+      category: c.category ?? '',
+      area: areaText[c.area] ?? c.area,
+      retake: c.retake,
+      note: c.areaGuessed ? e.areaGuessed : null,
+    })),
+    unknown: unknownCourses(p, isKnown).map((c) => ({ key: `${c.term}:${c.code}`, term: labelOf.get(c.termKey) ?? c.term, name: c.name, code: c.code, credits: c.credits, grade: c.grade ?? '' })),
+    unread: p.unreadLines.map((l) => `${l.line}: ${l.text}`),
+    ungraded: p.ungraded.map((c) => ({ code: c.code, name: c.name, credits: c.credits, area: c.area })),
+  };
+}
+
+// ---------- 학교 화면과 사이트 계산 비교 ----------
+
+export interface CompareRow {
+  label: string;
+  school: string;
+  site: string;
+  same: boolean;
+}
+export interface CompareView {
+  rows: CompareRow[];
+  conclusion: string;
+  allSame: boolean;
+}
+
+const sumCat = (r: Report, cat: Category) => r.slots.reduce((n, s) => n + s.byCategory[cat].earned, 0);
+
+/**
+ * 붙여 넣은 이수구분별 합계 표와 개인별 이수 현황 표의 숫자를 엔진 판정(report)과 나란히 놓는다. 두 표가 모두 없으면 null.
+ * 교양은 교필·선필교·일교를 더한 값을 엔진의 교양 학점과, 전기·전필·전선은 모든 전공 자리의 합과 비교한다.
+ */
+export function buildSchoolCompare(p: TranscriptParse, report: Report, isDept = false): CompareView | null {
+  const rows: CompareRow[] = [];
+  const r = e.compareRow;
+  const push = (label: string, school: number, site: number, schoolReq?: number, siteReq?: number) =>
+    rows.push({ label, school: e.cell(school, schoolReq), site: e.cell(site, schoolReq === undefined ? undefined : siteReq), same: school === site && (schoolReq === undefined || schoolReq === siteReq) });
+  const cats = p.schoolCategories;
+  if (cats) {
+    const has = (k: string) => cats[k] !== undefined;
+    if (has('합계') || has('계')) push(r.total, cats['합계'] ?? cats['계'], report.total.earned);
+    if (has('교필') || has('선필교') || has('일교')) push(r.liberal, (cats['교필'] ?? 0) + (cats['선필교'] ?? 0) + (cats['일교'] ?? 0), report.liberal.earned);
+    if (has('전기')) push(r.basic, cats['전기'], sumCat(report, '전공기초'));
+    if (has('전필')) push(r.required, cats['전필'], sumCat(report, '전공필수'));
+    if (has('전선')) push(r.elective, cats['전선'], sumCat(report, '전공선택'));
+    if (has('일선')) push(r.free, cats['일선'], report.free.earned);
+  }
+  const slotName = isDept ? e.areaDept : e.area;
+  for (const u of p.unitRows) {
+    if (u.slot === 'total') {
+      const [c] = u.cells;
+      const site = report.slots.reduce((n, s) => ({ earned: n.earned + s.earned, required: n.required + s.required }), { earned: 0, required: 0 });
+      push(r.majorTotal, c.earned, site.earned, c.required, site.required);
+      continue;
+    }
+    const slot = report.slots.find((s) => s.role === u.slot);
+    const label = slotName[u.slot];
+    const [basic, required, subtotal] = u.cells;
+    // 표에 있는데 사이트에 그 자리가 없으면(예: 부전공 0 / (0)) 0으로 본다
+    const by = slot?.byCategory;
+    if (basic) push(r.unitBasic(label), basic.earned, by?.전공기초.earned ?? 0, basic.required, by?.전공기초.required ?? 0);
+    if (required) push(r.unitRequired(label), required.earned, by?.전공필수.earned ?? 0, required.required, by?.전공필수.required ?? 0);
+    if (subtotal) push(r.unitTotal(label), subtotal.earned, slot?.earned ?? 0, subtotal.required, slot?.required ?? 0);
+  }
+  if (rows.length === 0) return null;
+  const diff = rows.filter((x) => !x.same).map((x) => x.label);
+  return { rows, allSame: diff.length === 0, conclusion: diff.length === 0 ? e.compareAllSame : e.compareSomeDiff(diff) };
+}
+
+// ---------- 1단계: 고르기 ----------
+
+export interface Option {
+  id: string;
+  label: string;
+}
+
+/** 고를 수 있는 단위가 있는 소속(학교 목록 순서) */
+export function affiliationOptions(dir: Directory, cur: Curriculum): Option[] {
+  const seen = new Set<string>();
+  const out: Option[] = [];
+  for (const e of dir.entries) {
+    if (!e.unitId || !cur.units.has(e.unitId) || seen.has(e.affiliation)) continue;
+    seen.add(e.affiliation);
+    out.push({ id: e.affiliation, label: e.affiliation === '학과소개' ? `${e.college}` : e.affiliation });
+  }
+  return out;
+}
+
+/** 그 소속의 트랙·학과(제1트랙 고르기) */
+export function unitsOfAffiliation(dir: Directory, cur: Curriculum, affiliation: string): Option[] {
+  return dir.entries.filter((x) => x.unitId && x.affiliation === affiliation && cur.units.has(x.unitId)).map((x) => ({ id: x.unitId!, label: x.name }));
+}
+
+/** 소속의 단과대학(창의융합대학 심화전공처럼 단과대학에 따라 학점이 다른 규칙에 쓴다). 모르면 null */
+export function collegeOfUnit(dir: Directory, unitId: string): string | null {
+  return dir.byUnit.get(unitId)?.college ?? null;
+}
+
+/** 입학년도 선택지: 교육과정 판이 있는 해부터 기준 연도까지(새 학번이 위) */
+export function admissionYears(cur: Curriculum, thisYear: number): number[] {
+  const from = Math.min(...cur.commons.map((c) => c.years.from));
+  return Array.from({ length: thisYear - from + 1 }, (_, i) => thisYear - i);
+}
+
+/** 이수 과정 선택지와 자리(제1트랙·제2트랙·부전공) */
+export function programOptions(cur: Curriculum, year: number): (Option & { roles: ('primary' | 'secondary' | 'minor')[] })[] {
+  return cur.programs.filter((p) => p.years.from <= year && (p.years.to === undefined || year <= p.years.to)).map((p) => ({ id: p.id, label: p.name, roles: p.slots.map((s) => s.role) }));
+}
+
+/** 이 학생으로 판정할 수 있는지(규칙 묶음을 고를 수 있는지). 안 되면 화면 안내 문장 */
+export function bundleProblem(cur: Curriculum, s: Student): string | null {
+  try {
+    selectBundle(cur, s);
+    return null;
+  } catch {
+    return ko.entry.basic.bundleError;
+  }
+}
+
+// ---------- 3단계: 이번 학기 과목 ----------
+
+/** 과목 찾기: 이름이나 코드에 들어 있는 과목(옛 과목 제외) 최대 limit개 */
+export function searchCourses(cur: Curriculum, query: string, limit = 8): Option[] {
+  const q = query.replace(/\s/g, '').toLowerCase();
+  if (!q) return [];
+  const out: Option[] = [];
+  for (const c of cur.catalog.values()) {
+    if (c.retired) continue;
+    if (c.name.replace(/\s/g, '').toLowerCase().includes(q) || c.code.toLowerCase().includes(q)) out.push({ id: c.code, label: `${c.name} · ${c.code} · ${c.credits}학점` });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** 수강 중 과목이 세어질 자리: 제1·제2 자리 과목표에 있으면 그 자리, 교양 과목이면 교양, 아니면 일반선택 */
+export function guessArea(cur: Curriculum, s: Student, code: string): Area {
+  try {
+    const b = selectBundle(cur, s);
+    for (const slot of b.slots) if (slot.version.courses.some((c) => c.code === code)) return slot.role === 'minor' ? 'minor' : slot.role;
+  } catch {
+    // 판정할 수 없는 조합이면 과목 사전만 본다
+  }
+  return cur.catalog.get(code)?.liberalArts ? 'liberal' : 'free';
+}
+
+// ---------- 4단계: 목표 졸업 학기 ----------
+
+/** 목표 졸업 학기 선택지: 다음 학기부터 8학기(각 "YYYY-S") */
+export function targetTerms(nextTerm: string, count = 8): Option[] {
+  let [y, s] = nextTerm.split('-').map(Number);
+  const out: Option[] = [];
+  for (let i = 0; i < count; i++) {
+    out.push({ id: `${y}-${s}`, label: ko.entry.goal.targetOption(y, s) });
+    if (s === 2) {
+      y++;
+      s = 1;
+    } else s = 2;
+  }
+  return out;
+}
+
+// ---------- 첫 화면 알림 ----------
+
+/** "성적표에서 27과목을 읽었어요. 남은 학점 55" — 남은 학점은 졸업 학점(130) − 이수 학점(엔진 판정) */
+export function welcomeText(courses: number, report: Report): string {
+  return ko.entry.welcome(courses, Math.max(0, report.total.required - report.total.earned));
+}
+
+// ---------- 미리 보기 ----------
+
+/** 지금 고른 값과 읽은 성적표로 판정해 본다(비교 표에 쓴다). 판정할 수 없는 조합이면 null */
+export function previewReport(cur: Curriculum, student: Student): Report | null {
+  try {
+    return assess(student, cur).report;
+  } catch {
+    return null;
+  }
+}
+
+/** 성적표의 마지막 다닌 학기 다음 학기. 성적표가 없으면 fallback */
+export function nextTermAfter(p: TranscriptParse | null, fallback: string): string {
+  const last = p ? attendedTerms(p).at(-1) : undefined;
+  if (!last) return fallback;
+  const [y, s] = last.split('-').map(Number);
+  return s === 1 ? `${y}-2` : `${y + 1}-1`;
+}

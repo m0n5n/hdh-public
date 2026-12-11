@@ -1,0 +1,32 @@
+{
+  "url": "/",
+  "formFactor": "mobile",
+  "runs": 3,
+  "pick": "median",
+  "performance": 78,
+  "accessibility": 100,
+  "fcp": "1.1 s",
+  "lcp": "1.1 s",
+  "tbt": "1,010 ms",
+  "cls": "0",
+  "totalBytes": 927991,
+  "lighthouse": "13.6.0",
+  "eachRun": [
+    {
+      "performance": 78,
+      "lcp": "1.1 s",
+      "tbt": "970 ms"
+    },
+    {
+      "performance": 78,
+      "lcp": "1.1 s",
+      "tbt": "1,010 ms"
+    },
+    {
+      "performance": 79,
+      "lcp": "1.1 s",
+      "tbt": "880 ms"
+    }
+  ],
+  "_note": "W-2 뒤(웹사이트형 첫 화면: 첫 장면 그림·학기 복도·장면 구성). npm run build → next start, lighthouse 13 휴대폰 3번 가운데 값. 전: lighthouse-before-W.json(성능 76)"
+}

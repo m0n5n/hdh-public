@@ -1,0 +1,58 @@
+{
+  "id": "track-biz-econ",
+  "name": "기업ㆍ경제분석트랙",
+  "kind": "track",
+  "affiliation": "사회과학부",
+  "college": null,
+  "keywords": ["경제분석", "통계", "기업"],
+  "_note": "과목 구성과 이수구분은 설명을 위한 가상 값이다. 실제 교육과정표로 바꾼다.",
+  "versions": [
+    {
+      "years": { "from": 2023, "to": 2025 },
+      "courses": [
+        { "code": "EC101", "category": "전공기초" },
+        { "code": "EC201", "category": "전공필수" },
+        { "code": "EC202", "category": "전공필수" },
+        { "code": "EC210", "category": "전공필수" },
+        { "code": "EC305", "category": "전공필수" },
+        { "code": "EC490", "category": "전공필수" },
+        { "code": "EC230", "category": "전공선택" },
+        { "code": "EC240", "category": "전공선택" },
+        { "code": "EC250", "category": "전공선택" },
+        { "code": "EC260", "category": "전공선택" },
+        { "code": "EC310", "category": "전공선택" },
+        { "code": "EC320", "category": "전공선택" },
+        { "code": "EC330", "category": "전공선택" },
+        { "code": "EF305", "category": "전공선택" }
+      ],
+      "prerequisites": [
+        { "course": "EC305", "requires": ["EC210"] },
+        { "course": "EC490", "requires": ["EC305"] }
+      ]
+    },
+    {
+      "years": { "from": 2026 },
+      "_change": "2026학번부터 기업경제분석이 전공필수, 거시경제학이 전공선택으로 바뀌고 노동경제학이 노동시장분석으로 대체된 경우를 보여 주는 예시 판",
+      "courses": [
+        { "code": "EC101", "category": "전공기초" },
+        { "code": "EC201", "category": "전공필수" },
+        { "code": "EC210", "category": "전공필수" },
+        { "code": "EC240", "category": "전공필수" },
+        { "code": "EC305", "category": "전공필수" },
+        { "code": "EC490", "category": "전공필수" },
+        { "code": "EC202", "category": "전공선택" },
+        { "code": "EC230", "category": "전공선택" },
+        { "code": "EC250", "category": "전공선택" },
+        { "code": "EC265", "category": "전공선택" },
+        { "code": "EC310", "category": "전공선택" },
+        { "code": "EC320", "category": "전공선택" },
+        { "code": "EC330", "category": "전공선택" },
+        { "code": "EF305", "category": "전공선택" }
+      ],
+      "prerequisites": [
+        { "course": "EC305", "requires": ["EC210"] },
+        { "course": "EC490", "requires": ["EC305"] }
+      ]
+    }
+  ]
+}

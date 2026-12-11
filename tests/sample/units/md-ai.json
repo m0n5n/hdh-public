@@ -1,0 +1,21 @@
+{
+  "id": "md-ai",
+  "name": "AI 활용 마이크로디그리",
+  "kind": "md",
+  "affiliation": "스마트융합교육센터",
+  "college": null,
+  "keywords": ["AI", "데이터"],
+  "_note": "과정 이름은 2026학년도 개설 과정 목록을 따랐고, 과목 구성은 가상 값이다.",
+  "versions": [
+    {
+      "years": { "from": 2017 },
+      "operatingYears": [2026],
+      "courses": [
+        { "code": "EF235", "category": "전공선택" },
+        { "code": "FR201", "category": "전공선택" },
+        { "code": "BD220", "category": "전공선택" },
+        { "code": "BD310", "category": "전공선택" }
+      ]
+    }
+  ]
+}

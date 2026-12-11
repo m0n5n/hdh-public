@@ -1,0 +1,57 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+# 빌드 때 센 테스트 수(scripts/test-count.mts, 첫 화면 숫자)
+/.test-count.json
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files: 예시 파일만 올린다
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# supabase
+supabase/.temp/
+supabase/.branches/
+
+# claude code: 각자 컴퓨터 전용 설정
+.claude/settings.local.json
+
+# 끝-끝 테스트(Playwright)
+/test-results/
+/playwright-report/
+# 화면 자동 점검 결과(scripts/screen-check.mts의 스크린숏·runs.json)
+/screen-check-output/
+# 가이드 내보내기 결과(scripts/guide/record.mts의 영상·그림). 저장소에 올리지 않는다
+/guide-output/

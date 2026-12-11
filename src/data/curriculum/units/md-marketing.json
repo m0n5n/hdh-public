@@ -1,0 +1,65 @@
+{
+  "id": "md-marketing",
+  "name": "마케팅 현장연계 과정",
+  "kind": "md",
+  "affiliation": "스마트융합교육센터",
+  "college": null,
+  "keywords": [],
+  "_note": "과정 이름·유형·과목 구성은 학교 Micro Degree과정 안내(https://hansung.ac.kr/hansung/6215/subview.do, 2026-11-27 원문은 data-sources/school/학사안내)의 2026학년도 운영 과정 그대로다. 과목코드·학점은 2025~2026 학교 시간표(https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp)에서 과목명으로 찾았다(data-sources/school/시간표/마이크로디그리_과목코드_2026.csv). scripts/curriculum-md.mts로 넣었다. 마이크로디그리 판정은 과목코드로만 세므로 category는 쓰지 않는다(형식을 맞추려고 전공선택으로 적었다).",
+  "_source": [
+    "https://hansung.ac.kr/hansung/6215/subview.do",
+    "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+  ],
+  "_unverified": [
+    "과목코드를 찾지 못한 과목 1개(마케팅캡스톤디자인(2학기 신설예정))는 uncodedCourses에 두었다. 이수 여부를 계산하지 못하므로 스마트융합교육센터 확인 필요."
+  ],
+  "md": {
+    "type": "유형1",
+    "form": "현장연계형",
+    "credits": 9,
+    "category": "전공선택"
+  },
+  "versions": [
+    {
+      "years": {
+        "from": 2017
+      },
+      "operatingYears": [
+        2026
+      ],
+      "courses": [
+        {
+          "code": "R010057",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010065",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010117",
+          "category": "전공선택"
+        }
+      ],
+      "uncodedCourses": [
+        "마케팅캡스톤디자인(2학기 신설예정)"
+      ],
+      "prerequisites": [
+        {
+          "course": "R010117",
+          "requires": [
+            "R010057"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R010065",
+          "requires": [
+            "R010057"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

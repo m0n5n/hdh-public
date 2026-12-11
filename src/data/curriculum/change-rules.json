@@ -1,0 +1,49 @@
+{
+  "_note": "트랙 변경, 전부(과), 다전공 신청 기준. 학교 안내 페이지와 학부학사일정(2026·2027학년도, https://www.hansung.ac.kr/hansung/6096/subview.do)에 적힌 내용만 넣었다. 신청 달은 학사일정의 날짜(src/data/calendar)에서 읽은 달이고, 날짜는 화면이 학사일정에서 찾는다.",
+  "versions": [
+    {
+      "id": "change-2017",
+      "years": { "from": 2017 },
+      "trackChange": {
+        "enrolledTerms": { "from": 3, "to": 7 },
+        "limitCount": null,
+        "applicationMonths": [1, 7],
+        "source": "https://www.hansung.ac.kr/hansung/6213/subview.do(전공트랙제도, 최종 수정 2026.04.29) + 학사 담당 부서 답변(2026-12, 문선 확인)",
+        "_note": "대상: 트랙제를 선택한 3~7학기 재학생. 같은 페이지의 '2학년 2학기 직전 학기부터'는 2학년 1학기(3학기)라 같은 뜻이다. 마지막 신청은 7학기 재학생이 4학년 1학기를 마친 뒤 7월 신청 기간(학사 담당 부서 답변: '4학년 1학기 끝난 여름방학까지'). 트랙을 바꾸면 이미 딴 그 트랙 전공학점은 일반선택으로 바뀐다. 신청 기간은 학부학사일정의 트랙변경 신청: 2026.1.19~1.23, 2026.7.20~7.24, 2027.1.18~1.22(2027년 7월은 학사일정 발표 전)."
+      },
+      "trackSelect": {
+        "who": "1학년(2학년 진급 예정) 트랙제 학생",
+        "applicationMonths": [5, 11],
+        "source": "https://www.hansung.ac.kr/hansung/6096/subview.do",
+        "_note": "학부학사일정의 트랙선택 신청: 2026.5.4~5.22, 2026.11.2~11.20."
+      },
+      "transfer": {
+        "enrolledTerms": { "from": 3, "to": 7 },
+        "applicationMonths": [5, 11],
+        "_note": "학부학사일정의 일반 전과신청: 2026.5.6~5.12, 2026.11.2~11.6.",
+        "selfChecks": ["징계 처분을 받은 사실이 없어야 해요", "예능계열 실기전형 학부(과)로는 옮길 수 없고, 예능계열 입학자는 전부(과)를 할 수 없어요"],
+        "selection": "지원 인원이 모집 인원보다 많으면 시험을 볼 수 있어요. 모집 인원과 일정은 학기마다 학사공지로 나와요.",
+        "source": "https://www.hansung.ac.kr/hansung/6246/subview.do",
+        "_firstTrack": "제1트랙을 다른 모집단위로 바꾸면 전부(과) 절차다(전공트랙제도 https://www.hansung.ac.kr/hansung/6213/subview.do, 최종 수정 2026.04.29, 2026-12-03 문선 확인).",
+        "_unverified": ["평점·학점 기준과 전부(과) 뒤 학점 인정 방식은 안내 페이지에 없다."]
+      },
+      "extraUnit": {
+        "enrolledTerms": { "from": 5, "to": 8 },
+        "departmentEnrolledTerms": { "from": 3, "to": 8 },
+        "applicationMonths": [2, 8],
+        "cancelMonths": [4, 10],
+        "warning": "전공을 하나 더 하면 8학기 안에 졸업하기 어려울 수 있어요.",
+        "source": "https://www.hansung.ac.kr/hansung/6253/subview.do",
+        "_note": "학업이수가이드(2026-1) p.40~42: 다전공 신청은 2학기 이상 이수 ~ 8학기 이수 예정 재학생(다음에 다닐 학기 3~8, departmentEnrolledTerms), 제3트랙 신청은 4학기 이상 이수 ~ 8학기 이수 예정 재학생(5~8, enrolledTerms). 트랙제 학생이 전공을 하나 더 하는 것이 제3트랙이다. 학부학사일정의 다전공 신청·변경 신청: 2026.2.2~2.6, 2026.8.3~8.7, 2027.2.1~2.5, 다전공 취소신청: 2026.4.6~4.10, 2026.10.12~10.16. 안내 페이지(6253) 문구는 '3학년 진급예정 재학생부터 7학기 이수한 재학생'이다."
+      },
+      "quotas": [
+        {
+          "role": "secondary",
+          "targetCollege": "창의융합대학",
+          "text": "창의융합대학 학과를 제2전공으로 고르면 모집 인원의 30% 안에서 선발해요.",
+          "source": "https://www.hansung.ac.kr/hansung/6213/subview.do"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "id": "track-design-5168",
+  "name": "게임그래픽디자인트랙",
+  "kind": "track",
+  "affiliation": "ICT디자인학부",
+  "college": null,
+  "keywords": [],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 게임그래픽디자인트랙 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원자료는 data-sources/school/교육과정표, 변환용 CSV는 data-sources/curriculum/변환용_CSV/전체_트랙학과_합본.csv. 선수과목은 학교 표에 없어 비어 있다. 개설학기는 같은 과목코드가 나오는 모든 단위의 학기를 합친 값이다.",
+  "_source": [
+    "https://hansung.ac.kr/Design/5168/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 기존 4개 단위와 같게 둔 가정이다(docs/decisions.md 22)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "M020005",
+          "category": "전공선택"
+        },
+        {
+          "code": "CTA0012",
+          "category": "전공기초"
+        },
+        {
+          "code": "P020023",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020023",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020043",
+          "category": "전공선택"
+        },
+        {
+          "code": "T022009",
+          "category": "전공선택"
+        },
+        {
+          "code": "T022012",
+          "category": "전공선택"
+        },
+        {
+          "code": "T027016",
+          "category": "전공필수"
+        },
+        {
+          "code": "T029021",
+          "category": "전공필수"
+        },
+        {
+          "code": "T020022",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020076",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020078",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020082",
+          "category": "전공선택"
+        },
+        {
+          "code": "T022005",
+          "category": "전공선택"
+        },
+        {
+          "code": "T027005",
+          "category": "전공필수"
+        },
+        {
+          "code": "T029022",
+          "category": "전공필수"
+        },
+        {
+          "code": "T020006",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020042",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020079",
+          "category": "전공선택"
+        },
+        {
+          "code": "T022007",
+          "category": "전공선택"
+        },
+        {
+          "code": "T029020",
+          "category": "전공필수"
+        },
+        {
+          "code": "T020039",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020040",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020053",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020055",
+          "category": "전공선택"
+        },
+        {
+          "code": "T022010",
+          "category": "전공선택"
+        },
+        {
+          "code": "T027008",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02B013",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02C018",
+          "category": "전공선택"
+        },
+        {
+          "code": "T027015",
+          "category": "전공필수"
+        },
+        {
+          "code": "T027018",
+          "category": "전공필수"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "T020055",
+          "requires": [
+            "T027016",
+            "CTA0012"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "T027016",
+          "requires": [
+            "CTA0012"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

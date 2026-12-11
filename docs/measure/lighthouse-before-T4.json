@@ -1,0 +1,41 @@
+{
+  "url": "/",
+  "formFactor": "mobile",
+  "lighthouse": "13.6.0",
+  "runs": 3,
+  "pick": "median",
+  "performance": 50,
+  "accessibility": 100,
+  "fcp": "1.1 s",
+  "lcp": "7.9 s",
+  "tbt": "1510 ms",
+  "cls": "0.000198",
+  "si": "2.0 s",
+  "totalBytes": 1101359,
+  "eachRun": [
+    {
+      "performance": 50,
+      "lcp": "7.9 s",
+      "tbt": "1397 ms"
+    },
+    {
+      "performance": 50,
+      "lcp": "7.9 s",
+      "tbt": "1509 ms"
+    },
+    {
+      "performance": 49,
+      "lcp": "7.9 s",
+      "tbt": "1666 ms"
+    }
+  ],
+  "_note": "T-4에서 다시 쟀다. 처음 적은 값(성능 92·접근성 98·LCP 0.8 s·TBT 350 ms·499,426 B)은 빌드를 다시 한 뒤에도 예전에 띄운 서버(포트 3600)를 쟀던 것이라 화면 묶음 일부가 404였다(첫 화면이 그려지지 않음). 그래서 커밋 c045add를 따로 빌드해(next start -p 3611) 3번 재고 가운데 값을 적는다.",
+  "commit": "c045add",
+  "invalidFirstRecord": {
+    "performance": 92,
+    "accessibility": 98,
+    "lcp": "0.8 s",
+    "tbt": "350 ms",
+    "totalBytes": 499426
+  }
+}

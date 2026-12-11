@@ -1,0 +1,319 @@
+{
+  "id": "track-engineering-4910",
+  "name": "웹공학트랙",
+  "kind": "track",
+  "affiliation": "컴퓨터공학부",
+  "college": null,
+  "keywords": [],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 웹공학트랙 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원자료는 data-sources/school/교육과정표, 변환용 CSV는 data-sources/curriculum/변환용_CSV/전체_트랙학과_합본.csv. 선수과목은 학교 표에 없어 비어 있다. 개설학기는 같은 과목코드가 나오는 모든 단위의 학기를 합친 값이다.",
+  "_source": [
+    "https://hansung.ac.kr/Engineering/4910/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 기존 4개 단위와 같게 둔 가정이다(docs/decisions.md 22)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "M020026",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020040",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020046",
+          "category": "전공선택"
+        },
+        {
+          "code": "CTE0002",
+          "category": "전공기초"
+        },
+        {
+          "code": "V020004",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020001",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020002",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020003",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020005",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020006",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020007",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020008",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020009",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020010",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020011",
+          "category": "전공선택"
+        },
+        {
+          "code": "V024003",
+          "category": "전공필수"
+        },
+        {
+          "code": "V020012",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020013",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020014",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020015",
+          "category": "전공선택"
+        },
+        {
+          "code": "V021004",
+          "category": "전공선택"
+        },
+        {
+          "code": "V022003",
+          "category": "전공선택"
+        },
+        {
+          "code": "V024004",
+          "category": "전공필수"
+        },
+        {
+          "code": "V020016",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020017",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020018",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020019",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020038",
+          "category": "전공선택"
+        },
+        {
+          "code": "V023005",
+          "category": "전공선택"
+        },
+        {
+          "code": "V024005",
+          "category": "전공필수"
+        },
+        {
+          "code": "V020020",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020021",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020022",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020024",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020026",
+          "category": "전공필수"
+        },
+        {
+          "code": "V020028",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020039",
+          "category": "전공선택"
+        },
+        {
+          "code": "V024006",
+          "category": "전공필수"
+        },
+        {
+          "code": "V024008",
+          "category": "전공필수"
+        },
+        {
+          "code": "V020023",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020027",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020035",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020036",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020037",
+          "category": "전공선택"
+        },
+        {
+          "code": "V024009",
+          "category": "전공필수"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "V020017",
+          "requires": [
+            "V020008",
+            "V020007"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020027",
+          "requires": [
+            "V020012"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020018",
+          "requires": [
+            "V020013"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020010",
+          "requires": [
+            "V020002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020011",
+          "requires": [
+            "CTE0002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V024003",
+          "requires": [
+            "CTE0002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V024005",
+          "requires": [
+            "V024004",
+            "CTE0002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V024009",
+          "requires": [
+            "V020012",
+            "V024003"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020024",
+          "requires": [
+            "V020012",
+            "V020014"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020012",
+          "requires": [
+            "V020002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020039",
+          "requires": [
+            "CTE0002",
+            "V020007"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V021004",
+          "requires": [
+            "V020007"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020020",
+          "requires": [
+            "V020017"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V020022",
+          "requires": [
+            "V020001"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V024006",
+          "requires": [
+            "V024004",
+            "V020007",
+            "V024005"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

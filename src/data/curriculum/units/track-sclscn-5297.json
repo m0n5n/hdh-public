@@ -1,0 +1,250 @@
+{
+  "id": "track-sclscn-5297",
+  "name": "공공행정트랙",
+  "kind": "track",
+  "affiliation": "사회과학부",
+  "college": "미래융합사회과학대학",
+  "keywords": [],
+  "_note": "학교 홈페이지 과목표(과목명·이수구분·학년학기)에 2025~2026 학교 시간표의 과목코드·학점을 과목명으로 맞춰 붙였다(25과목). 홈페이지 표에 없지만 이 전공 시간표에 전공기초·전공필수·전공선택으로 열린 과목 16개를 보탰다. scripts/curriculum-csv.mts로 넣었다. 원자료는 data-sources/school/시간표/미지원단위_변환용_넣을수있음.csv(과목별 방법은 _방법포함 파일의 _방법 칸), 시간표는 https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp (2026-11-27 확인).",
+  "_source": [
+    "https://hansung.ac.kr/SclScn/5297/subview.do",
+    "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+  ],
+  "_unverified": [
+    "홈페이지 과목표와 2025~2026 시간표로 만든 과목표. 학부(과) 교육과정표와 대조 필요",
+    "적용 학번 없음, 학부 확인 필요. 적용학번시작 2023은 기존 단위와 같게 둔 가정이다(docs/decisions.md 22).",
+    "홈페이지 과목표에 있지만 시간표에서 과목코드를 찾지 못한 1과목은 넣지 않았다(data-sources/school/시간표/미지원단위_과목코드_못찾음.csv)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "CTS0019",
+          "category": "전공기초"
+        },
+        {
+          "code": "R015005",
+          "category": "전공필수"
+        },
+        {
+          "code": "R01C010",
+          "category": "전공필수"
+        },
+        {
+          "code": "R010123",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010019",
+          "category": "전공선택"
+        },
+        {
+          "code": "R013013",
+          "category": "전공선택"
+        },
+        {
+          "code": "R01C011",
+          "category": "전공필수"
+        },
+        {
+          "code": "R016014",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010125",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010120",
+          "category": "전공선택"
+        },
+        {
+          "code": "R015004",
+          "category": "전공필수"
+        },
+        {
+          "code": "R010127",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010121",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010122",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010054",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010045",
+          "category": "전공선택"
+        },
+        {
+          "code": "R015009",
+          "category": "전공필수"
+        },
+        {
+          "code": "R010124",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010049",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010052",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010118",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010109",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010126",
+          "category": "전공선택"
+        },
+        {
+          "code": "R01C012",
+          "category": "전공필수"
+        },
+        {
+          "code": "M020045",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020022",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010119",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010089",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010044",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010047",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010046",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010043",
+          "category": "전공선택"
+        },
+        {
+          "code": "R015008",
+          "category": "전공필수"
+        },
+        {
+          "code": "CTS0017",
+          "category": "전공기초"
+        },
+        {
+          "code": "R010050",
+          "category": "전공선택"
+        },
+        {
+          "code": "R016009",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010103",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010116",
+          "category": "전공선택"
+        },
+        {
+          "code": "R015003",
+          "category": "전공필수"
+        },
+        {
+          "code": "R015006",
+          "category": "전공필수"
+        },
+        {
+          "code": "R015007",
+          "category": "전공필수"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "R010123",
+          "requires": [
+            "CTS0019"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R010125",
+          "requires": [
+            "R016009"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R01C010",
+          "requires": [
+            "CTS0019"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R015009",
+          "requires": [
+            "CTS0017"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R010119",
+          "requires": [
+            "CTS0019"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R013013",
+          "requires": [
+            "R010019"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R010121",
+          "requires": [
+            "R015005",
+            "R015003"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R015005",
+          "requires": [
+            "CTS0017"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

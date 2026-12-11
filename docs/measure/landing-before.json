@@ -1,0 +1,46 @@
+{
+  "base": "http://localhost:3100",
+  "how": "Lighthouse 휴대폰(기본: 느린 4G·CPU 4배 느림 흉내)·PC(--preset=desktop), 반복 가운데 값. 스크롤: Playwright Chromium, 프레임마다 60px, longtask 관찰(휴대폰 375×812 CPU 4배 느림, PC 1440×900)",
+  "lighthouse": {
+    "mobile": {
+      "performance": 79,
+      "accessibility": 100,
+      "tbt": 893,
+      "cls": 0,
+      "lcp": 1059,
+      "runs": [
+        60,
+        79,
+        80
+      ]
+    },
+    "desktop": {
+      "performance": 99,
+      "accessibility": 100,
+      "tbt": 91,
+      "cls": 0,
+      "lcp": 291,
+      "runs": [
+        99,
+        99,
+        99
+      ]
+    }
+  },
+  "scroll": {
+    "mobile": {
+      "over50": 3,
+      "over100": 1,
+      "longest": 317,
+      "height": 15711,
+      "duration": 5152
+    },
+    "desktop": {
+      "over50": 1,
+      "over100": 0,
+      "longest": 70,
+      "height": 16891,
+      "duration": 5774
+    }
+  }
+}

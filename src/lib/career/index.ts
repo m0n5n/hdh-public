@@ -1,0 +1,291 @@
+// 진로 목표 패키지(M-3, /career): 목표 직무를 고르면 학교 자료에서 고른 것만 한 묶음으로 모은다.
+// 직무 → 키워드 대응표(src/data/career/jobs.json)는 HDH 추천(학교 공식 아님)이다. 직무별 필요 역량은 만들지 않는다.
+// 과목은 지금 조합의 과목표(이름 키워드·수업 스타일 태그), 자격증은 트랙·학과 소개 페이지에 적힌 자격증(certifications units)과 이름 키워드,
+// 비교과는 연간 목록(이름·키워드)과 운영 기록(이름), 대학원은 K-3 가까운 학과, 진로 안내 문장은 소개 페이지의 careers 그대로.
+// "패키지 담기"는 기존 배치 함수(earliestTermFor·withCourse, addProgramToRoadmap)와 자격증 시험 × 학사일정 점검(certScheduleCheck)을 쓴다.
+// 같은 입력에는 같은 결과(오늘 날짜는 인자). 문장은 만들지 않는다.
+import { z } from 'zod';
+import jobsJson from '../../data/career/jobs.json';
+import { certScheduleCheck, termAtDate, type Calendar, type CalendarProfile, type CertConflict } from '../calendar';
+import type { CertCatalog } from '../certifications';
+import { BundleError, selectBundle, type Curriculum } from '../curriculum/load';
+import type { Area, Student } from '../curriculum/schema';
+import { STYLE_TAGS, type CourseStyles, type StyleTag } from '../curriculum/style';
+import { passedCodes } from '../engine';
+import type { ExCatalog } from '../extracurricular';
+import type { OperatedCatalog } from '../extracurricular/operated';
+import { nearDepartments, type GradData, type GradDepartment } from '../grad';
+import { addProgramToRoadmap, earliestTermFor, withCombination, withCourse, type PlanItem, type Roadmap } from '../roadmap';
+
+export const JobSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  keywords: z.array(z.string().min(1)).min(1),
+  styleTags: z.array(z.enum(STYLE_TAGS)).default([]),
+  careerWords: z.array(z.string().min(1)).default([]),
+});
+export type Job = z.infer<typeof JobSchema>;
+export const JobsFileSchema = z.object({ checkedAt: z.string(), jobs: z.array(JobSchema).min(1) });
+
+let cached: Job[] | null = null;
+/** 직무 → 키워드 대응표(HDH 추천, 학교 공식 아님) */
+export const loadJobs = (): Job[] => (cached ??= JobsFileSchema.parse(jobsJson).jobs);
+
+/** 과목·자격증·비교과를 패키지에 넣는 수(내가 정한 값: 한 화면에서 고를 만큼) */
+export const PACKAGE_LIMITS = { courses: 8, certs: 4, programs: 4, operated: 4 } as const;
+
+export type MatchReason = { kind: 'name'; keyword: string } | { kind: 'tag'; tag: StyleTag } | { kind: 'listed'; unitName: string };
+
+export interface PackageCourse {
+  code: string;
+  name: string;
+  credits: number;
+  /** 이 과목이 있는 자리(제1트랙·제2트랙·부전공·더한 단위). 로드맵에 넣을 때의 이수 영역 */
+  area: Area;
+  unitName: string;
+  reasons: MatchReason[];
+  passed: boolean;
+  planned: boolean;
+}
+export interface PackageCert {
+  id: string;
+  name: string;
+  listedBy: string[];
+  reasons: MatchReason[];
+  route: 'exam' | 'coursework';
+}
+export interface PackageProgram {
+  id: string;
+  name: string;
+  points: number;
+  reasons: MatchReason[];
+  done: boolean;
+}
+export interface PackageOperated {
+  id: string;
+  name: string;
+  term: string;
+  points: number | null;
+}
+export interface CareerLines {
+  unitName: string;
+  lines: string[];
+  source: string;
+}
+export interface CareerPackage {
+  job: Job;
+  combinationError: string | null;
+  careers: CareerLines[];
+  courses: PackageCourse[];
+  certs: PackageCert[];
+  programs: PackageProgram[];
+  operated: PackageOperated[];
+  grad: GradDepartment[];
+}
+
+export interface PackageData {
+  cur: Curriculum;
+  certs: CertCatalog;
+  ex: ExCatalog;
+  operated: OperatedCatalog;
+  styles: CourseStyles;
+  grad: GradData;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+// 글을 한 번만 고르게 맞춘다(AF-1: 낱말마다 다시 맞추던 것). 값은 같다
+const keywordHits = (text: string, keywords: readonly string[]) => {
+  const t = norm(text);
+  return keywords.filter((k) => t.includes(norm(k)));
+};
+
+/** 학생(로드맵 조합)의 단위 id와 자리. 앞이 먼저 */
+function unitsOf(s: Student): { id: string; area: Area }[] {
+  const out: { id: string; area: Area }[] = [];
+  for (const role of ['primary', 'secondary', 'minor'] as const) if (s.slots[role]) out.push({ id: s.slots[role]!, area: role });
+  for (const a of s.additions) out.push({ id: a.unit, area: a.type === 'minor' ? 'minor' : 'free' });
+  return out;
+}
+
+/** 트랙·학과 소개 페이지 자료(certifications units): 단위 id가 같거나, id가 비어 있으면 이름이 같은 것(소개 페이지 표기 그대로) */
+function unitPages(certs: CertCatalog, cur: Curriculum, ids: string[]) {
+  return ids.flatMap((id) => {
+    const name = cur.units.get(id)?.name;
+    return certs.units.filter((u) => u.unit === id || (!u.unit && !!name && u.name === name));
+  });
+}
+
+/** 목표 직무 패키지. roadmap을 주면 그 조합(학생이 비교해 보는 조합)과 계획한 과목으로 본다 */
+export function careerPackage(job: Job, student: Student, roadmap: Roadmap | null, data: PackageData): CareerPackage {
+  const { cur } = data;
+  const s = roadmap ? withCombination(student, roadmap) : student;
+  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [] };
+  let bundle;
+  try {
+    bundle = selectBundle(cur, s);
+  } catch (e) {
+    if (e instanceof BundleError) return { ...empty, combinationError: e.message };
+    throw e;
+  }
+  const passed = passedCodes(cur, s);
+  const planned = new Set((roadmap?.terms ?? []).filter((t) => t.term > s.completedTerms).flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' && i.status !== 'dropped' ? [i.code] : []))));
+  const units = unitsOf(s);
+  const ids = units.map((u) => u.id);
+
+  // 과목: 지금 조합 과목표에서 이름에 키워드가 있거나, 수업 스타일 태그가 두 개 이상 맞는 과목
+  const seen = new Set<string>();
+  const courses: PackageCourse[] = [];
+  const versions = [...bundle.slots.map((x) => ({ role: x.role as Area, unitName: x.unit.name, version: x.version })), ...bundle.additions.map((a) => ({ role: (a.type === 'minor' ? 'minor' : 'free') as Area, unitName: a.unit.name, version: a.version }))];
+  for (const v of versions) {
+    for (const c of v.version.courses) {
+      if (seen.has(c.code)) continue;
+      const info = cur.catalog.get(c.code);
+      if (!info) continue;
+      const names = keywordHits(info.name, job.keywords);
+      const tags = (data.styles.byCode.get(c.code)?.tags ?? []).filter((t) => job.styleTags.includes(t));
+      if (names.length === 0 && tags.length < 2) continue;
+      seen.add(c.code);
+      courses.push({
+        code: c.code,
+        name: info.name,
+        credits: info.credits,
+        area: v.role,
+        unitName: v.unitName,
+        reasons: [...names.map((k) => ({ kind: 'name' as const, keyword: k })), ...tags.map((t) => ({ kind: 'tag' as const, tag: t }))],
+        passed: passed.has(c.code),
+        planned: planned.has(c.code),
+      });
+    }
+  }
+  // 이름이 맞은 키워드가 많은 과목, 아직 듣지 않은 과목을 앞에(같으면 과목표 순서)
+  const score = (c: PackageCourse) => c.reasons.filter((r) => r.kind === 'name').length * 2 + c.reasons.length + (c.passed ? -10 : 0);
+  courses.sort((a, b) => score(b) - score(a));
+
+  // 자격증: 내 조합의 소개 페이지에 적힌 자격증 가운데 이름에 키워드가 있는 것(확인 필요 자격증은 뺀다)
+  const pages = unitPages(data.certs, cur, ids);
+  const certMap = new Map<string, PackageCert>();
+  for (const u of pages) {
+    for (const id of u.certifications) {
+      const cert = data.certs.byId.get(id);
+      if (!cert || cert.status === 'needs-check') continue;
+      const hits = keywordHits(cert.name, job.keywords);
+      if (hits.length === 0) continue;
+      const found = certMap.get(id);
+      if (found) {
+        if (!found.listedBy.includes(u.name)) found.listedBy.push(u.name);
+      } else certMap.set(id, { id, name: cert.name, listedBy: [u.name], reasons: [...hits.map((k) => ({ kind: 'name' as const, keyword: k })), { kind: 'listed', unitName: u.name }], route: cert.route });
+    }
+  }
+
+  // 진로 안내: 소개 페이지 careers 가운데 직무 낱말이 들어간 문장(그대로)
+  const careers: CareerLines[] = pages
+    .map((u) => ({ unitName: u.name, lines: u.careers.filter((line) => keywordHits(line, job.careerWords).length > 0), source: u._source }))
+    .filter((c) => c.lines.length > 0);
+
+  // 비교과: 연간 목록의 이름·키워드(유학생 대상 제외), 운영 기록의 이름
+  const programs: PackageProgram[] = data.ex.programs
+    .filter((p) => !p.international)
+    .map((p) => ({ p, hits: [...new Set([...keywordHits(p.name, job.keywords), ...p.keywords.flatMap((k) => keywordHits(k, job.keywords))])] }))
+    .filter((x) => x.hits.length > 0)
+    .sort((a, b) => b.hits.length - a.hits.length || Number(b.p.units.some((u) => ids.includes(u))) - Number(a.p.units.some((u) => ids.includes(u))))
+    .slice(0, PACKAGE_LIMITS.programs)
+    .map(({ p, hits }) => ({ id: p.id, name: p.name, points: p.points, reasons: hits.map((k) => ({ kind: 'name' as const, keyword: k })), done: s.completedPrograms.includes(p.id) }));
+  const operated: PackageOperated[] = data.operated.items
+    .filter((o) => !o.international && keywordHits(o.name, job.keywords).length > 0)
+    .sort((a, b) => b.year - a.year || b.semester - a.semester || a.no.localeCompare(b.no))
+    .slice(0, PACKAGE_LIMITS.operated)
+    .map((o) => ({ id: o.id, name: o.name, term: `${o.year}-${o.semester}`, points: o.points }));
+
+  return {
+    job,
+    combinationError: null,
+    careers,
+    courses: courses.slice(0, PACKAGE_LIMITS.courses),
+    certs: [...certMap.values()].slice(0, PACKAGE_LIMITS.certs),
+    programs,
+    operated,
+    grad: nearDepartments(ids, data.grad),
+  };
+}
+
+/** 담기 미리보기의 한 줄 */
+export type Placement =
+  | { kind: 'course'; code: string; name: string; term: number | null }
+  | { kind: 'cert'; id: string; name: string; round: string | null; examDate: string | null; term: number | null; conflicts: CertConflict[]; alternative: { round: string; examDate: string } | null }
+  | { kind: 'program'; id: string; name: string; points: number; term: number | null };
+
+export interface PackagePlan {
+  roadmap: Roadmap;
+  placements: Placement[];
+  /** 실제로 넣은 수 */
+  added: number;
+}
+
+export interface PlaceContext {
+  cal: Calendar;
+  profile: CalendarProfile;
+  /** 기준 날짜(YYYY-MM-DD) */
+  today: string;
+}
+
+/**
+ * "패키지 담기": 아직 듣지 않았고 로드맵에 없는 과목은 들을 수 있는 가장 이른 학기에(earliestTermFor, 학기 한도·개설 학기·선수과목),
+ * 시험 자격증은 공고된 회차 가운데 아직 접수할 수 있는(접수 마감이 오늘 이후) 첫 회차(시험 기간과 겹치면 같은 해의 겹치지 않는 회차)를 그 시험일이 든 학기에 교외 활동으로,
+ * 비교과는 열리는 학기 가운데 포인트가 사라지지 않는 가장 이른 학기에(addProgramToRoadmap, 학기 한도 200·이월 규정) 넣는다. 원본은 바꾸지 않는다.
+ */
+export function placePackage(pkg: CareerPackage, student: Student, roadmap: Roadmap, data: PackageData & { certs: CertCatalog }, ctx: PlaceContext): PackagePlan {
+  let r = roadmap;
+  const placements: Placement[] = [];
+  let added = 0;
+  const s = withCombination(student, roadmap);
+  for (const c of pkg.courses) {
+    if (c.passed || c.planned) continue;
+    const p = earliestTermFor(student, r, c.code, data.cur);
+    if (p.ok) {
+      r = withCourse(r, p.term, c.code, c.area);
+      added++;
+    }
+    placements.push({ kind: 'course', code: c.code, name: c.name, term: p.ok ? p.term : null });
+  }
+  const last = Math.max(8, ...r.terms.map((t) => t.term));
+  for (const c of pkg.certs) {
+    if (c.route !== 'exam') continue;
+    const sessions = data.certs.sessions.get(c.id) ?? [];
+    const checks = certScheduleCheck(ctx.cal, ctx.profile, [{ certId: c.id, sessions }], ctx.today).filter((x) => x.status !== 'estimate' && x.applyTo >= ctx.today);
+    let pick = checks[0];
+    const warn = (x: (typeof checks)[number]) => x.conflicts.some((k) => k.severity === 'warn');
+    if (pick && warn(pick) && pick.alternative) {
+      const alt = checks.find((x) => x.round === pick!.alternative!.round && x.examDate === pick!.alternative!.examDate);
+      if (alt) pick = alt;
+    }
+    const term = pick ? termAtDate(ctx.profile, pick.examDate) : null;
+    const ok = !!pick && term !== null && term > s.completedTerms && term <= last;
+    if (ok && pick) {
+      const item: PlanItem = { kind: 'external', name: `${c.name} ${pick.round}`, status: 'planned' };
+      r = r.terms.some((t) => t.term === term) ? { ...r, terms: r.terms.map((t) => (t.term === term ? { ...t, items: [...t.items, item] } : t)) } : { ...r, terms: [...r.terms, { term: term!, items: [item] }].sort((a, b) => a.term - b.term) };
+      added++;
+    }
+    placements.push({
+      kind: 'cert',
+      id: c.id,
+      name: c.name,
+      round: pick?.round ?? null,
+      examDate: pick?.examDate ?? null,
+      term: ok ? term : null,
+      conflicts: ok && pick ? pick.conflicts : [],
+      alternative: ok && pick && warn(pick) ? pick.alternative : null,
+    });
+  }
+  for (const p of pkg.programs) {
+    if (p.done) continue;
+    const res = addProgramToRoadmap(r, student, data.cur, p.id, data.ex);
+    if (res.ok) {
+      r = res.roadmap;
+      added++;
+      placements.push({ kind: 'program', id: p.id, name: p.name, points: p.points, term: res.term });
+    } else if (res.reason !== 'already') placements.push({ kind: 'program', id: p.id, name: p.name, points: p.points, term: null });
+  }
+  return { roadmap: r, placements, added };
+}
+
+export * from './goal';

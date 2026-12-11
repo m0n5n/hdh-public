@@ -1,0 +1,80 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "consult",
+  "title": "상담 준비",
+  "lead": "누구에게 무엇을 물을지 정리해요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "topics",
+      "screen": "consult",
+      "caption": "고민을 고르면 누구에게 물어볼지 알려 줘요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "consult-topics"
+        },
+        {
+          "type": "highlight",
+          "target": "consult-topics"
+        }
+      ]
+    },
+    {
+      "id": "card",
+      "screen": "consult-card",
+      "caption": "상담 준비 카드에 내 상황이 한 장으로 정리돼요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "consult-card"
+        },
+        {
+          "type": "bubble",
+          "target": "consult-card",
+          "text": "상담 준비 카드"
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "screen": "consult-card",
+      "caption": "교수님께 물어볼 질문을 미리 적어 둬요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "consult-questions"
+        },
+        {
+          "type": "highlight",
+          "target": "consult-questions"
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "screen": "consult-card",
+      "caption": "읽기 전용 링크와 QR로 교수님께 보여 줘요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "consult-share"
+        },
+        {
+          "type": "highlight",
+          "target": "consult-share"
+        },
+        {
+          "type": "bubble",
+          "target": "consult-share",
+          "text": "링크·QR 만들기"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "고민별로 물어볼 곳을 알려 줘요",
+    "내 상황이 카드 한 장에 정리돼요",
+    "링크나 QR로 교수님께 보여 줘요"
+  ]
+}

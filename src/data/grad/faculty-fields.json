@@ -1,0 +1,1287 @@
+{
+  "_note": "트랙·학과별 교수 수, 직위별 수, 전공 분야, 홈페이지(대개 연구실 사이트) 링크가 있는 교수 수. 단과대학 홈페이지 교수소개 쪽에서 센 값(data-sources/school/대학원/트랙별_교수_전공분야_2026-11-27.csv)을 scripts/grad-import.mts가 소속 이름으로 단위와 맞춰 만든다. 손으로 고치지 않는다. 교수 이름·연락처·연구실 위치·개인 홈페이지 주소는 없다(교수소개 공식 페이지 주소만).",
+  "_source": [
+    "https://www.hansung.ac.kr/HmnArt/index.do",
+    "https://www.hansung.ac.kr/SclScn",
+    "https://www.hansung.ac.kr/Design",
+    "https://www.hansung.ac.kr/Engineering",
+    "https://www.hansung.ac.kr/CreCon"
+  ],
+  "_unverified": "\"연구실 사이트가 있는 교수 수\"는 교수소개에 홈페이지 링크가 있는 교수 수로 어림한 값이다(학교에 따로 연구실 목록이 없음).",
+  "collectedAt": "2026-11-27",
+  "units": {
+    "track-hmnart-5579": {
+      "label": "영미언어정보트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "조교수",
+          "count": 2
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "German",
+        "영어의미론",
+        "언어학",
+        "linguistics"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5578/subview.do"
+    },
+    "track-hmnart-5586": {
+      "label": "한국어교육트랙",
+      "professors": 3,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 1
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "한국어교육학",
+        "한국어문화교육학"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5585/subview.do"
+    },
+    "track-hmnart-5601": {
+      "label": "글로컬역사트랙",
+      "professors": 1,
+      "ranks": [
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "한국 고대사"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5600/subview.do"
+    },
+    "track-hmnart-5608": {
+      "label": "역사문화콘텐츠트랙",
+      "professors": 1,
+      "ranks": [
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "한국 고대사"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5607/subview.do"
+    },
+    "track-hmnart-5615": {
+      "label": "지식정보문화트랙",
+      "professors": 7,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "정보학",
+        "정보조직",
+        "Information & Library Studies",
+        "문헌정보학"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5614/subview.do"
+    },
+    "track-hmnart-5622": {
+      "label": "디지털인문정보학트랙",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "정보학",
+        "정보조직",
+        "Information & Library Studies",
+        "문헌정보학"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5621/subview.do"
+    },
+    "track-hmnart-5629": {
+      "label": "역사문화큐레이션트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "중국 중세사",
+        "일본사",
+        "국사학",
+        "한국 고대사"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5628/subview.do"
+    },
+    "track-hmnart-5636": {
+      "label": "역사콘텐츠트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "중국 중세사",
+        "일본사",
+        "국사학",
+        "한국 고대사"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5635/subview.do"
+    },
+    "track-hmnart-5643": {
+      "label": "영미문화콘텐츠트랙",
+      "professors": 3,
+      "ranks": [
+        {
+          "rank": "조교수",
+          "count": 1
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "German",
+        "영어의미론",
+        "미국문학"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5642/subview.do"
+    },
+    "dept-hmnart-5650": {
+      "label": "동양화전공",
+      "professors": 2,
+      "ranks": [
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "미술",
+        "동양화"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5649/subview.do"
+    },
+    "dept-hmnart-5657": {
+      "label": "서양화전공",
+      "professors": 1,
+      "ranks": [
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "서양화"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5656/subview.do"
+    },
+    "dept-hmnart-5664": {
+      "label": "한국무용전공",
+      "professors": 2,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "체육교육",
+        "창작"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5663/subview.do"
+    },
+    "dept-hmnart-5671": {
+      "label": "현대무용전공",
+      "professors": 1,
+      "ranks": [
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "무용예술"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5670/subview.do"
+    },
+    "dept-hmnart-5678": {
+      "label": "발레전공",
+      "professors": 2,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "체육교육",
+        "창작"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/HmnArt/5677/subview.do"
+    },
+    "track-sclscn-5262": {
+      "label": "국제무역트랙",
+      "professors": 5,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "화폐금융론",
+        "경제학",
+        "마케팅",
+        "국제물류관리학",
+        "국제경제"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5261/subview.do"
+    },
+    "track-sclscn-5269": {
+      "label": "글로벌비즈니스트랙",
+      "professors": 7,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "화폐금융론",
+        "경제학",
+        "마케팅",
+        "국제물류관리학",
+        "경영학",
+        "금융공학",
+        "국제경영관리"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5268/subview.do"
+    },
+    "track-biz-econ": {
+      "label": "기업·경제분석트랙",
+      "professors": 5,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "경제학",
+        "금융학"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5275/subview.do"
+    },
+    "track-econ-fin": {
+      "label": "경제금융투자트랙",
+      "professors": 3,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "경제학",
+        "금융학"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5282/subview.do"
+    },
+    "track-sclscn-5297": {
+      "label": "공공행정트랙",
+      "professors": 8,
+      "ranks": [
+        {
+          "rank": "총장",
+          "count": 1
+        },
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "조직관리",
+        "행정학",
+        "공법학"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5296/subview.do"
+    },
+    "track-sclscn-5305": {
+      "label": "법&정책트랙",
+      "professors": 8,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "행정학",
+        "정책학"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5304/subview.do"
+    },
+    "track-sclscn-5315": {
+      "label": "부동산트랙",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "법학",
+        "경제동태분석",
+        "교통공학 및 계획",
+        "도시계획학",
+        "민법",
+        "경영공학"
+      ],
+      "withLabSite": 3,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5314/subview.do"
+    },
+    "track-sclscn-5323": {
+      "label": "스마트도시·교통계획트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "경제동태분석",
+        "교통공학 및 계획",
+        "도시계획학",
+        "Planning,Polich.and Design"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5322/subview.do"
+    },
+    "track-sclscn-5330": {
+      "label": "기업경영트랙",
+      "professors": 11,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 6
+        },
+        {
+          "rank": "부교수",
+          "count": 3
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "마케팅",
+        "경영공학",
+        "경영학",
+        "회계학",
+        "인사조직",
+        "국제경영"
+      ],
+      "withLabSite": 6,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5329/subview.do"
+    },
+    "track-sclscn-5338": {
+      "label": "비즈니스애널리틱스트랙",
+      "professors": 13,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 9
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "마케팅",
+        "경영공학",
+        "경영학",
+        "재무관리",
+        "회계학",
+        "생산 및 서비스운영관리",
+        "IT경영"
+      ],
+      "withLabSite": 8,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5337/subview.do"
+    },
+    "track-sclscn-5346": {
+      "label": "회계·재무경영트랙",
+      "professors": 7,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "경영공학",
+        "재무관리",
+        "회계학",
+        "재무금융",
+        "금융학"
+      ],
+      "withLabSite": 4,
+      "facultyPage": "https://www.hansung.ac.kr/SclScn/5345/subview.do"
+    },
+    "track-design-5105": {
+      "label": "패션마케팅트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 3
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "의복구성",
+        "패션마케팅",
+        "의류환경학 전공"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5104/subview.do"
+    },
+    "track-design-5112": {
+      "label": "패션디자인트랙",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "의복구성",
+        "의류학",
+        "의상디자인학",
+        "패션디자인"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5111/subview.do"
+    },
+    "track-design-5119": {
+      "label": "패션크리에이티브디렉션트랙",
+      "professors": 7,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 6
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "패션마케팅",
+        "의류학",
+        "의상디자인학",
+        "의복구성",
+        "패션디자인"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5118/subview.do"
+    },
+    "track-design-5126": {
+      "label": "미디어디자인트랙",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 1
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 4
+        }
+      ],
+      "fields": [
+        "편집디자인",
+        "시각",
+        "영상커뮤니케이션",
+        "애니메이션제품디자인",
+        "디자인경영",
+        "시각커뮤니케이션",
+        "디자인학"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5125/subview.do"
+    },
+    "track-design-5133": {
+      "label": "영상·애니메이션디자인트랙",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "컴퓨터과학",
+        "애니메이션",
+        "애니메이션제품디자인",
+        "문화콘텐츠"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5132/subview.do"
+    },
+    "track-design-5147": {
+      "label": "시각디자인트랙",
+      "professors": 5,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 1
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "편집디자인",
+        "시각",
+        "영상커뮤니케이션",
+        "디자인경영",
+        "사진학",
+        "시각디자인"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5146/subview.do"
+    },
+    "track-design-5154": {
+      "label": "VMD·전시디자인트랙",
+      "professors": 3,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 1
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "건축계획",
+        "실내건축설계"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5153/subview.do"
+    },
+    "track-design-5161": {
+      "label": "인테리어디자인트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "건축공학",
+        "건축계획",
+        "실내건축설계",
+        "인테리어디자인"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5160/subview.do"
+    },
+    "track-design-5168": {
+      "label": "게임그래픽디자인트랙",
+      "professors": 2,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "애니메이션",
+        "영상애니메이션"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5167/subview.do"
+    },
+    "track-design-5175": {
+      "label": "UX/UI디자인트랙",
+      "professors": 1,
+      "ranks": [
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "인테리어디자인"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5174/subview.do"
+    },
+    "dept-design-5182": {
+      "label": "뷰티디자인매니지먼트학과",
+      "professors": 3,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        },
+        {
+          "rank": "조교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "건축공학",
+        "뷰티디자인",
+        "디자인.토탈코디네이션"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/Design/5181/subview.do"
+    },
+    "track-engineering-4889": {
+      "label": "모바일소프트웨어트랙",
+      "professors": 11,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 7
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "컴퓨터공학",
+        "전산",
+        "정보시스템 소프트웨어",
+        "정보통신공학",
+        "전기컴퓨터공학",
+        "지식서비스공학과",
+        "의과학"
+      ],
+      "withLabSite": 6,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4888/subview.do"
+    },
+    "track-bigdata": {
+      "label": "빅데이터트랙",
+      "professors": 9,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "전자공학",
+        "전산",
+        "전산학",
+        "컴퓨터공학",
+        "경영공학",
+        "컴퓨터및제어시스템",
+        "정보미디어전략",
+        "빅데이터응용",
+        "IT정책경영학과"
+      ],
+      "withLabSite": 3,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4895/subview.do"
+    },
+    "track-engineering-4903": {
+      "label": "디지털콘텐츠·가상현실트랙",
+      "professors": 7,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "영상정보처리",
+        "전산학",
+        "전기컴퓨터공학",
+        "산업공학",
+        "컴퓨터그래픽",
+        "게임제작"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4902/subview.do"
+    },
+    "track-engineering-4910": {
+      "label": "웹공학트랙",
+      "professors": 16,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 10
+        },
+        {
+          "rank": "조교수",
+          "count": 6
+        }
+      ],
+      "fields": [
+        "컴퓨터공학",
+        "분산처리",
+        "영상정보처리",
+        "전자공학",
+        "정보시스템 소프트웨어",
+        "정보통신공학",
+        "경영공학",
+        "정보보호",
+        "전기전자공학",
+        "소프트웨어공학",
+        "컴퓨터소프트웨어학"
+      ],
+      "withLabSite": 8,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4909/subview.do"
+    },
+    "track-engineering-4917": {
+      "label": "전자트랙",
+      "professors": 10,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "부교수",
+          "count": 3
+        },
+        {
+          "rank": "조교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "제어계측공학",
+        "전기 및 전자공학",
+        "전기공학",
+        "과학교육",
+        "전자공학",
+        "전산학",
+        "전기컴퓨터공학",
+        "전기전자공학"
+      ],
+      "withLabSite": 7,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4916/subview.do"
+    },
+    "track-engineering-4924": {
+      "label": "시스템반도체트랙",
+      "professors": 9,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "제어계측공학",
+        "전기 및 전자공학",
+        "전기공학",
+        "전자공학",
+        "전기컴퓨터공학"
+      ],
+      "withLabSite": 6,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4923/subview.do"
+    },
+    "track-engineering-4931": {
+      "label": "기계시스템디자인트랙",
+      "professors": 8,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "부교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "산업보건학",
+        "기계공학",
+        "기계설계공학",
+        "MEMS",
+        "기계항공공학",
+        "자동차 공학"
+      ],
+      "withLabSite": 6,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4930/subview.do"
+    },
+    "track-engineering-4938": {
+      "label": "AI로봇융합트랙",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "산업보건학",
+        "기계공학",
+        "기계설계공학",
+        "MEMS",
+        "기계항공공학"
+      ],
+      "withLabSite": 5,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4937/subview.do"
+    },
+    "track-engineering-4966": {
+      "label": "지능시스템트랙",
+      "professors": 5,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "제어계측공학",
+        "지구물리학",
+        "기계공학",
+        "산업디자인",
+        "전자전기공학"
+      ],
+      "withLabSite": 3,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4965/subview.do"
+    },
+    "track-engineering-4973": {
+      "label": "사물인터넷트랙",
+      "professors": 8,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 7
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "컴퓨터네트워크",
+        "컴퓨터학",
+        "기계공학",
+        "산업디자인",
+        "산업시스템공학",
+        "전기컴퓨터공학",
+        "컴퓨터공학",
+        "임베디드시스템소프트웨어"
+      ],
+      "withLabSite": 3,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4972/subview.do"
+    },
+    "track-engineering-4980": {
+      "label": "사이버보안트랙",
+      "professors": 5,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        }
+      ],
+      "fields": [
+        "지구물리학",
+        "컴퓨터네트워크",
+        "컴퓨터학",
+        "전기컴퓨터공학",
+        "컴퓨터공학"
+      ],
+      "withLabSite": 3,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4979/subview.do"
+    },
+    "track-engineering-4987": {
+      "label": "ICT융합엔터테인먼트트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        }
+      ],
+      "fields": [
+        "분산처리",
+        "제어계측공학",
+        "컴퓨터과학",
+        "컴퓨터그래픽"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4986/subview.do"
+    },
+    "track-engineering-4994": {
+      "label": "산업공학트랙",
+      "professors": 3,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        }
+      ],
+      "fields": [
+        "산업공학",
+        "산업디자인",
+        "산업시스템공학"
+      ],
+      "withLabSite": 1,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/4993/subview.do"
+    },
+    "track-engineering-5022": {
+      "label": "응용산업데이터공학트랙",
+      "professors": 4,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 2
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        }
+      ],
+      "fields": [
+        "경영공학",
+        "산업공학",
+        "산업시스템공학",
+        "경영학"
+      ],
+      "withLabSite": 2,
+      "facultyPage": "https://www.hansung.ac.kr/Engineering/5021/subview.do"
+    },
+    "dept-crecon-2771": {
+      "label": "문학문화콘텐츠학과",
+      "professors": 6,
+      "ranks": [
+        {
+          "rank": "부교수",
+          "count": 3
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "현대문학",
+        "문화컨텐츠",
+        "문화콘텐츠",
+        "문화예술소비자",
+        "고전문학"
+      ],
+      "withLabSite": 0,
+      "facultyPage": "https://www.hansung.ac.kr/CreCon/2769/subview.do"
+    },
+    "dept-crecon-2779": {
+      "label": "AI응용학과",
+      "professors": 18,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 6
+        },
+        {
+          "rank": "부교수",
+          "count": 2
+        },
+        {
+          "rank": "조교수",
+          "count": 10
+        }
+      ],
+      "fields": [
+        "전기 및 전자공학",
+        "제어계측공학",
+        "지구물리학",
+        "컴퓨터학",
+        "기계공학",
+        "산업시스템공학",
+        "임베디드시스템소프트웨어",
+        "전자전기공학",
+        "자동제어",
+        "환경공학",
+        "전기전자공학",
+        "IT정책경영학과",
+        "지능형로봇공학",
+        "컴퓨터공학",
+        "문화콘텐츠",
+        "기술창업",
+        "인공지능",
+        "컴퓨터과학"
+      ],
+      "withLabSite": 9,
+      "facultyPage": "https://www.hansung.ac.kr/CreCon/2778/subview.do"
+    },
+    "dept-convergence-security": {
+      "label": "융합보안학과",
+      "professors": 10,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 4
+        },
+        {
+          "rank": "부교수",
+          "count": 1
+        },
+        {
+          "rank": "조교수",
+          "count": 5
+        }
+      ],
+      "fields": [
+        "과학교육",
+        "컴퓨터네트워크",
+        "전기컴퓨터공학",
+        "전산학",
+        "컴퓨터공학",
+        "금융정보보안학",
+        "정보보호",
+        "정보시스템공학"
+      ],
+      "withLabSite": 5,
+      "facultyPage": "https://www.hansung.ac.kr/CreCon/2788/subview.do"
+    },
+    "dept-crecon-2798": {
+      "label": "미래모빌리티학과",
+      "professors": 11,
+      "ranks": [
+        {
+          "rank": "교수",
+          "count": 5
+        },
+        {
+          "rank": "부교수",
+          "count": 3
+        },
+        {
+          "rank": "조교수",
+          "count": 3
+        }
+      ],
+      "fields": [
+        "전기 및 전자공학",
+        "산업시스템공학",
+        "MEMS",
+        "기계공학",
+        "산업공학",
+        "기계항공공학",
+        "전자전기공학",
+        "자동차 공학",
+        "정보시스템",
+        "미래자동차공학",
+        "정밀기계공학"
+      ],
+      "withLabSite": 8,
+      "facultyPage": "https://www.hansung.ac.kr/CreCon/2797/subview.do"
+    }
+  }
+}

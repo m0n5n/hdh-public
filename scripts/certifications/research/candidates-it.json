@@ -1,0 +1,222 @@
+[
+ {
+  "id": "ieq",
+  "candidate": "인터넷윤리자격(IEQ)"
+ },
+ {
+  "id": "sap-certification",
+  "candidate": "SAP Global Certification"
+ },
+ {
+  "id": "sas-certification",
+  "candidate": "SAS Global Certification"
+ },
+ {
+  "id": "adsp",
+  "candidate": "데이터분석 준전문가(ADsP)"
+ },
+ {
+  "id": "adp",
+  "candidate": "데이터분석 전문가(ADP)"
+ },
+ {
+  "id": "sqld",
+  "candidate": "SQL 개발자(SQLD)"
+ },
+ {
+  "id": "sqlp",
+  "candidate": "SQL 전문가(SQLP)"
+ },
+ {
+  "id": "linux-master",
+  "candidate": "리눅스마스터"
+ },
+ {
+  "id": "network-manager",
+  "candidate": "네트워크관리사"
+ },
+ {
+  "id": "info-search",
+  "candidate": "정보검색사(시행 여부 확인)"
+ },
+ {
+  "id": "pct",
+  "candidate": "PCT(종류 확인)"
+ },
+ {
+  "id": "mobile-app-expert",
+  "candidate": "모바일앱전문가(MAP, 있는지 확인)"
+ },
+ {
+  "id": "gtq",
+  "candidate": "GTQ(그래픽기술자격)"
+ },
+ {
+  "id": "gtqi",
+  "candidate": "GTQi(일러스트)"
+ },
+ {
+  "id": "gtqid",
+  "candidate": "GTQid(인디자인)"
+ },
+ {
+  "id": "iot-knowledge",
+  "candidate": "IoT지식능력검정"
+ },
+ {
+  "id": "gl-customer-db",
+  "candidate": "고객DB분석가 GL"
+ },
+ {
+  "id": "gl-marketing-stats",
+  "candidate": "마케팅통계분석가 GL"
+ },
+ {
+  "id": "gl-crm",
+  "candidate": "CRM전문가 GL"
+ },
+ {
+  "id": "gl-data-mining",
+  "candidate": "데이터마이닝전문가 GL"
+ },
+ {
+  "id": "gl-business-ml",
+  "candidate": "비즈니스 머신러닝 GL"
+ },
+ {
+  "id": "rfid-gl",
+  "candidate": "RFID-GL"
+ },
+ {
+  "id": "ism",
+  "candidate": "정보보안관리사(ISM, 있는지 확인)"
+ },
+ {
+  "id": "sis",
+  "candidate": "정보보호전문가(SIS, 시행 여부 확인)"
+ },
+ {
+  "id": "robot-tech-rbt",
+  "candidate": "로봇기술자격(RBT, 한국로봇산업협회)"
+ },
+ {
+  "id": "u-robot",
+  "candidate": "U-로봇(있는지 확인)"
+ },
+ {
+  "id": "intelligent-system-cert",
+  "candidate": "지능시스템 기술 자격(있는지 확인)"
+ },
+ {
+  "id": "robot-instructor",
+  "candidate": "로봇지도자(있는지 확인)"
+ },
+ {
+  "id": "ccna",
+  "candidate": "Cisco CCNA"
+ },
+ {
+  "id": "ccnp",
+  "candidate": "Cisco CCNP"
+ },
+ {
+  "id": "ccie",
+  "candidate": "Cisco CCIE"
+ },
+ {
+  "id": "oca",
+  "candidate": "Oracle OCA"
+ },
+ {
+  "id": "ocp",
+  "candidate": "Oracle OCP"
+ },
+ {
+  "id": "ocm",
+  "candidate": "Oracle OCM"
+ },
+ {
+  "id": "ocjp",
+  "candidate": "Oracle Certified Java Programmer(OCJP, 옛 SCJP)"
+ },
+ {
+  "id": "ocwcd",
+  "candidate": "OCWCD(시행 여부 확인)"
+ },
+ {
+  "id": "ocbcd",
+  "candidate": "OCBCD(시행 여부 확인)"
+ },
+ {
+  "id": "mcp",
+  "candidate": "Microsoft MCP(시행 여부 확인)"
+ },
+ {
+  "id": "mcsa",
+  "candidate": "Microsoft MCSA(시행 여부 확인)"
+ },
+ {
+  "id": "mcse",
+  "candidate": "Microsoft MCSE(시행 여부 확인)"
+ },
+ {
+  "id": "mcsd",
+  "candidate": "Microsoft MCSD(시행 여부 확인)"
+ },
+ {
+  "id": "mcitp",
+  "candidate": "Microsoft MCITP(시행 여부 확인)"
+ },
+ {
+  "id": "mos",
+  "candidate": "MOS(Microsoft Office Specialist)"
+ },
+ {
+  "id": "novell-cne",
+  "candidate": "Novell CNE(시행 여부 확인)"
+ },
+ {
+  "id": "lpic",
+  "candidate": "LPIC"
+ },
+ {
+  "id": "cisa",
+  "candidate": "CISA"
+ },
+ {
+  "id": "cissp",
+  "candidate": "CISSP"
+ },
+ {
+  "id": "scsa",
+  "candidate": "SCSA(Solaris, 시행 여부 확인)"
+ },
+ {
+  "id": "scna",
+  "candidate": "SCNA(Solaris, 시행 여부 확인)"
+ },
+ {
+  "id": "aws-ml-specialty",
+  "candidate": "AWS Certified Machine Learning – Specialty(시행 여부 확인)"
+ },
+ {
+  "id": "tensorflow-developer",
+  "candidate": "TensorFlow Developer Certificate(시행 여부 확인)"
+ },
+ {
+  "id": "python-institute",
+  "candidate": "Python Institute PCAP·PCPP"
+ },
+ {
+  "id": "ros-certification",
+  "candidate": "ROS Certification(있는지 확인)"
+ },
+ {
+  "id": "fanuc-robot",
+  "candidate": "FANUC Robot Certification"
+ },
+ {
+  "id": "siemens-plc",
+  "candidate": "Siemens PLC Certification"
+ }
+]

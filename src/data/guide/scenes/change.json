@@ -1,0 +1,87 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "change",
+  "title": "트랙 바꾸면?",
+  "lead": "바꾸기 전에 결과부터 봐요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "kind",
+      "screen": "change",
+      "caption": "무엇을 바꿀지 먼저 골라요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "change-kind"
+        },
+        {
+          "type": "highlight",
+          "target": "change-kind"
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "screen": "change",
+      "caption": "바꿀 트랙이나 학과를 고르면 바로 계산해요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "change-target"
+        },
+        {
+          "type": "highlight",
+          "target": "change-target"
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "screen": "change",
+      "caption": "인정되는 학점과 졸업 시기가 신청 전에 나와요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "change-verdict"
+        },
+        {
+          "type": "result",
+          "target": "change-verdict"
+        },
+        {
+          "type": "highlight",
+          "target": "change-verdict"
+        }
+      ]
+    },
+    {
+      "id": "roadmap",
+      "screen": "change",
+      "caption": "마음에 들면 그 조합으로 로드맵을 만들어요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "change-roadmap"
+        },
+        {
+          "type": "move",
+          "target": "change-roadmap"
+        },
+        {
+          "type": "click",
+          "target": "change-roadmap"
+        },
+        {
+          "type": "bubble",
+          "target": "change-roadmap",
+          "text": "로드맵 만들어 보기"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "신청 전에 결과를 먼저 봐요",
+    "졸업 시기가 어떻게 달라지는지 나와요",
+    "그 조합으로 로드맵도 만들어요"
+  ]
+}

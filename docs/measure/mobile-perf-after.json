@@ -1,0 +1,127 @@
+{
+  "base": "http://localhost:3100",
+  "runs": 3,
+  "measuredAt": "2026-12-04T02:15:17.666Z",
+  "pages": {
+    "/ (처음 방문자)": {
+      "performance": 77,
+      "lcp": 4402,
+      "tbt": 324,
+      "cls": 0,
+      "js": 317065,
+      "css": 54434,
+      "font": 242372,
+      "requests": 47,
+      "runs": [
+        77,
+        81,
+        76
+      ]
+    },
+    "/ (체험 학생)": {
+      "performance": 49,
+      "lcp": 8148,
+      "tbt": 1639,
+      "cls": 0,
+      "js": 782776,
+      "css": 54434,
+      "font": 242372,
+      "requests": 49,
+      "runs": [
+        49,
+        49,
+        49
+      ]
+    },
+    "/about": {
+      "performance": 69,
+      "lcp": 5273,
+      "tbt": 418,
+      "cls": 0,
+      "js": 310427,
+      "css": 54434,
+      "font": 322648,
+      "requests": 33,
+      "runs": [
+        69,
+        66,
+        69
+      ]
+    },
+    "/guide": {
+      "performance": 83,
+      "lcp": 3010,
+      "tbt": 436,
+      "cls": 0,
+      "js": 313610,
+      "css": 54434,
+      "font": 316112,
+      "requests": 33,
+      "runs": [
+        83,
+        70,
+        83
+      ]
+    },
+    "/roadmap": {
+      "performance": 61,
+      "lcp": 4092,
+      "tbt": 1441,
+      "cls": 0,
+      "js": 802736,
+      "css": 54434,
+      "font": 416768,
+      "requests": 52,
+      "runs": [
+        61,
+        59,
+        63
+      ]
+    },
+    "/status?tab=requirements": {
+      "performance": 61,
+      "lcp": 4162,
+      "tbt": 1387,
+      "cls": 0,
+      "js": 827007,
+      "css": 54434,
+      "font": 331244,
+      "requests": 51,
+      "runs": [
+        67,
+        61,
+        58
+      ]
+    },
+    "/activities": {
+      "performance": 62,
+      "lcp": 3787,
+      "tbt": 1607,
+      "cls": 0,
+      "js": 826345,
+      "css": 54434,
+      "font": 269472,
+      "requests": 49,
+      "runs": [
+        64,
+        59,
+        62
+      ]
+    },
+    "/consult": {
+      "performance": 70,
+      "lcp": 3459,
+      "tbt": 875,
+      "cls": 0,
+      "js": 633697,
+      "css": 54434,
+      "font": 295728,
+      "requests": 41,
+      "runs": [
+        72,
+        70,
+        68
+      ]
+    }
+  }
+}

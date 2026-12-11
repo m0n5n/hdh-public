@@ -1,0 +1,129 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "quick",
+  "title": "질문 3개로 졸업 계획 만들기",
+  "lead": "세 번 고르면 계획이 나와요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "q1",
+      "screen": "plan-quick",
+      "coach": {
+        "target": "quick-next",
+        "mode": "click"
+      },
+      "caption": "트랙을 바꿀지 고르고 다음을 눌러요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "quick-question"
+        },
+        {
+          "type": "move",
+          "target": "quick-next"
+        },
+        {
+          "type": "click",
+          "target": "quick-next",
+          "real": true
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "screen": "plan-quick",
+      "continue": true,
+      "coach": {
+        "target": "quick-next",
+        "mode": "click"
+      },
+      "caption": "언제 졸업하고 싶은지 고르고 다음을 눌러요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "quick-question"
+        },
+        {
+          "type": "move",
+          "target": "quick-next"
+        },
+        {
+          "type": "click",
+          "target": "quick-next",
+          "real": true
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "screen": "plan-quick",
+      "continue": true,
+      "coach": {
+        "target": "quick-next",
+        "mode": "click"
+      },
+      "caption": "한 학기 최대 학점을 고르면 계획이 나와요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "quick-question"
+        },
+        {
+          "type": "move",
+          "target": "quick-next"
+        },
+        {
+          "type": "click",
+          "target": "quick-next",
+          "real": true
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "screen": "plan-quick",
+      "continue": true,
+      "caption": "학기마다 들을 과목이 채워진 계획이 나와요.",
+      "actions": [
+        {
+          "type": "result",
+          "target": "quick-result"
+        },
+        {
+          "type": "highlight",
+          "target": "quick-result"
+        }
+      ]
+    },
+    {
+      "id": "adopt",
+      "screen": "plan-quick",
+      "continue": true,
+      "caption": "이대로 내 로드맵으로를 누르면 로드맵에 담겨요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "quick-adopt"
+        },
+        {
+          "type": "move",
+          "target": "quick-adopt"
+        },
+        {
+          "type": "click",
+          "target": "quick-adopt"
+        },
+        {
+          "type": "bubble",
+          "target": "quick-adopt",
+          "text": "로드맵에 담기"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "질문 세 개만 답하면 돼요",
+    "과목은 HDH가 학기마다 채워요",
+    "마음에 들면 로드맵에 담아요"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "md-privacy",
+  "name": "개인정보보호 실무 마이크로디그리",
+  "kind": "md",
+  "affiliation": "스마트융합교육센터",
+  "college": null,
+  "keywords": ["개인정보", "보안"],
+  "_note": "과정 이름은 2026학년도 개설 과정 목록을 따랐고, 과목 구성은 가상 값이다.",
+  "versions": [
+    {
+      "years": { "from": 2017 },
+      "operatingYears": [2026],
+      "courses": [
+        { "code": "CS210", "category": "전공선택" },
+        { "code": "CS305", "category": "전공선택" },
+        { "code": "CS250", "category": "전공선택" },
+        { "code": "CS302", "category": "전공선택" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "lee-saeroi",
+  "name": "이새로이",
+  "_note": "가상 학생. 크리에이티브인문학부 신입생이 1학년 1학기를 마치고 트랙을 고르기 전에 희망 조합(역사문화큐레이션트랙 + 영미문화콘텐츠트랙)으로 4년 로드맵을 그려 보는 시나리오다. 크리에이티브인문예술대학이라 1학기에 사고와 표현·영어 청취·회화·한성 이마기난스를 일괄 등록했다. 이름·성적·비교과 이력·역량 점수는 가상 값이고, 과목은 학교 과목표의 실제 과목코드다(전공은 트랙·학과 교육과정소개 표, 교양은 상상력교양대학 교육과정소개 표와 학교 시간표 조회). 실제 학생의 과목·성적·학번은 넣지 않았다. 마친 비교과 프로그램(completedPrograms)은 2026학년도 학교 목록에서 골라 넣은 가상 이력이다.",
+  "admissionYear": 2026,
+  "affiliation": "크리에이티브인문학부",
+  "college": null,
+  "program": "convergence-1",
+  "slots": { "primary": "track-hmnart-5629", "secondary": "track-hmnart-5643" },
+  "additions": [],
+  "completedTerms": 1,
+  "extracurricularPoints": 90,
+  "competencyPoints": { "creativity": 30, "convergence": 20, "self-management": 20, "interpersonal": 20, "global-communication": 0, "global-citizenship": 0 },
+  "completedPrograms": ["p26-bcc5989e", "p26-7f77a359"],
+  "targetJob": "박물관 전시 기획자",
+  "records": [
+    { "term": "2026-1", "code": "GEN0925", "grade": "B+", "area": "liberal" },
+    { "term": "2026-1", "code": "REQ0422", "grade": "A0", "area": "liberal" },
+    { "term": "2026-1", "code": "GEN0924", "grade": "A0", "area": "liberal" },
+    { "term": "2026-1", "code": "GEN0690", "grade": "A+", "area": "liberal" },
+    { "term": "2026-1", "code": "CTH0022", "grade": "A0", "area": "primary" },
+    { "term": "2026-1", "code": "GEN0792", "grade": "B+", "area": "free" }
+  ]
+}

@@ -1,0 +1,506 @@
+{
+  "_note": "자료 신뢰 페이지의 자료 목록. scripts/sources-index.mts가 데이터 파일에서 만든다(손으로 고치지 않는다).",
+  "datasets": [
+    {
+      "id": "rules",
+      "name": "졸업요건·이수과정 규칙",
+      "files": [
+        "src/data/curriculum/common.json",
+        "src/data/curriculum/programs.json"
+      ],
+      "count": 7,
+      "unit": "판",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 4,
+      "refresh": "year",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6234/subview.do",
+        "https://www.hansung.ac.kr/css/2639/subview.do",
+        "https://hansung.ac.kr/hansung/6220/subview.do",
+        "https://hansung.ac.kr/hansung/6148/subview.do",
+        "https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do",
+        "https://www.hansung.ac.kr/hansung/6219/subview.do"
+      ],
+      "moreLinks": 11
+    },
+    {
+      "id": "units",
+      "name": "트랙·학과·부전공·마이크로디그리 교육과정",
+      "files": [
+        "src/data/curriculum/units/dept-convergence-security.json",
+        "src/data/curriculum/units/dept-crecon-2771.json",
+        "src/data/curriculum/units/dept-crecon-2779.json",
+        "src/data/curriculum/units/dept-crecon-2798.json",
+        "src/data/curriculum/units/dept-design-5182.json",
+        "src/data/curriculum/units/dept-design-5189.json",
+        "src/data/curriculum/units/dept-futureplus-733.json",
+        "src/data/curriculum/units/dept-futureplus-736.json",
+        "src/data/curriculum/units/dept-futureplus-739.json",
+        "src/data/curriculum/units/dept-futureplus-742.json",
+        "src/data/curriculum/units/dept-futureplus-745.json",
+        "src/data/curriculum/units/dept-futureplus-748.json",
+        "src/data/curriculum/units/dept-futureplus-751.json",
+        "src/data/curriculum/units/dept-futureplus-756.json",
+        "src/data/curriculum/units/dept-futureplus-766.json",
+        "src/data/curriculum/units/dept-global-1513.json",
+        "src/data/curriculum/units/dept-global-1528.json",
+        "src/data/curriculum/units/dept-hmnart-5650.json",
+        "src/data/curriculum/units/dept-hmnart-5657.json",
+        "src/data/curriculum/units/dept-hmnart-5664.json",
+        "src/data/curriculum/units/dept-hmnart-5671.json",
+        "src/data/curriculum/units/dept-hmnart-5678.json",
+        "src/data/curriculum/units/md-ai-core-nvidia.json",
+        "src/data/curriculum/units/md-ai-expert.json",
+        "src/data/curriculum/units/md-ai.json",
+        "src/data/curriculum/units/md-cloud.json",
+        "src/data/curriculum/units/md-counseling.json",
+        "src/data/curriculum/units/md-data-problem-solving.json",
+        "src/data/curriculum/units/md-dual-editor.json",
+        "src/data/curriculum/units/md-electrical.json",
+        "src/data/curriculum/units/md-franchise.json",
+        "src/data/curriculum/units/md-global-brand.json",
+        "src/data/curriculum/units/md-global-business.json",
+        "src/data/curriculum/units/md-hancom-data-viz.json",
+        "src/data/curriculum/units/md-hancom-digital-work.json",
+        "src/data/curriculum/units/md-marketing.json",
+        "src/data/curriculum/units/md-medical-data.json",
+        "src/data/curriculum/units/md-mobility.json",
+        "src/data/curriculum/units/md-on-device-ai.json",
+        "src/data/curriculum/units/md-photo-video.json",
+        "src/data/curriculum/units/md-physical-ai.json",
+        "src/data/curriculum/units/md-privacy.json",
+        "src/data/curriculum/units/md-sap-abap.json",
+        "src/data/curriculum/units/md-sap-business.json",
+        "src/data/curriculum/units/md-science-tech.json",
+        "src/data/curriculum/units/md-startup-applied.json",
+        "src/data/curriculum/units/md-startup-pre.json",
+        "src/data/curriculum/units/md-trustworthy-ai.json",
+        "src/data/curriculum/units/md-vfx.json",
+        "src/data/curriculum/units/md-webtoon.json",
+        "src/data/curriculum/units/md-xr.json",
+        "src/data/curriculum/units/track-bigdata.json",
+        "src/data/curriculum/units/track-biz-econ.json",
+        "src/data/curriculum/units/track-design-5105.json",
+        "src/data/curriculum/units/track-design-5112.json",
+        "src/data/curriculum/units/track-design-5119.json",
+        "src/data/curriculum/units/track-design-5126.json",
+        "src/data/curriculum/units/track-design-5133.json",
+        "src/data/curriculum/units/track-design-5140.json",
+        "src/data/curriculum/units/track-design-5147.json",
+        "src/data/curriculum/units/track-design-5154.json",
+        "src/data/curriculum/units/track-design-5161.json",
+        "src/data/curriculum/units/track-design-5168.json",
+        "src/data/curriculum/units/track-design-5175.json",
+        "src/data/curriculum/units/track-econ-fin.json",
+        "src/data/curriculum/units/track-engineering-4889.json",
+        "src/data/curriculum/units/track-engineering-4903.json",
+        "src/data/curriculum/units/track-engineering-4910.json",
+        "src/data/curriculum/units/track-engineering-4917.json",
+        "src/data/curriculum/units/track-engineering-4924.json",
+        "src/data/curriculum/units/track-engineering-4931.json",
+        "src/data/curriculum/units/track-engineering-4938.json",
+        "src/data/curriculum/units/track-engineering-4945.json",
+        "src/data/curriculum/units/track-engineering-4966.json",
+        "src/data/curriculum/units/track-engineering-4973.json",
+        "src/data/curriculum/units/track-engineering-4980.json",
+        "src/data/curriculum/units/track-engineering-4987.json",
+        "src/data/curriculum/units/track-engineering-4994.json",
+        "src/data/curriculum/units/track-engineering-5022.json",
+        "src/data/curriculum/units/track-hmnart-5572.json",
+        "src/data/curriculum/units/track-hmnart-5579.json",
+        "src/data/curriculum/units/track-hmnart-5586.json",
+        "src/data/curriculum/units/track-hmnart-5593.json",
+        "src/data/curriculum/units/track-hmnart-5601.json",
+        "src/data/curriculum/units/track-hmnart-5608.json",
+        "src/data/curriculum/units/track-hmnart-5615.json",
+        "src/data/curriculum/units/track-hmnart-5622.json",
+        "src/data/curriculum/units/track-hmnart-5629.json",
+        "src/data/curriculum/units/track-hmnart-5636.json",
+        "src/data/curriculum/units/track-hmnart-5643.json",
+        "src/data/curriculum/units/track-sclscn-5262.json",
+        "src/data/curriculum/units/track-sclscn-5269.json",
+        "src/data/curriculum/units/track-sclscn-5290.json",
+        "src/data/curriculum/units/track-sclscn-5297.json",
+        "src/data/curriculum/units/track-sclscn-5305.json",
+        "src/data/curriculum/units/track-sclscn-5315.json",
+        "src/data/curriculum/units/track-sclscn-5323.json",
+        "src/data/curriculum/units/track-sclscn-5330.json",
+        "src/data/curriculum/units/track-sclscn-5338.json",
+        "src/data/curriculum/units/track-sclscn-5346.json"
+      ],
+      "count": 100,
+      "unit": "단위",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 199,
+      "refresh": "year",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://hansung.ac.kr/CreCon/2789/subview.do",
+        "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp",
+        "https://hansung.ac.kr/CreCon/2771/subview.do",
+        "https://hansung.ac.kr/CreCon/2779/subview.do",
+        "https://hansung.ac.kr/CreCon/2798/subview.do",
+        "https://hansung.ac.kr/Design/5182/subview.do"
+      ],
+      "moreLinks": 67
+    },
+    {
+      "id": "catalog",
+      "name": "교과목 사전(과목 이름·학점·개설 학기)",
+      "files": [
+        "src/data/curriculum/catalog.json"
+      ],
+      "count": 2155,
+      "unit": "과목",
+      "checkedAt": "2026-11-26",
+      "estimate": 0,
+      "unverified": 37,
+      "refresh": "term",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6214/subview.do",
+        "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "change-rules",
+      "name": "트랙 변경·전부(과)·대체 과목",
+      "files": [
+        "src/data/curriculum/change-rules.json",
+        "src/data/curriculum/substitutions.json"
+      ],
+      "count": 2,
+      "unit": "파일",
+      "checkedAt": null,
+      "estimate": 0,
+      "unverified": 2,
+      "refresh": "year",
+      "dueAt": null,
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6096/subview.do",
+        "https://www.hansung.ac.kr/hansung/6213/subview.do(전공트랙제도",
+        "https://www.hansung.ac.kr/hansung/6246/subview.do",
+        "https://www.hansung.ac.kr/hansung/6253/subview.do",
+        "https://www.hansung.ac.kr/hansung/6213/subview.do"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "course-style",
+      "name": "수업계획서(평가 방식·수업 방식)",
+      "files": [
+        "src/data/curriculum/course-style.json"
+      ],
+      "count": 1304,
+      "unit": "과목",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 0,
+      "refresh": "term",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "calendar",
+      "name": "학사일정",
+      "files": [
+        "src/data/calendar/haksa-2026-2027.json"
+      ],
+      "count": 88,
+      "unit": "일정",
+      "checkedAt": null,
+      "estimate": 0,
+      "unverified": 0,
+      "refresh": "year",
+      "dueAt": null,
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6096/subview.do"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "extracurricular",
+      "name": "비교과 프로그램 연간 목록",
+      "files": [
+        "src/data/extracurricular/programs.json"
+      ],
+      "count": 336,
+      "unit": "프로그램",
+      "checkedAt": "2026-11-26",
+      "estimate": 0,
+      "unverified": 118,
+      "refresh": "term",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://hsportal.hansung.ac.kr/ko/program/all",
+        "https://www.hansung.ac.kr/css/2639/subview.do",
+        "https://www.hansung.ac.kr/css/2640/subview.do",
+        "https://hansung.ac.kr/SclScn/5278/subview.do",
+        "https://hansung.ac.kr/SclScn/5285/subview.do",
+        "https://hansung.ac.kr/Engineering/4898/subview.do"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "operated",
+      "name": "비교과 운영 기록·모집 회차",
+      "files": [
+        "src/data/extracurricular/operated.json",
+        "src/data/extracurricular/sessions.json"
+      ],
+      "count": 1080,
+      "unit": "건",
+      "checkedAt": "2026-11-26",
+      "estimate": 0,
+      "unverified": 1,
+      "refresh": "days7",
+      "dueAt": "2026-12-03",
+      "links": [
+        "https://hsportal.hansung.ac.kr/ko/program/all/list/all/1?status=all&s_status=ALL&sort=date"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "outside-points",
+      "name": "교외 비교과 배점표·한성인재인증",
+      "files": [
+        "src/data/extracurricular/outside-points.json",
+        "src/data/extracurricular/talent-programs.json"
+      ],
+      "count": 2,
+      "unit": "파일",
+      "checkedAt": "2025-12-02",
+      "estimate": 0,
+      "unverified": 1,
+      "refresh": "year",
+      "dueAt": "2026-03-01",
+      "links": [
+        "https://hsportal.hansung.ac.kr/ko/certificate/national",
+        "https://hsportal.hansung.ac.kr/ko/board/notice/view/12313",
+        "https://hsportal.hansung.ac.kr/ko/board/notice/view/23439"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "certifications",
+      "name": "트랙 관련 자격증과 시험 일정",
+      "files": [
+        "src/data/certifications/certifications.json"
+      ],
+      "count": 174,
+      "unit": "자격증",
+      "checkedAt": "2026-11-26",
+      "estimate": 0,
+      "unverified": 21,
+      "refresh": "term",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+        "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287",
+        "https://cpa.fss.or.kr/cpa/cmmn/file/fileDown.do?menuNo=&atchFileId=78191bc6e3f844259bed4f9375bd52a8&fileSn=2&bbsId=B0000365",
+        "https://cpa.fss.or.kr/cpa/bbs/B0000365/list.do?menuNo=1200002",
+        "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?menuNo=200221&atchFileId=314ba20bd65642fca340aa2b75865f94&fileSn=1&bbsId=",
+        "https://www.fss.or.kr/fss/bbs/B0000190/view.do?nttId=208737&menuNo=200221"
+      ],
+      "moreLinks": 177
+    },
+    {
+      "id": "notices",
+      "name": "학교 게시판 공지",
+      "files": [
+        "src/data/notices/notices.json"
+      ],
+      "count": 174,
+      "unit": "건",
+      "checkedAt": "2026-11-26",
+      "estimate": 0,
+      "unverified": 0,
+      "refresh": "days7",
+      "dueAt": "2026-12-03",
+      "links": [
+        "https://hansung.ac.kr/hansung/6172/subview.do",
+        "https://career.hansung.ac.kr/ko/recruitment/recommend"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "overseas",
+      "name": "해외 프로그램·교류대학",
+      "files": [
+        "src/data/overseas/programs.json",
+        "src/data/overseas/partners.json"
+      ],
+      "count": 20,
+      "unit": "프로그램",
+      "checkedAt": "2026-11-26",
+      "estimate": 0,
+      "unverified": 28,
+      "refresh": "term",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://hansung.ac.kr/international/4483/subview.do",
+        "https://hansung.ac.kr/hansung/6160/subview.do",
+        "https://hansung.ac.kr/international/4507/subview.do",
+        "https://hansung.ac.kr/international/4484/subview.do",
+        "https://hansung.ac.kr/international/4485/subview.do",
+        "https://hansung.ac.kr/international/4486/subview.do"
+      ],
+      "moreLinks": 3
+    },
+    {
+      "id": "grad",
+      "name": "대학원·학석사연계과정",
+      "files": [
+        "src/data/grad/combined-degree.json",
+        "src/data/grad/departments.json",
+        "src/data/grad/faculty-fields.json"
+      ],
+      "count": 3,
+      "unit": "파일",
+      "checkedAt": "2026-11-27",
+      "estimate": 29,
+      "unverified": 5,
+      "refresh": "year",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6216/subview.do",
+        "https://www.hansung.ac.kr/hansung/6092/subview.do",
+        "https://www.hansung.ac.kr/hansung/6234/subview.do",
+        "https://www.hansung.ac.kr/hansung/6236/subview.do",
+        "https://www.hansung.ac.kr/hansung/6093/subview.do",
+        "https://www.hansung.ac.kr/HmnArt/index.do"
+      ],
+      "moreLinks": 4
+    },
+    {
+      "id": "consult",
+      "name": "상담 창구·상담 프로그램",
+      "files": [
+        "src/data/consult/desks.json",
+        "src/data/consult/programs.json"
+      ],
+      "count": 17,
+      "unit": "창구",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 9,
+      "refresh": "term",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://hsportal.hansung.ac.kr/ko/program/all"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "credit-rules",
+      "name": "학점 인정 제도·학위·휴학·현장실습 규정",
+      "files": [
+        "src/data/rules/credit-sources.json",
+        "src/data/rules/diploma.json",
+        "src/data/rules/leave.json",
+        "src/data/rules/practicum.json",
+        "src/data/rules/imagine-summer-offerings.json"
+      ],
+      "count": 5,
+      "unit": "파일",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 12,
+      "refresh": "year",
+      "dueAt": "2027-03-01",
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6226/subview.do",
+        "https://www.hansung.ac.kr/hansung/6224/subview.do",
+        "https://www.hansung.ac.kr/hansung/6241/subview.do",
+        "https://www.hansung.ac.kr/hansung/6243/subview.do",
+        "https://www.hansung.ac.kr/hansung/6240/subview.do",
+        "https://www.hansung.ac.kr/hansung/6223/subview.do"
+      ],
+      "moreLinks": 10
+    },
+    {
+      "id": "qa",
+      "name": "학교 원문 검색 색인",
+      "files": [
+        "src/data/qa/qa-index.json"
+      ],
+      "count": 914,
+      "unit": "문단",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 0,
+      "refresh": "change",
+      "dueAt": null,
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6023/subview.do",
+        "https://www.hansung.ac.kr/hansung/6248/subview.do",
+        "https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do",
+        "https://hsportal.hansung.ac.kr/ko/board/notice/view/23439",
+        "https://hansung.ac.kr/international/4483/subview.do"
+      ],
+      "moreLinks": 0
+    },
+    {
+      "id": "glossary",
+      "name": "용어 사전",
+      "files": [
+        "src/data/glossary/terms.json"
+      ],
+      "count": 30,
+      "unit": "용어",
+      "checkedAt": "2026-11-27",
+      "estimate": 0,
+      "unverified": 4,
+      "refresh": "change",
+      "dueAt": null,
+      "links": [
+        "https://www.hansung.ac.kr/hansung/6148/subview.do",
+        "https://www.hansung.ac.kr/hansung/6219/subview.do",
+        "https://www.hansung.ac.kr/hansung/6213/subview.do",
+        "https://www.hansung.ac.kr/bbs/hansung/2127/60429/download.do",
+        "https://www.hansung.ac.kr/hansung/6234/subview.do",
+        "https://www.hansung.ac.kr/hansung/6253/subview.do"
+      ],
+      "moreLinks": 12
+    },
+    {
+      "id": "career",
+      "name": "직무 → 키워드 대응표(HDH 추천)",
+      "files": [
+        "src/data/career/jobs.json"
+      ],
+      "count": 7,
+      "unit": "직무",
+      "checkedAt": "2026-11-27",
+      "estimate": 7,
+      "unverified": 0,
+      "refresh": "change",
+      "dueAt": null,
+      "links": [],
+      "moreLinks": 0
+    },
+    {
+      "id": "roadmaps",
+      "name": "공개 로드맵 예시(가상)",
+      "files": [
+        "src/data/roadmaps/shared.json"
+      ],
+      "count": 3,
+      "unit": "로드맵",
+      "checkedAt": null,
+      "estimate": 3,
+      "unverified": 0,
+      "refresh": "change",
+      "dueAt": null,
+      "links": [],
+      "moreLinks": 0
+    }
+  ]
+}

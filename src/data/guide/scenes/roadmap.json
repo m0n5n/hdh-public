@@ -1,0 +1,111 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "roadmap",
+  "title": "진로 로드맵",
+  "lead": "목표에서 졸업 후까지 한 장으로 봐요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "goal",
+      "screen": "roadmap",
+      "caption": "맨 위 목표와 결론 한 문장부터 봐요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "roadmap-goal"
+        },
+        {
+          "type": "bubble",
+          "target": "roadmap-goal",
+          "text": "목표와 졸업 시기 한 문장"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "screen": "roadmap",
+      "caption": "1학년부터 졸업 후 5년까지 한 장 지도로 이어져요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "roadmap-map"
+        },
+        {
+          "type": "move",
+          "target": "roadmap-map"
+        },
+        {
+          "type": "highlight",
+          "target": "roadmap-map"
+        }
+      ]
+    },
+    {
+      "id": "term",
+      "screen": "roadmap",
+      "caption": "학기를 누르면 그 학기 과목이 아래에 열려요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "roadmap-term"
+        },
+        {
+          "type": "move",
+          "target": "roadmap-term"
+        },
+        {
+          "type": "highlight",
+          "target": "roadmap-term"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "screen": "roadmap",
+      "caption": "잘 짰는지 항목별로 알려 주고 바로 고쳐요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "roadmap-review"
+        },
+        {
+          "type": "move",
+          "target": "roadmap-review"
+        },
+        {
+          "type": "highlight",
+          "target": "roadmap-review"
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "screen": "roadmap",
+      "caption": "과목 넣기를 누르면 학기에 과목을 더해요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "roadmap-goal"
+        },
+        {
+          "type": "move",
+          "target": "roadmap-add"
+        },
+        {
+          "type": "click",
+          "target": "roadmap-add"
+        },
+        {
+          "type": "bubble",
+          "target": "roadmap-add",
+          "text": "과목·비교과 넣기"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "로드맵의 맨 위는 목표와 결론 한 문장",
+    "한 장 지도에서 학기를 눌러 고쳐요",
+    "진단이 잘 짰는지 알려 줘요"
+  ]
+}

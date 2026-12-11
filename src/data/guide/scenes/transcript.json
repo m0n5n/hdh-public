@@ -1,0 +1,78 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "transcript",
+  "title": "성적표로 내 정보 넣기",
+  "lead": "성적 화면을 붙여 넣으면 끝나요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "steps",
+      "screen": "input",
+      "guest": true,
+      "caption": "네 단계로 내 정보를 넣고, 건너뛰어도 돼요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "entry-steps"
+        },
+        {
+          "type": "bubble",
+          "target": "entry-steps",
+          "text": "이름·학번은 저장 안 해요"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "screen": "input",
+      "guest": true,
+      "continue": true,
+      "coach": {
+        "target": "entry-next",
+        "mode": "click"
+      },
+      "caption": "다음을 누르면 성적표 붙여넣기 칸이 나와요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "entry-next"
+        },
+        {
+          "type": "click",
+          "target": "entry-next",
+          "real": true
+        },
+        {
+          "type": "highlight",
+          "target": "entry-paste"
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "screen": "input",
+      "guest": true,
+      "continue": true,
+      "caption": "붙여 넣고 내용 인식하기를 누르면 과목이 나뉘어요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "entry-paste"
+        },
+        {
+          "type": "move",
+          "target": "entry-read"
+        },
+        {
+          "type": "highlight",
+          "target": "entry-read"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "성적 화면을 복사해 붙여 넣어요",
+    "이름과 학번은 저장하지 않아요",
+    "모르는 칸은 건너뛰어도 돼요"
+  ]
+}

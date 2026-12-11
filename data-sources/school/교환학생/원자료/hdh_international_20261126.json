@@ -1,0 +1,429 @@
+{
+ "collectedAt": "2026-11-26",
+ "source": "한성대학교 국제교류지원팀 홈페이지",
+ "pages": [
+  {
+   "id": "4481",
+   "name": "교류현황",
+   "url": "https://hansung.ac.kr/international/4481/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n교류현황\nCountry\nInstitution\nWebsite\nUSA\nNorthern Kentucky University\nwww.nku.edu\nUSA\nSoutheast Missouri State University\nwww.semo.edu\nUSA\nUniversity of Wisconsin-La crosse\nwww.uwlax.edu\nUSA\nMissouri Southern State University\nwww.mssu.edu\nUSA\nNortheastern Illinois University\nwww.neiu.edu\nUSA\nUniversity of Tennessee at Martin\nwww.utm.edu\nUSA\nNazareth University\nwww2.naz.edu\nUSA\nUniversity of Minnesota Duluth\nd.umn.edu\nUSA\nFlorida State University\nwww.fsu.edu\nUSA\nState University of New York at Canton\nwww.canton.edu\nUK\nGlasgow Caledonian University\nwww.gcu.ac.uk\nUk\nBirmingham City University\nwww.bcu.ac.uk\nUk\nUniversity of Portsmouth\nwww.port.ac.uk\nCanada\nMedicine Hat College\nwww.mhc.ab.ca\nMalaysia\nSunway University\nwww.sunway.edu.my\nMalaysia\nSEGi University\nwww.segi.edu.my\nChina\n화북전력대학\nenglish.ncepu.edu.cn\nChina\n북화대학\nen.beihua.edu.cn\nChina\n하얼빈공정대학\nenglish.hrbeu.edu.cn\nChina\n길림재경대학\nwww.jlufe.edu.cn\nTaiwan\n국립가오슝대학\nhttps://www.nuk.edu.tw\nTaiwan\n대남응용과학기술대학\nwww.tut.edu.tw\nTaiwan\n카이난대학\nhttps://www.knu.edu.tw\nTaiwan\n국립대만예술대학\nhttps://www.ntua.edu.tw\nJapan\n킨키대학\nwww.kindai.ac.jp\nJapan\n홋카이도교육대학\nwww.hokkyodai.ac.jp\nJapan\n교토부립대학\nwww.kpu.ac.jp\nJapan\n산요학원대학\nwww.sguc.ac.jp\nJapan\n지성관대학\nwww.shiseikan.ac.jp\nTurkiye\nErciyes University\nhttps://www.erciyes.edu.tr/home/index\nMongolia\nNaitonal University of Mongolia\nhttps://portal.num.edu.mn/en/\nMongolia\nMongolian Naitonal University of Arts and Culture\nhttp://atecnet.org/en/member_schools/566.html\nMongolia\nMandakh University\nhttps://en.mandakh.edu.mn/\nHungary\nBudapest Metropolitan university\nhttps://metropolitan.hu/en\nHungary\nEötvös Loránd University(ELTE)\nhttps://buly.kr/9iJ8lmh",
+   "tables": [
+    [
+     [
+      "Country",
+      "Institution",
+      "Website"
+     ],
+     [
+      "USA",
+      "Northern Kentucky University",
+      "www.nku.edu"
+     ],
+     [
+      "USA",
+      "Southeast Missouri State University",
+      "www.semo.edu"
+     ],
+     [
+      "USA",
+      "University of Wisconsin-La crosse",
+      "www.uwlax.edu"
+     ],
+     [
+      "USA",
+      "Missouri Southern State University",
+      "www.mssu.edu"
+     ],
+     [
+      "USA",
+      "Northeastern Illinois University",
+      "www.neiu.edu"
+     ],
+     [
+      "USA",
+      "University of Tennessee at Martin",
+      "www.utm.edu"
+     ],
+     [
+      "USA",
+      "Nazareth University",
+      "www2.naz.edu"
+     ],
+     [
+      "USA",
+      "University of Minnesota Duluth",
+      "d.umn.edu"
+     ],
+     [
+      "USA",
+      "Florida State University",
+      "www.fsu.edu"
+     ],
+     [
+      "USA",
+      "State University of New York at Canton",
+      "www.canton.edu"
+     ],
+     [
+      "UK",
+      "Glasgow Caledonian University",
+      "www.gcu.ac.uk"
+     ],
+     [
+      "Uk",
+      "Birmingham City University",
+      "www.bcu.ac.uk"
+     ],
+     [
+      "Uk",
+      "University of Portsmouth",
+      "www.port.ac.uk"
+     ],
+     [
+      "Canada",
+      "Medicine Hat College",
+      "www.mhc.ab.ca"
+     ],
+     [
+      "Malaysia",
+      "Sunway University",
+      "www.sunway.edu.my"
+     ],
+     [
+      "Malaysia",
+      "SEGi University",
+      "www.segi.edu.my"
+     ],
+     [
+      "China",
+      "화북전력대학",
+      "english.ncepu.edu.cn"
+     ],
+     [
+      "China",
+      "북화대학",
+      "en.beihua.edu.cn"
+     ],
+     [
+      "China",
+      "하얼빈공정대학",
+      "english.hrbeu.edu.cn"
+     ],
+     [
+      "China",
+      "길림재경대학",
+      "www.jlufe.edu.cn"
+     ],
+     [
+      "Taiwan",
+      "국립가오슝대학",
+      "https://www.nuk.edu.tw"
+     ],
+     [
+      "Taiwan",
+      "대남응용과학기술대학",
+      "www.tut.edu.tw"
+     ],
+     [
+      "Taiwan",
+      "카이난대학",
+      "https://www.knu.edu.tw"
+     ],
+     [
+      "Taiwan",
+      "국립대만예술대학",
+      "https://www.ntua.edu.tw"
+     ],
+     [
+      "Japan",
+      "킨키대학",
+      "www.kindai.ac.jp"
+     ],
+     [
+      "Japan",
+      "홋카이도교육대학",
+      "www.hokkyodai.ac.jp"
+     ],
+     [
+      "Japan",
+      "교토부립대학",
+      "www.kpu.ac.jp"
+     ],
+     [
+      "Japan",
+      "산요학원대학",
+      "www.sguc.ac.jp"
+     ],
+     [
+      "Japan",
+      "지성관대학",
+      "www.shiseikan.ac.jp"
+     ],
+     [
+      "Turkiye",
+      "Erciyes University",
+      "https://www.erciyes.edu.tr/home/index"
+     ],
+     [
+      "Mongolia",
+      "Naitonal University of Mongolia",
+      "https://portal.num.edu.mn/en/"
+     ],
+     [
+      "Mongolia",
+      "Mongolian Naitonal University of Arts and Culture",
+      "http://atecnet.org/en/member_schools/566.html"
+     ],
+     [
+      "Mongolia",
+      "Mandakh University",
+      "https://en.mandakh.edu.mn/"
+     ],
+     [
+      "Hungary",
+      "Budapest Metropolitan university",
+      "https://metropolitan.hu/en"
+     ],
+     [
+      "Hungary",
+      "Eötvös Loránd University(ELTE)",
+      "https://buly.kr/9iJ8lmh"
+     ]
+    ]
+   ],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4483",
+   "name": "교환학생",
+   "url": "https://hansung.ac.kr/international/4483/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n개념\n상대교에서 요구하는 어학자격을 갖춘 학생이 두 학기 동안 전공 혹은 교양과정을 이수하면서 상대교에서 취득한 학점을 본교에서 인정받는 프로그램이다.\n교환학생은 본교에 정상 등록하고 해외대학의 등록금은 현지대학에서 전액 장학금으로 면제된다.\n방문학생은 해외대학에 직접 수업료를 납부하고 본교의 등록금은 국제교류지원장학금으로 90% 장학처리된다.\n파견기간은 교환,방문 모두 두 학기를 원칙으로 하되 일부 대학 방문학생에 한하여 한 학기 파견 가능\n개념\n구분\n교환학생(Exchange)\n방문학생(Visiting)\n공통점\n상대교 수강신청 과목을 본교과목(전공/교양)으로 인정\n파견기간 중 본교 재학상태를 유지\n기숙사비 (보험료, 기타 수수료) 상대교 납부\n지역에 따른 연수지원장학금 지원\n차이점\n본교 등록금 정상 납부\n상대교 수업료 면제\nIBT 70점 / 학점 3.50 이상 선발(IBT 대학별 기본 입학자격은 충족)\n파견기간은 두 학기\n본교 등록금 10% ~ 20% 납부\n상대교 수업료 납부\nIBT 61점 / 학점 3.00 이상 선발(IBT 대학별 기본 입학자격은 충족)\n파견기간은 한 학기 / 두 학기 중 선택\n지원자격\n파견시점 기준 본교 4학기 이상 이수한 자(1년과정)\n귀국 후 한 학기 이상 잔여학기 이수가 가능한 자\n학칙에 의해 징계받은 사실이 없는자 (학사경고자 포함)\n해당 대학이 요구하는 토플성적 소지자\n영어권 IBT(혹은 IELTS) 필수, 일어권은 자격증 소지자나 중급이상의 회화실력 보유자\n교환학생은 70점이상, 방문학생은 61점이상\n기타 해외여행에 결격사유가 없는 대한민국 국적소지자\n평점평균 학점 3.50 이상(교환), 3.00이상(방문)\n특 징\n첫 학기부터 현지 정규과정 학생들과 동일한 내용의 강좌 수강\n교내 편의시설 이용, 교내행사 참여 등 복지수준은 현지학생과 동일 수준\n공항픽업, 현지 생활관리 및 학사관리는 자매대학 학생으로 안정되게 현지에서 관리\n상대교에서 취득한 학점은 모두 본교 학점으로 인정\n※ Check point\n연간 취득하는 학점은 보통 30학점 내외. 첫 학기부터 전공비중이 많으면 무리가 있으므로 전공과 비교적 학점취득이 용이한 교양과목의 비중을 적절히 조절하는게 바람직\n영어로 수업을 듣고 학점을 취득하는 것에 대해서 지나치게 어렵게 생각하지 않는다.실제 취득평점의 수준은 본교보다 높거나 차이가 없는 수준\n수강학점 범위, 수강 가능한 전공의 비중은 대학마다 차이가 있으므로 지원전 미리 확인한다\n방문학생은 기본 토플성적(61점)과 최소학점(3.0)만 충족하면 대부분 파견가능 하므로 학점이 낮더라도 자신감을 가지고 지원하길 바랍니다.\n대학마다 할당된 교환학생 정원은 해마다 다를 수 있다. 교환협정대학은 자료실/대학별 운영현황을 참조\n교환학생정원은 매년 1월에 새로 확정되며 1학기(1,2월)선발에 대부분 정원이 소진된다.그중에서 1차모집(1월) 선발이 교환학생 합격에 유리하다.\n지원준비단계에서 나라별 학사일정을 확인한다. 미국은 학기가 1월~5월, 9월~12월 이므로 여름방학을 피해 미국의 1학기인 가을학기에 맞춰 8월에 출발하는것이 효율적으로 연수에 유리하다.",
+   "tables": [
+    [
+     [
+      "구분",
+      "교환학생(Exchange)",
+      "방문학생(Visiting)"
+     ],
+     [
+      "공통점",
+      "상대교 수강신청 과목을 본교과목(전공/교양)으로 인정 파견기간 중 본교 재학상태를 유지 기숙사비 (보험료, 기타 수수료) 상대교 납부 지역에 따른 연수지원장학금 지원{c2}"
+     ],
+     [
+      "차이점",
+      "본교 등록금 정상 납부 상대교 수업료 면제 IBT 70점 / 학점 3.50 이상 선발(IBT 대학별 기본 입학자격은 충족) 파견기간은 두 학기",
+      "본교 등록금 10% ~ 20% 납부 상대교 수업료 납부 IBT 61점 / 학점 3.00 이상 선발(IBT 대학별 기본 입학자격은 충족) 파견기간은 한 학기 / 두 학기 중 선택"
+     ]
+    ]
+   ],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4484",
+   "name": "1+1(영어+전공)",
+   "url": "https://hansung.ac.kr/international/4484/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n개념\n학부교환(방문)학생 프로그램에 지원가능한 어학자격을 갖추지 못한 학생들이 파견 첫 학기 대학부설 어학과정에 참여하면서 학부정규과정 입학자격을 취득한 후 두번째 전공수업과정에 참여하는 프로그램\n지원자격\n학기 기준은 교환(방문)학생과 동일\n평점평균 3.00 이상\n공인 TOEIC 500점 이상 소지자\n혹은 교내 지정 비교과 영어프로그램 수료자로 해당프로그램은 선발공지 참조\n특징\n첫째 학기는 학기어학연수와 동일하게 Pass/Non-pass 최대 15학점 인정가능하다.\n어학수업은 외부기관이 아닌 소속대학 부설 정규어학과정\n캠퍼스내 편의시설, 교내 활동의 범위는 정규 교환학생과 동일 수준\n첫 학기 과정은 교양으로만 인정 두 번째 학기는 수강과목에 따라 본교 전공인정\n수업료는 본교(1학기 70% 감면, 2학기 90% 감면) 상대교(아래참조) 모두 납부\n파견기관(1학기 수업료 + 2학기 수업료 2017년 기준)\nNorthern Kentucky University ($3,000 +$4,500)\nUniversity of Evansville ($4,875 + $4,875)\nSoutheast Missrouri State University ($3,780 + $3,780)\n※ Check point\n학부교환학생 준비하였으나 토플이 기준에 미치지 못한 사람 혹은 기본어학실력은 있으나 토플준비에 필요한 시간적 여유가 없는 사람에게 적당하다.\n첫 학기 ESL 후 두 번째 전공학기로 들어갈 수 있는 자격이 대학마다 조금다르므로 학교선택전 담당자와 상의한다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4485",
+   "name": "학기어학연수",
+   "url": "https://hansung.ac.kr/international/4485/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n개념\n영어권 자매대학부설 영어과정에 15주간(본교 한학기) 참여하며 전공과목수강에 포함되지 않은 프로그램으로 두 학기 파견이 부담스럽고 단기에 영어학습만을 목적으로 하는 학생들이 참여할 수 있다.\n특징\n학점은 Pass/Non-pass로 최대 교양 15학점 인정된다.\n대학부설 영어과정으로 대학내 편의시설 정규과정 학생과 동일하게 이용\n자격\n파견시점 기준 4학기 본교 이수 한 재학생\n종료후 한학기 이상 잔여학기(추가학기포함) 가능자\nTOEIC 500점 이상 혹은\n혹은 교내 지정 비교과 영어프로그램 수료자로 해당프로그램은 선발공지 참조\n파견기관\n미국 : Missouri Southern State University\n미국 : Northeastern Illinois University\n미국 : Northern Kentucky University\n말레이시아 : Sunway University (본교 및 상대교에 일정 비율 수업료 납부)\n※ Check point\n개인적으로 어학연수를 계획하고 있는학생에게 강력추천. 사설유학원을 통한 연수해 비해 한성대학교에서 보증하는 기관에서 안전하게 연수를 할 수 있으며 지역에 따른 연수지원장학금 혜택을 받을 수 있다.\n인정학점(최대15학점)은 학기파견 프로그램중 Pass/Non-pass로 인정되므로 학업에 대한 부담도 적다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4486",
+   "name": "단기 어학연수",
+   "url": "https://hansung.ac.kr/international/4486/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n개념\n영어권 교류대학에서 방학중 진행되는 단기 3주~5주 프로그램으로 영어수업과 현지 문화체험으로 구성\n강의실 수업은 영어수업뿐만 아니라 현지대학 교수가 진행하는 세미나 및 현지학부수업 청강이 포함될 수 있다.\n문화체험은 대학주변도시의 1일~3일 여행, 공식프로그램종료후 4일~7일 이루어지는 자율 탐방이 있다.UTM 프로그램은 하계 St.Louis (박물관,테마파크, MLB 관람), 동계 Memphis (Beal Street, NBA 관람)\n단순한 어학연수가 아니라 영어권 대학캠퍼스 생활을 미리 체험보는 것이 목적으로 연수기간중 대학내 체육시설, 도서관, 카페테리아를 사용할 수 있으며 1월 미국파견프로그램은 정규학기 기간으로 전공별 전공강의 청강과 다양한 현지 재학생들, 지역주민과 교류의 시간이 포함되어 있다.\n지원자격\n파견시점 기준 본교에서 2학기 이상을 이수한 재학생 (휴학생 지원불가)\n지원시점 기준 4학년 2학기 재학생은 신청불가\n토익 500점 소지자 혹은 교내 지정 비교과 영어프로그램 수료자로 해당프로그램은 선발 공지 참조\n학점 3.00 이상\n특징\n지역에 따른 연수지원장학금 혜택을 받을 수 있다.\n참가자에게는 2학점이 인정되며 성실히 참가한 학생은 추후 교환학생지원시 가산점이 부여된다.\n프로그램 기간중 캠퍼스내 시설은 현지 재학생과 동일하게 사용할 수 있으며 미국대학생활을 짧게나마 체험할 수 있는 기회가 된다.\n파견현황\n2016년 1월\nUniversity of Tennessee at Martin 미국 (3주 + 뉴욕 6일)\n2016년 6월\nNorthern Michigan University 미국 (4주 + 시카고 5일)\nUniversity of Tennessee at Martin 미국(3주 + 뉴욕 6일)\n2017년 1월\nNorthern Kentucky University 미국 (3주 + 뉴욕 6일)\nSwinburn University of Technology 멜버른호주 (5주 + 시드니 4일)\nUniversity of Tennessee at Martin 미국 (3주 + 뉴욕 6일)\n2017년 7월\nNorthern Michigan University 미국 (4주 + 시카고 5일)\nUniversity of Tennessee at Martin 미국(3주 + 뉴욕 6일)\n2018년 1월\nUniversity of Tennessee at Martin (3주 + 뉴욕 6일)\nSwinburn University of Technology 멜버른호주 (5주 + 시드니 4일)\n2018년 7월\nUniversity of Tennessee at Martin (3주 + 뉴욕 6일)\nSonoma State University (3주반 + 샌프란시스코 3일 + LA 5일)\n2019년 1월\nUniversity of Tennessee at Martin (3주 + 뉴욕 6일)\nSoutheast Missouri State University (3주 + 뉴욕 6일)\nSwinburn University Technology (5주 + 시드니 4일)\n2019년 7월\nUniversity of Tennessee at Martin 미국 (3주+ 뉴욕 6일)\nNortheastern Illinois University 미국(3주+뉴욕 6일)\nNazareth College (3주+뉴욕 6일)",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4487",
+   "name": "디즈니 프로그램",
+   "url": "https://hansung.ac.kr/international/4487/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n개념\nFlorida State University(FSU)의 방문학생 신분으로 Orlando(Florida)에 위치한 세계최대 테마파크인 Walt Disney World내에서 이루어지는 유급 인턴십 프로그램에 참여한다. 체류기간은 약6개월 (7월부터 12월)\n선발과정 (연1회) Disney 측 일정에 따라 매년 변경될 수 있습니다.\n1차(12월) : 서류심사(학점 및 어학성적) → 면접(영어 및 인성) → 선발 (30명)\n2차(1월) : 온라인 지원서 제출(Disney + FSU) → 서류심사 → 선발(25명)\n3차(2월) : 디즈니 채용담당자 국내 최종 면접\n합격자를 대상으로 직무(Role)가 확정되고 지원자가 Accept 하면 수속진행(15명 이내)\n직종분류\n호텔 (Concierge, Front Desk, Bell Service)\n레스토랑 (홀, 주방)\n기념품 샵 (상품안내, 계산원 등)\n워터파크 (인명구조원)\n테마파크\n놀이기구 운영 및 안전관리\n간이판매대에서 기념품 및 식음료 판매\n티켓판매 및 방문객 안내\n퍼레이드 운영 등\n지원자격\n파견시점 본교에서 4학기 이상 이수자, 졸업직전학기 본교(한국)에서 이수 가능 한 자\n학점 3.00(평점평균) 이상의 재학생(파견되는 학기와 직전학기는 재학상태 유지)\n공인어학성적 소지자(아래 중 택1)1. iBT TOEFL 61점 이상, 단 Speaking 16점 및 Listening 12점 이상2. IELTS 5.5이상, 단 Speaking 및 Listening 모두 5.5 이상3. Duolingo English Test 100점 이상, 단 Speaking 및 Listening 100점 이상※ 주의: 2025년도 프로그램부터 TOEIC 점수는 인정하지 않습니다.\n긍정적인 사고와 밝은 성격을 가진 자 (Outgoing, Friendly, Responsible, Independant, Open-minded)\n기타 FSU의 방문학생, Disney World 직원선발 규정에 부합하는 자\n미국 비자발급이 가능한 대한민국 국적소지자\n혜택\n연수지원장학금(일정액) 지급\n본교 12학점(전공 및 일선 비중은 각 전공에서 결정)\n본교 수업료(납입액 기준)의 90% 장학금 지급(프로그램 참가비 $5,000은 FSU에 학생 직접납부)\n직종에 따라 시급은 Florida 주정부에서 지정한 최저시급 $17.00(약 24,000원) 이상\n기타 근무기간 중 디즈니사 직원에 준하는 사내복지혜택\n※ Check point\n학생이 지원서에 1차로 선택한 희망직종 중 적성과 어학능력을 고려하여 Disney채용담당자가 최종 직종을 결정\n최종면접평가에 어학이 차지하는 비중은 50% 정도로 그 외 호감도, 인상(외모), 성격을 종합적으로 판단한다.\nFSU의 방문학생 신분으로 참여하기 때문에 종료 후에는 디즈니사에서 발급되는 수료증 외에 FSU 공식 Transcript(성적표)이 발급된다.\nDisney World 직원에게 요구하는 근무규정 및 생활규정(직원숙소 등)이 매우 엄하며 위반시 벌점을 받고 벌점이 쌓이거나 중대한 위반사항이 확인되면 퇴출 (Terminate) 조치된다. 글로벌 엔터테인먼트 그룹의 근무 환경을 체험해보는 기회이기도 하다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4489",
+   "name": "수강과목리스트",
+   "url": "https://hansung.ac.kr/international/4489/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\nfnctId=bbs,fnctNo=1683\n접근 권한이 없습니다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4493",
+   "name": "관련규정",
+   "url": "https://hansung.ac.kr/international/4493/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n국내,외대학과의 학점상호교류 인정에 관한 시행세칙\n제 1 조\n(목적)\n이 세칙은 학칙 제35조에 따라 재학기간 중 본 대학과 국내․외의 다른 대학과 체결한 학점교류에 관한 협약(이하 \"교류대학\"이라 함) 에 따라 본 대학교에 재학중인 자가 국내․외 교류대학에서 이수한 교과목에 대한 학점 및 성적인정에 필요한 사항을 정함을 목적으로 한다.\n제 2 조\n(적용범위)\n본 대학과 교류대학 간에 이루어지는 학점교류 및 성적인정에 한한다. 단, 국가기관에 의해 공인된 국내,외 교육기관의 경우에도 총장의 승인을 받아 교류대학에 준하여 교류학점 및 성적을 인정할 수 있다.\n제 3 조\n(교류형태)\n학점교류의 형태는 다음 각 호와 같다.\n학기 중 일부(특정) 교과목 수강에 의한 학점교류\n한 학기 또는 한 학년간 동일전공의 전체교과목 수강에 의한 학점교류\n방학중 계절학기 강좌의 수강 및 학점교류\n해외유학 중 교과목 수강에 의한 학점교류\n자매결연 대학 또는 본 대학이 선정한 대학의 어학연수프로그램에 의한 학점교류\n기타 협약에 의한 학점교류\n제 4 조\n(학점교류신청 및 승인)\n교류대학에서 교과목을 이수하고자 하는 자는 신청기간 내 소정의 신청서 및 구비서류를 갖추어 소속학부(과)장을 경유하여 총장의 승인을 받아야 한다. 단, 교류대학에서 교과목을 이수하고자 하는 자는 수강신청 정정 기간 내 학사지원팀에 소정의 신청서를 갖추어 교무처장의 승인을 받아야 한다.(2007. 9.18)\n총장은 교류학생을 교류할 대학의 총장에게 추천하여 교과목이수에 대한 승인을 받아 이를 확정한다.\n제 5 조\n(지원자격)\n교류대학에서 수학하고자 하는 학생의 지원자격은 다음과 같다.\n1학년 이상을 수료한 학생. 단, 어학연수프로그램 지원은 본교 재적생 전체를 대상으로 함\n재학기간의 학업성적 평점평균이 B0(3.0) 이상인 자단, 국외대학 파견일 경우는 C + (2.5)이상인 자를 대상으로 함. (2006.12.20)\n학칙에 의해 징계 받은 사실이 없는 자\n기타 교류대학에서 원하는 자격을 갖춘 자\n제 6 조\n(선발인원)\n학점교류 선발인원은 교류대학 상호간에 협의하여 결정한다.\n제 7 조\n(학점인정)\n교류대학에서 이수할 수 있는 학점은 매 학기 최대 18학점 이내로 하며, 재학 중 졸업에 필요한 이수학점의 2분의 1을 초과하지 못한다.\n교류대학에서 이수한 교과목과 학점은 본 대학교 교과과정에 따라 인정한다. 교류대학에서 취득한 성적은 100점 만점을 기준으로 표시토록 하며, 본 대학에서 이를 성적등급으로 환산하여 처리한다.\n교류학생이 교류대학에서 취득한 학점은 교류대학의 교무처장이 본 대학의 교무처장에게 통지한다.\n교류대학에서 이수한 교과목의 학점과 성적은 소속학부(과)장을 경유하여 총장의 승인을 받아 학적부에 수록한다.\n제 8 조\n(의무)\n교류대학에 교류학생으로 선발된 자는 본 대학교의 등록절차에 따라 해당학기에 소정의 등록을 하여야 한다. 단, 교류대학에서 특수한 사정이 있는 경우에는 예외로 할 수 있다.\n방학 중 계절학기에 교류대학 강의를 수강신청한 자의 수강료는 교류대학의 등록절차에 따른다.\n교류학생이 교류기간에 소요되는 개인의 비용 일체는 본인이 부담한다.\n교류학생은 교류대학의 교과목 이수가 종료된 날로부터 3주 이내에 본 대학에 이수학점 인정신청을 하여야 한다.\n교류학생은 교류대학의 학칙을 준수하고 소정의 학점을 이수하여야 한다.\n교류학생이 교류대학의 학칙을 준수하지 않을 때는 소속대학에 사유를 통보하고 소속대학에 복귀시킨다.\n교류학생은 교류기간이 끝나면 즉시 본 대학에 복귀하여야 한다.\n제 9 조\n(교류학생의 학생지도 및 관리)\n교류학생의 학생지도 및 관리는 교류대학과 협의하여 본 대학교의 학칙 또는 교류대학의 학칙에 의거 공동으로 처리한다.\n교류대학은 교류학생에게 소속대학 학생과 동일한 학업과 복지시설의 이용을 허락한다.\n제 10 조\n(기타)\n이 세칙에 규정되지 않은 사항은 본 대학 및 교류대학 간의 협정 내용에 따르며, 총장이 따로 정할 수 있다.\n교환학생제 시행세칙\n제 1 조\n(목적)\n이 세칙은 학칙 제 35조에 따라 자매결연대학에 유학하는 본 대학교의 (이하 본교라 한다) 교환학생 교류 및 학점 상호인정에 관하여 필요한 사항을 정함을 목적으로 한다.\n제 2 조\n(교환학생제 정의)\n본교와 자매결연 대학간에 학생 및 학점교류에 관한 상호협정을 맺은 후 그 협정내용에 의거하여 일정기간동안 학생을 상호교환하는 제도이다.\n제 3 조\n(지원자격)\n교환학생으로 지원하고자 하는 자는 본교 재학생으로 다음 요건을 갖추어야 한다.\n기 이수한 학업성적 평균평점이 C + (2.5)이상인 자 (2004. 8.23) (2006.12.20)\n본교에서 징계 받은 사실이 없는 자\n파견국가 및 대학이 요구하는 언어능력을 갖춘 자\n해당 학부(과) ․ 전공 주임교수 및 지도교수의 추천을 받은 자\n기타 국외여행 및 수학에 결격 사유가 없는 자\n제 4 조\n(등록 및 수학기간)\n교환학생의 1회 해외수학기간은 1년을 초과할 수 없다. 단, 파견 횟수는 선발심사에 따라 2회까지 허용할 수 있다.\n교환학생은 파견기간동안 본교에 소정의 등록을 필한 것으로 인정한다.\n교환학생은 본교에 등록금을 납부하여야 한다.\n제 5 조\n(학점인정)\n학점 인정의 범위는 매 학기 18학점 이내로 하며, 재학중 졸업에 필요한 이수학점의 2분의 1을 초과하지 못한다.\n교환학생은 자매결연 대학에서 취득한 성적증명서를 수학기간 만료 즉시 학사지원팀에 제출하여야 한다.\n교환학생의 성적 및 과목 인정은 학부(과)장 및 전공주임교수의 승인을 받고 학사지원팀을 경유, 교무처장이 허가한다.\n교환학생이 자매결연 대학에서 개설된 어학 과목을 이수할 경우는 시수를 고려하여 일반선택 과목으로 인정할 수 있다.(2005. 4.12)\n제 6 조\n(의무)\n교환 학생은 파견 및 성적인정 등에 있어 요구되는 서류 및 조치를 본교 학사일정에 맞게 처리하여 차질이 없도록 한다.\n교환 학생은 본교 및 교류대학의 학칙을 준수하고 본교의 명예를 훼손하는 행동을 하여서는 안된다.\n제 7 조\n(기타)\n이 세칙에 명시되지 않은 사항은 본교 및 교류대학 간의 협정 내용에 따르며, 총장이 따로 정할 수 있다.\n성적평가에 관한 세칙 제 9조 2항\n교환학생의 교환대학에서 취득한 성적, 국내 및 외국대학에서 인정받은 학점, 편입생으로 전적대학에서 인정받은 학점은 학점포기를 신청할 수 없다.\n현재 4학년 학생여러분들 중 귀국후 추가학기(9학기)를 다녀야 하는 분은 현재\n규정상 8학기내에 재학인 상태에서만 학점포기(교환학생 파견전에 취득한 학점,교환학생으로 취득한 학점은 포기불가)가 가능하다는 점 명심하시고 혹 학점을 포기하고 싶은 분은 외국에서 체류중이더라도 온라인으로 가능하니 반드시 8학기 내에 신청하시기 바랍니다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4502",
+   "name": "FAQ",
+   "url": "https://hansung.ac.kr/international/4502/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\nfnctId=bbs,fnctNo=1692\n총 12 개의 게시물\n게시물 검색\n제목\n작성자\n게시글 리스트\nFAQ\n번호\n제목\n작성자\n첨부파일\n작성일\n조회수\n12\n두개 이상의 프로그램에 참여가능 한가요?\n담당자\n2017.09.06\n2397\n11\n담당자와 상담하고 싶습니다\n담당자\n2015.10.02\n3553\n10\n교환학생 취득학점으로 본교 성적장학금 받을 수 있나요?\n담당자\n2014.09.16\n3886\n9\n지원시기에 따라 토플은 언제 보는것이 좋은가요?\n담당자\n2014.09.02\n4307\n8\n파견대학 선택은 어떻게 하는것이 좋을까요?\n담당자\n2014.04.29\n4405\n7\n교환학생과 방문학생의 차이는 무엇인가요?\n담당자\n2014.04.29\n7969\n6\n수강과목의 재수강, 학점포기 가능한가요?\n담당자\n2014.04.29\n3764\n5\n선발기준이 무엇인가요?\n담당자\n2014.04.23\n4685\n4\n전공에 따라 파견가능 대학이 정해져있나요?\n담당자\n2014.04.15\n4168\n3\n편입생도 지원할 수 있나요?\n담당자\n2014.04.15\n3384\n처음\n12\n1\n2\n다음 페이지\n끝",
+   "tables": [
+    [
+     [
+      "번호",
+      "제목",
+      "작성자",
+      "첨부파일",
+      "작성일",
+      "조회수"
+     ],
+     [
+      "12",
+      "두개 이상의 프로그램에 참여가능 한가요?",
+      "담당자",
+      "",
+      "2017.09.06",
+      "2397"
+     ],
+     [
+      "11",
+      "담당자와 상담하고 싶습니다",
+      "담당자",
+      "",
+      "2015.10.02",
+      "3553"
+     ],
+     [
+      "10",
+      "교환학생 취득학점으로 본교 성적장학금 받을 수 있나요?",
+      "담당자",
+      "",
+      "2014.09.16",
+      "3886"
+     ],
+     [
+      "9",
+      "지원시기에 따라 토플은 언제 보는것이 좋은가요?",
+      "담당자",
+      "",
+      "2014.09.02",
+      "4307"
+     ],
+     [
+      "8",
+      "파견대학 선택은 어떻게 하는것이 좋을까요?",
+      "담당자",
+      "",
+      "2014.04.29",
+      "4405"
+     ],
+     [
+      "7",
+      "교환학생과 방문학생의 차이는 무엇인가요?",
+      "담당자",
+      "",
+      "2014.04.29",
+      "7969"
+     ],
+     [
+      "6",
+      "수강과목의 재수강, 학점포기 가능한가요?",
+      "담당자",
+      "",
+      "2014.04.29",
+      "3764"
+     ],
+     [
+      "5",
+      "선발기준이 무엇인가요?",
+      "담당자",
+      "",
+      "2014.04.23",
+      "4685"
+     ],
+     [
+      "4",
+      "전공에 따라 파견가능 대학이 정해져있나요?",
+      "담당자",
+      "",
+      "2014.04.15",
+      "4168"
+     ],
+     [
+      "3",
+      "편입생도 지원할 수 있나요?",
+      "담당자",
+      "",
+      "2014.04.15",
+      "3384"
+     ]
+    ]
+   ],
+   "files": [],
+   "links": [
+    "두개 이상의 프로그램에 참여가능 한가요?|https://hansung.ac.kr/bbs/international/1692/5958/artclView.do",
+    "담당자와 상담하고 싶습니다|https://hansung.ac.kr/bbs/international/1692/5957/artclView.do",
+    "교환학생 취득학점으로 본교 성적장학금 받을 수 있나요?|https://hansung.ac.kr/bbs/international/1692/5956/artclView.do",
+    "지원시기에 따라 토플은 언제 보는것이 좋은가요?|https://hansung.ac.kr/bbs/international/1692/5955/artclView.do",
+    "파견대학 선택은 어떻게 하는것이 좋을까요?|https://hansung.ac.kr/bbs/international/1692/5954/artclView.do",
+    "교환학생과 방문학생의 차이는 무엇인가요?|https://hansung.ac.kr/bbs/international/1692/5953/artclView.do",
+    "수강과목의 재수강, 학점포기 가능한가요?|https://hansung.ac.kr/bbs/international/1692/5952/artclView.do",
+    "선발기준이 무엇인가요?|https://hansung.ac.kr/bbs/international/1692/5951/artclView.do",
+    "전공에 따라 파견가능 대학이 정해져있나요?|https://hansung.ac.kr/bbs/international/1692/5950/artclView.do",
+    "편입생도 지원할 수 있나요?|https://hansung.ac.kr/bbs/international/1692/5949/artclView.do"
+   ],
+   "mod": ""
+  },
+  {
+   "id": "4505",
+   "name": "출국준비",
+   "url": "https://hansung.ac.kr/international/4505/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n여권발급\n반드시 복수여권으로 발급받아서 여권이미지 파일을 국제교류지원팀 담당자에게 제출한다.여권의 만기일이 프로그램종류 후 귀국일 기준 +6개월 이상의 여유가 있는지 확인한다.여권상의 이름철자는 모든 공식문서에 사용되므로 철자사용에 틀리지 않도록 유의한다.\n입학허가신청서작성\n각 대학별 입학허가서를 작성하여 국제교류팀에 제출한다. 대학에 따라 Application form과 함께 기숙사신청서(Housing Application)를 작성하여 국제교류팀에 제출한다. 미국대학에서 는 영문은행잔고증서를 요구하는데 예금주는 경제활동을 하는 부모 중 한명의 것으로 한다.\n비자신청\n입학허가서가 도착하면 국가별로 요구하는 비자신청양식을 본인이 직접 준비하여 대사관을 방문한다. 입학허가서는 국제교류지원팀에 도착하면 담당자가 이메일로 통보하고 최대한 빨리 수령한다. 미국은 인터뷰 날짜를 예약하고 서류심사와 함께 인터뷰심사를 거치며 다른 국가는 서류심사만으로 비자를 발급한다.\n건강진단서발급\n국가, 대학마다 요구하는 검사항목이 다르므로 해외대학의 검진양식을 지참하여 검진기관을 발급한다. 검진은 동네의원이 아닌 검진전문기관을 예약 후 방문하는 것이 좋다. 검진결과에 특이사항이 없으면 결과서양식은 미국도착 후 담당자에게 제출한다.\n수강신청\n미국대학담당자와 직접 연락하여 수강예정과목을 협의한다. 해외대학에서 정식 등록하여 수강한 과목은 100% 본교인정을 원칙으로 하지만 전공인정여부는 본교의 소속전공주임교수(학과장)가 판단하므로 수강신청시 전공인정여부를 미리 확인하는 것 좋다. 대학마다 교환학생이 수강한 과목의 범위가 다르게 정해져 있고 수강가능한 학점수도 제한이 있을수 있으므로 대학선택전에 참고한다.\n비자발급\n비자발급이 완료되면 비자면을 스캔하여 이미지 파일을 국제교류지원팀 담당자에게 전송한다. 비자가 발급되더라도 입학허가서는 입국심사시 필요하므로 잘 보관하도록 한다.\n비용송금\n수업료, 숙박비, 보험료 등 미국대학에 납부하여야 하는 비용을 미국대학이 정한 기간내에 늦지 않도록 송금한다. 납부비용 외 은행 송금수수료는 별도로 납부하며 은행에서 발급해준 송금영수증은 반드시 스캔이미지로 저장하여 보관해 둔다.\n보험가입\n유학생에게 건강보험가입이 대부분 의무사항이다. 미국은 유학생건강보험이 의무가입이며 보험보상조건을 만족하기 위해서 미국대학에서 소개하는 보험을 가입하는 것을 원칙으로 한다. 보험가입은 학생개인납부이며 미국은 평균적으로 한화로 월 10만원 정도이다.\n항공권발권\n상대교에서 정한 도착기간을 고려, 각자 항공권 발권 후 상세도착정보를 정해진 기간내에 보낸다.\n출국전 오리엔테이션\n한명도 빠짐없이 참석하여 최종 출국 준비사항을 점검한다.\n학적유지\n국제교류지원팀에서 파견하는 모든 프로그램참가자는 본교에서 재학상태를 유지해야 하므로 프로그램별로 정해진 등록금을 반드시 본교에 납부하여야 한다. 휴학생은 프로그램시작학기 이전에 반드시 정해진 휴복학 기간에 복학신청을 한다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  },
+  {
+   "id": "4507",
+   "name": "귀국/성적인정",
+   "url": "https://hansung.ac.kr/international/4507/subview.do",
+   "status": 200,
+   "text": "international_JW_MS_K2WT001_S\n귀국준비\n여행 등을 위한 추가체류는 비자에 따라 정해진 체류기간을 넘지 않도록 주의한다\n성적인정을 위해 본인의 성적표를 직접 챙기거나 한성대 국제교류팀지원에 도착하도록 해외대학 관련 부서에 처리를 미리 해놓는다\n현지 은행계좌는 은행에 따라 계좌비용등이 부과 될 수 있으므로 계정을 정리한다\n성적인정\n성적인정신청은 공식연수가 완료되어 귀국 후 체류기간 전체 성적을 인정받는다.\n1년 연수자는 귀국 후 학점인정 신청을 각 학기 구분하여 신청하되 동시에 진행한다. 단, 연수 첫 학기의 공식 성적표(Official Transcript)원본은 첫 학기 종료 1개월 내에 반드시 국제교류팀에 우편 도착하여야 한다.\n수강 신청한 과목의 시간표, 강의계획서(Syllasbus) 등은 귀국 후 각 전공주임교수와 성적인정 상담 시 필요할 수 있으므로 미리 준비해둔다.\n성적인정절차는 국가별로 정해진 기간(별도공지)내에 반드시 완료해야 하며 기한내 정해진 절차를 완료하지 않은 학생의 해당학기는 ‘0’점 처리 된다\n학점인정 절차 (전공과정)\n①\n성적표 도착 (국제교류지원팀 게시판에 알림)\n해외대학 → 국제교류지원팀\n②\n귀국보고서, 체험기, 사진 제출 (이메일)\n학생 → 국제교류지원팀\n③\n학점인정신청서 작성\n학생\n④\n학점인정신청서 양식에 전공(트랙)주임교수 서명 승인\n학생 → 각 전공\n⑤\n학점인정신청서 국제교류지원팀에 직접제출, 면담\n학생 → 국제교류지원팀\n⑥\n귀국보고서, 학점인정신청서 검토\n국제교류지원팀\n⑦\n학점인정신청서 학사지원팀으로 발송\n국제교류지원팀 → 학사지원팀\n⑧\n학사지원팀 최종검토 후 종합정보시스템 입력\n학사지원팀\n① 성적표는 학사지원팀에서 원본을 보관하므로 원본을 보관하고자 하는 학생은 해외대학에 추가발급을 요청한다. (성적표 원본이 없는 상태에서 학점인정신청서 작성ㆍ제출불가) 학점인정신청서 작성 및 전공주임교수 승인을 위해 성적표사본이 필요하며 별도의 사본이 없는 학생은 국제교류지원팀에 복사본 신청을 할 수 있다.\n② 귀국보고서, 체험기는 최대한 상세하게 작성하여 내용이 부족하다고 담당자가 판단하면 추가 작성을 요구할 수 있다.\n③④ 학점인정신청서는 홈페이지 작성샘플을 확인 후 작성, 학점인정신청서상의 주의사항도 확인, 각 전공사무실(주임교수) 승인은 전공적합성 여부이며 등급은 심사대상이 아님\n⑤ 국제교류지원팀 방문제출일자, 면담시간(개인당 10분)은 담당자와 이메일 or 전화로 사전 조율한다.\n⑧ 학사지원팀 최종검토과정에서 성적인정 보류, 학생 및 학과에 수정제출을 요구할 수 있다\n⑧ 일단 종합정보시스템에 입력된 성적은 수정불가\n학점인정 절차 (어학과정)\n①\n성적표 도착 (국제교류지원팀 게시판에 알림)\n해외대학 → 국제교류지원팀\n②\n귀국보고서, 체험기, 사진 제출 (이메일)\n학생 → 국제교류지원팀\n③\n국제교류지원팀 면담, 제출서류 검토\n학생 → 국제교류지원팀\n④\n학점인정신청서류 학사지원팀으로 발송\n국제교류지원팀 → 학사지원팀\n⑤\n학사지원팀 최종검토 후 종합정보시스템 입력\n학사지원팀\n② 귀국보고서, 체험기는 최대한 상세하게 작성하여 내용이 부족하다고 담당자가 판단하면 추가 작성을 요구할 수 있다.\n③ 국제교류지원팀 방문 면담시간(개인당 10분)은 담당자와 이메일 or 전화로 사전 조율한다.\n⑥ 일단 종합정보시스템에 입력된 성적은 수정불가\n성적인정 완료 후\n제출한 귀국보고서 및 사진은 프로그램홍보 용도로 사용될 수 있다. 멘토링프로그램, 프로그램설명회 등을 통해서 후배들과 연수경험을 공유한다.\n연수증명을 위하여 ‘교환학생파견증명서’발급받을 수 있으며 필요한 날짜 24시간 전에 국제교류팀에 신청한다.",
+   "tables": [],
+   "files": [],
+   "links": [],
+   "mod": ""
+  }
+ ]
+}

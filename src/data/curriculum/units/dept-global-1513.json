@@ -1,0 +1,129 @@
+{
+  "id": "dept-global-1513",
+  "name": "한국언어문화교육",
+  "kind": "department",
+  "affiliation": "글로벌인재학부",
+  "college": "글로벌인재대학",
+  "keywords": [],
+  "_note": "학교 홈페이지 과목표(과목명·이수구분·학년학기)에 2025~2026 학교 시간표의 과목코드·학점을 과목명으로 맞춰 붙였다(16과목, 그 가운데 15과목은 다른 전공으로 열린 과목코드). 홈페이지 표에 없지만 이 전공 시간표에 전공기초·전공필수·전공선택으로 열린 과목 9개를 보탰다. scripts/curriculum-csv.mts로 넣었다. 원자료는 data-sources/school/시간표/미지원단위_변환용_넣을수있음.csv(과목별 방법은 _방법포함 파일의 _방법 칸), 시간표는 https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp (2026-11-27 확인).",
+  "_source": [
+    "https://hansung.ac.kr/global/1513/subview.do",
+    "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+  ],
+  "_unverified": [
+    "홈페이지 과목표와 2025~2026 시간표로 만든 과목표. 학부(과) 교육과정표와 대조 필요",
+    "적용 학번 없음, 학부 확인 필요. 적용학번시작 2023은 기존 단위와 같게 둔 가정이다(docs/decisions.md 22).",
+    "홈페이지 과목표에 있지만 시간표에서 과목코드를 찾지 못한 14과목은 넣지 않았다(data-sources/school/시간표/미지원단위_과목코드_못찾음.csv).",
+    "신설 학과라 저학년 과목 위주다. 졸업요건 계산 확인 필요"
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "O020001",
+          "category": "전공기초"
+        },
+        {
+          "code": "CTH0027",
+          "category": "전공필수"
+        },
+        {
+          "code": "P010021",
+          "category": "전공필수"
+        },
+        {
+          "code": "P013015",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010162",
+          "category": "전공선택"
+        },
+        {
+          "code": "P013013",
+          "category": "전공필수"
+        },
+        {
+          "code": "P010133",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010134",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010176",
+          "category": "전공선택"
+        },
+        {
+          "code": "P013010",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010124",
+          "category": "전공선택"
+        },
+        {
+          "code": "P013014",
+          "category": "전공필수"
+        },
+        {
+          "code": "P010115",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010177",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010116",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010125",
+          "category": "전공선택"
+        },
+        {
+          "code": "O020005",
+          "category": "전공선택"
+        },
+        {
+          "code": "O020004",
+          "category": "전공필수"
+        },
+        {
+          "code": "O020013",
+          "category": "전공선택"
+        },
+        {
+          "code": "O020006",
+          "category": "전공필수"
+        },
+        {
+          "code": "O020016",
+          "category": "전공선택"
+        },
+        {
+          "code": "O020014",
+          "category": "전공선택"
+        },
+        {
+          "code": "O020015",
+          "category": "전공선택"
+        },
+        {
+          "code": "O020017",
+          "category": "전공필수"
+        },
+        {
+          "code": "O020002",
+          "category": "전공필수"
+        }
+      ],
+      "prerequisites": []
+    }
+  ]
+}

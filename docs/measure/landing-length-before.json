@@ -1,0 +1,330 @@
+{
+  "base": "http://localhost:3100",
+  "commit": "dd1f381 (main)",
+  "sizes": [
+    {
+      "size": "1366×768",
+      "total": 14725,
+      "screens": 19.17,
+      "corridor": 5022,
+      "sticky": true,
+      "sections": [
+        {
+          "name": "header",
+          "height": 73
+        },
+        {
+          "name": "hero",
+          "height": 696
+        },
+        {
+          "name": "trust-chips",
+          "height": 85
+        },
+        {
+          "name": "corridor",
+          "height": 5022
+        },
+        {
+          "name": "core:plan",
+          "height": 716
+        },
+        {
+          "name": "core:left",
+          "height": 724
+        },
+        {
+          "name": "core:change",
+          "height": 624
+        },
+        {
+          "name": "core:miss",
+          "height": 740
+        },
+        {
+          "name": "core:consult",
+          "height": 821
+        },
+        {
+          "name": "night",
+          "height": 539
+        },
+        {
+          "name": "page",
+          "height": 668
+        },
+        {
+          "name": "band",
+          "height": 600
+        },
+        {
+          "name": "page",
+          "height": 798
+        },
+        {
+          "name": "wash",
+          "height": 632
+        },
+        {
+          "name": "page",
+          "height": 639
+        },
+        {
+          "name": "한성대 학번별 교육과정",
+          "height": 69
+        },
+        {
+          "name": "final",
+          "height": 571
+        },
+        {
+          "name": "footer",
+          "height": 606
+        }
+      ]
+    },
+    {
+      "size": "1440×900",
+      "total": 15657,
+      "screens": 17.4,
+      "corridor": 5820,
+      "sticky": true,
+      "sections": [
+        {
+          "name": "header",
+          "height": 73
+        },
+        {
+          "name": "hero",
+          "height": 828
+        },
+        {
+          "name": "trust-chips",
+          "height": 85
+        },
+        {
+          "name": "corridor",
+          "height": 5820
+        },
+        {
+          "name": "core:plan",
+          "height": 716
+        },
+        {
+          "name": "core:left",
+          "height": 724
+        },
+        {
+          "name": "core:change",
+          "height": 624
+        },
+        {
+          "name": "core:miss",
+          "height": 740
+        },
+        {
+          "name": "core:consult",
+          "height": 821
+        },
+        {
+          "name": "night",
+          "height": 539
+        },
+        {
+          "name": "page",
+          "height": 668
+        },
+        {
+          "name": "band",
+          "height": 600
+        },
+        {
+          "name": "page",
+          "height": 798
+        },
+        {
+          "name": "wash",
+          "height": 632
+        },
+        {
+          "name": "page",
+          "height": 639
+        },
+        {
+          "name": "한성대 학번별 교육과정",
+          "height": 69
+        },
+        {
+          "name": "final",
+          "height": 571
+        },
+        {
+          "name": "footer",
+          "height": 608
+        }
+      ]
+    },
+    {
+      "size": "1920×1080",
+      "total": 16878,
+      "screens": 15.63,
+      "corridor": 6909,
+      "sticky": true,
+      "sections": [
+        {
+          "name": "header",
+          "height": 73
+        },
+        {
+          "name": "hero",
+          "height": 960
+        },
+        {
+          "name": "trust-chips",
+          "height": 85
+        },
+        {
+          "name": "corridor",
+          "height": 6909
+        },
+        {
+          "name": "core:plan",
+          "height": 716
+        },
+        {
+          "name": "core:left",
+          "height": 724
+        },
+        {
+          "name": "core:change",
+          "height": 624
+        },
+        {
+          "name": "core:miss",
+          "height": 740
+        },
+        {
+          "name": "core:consult",
+          "height": 821
+        },
+        {
+          "name": "night",
+          "height": 539
+        },
+        {
+          "name": "page",
+          "height": 668
+        },
+        {
+          "name": "band",
+          "height": 600
+        },
+        {
+          "name": "page",
+          "height": 798
+        },
+        {
+          "name": "wash",
+          "height": 632
+        },
+        {
+          "name": "page",
+          "height": 639
+        },
+        {
+          "name": "한성대 학번별 교육과정",
+          "height": 69
+        },
+        {
+          "name": "final",
+          "height": 571
+        },
+        {
+          "name": "footer",
+          "height": 608
+        }
+      ]
+    },
+    {
+      "size": "390×844",
+      "total": 13862,
+      "screens": 16.42,
+      "corridor": 2667,
+      "sticky": false,
+      "sections": [
+        {
+          "name": "header",
+          "height": 65
+        },
+        {
+          "name": "hero",
+          "height": 917
+        },
+        {
+          "name": "trust-chips",
+          "height": 127
+        },
+        {
+          "name": "corridor",
+          "height": 2667
+        },
+        {
+          "name": "core:plan",
+          "height": 663
+        },
+        {
+          "name": "core:left",
+          "height": 663
+        },
+        {
+          "name": "core:change",
+          "height": 663
+        },
+        {
+          "name": "core:miss",
+          "height": 663
+        },
+        {
+          "name": "core:consult",
+          "height": 663
+        },
+        {
+          "name": "night",
+          "height": 517
+        },
+        {
+          "name": "page",
+          "height": 1194
+        },
+        {
+          "name": "band",
+          "height": 819
+        },
+        {
+          "name": "page",
+          "height": 1237
+        },
+        {
+          "name": "wash",
+          "height": 1039
+        },
+        {
+          "name": "page",
+          "height": 634
+        },
+        {
+          "name": "한성대 학번별 교육과정",
+          "height": 68
+        },
+        {
+          "name": "final",
+          "height": 563
+        },
+        {
+          "name": "footer",
+          "height": 653
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "비교함과 상담의 브라우저 저장소 키 이름"
+condition = "AND"
+paths = ['''^src/features/(compare|consult)/store\.ts$''']
+regexes = ['''^hdh-(compare|consult)-v1$''']

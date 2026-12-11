@@ -1,0 +1,46 @@
+{
+  "base": "http://localhost:3100",
+  "how": "Lighthouse 휴대폰(기본: 느린 4G·CPU 4배 느림 흉내)·PC(--preset=desktop), 반복 가운데 값. 스크롤: Playwright Chromium, 프레임마다 60px, longtask 관찰(휴대폰 375×812 CPU 4배 느림·코어 4개로 알림, PC 1440×900·코어 8개로 알림: 원근 복도). Lighthouse는 재는 기계의 코어 수를 그대로 쓴다(4개 이하면 PC도 저사양 화면)",
+  "lighthouse": {
+    "mobile": {
+      "performance": 66,
+      "accessibility": 100,
+      "tbt": 857,
+      "cls": 0,
+      "lcp": 4088,
+      "runs": [
+        66,
+        64,
+        68
+      ]
+    },
+    "desktop": {
+      "performance": 98,
+      "accessibility": 100,
+      "tbt": 92,
+      "cls": 0,
+      "lcp": 856,
+      "runs": [
+        98,
+        98,
+        99
+      ]
+    }
+  },
+  "scroll": {
+    "mobile": {
+      "over50": 3,
+      "over100": 1,
+      "longest": 115,
+      "height": 8835,
+      "duration": 3509
+    },
+    "desktop": {
+      "over50": 0,
+      "over100": 0,
+      "longest": 0,
+      "height": 6197,
+      "duration": 2706
+    }
+  }
+}

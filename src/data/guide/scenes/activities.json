@@ -1,0 +1,80 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "activities",
+  "title": "비교과·마감",
+  "lead": "포인트와 마감을 놓치지 않아요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "points",
+      "screen": "activities",
+      "caption": "비교과 포인트가 졸업 기준에 닿았는지 봐요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "act-points"
+        },
+        {
+          "type": "bubble",
+          "target": "act-points",
+          "text": "졸업 기준 800점"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "screen": "activities",
+      "caption": "지금 모집 중인 프로그램이 마감 순으로 나와요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "act-open"
+        },
+        {
+          "type": "highlight",
+          "target": "act-open"
+        }
+      ]
+    },
+    {
+      "id": "recommend",
+      "screen": "activities",
+      "caption": "맞춤 추천은 로드맵에 넣기로 바로 담아요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "act-recommend"
+        },
+        {
+          "type": "highlight",
+          "target": "act-recommend"
+        }
+      ]
+    },
+    {
+      "id": "todo",
+      "screen": "todo",
+      "caption": "할 일 화면에서 이번 학기 마감을 체크해요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "todo-check"
+        },
+        {
+          "type": "highlight",
+          "target": "todo-check"
+        },
+        {
+          "type": "bubble",
+          "target": "todo-check",
+          "text": "이번 학기 체크"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "비교과는 800점이 졸업 기준이에요",
+    "모집 중인 프로그램을 마감 순으로 봐요",
+    "이번 학기 마감은 할 일에서 체크해요"
+  ]
+}

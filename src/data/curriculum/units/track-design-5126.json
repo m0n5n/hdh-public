@@ -1,0 +1,212 @@
+{
+  "id": "track-design-5126",
+  "name": "미디어디자인트랙",
+  "kind": "track",
+  "affiliation": "ICT디자인학부",
+  "college": "디자인대학",
+  "keywords": [],
+  "_note": "학교 홈페이지 과목표(과목명·이수구분·학년학기)에 2025~2026 학교 시간표의 과목코드·학점을 과목명으로 맞춰 붙였다(13과목, 그 가운데 1과목은 다른 전공으로 열린 과목코드). 홈페이지 표에 없지만 이 전공 시간표에 전공기초·전공필수·전공선택으로 열린 과목 24개를 보탰다. scripts/curriculum-csv.mts로 넣었다. 원자료는 data-sources/school/시간표/미지원단위_변환용_넣을수있음.csv(과목별 방법은 _방법포함 파일의 _방법 칸), 시간표는 https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp (2026-11-27 확인).",
+  "_source": [
+    "https://hansung.ac.kr/Design/5126/subview.do",
+    "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+  ],
+  "_unverified": [
+    "홈페이지 과목표와 2025~2026 시간표로 만든 과목표. 학부(과) 교육과정표와 대조 필요",
+    "적용 학번 없음, 학부 확인 필요. 적용학번시작 2023은 기존 단위와 같게 둔 가정이다(docs/decisions.md 22).",
+    "홈페이지 과목표에 있지만 시간표에서 과목코드를 찾지 못한 5과목은 넣지 않았다(data-sources/school/시간표/미지원단위_과목코드_못찾음.csv)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "T02B010",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02B020",
+          "category": "전공필수"
+        },
+        {
+          "code": "CTA0016",
+          "category": "전공기초"
+        },
+        {
+          "code": "T020074",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020077",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020083",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02B016",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02B013",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02C018",
+          "category": "전공선택"
+        },
+        {
+          "code": "T022012",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02B017",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02B019",
+          "category": "전공필수"
+        },
+        {
+          "code": "T020038",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02C011",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02C015",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020073",
+          "category": "전공선택"
+        },
+        {
+          "code": "M039003",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020061",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020004",
+          "category": "전공선택"
+        },
+        {
+          "code": "P018018",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020052",
+          "category": "전공선택"
+        },
+        {
+          "code": "M039001",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020078",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020071",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020076",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02C019",
+          "category": "전공선택"
+        },
+        {
+          "code": "M039002",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02B012",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02B009",
+          "category": "전공필수"
+        },
+        {
+          "code": "T020058",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020068",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020053",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02C014",
+          "category": "전공선택"
+        },
+        {
+          "code": "T02B015",
+          "category": "전공필수"
+        },
+        {
+          "code": "T02B014",
+          "category": "전공필수"
+        },
+        {
+          "code": "T020072",
+          "category": "전공선택"
+        },
+        {
+          "code": "T020069",
+          "category": "전공선택"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "T02B013",
+          "requires": [
+            "CTA0016"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "T02B020",
+          "requires": [
+            "T02B010"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "T02B019",
+          "requires": [
+            "T02B017"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "M039002",
+          "requires": [
+            "M039003"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "T020074",
+          "requires": [
+            "CTA0016"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

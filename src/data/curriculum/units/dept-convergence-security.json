@@ -1,0 +1,198 @@
+{
+  "id": "dept-convergence-security",
+  "name": "융합보안학과",
+  "kind": "department",
+  "affiliation": "융합보안학과",
+  "college": "창의융합대학",
+  "keywords": [
+    "보안",
+    "해킹",
+    "개인정보"
+  ],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 융합보안학과 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원본표와 변환용 CSV는 data-sources/curriculum에 있다. 선수과목은 학교 표에 없어 비어 있다.",
+  "_source": [
+    "https://hansung.ac.kr/CreCon/2789/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 가상 학생 가운데 가장 이른 입학년도에 맞춘 가정이다(docs/decisions.md)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "M020042",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020043",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040001",
+          "category": "전공기초"
+        },
+        {
+          "code": "Y040002",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040004",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040005",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040033",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040006",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040007",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040008",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040009",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040010",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040011",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040012",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040013",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040014",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040015",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040027",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040016",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040017",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040018",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040019",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040020",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040021",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040023",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040025",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040026",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040034",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040036",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040028",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040029",
+          "category": "전공필수"
+        },
+        {
+          "code": "Y040030",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040031",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040032",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040035",
+          "category": "전공선택"
+        },
+        {
+          "code": "Y040037",
+          "category": "전공선택"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "Y040011",
+          "requires": [
+            "Y040004",
+            "Y040002",
+            "Y040006"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "Y040009",
+          "requires": [
+            "Y040005"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "Y040007",
+          "requires": [
+            "Y040005"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

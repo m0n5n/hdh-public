@@ -1,0 +1,222 @@
+{
+  "width": 375,
+  "measuredAt": "2026-11-30T08:26:03.581Z",
+  "result": {
+    "yoon": {
+      "home": {
+        "chars": 290,
+        "descChars": 167,
+        "buttons": 5,
+        "cards": 2,
+        "scroll": 0
+      },
+      "plan": {
+        "chars": 70,
+        "descChars": 12,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "roadmap": {
+        "chars": 347,
+        "descChars": 50,
+        "buttons": 3,
+        "cards": 1,
+        "scroll": 0
+      },
+      "check": {
+        "chars": 56,
+        "descChars": 14,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "status": {
+        "chars": 216,
+        "descChars": 47,
+        "buttons": 4,
+        "cards": 0,
+        "scroll": 0
+      },
+      "navigate": {
+        "chars": 157,
+        "descChars": 47,
+        "buttons": 3,
+        "cards": 1,
+        "scroll": 0
+      },
+      "act": {
+        "chars": 34,
+        "descChars": 14,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "activities": {
+        "chars": 185,
+        "descChars": 96,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      },
+      "help": {
+        "chars": 58,
+        "descChars": 13,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "compare": {
+        "chars": 175,
+        "descChars": 88,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      }
+    },
+    "kim": {
+      "home": {
+        "chars": 276,
+        "descChars": 131,
+        "buttons": 4,
+        "cards": 1,
+        "scroll": 0
+      },
+      "plan": {
+        "chars": 70,
+        "descChars": 12,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "roadmap": {
+        "chars": 371,
+        "descChars": 37,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      },
+      "check": {
+        "chars": 56,
+        "descChars": 14,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "status": {
+        "chars": 186,
+        "descChars": 46,
+        "buttons": 4,
+        "cards": 0,
+        "scroll": 0
+      },
+      "navigate": {
+        "chars": 156,
+        "descChars": 47,
+        "buttons": 3,
+        "cards": 1,
+        "scroll": 0
+      },
+      "act": {
+        "chars": 36,
+        "descChars": 14,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "activities": {
+        "chars": 187,
+        "descChars": 96,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      },
+      "help": {
+        "chars": 58,
+        "descChars": 13,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "compare": {
+        "chars": 115,
+        "descChars": 59,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      }
+    },
+    "park": {
+      "home": {
+        "chars": 206,
+        "descChars": 72,
+        "buttons": 4,
+        "cards": 1,
+        "scroll": 0
+      },
+      "plan": {
+        "chars": 70,
+        "descChars": 12,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "roadmap": {
+        "chars": 356,
+        "descChars": 37,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      },
+      "check": {
+        "chars": 56,
+        "descChars": 14,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "status": {
+        "chars": 168,
+        "descChars": 35,
+        "buttons": 3,
+        "cards": 0,
+        "scroll": 0
+      },
+      "navigate": {
+        "chars": 160,
+        "descChars": 47,
+        "buttons": 3,
+        "cards": 1,
+        "scroll": 0
+      },
+      "act": {
+        "chars": 36,
+        "descChars": 14,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "activities": {
+        "chars": 187,
+        "descChars": 96,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      },
+      "help": {
+        "chars": 58,
+        "descChars": 13,
+        "buttons": 1,
+        "cards": 0,
+        "scroll": 0
+      },
+      "compare": {
+        "chars": 115,
+        "descChars": 59,
+        "buttons": 2,
+        "cards": 1,
+        "scroll": 0
+      }
+    }
+  }
+}

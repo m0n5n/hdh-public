@@ -1,0 +1,20 @@
+{
+  "_note": "학기 사이클 체크리스트(M-2). 시기(phase)마다 항목과 연결 화면(screen), 날짜를 붙일 학사일정 종류(events)만 둔다. 화면 문구는 src/content/ko.ts의 cycle.items에 있다. when이 change-period인 항목은 그 시기에 트랙변경·트랙선택·전과·다전공 신청 기간이 있을 때만 보인다(대상인지는 연결 화면에서 확인).",
+  "items": [
+    { "id": "must-courses", "phase": "registration", "screen": "navigate" },
+    { "id": "style-conflict", "phase": "registration", "screen": "roadmap" },
+    { "id": "registration-dates", "phase": "registration", "screen": "calendar", "events": ["registration"] },
+    { "id": "credit-limit", "phase": "registration", "screen": "navigate" },
+    { "id": "drop-deadline", "phase": "in-term", "screen": "calendar", "events": ["drop"] },
+    { "id": "exam-dates", "phase": "in-term", "screen": "calendar", "events": ["midterm", "final"] },
+    { "id": "recruiting", "phase": "in-term", "screen": "activities" },
+    { "id": "change-apply", "phase": "in-term", "screen": "change", "events": ["track-change", "track-select", "transfer", "extra-unit"], "when": "change-period" },
+    { "id": "grade-entry", "phase": "wrap-up", "screen": "input" },
+    { "id": "wrapped", "phase": "wrap-up", "screen": "wrapped" },
+    { "id": "next-plan", "phase": "wrap-up", "screen": "roadmap" },
+    { "id": "consult-check", "phase": "wrap-up", "screen": "consult" },
+    { "id": "seasonal", "phase": "break", "screen": "calendar", "events": ["seasonal"] },
+    { "id": "break-change", "phase": "break", "screen": "change", "events": ["track-change", "extra-unit"], "when": "change-period" },
+    { "id": "break-plan", "phase": "break", "screen": "roadmap" }
+  ]
+}

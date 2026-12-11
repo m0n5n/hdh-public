@@ -1,0 +1,953 @@
+{
+ "_note": "소개 페이지 표기 → 자격증 id. 자격증이 아닌 표기는 unmatched에 이유를 적는다.",
+ "aliases": {
+  "각종 캐드자격증": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "각종 프로그래밍 자격증": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "컴퓨터 관련 자격증": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "정보관련기술 자격증": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "클라우드 자격증 (AWS, Azure, Google Cloud)": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "AI 비전 시스템 관련 자격 (OpenCV 또는 AI 비전 소프트웨어 자격증)": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "Data Science 관련 자격증 (Google Data Analytics, IBM Data Science)": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "통계분석": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "공간정보": {
+   "unmatched": "어떤 자격인지 페이지에 적혀 있지 않음"
+  },
+  "산업기사": {
+   "unmatched": "종목 없이 \"산업기사\"만 적혀 있음"
+  },
+  "제품디자인": {
+   "unmatched": "종목(기사·산업기사) 없이 적혀 있음"
+  },
+  "패션디자인": {
+   "unmatched": "종목(기사·산업기사) 없이 적혀 있음"
+  },
+  "컴퓨터프로그래밍": {
+   "unmatched": "자격증 이름이 아님"
+  },
+  "CAD": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "패션CAD": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "패턴CAD": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "일러스트": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "일러스트레이션": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "포토샵": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "인디자인": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "애프터이펙트": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "프리미어프로": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "피그마": {
+   "unmatched": "자격증이 아니라 프로그램 이름"
+  },
+  "공인영어성적": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "영어 및 외국어 자격증": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "영어(TOEIC∙TOEFL∙TEPS-IELTS)": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "외국어(영어, 중국어, 일본어)": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "외국어능력검증": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "일본어(JLPT∙JPT)": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "중국어(HSK)": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "기타외국어": {
+   "unmatched": "어학 시험 묶음(이번 범위에서 뺌)"
+  },
+  "미용사종합면허": {
+   "unmatched": "졸업하면 받는 면허(시험 일정 없음)"
+  },
+  "컴퓨터그래픽스운용기사": {
+   "unmatched": "같은 이름의 기사 종목이 없음(기능사만 있음)"
+  },
+  "정보기기 운용기사": {
+   "unmatched": "같은 이름의 기사 종목이 없음(기능사만 있음)"
+  },
+  "오라클 DBA": {
+   "unmatched": "종목 이름이 아님(Oracle 자격 등급을 적지 않음)"
+  },
+  "CP-DBA(외국)": {
+   "unmatched": "어떤 자격인지 확인하지 못함"
+  },
+  "MCDVA(외국)": {
+   "unmatched": "어떤 자격인지 확인하지 못함"
+  },
+  "지능시스템 기술 자격증": [
+   "intelligent-system-cert"
+  ],
+  "감정평가사": [
+   "appraiser"
+  ],
+  "건축기사": [
+   "architecture-engineer"
+  ],
+  "게임국가기술자격검증": [
+   "game-planning-expert",
+   "game-graphics-expert",
+   "game-programming-expert"
+  ],
+  "게임그래픽 전문가": [
+   "game-graphics-expert"
+  ],
+  "게임그래픽전문가(한국콘텐츠진흥원)": [
+   "game-graphics-expert"
+  ],
+  "게임기획 전문가": [
+   "game-planning-expert"
+  ],
+  "게임기획전문가": [
+   "game-planning-expert"
+  ],
+  "게임기획전문가(한국콘텐츠진흥원)": [
+   "game-planning-expert"
+  ],
+  "게임프로그래밍 전문가": [
+   "game-programming-expert"
+  ],
+  "경영지도사": [
+   "management-consultant"
+  ],
+  "경영지도사(생산관리)": [
+   "management-consultant"
+  ],
+  "고객 DB 분석가 GL": [
+   "gl-customer-db"
+  ],
+  "고객DB분석가GL": [
+   "gl-customer-db"
+  ],
+  "공인노무사": [
+   "labor-attorney"
+  ],
+  "노무사": [
+   "labor-attorney"
+  ],
+  "공인중개사": [
+   "realtor"
+  ],
+  "공인회계사": [
+   "cpa"
+  ],
+  "회계사": [
+   "cpa"
+  ],
+  "회계사(CPA)": [
+   "cpa"
+  ],
+  "공장자동화(산업)기사": [
+   "factory-automation-engineer",
+   "factory-automation-industrial"
+  ],
+  "관광통역안내사": [
+   "tour-interpreter"
+  ],
+  "관광통역안내사(영어)": [
+   "tour-interpreter"
+  ],
+  "관세사": [
+   "customs-broker"
+  ],
+  "교통계획기사": [
+   "traffic-engineer"
+  ],
+  "구매자재관리사": [
+   "purchasing-manager"
+  ],
+  "국가공인데이터분석전문가": [
+   "adp"
+  ],
+  "국내여행안내사": [
+   "domestic-tour-guide"
+  ],
+  "국제공인컨설턴트(CMC)": [
+   "cmc"
+  ],
+  "국제무역사 2급": [
+   "international-trade-specialist"
+  ],
+  "국제무역사(1급/2급)": [
+   "international-trade-specialist"
+  ],
+  "금융투자상담사": [
+   "investment-advisor-legacy"
+  ],
+  "기계기술사": [
+   "mechanical-pe"
+  ],
+  "기계설계(산업)기사": [
+   "machine-design-engineer",
+   "machine-design-industrial"
+  ],
+  "기계설계산업기사": [
+   "machine-design-industrial"
+  ],
+  "기계안전기술사": [
+   "machine-safety-pe"
+  ],
+  "기록관리전문요원(기록관리전공대학원/기록관리교육원 연계 필요)": [
+   "records-manager"
+  ],
+  "기록관리전문요원(대학원 또는 교육원과정과 연계필요)": [
+   "records-manager"
+  ],
+  "기술지도사": [
+   "technical-consultant"
+  ],
+  "기술지도사(생산관리)": [
+   "technical-consultant"
+  ],
+  "기업회계 1~3급": [
+   "corporate-accounting"
+  ],
+  "네트워크 관련(시스코 CCNA, CCNP)": [
+   "ccna",
+   "ccnp"
+  ],
+  "네트워크 관리사": [
+   "network-manager"
+  ],
+  "네트워크관리사": [
+   "network-manager"
+  ],
+  "노벨CNE": [
+   "novell-cne"
+  ],
+  "다문화사회전문가": [
+   "multicultural-expert"
+  ],
+  "데이터마이닝전문가GL": [
+   "gl-data-mining"
+  ],
+  "데이터분석 전문가": [
+   "adp"
+  ],
+  "데이터분석 준전문가": [
+   "adsp"
+  ],
+  "데이터분석전문가(ADP)": [
+   "adp"
+  ],
+  "데이터분석준전문가(ADsP)": [
+   "adsp"
+  ],
+  "ADsP (데이터분석 준전문가)": [
+   "adsp"
+  ],
+  "도시계획기사": [
+   "urban-planning-engineer"
+  ],
+  "로봇 지도자 자격증": [
+   "robot-instructor"
+  ],
+  "로봇기구설계기사": [
+   "robot-mechanism-engineer"
+  ],
+  "리눅스 마스터": [
+   "linux-master"
+  ],
+  "리눅스마스터": [
+   "linux-master"
+  ],
+  "마이크로소프트 MCP": [
+   "mcp"
+  ],
+  "MCP": [
+   "mcp"
+  ],
+  "마케팅기획전문가": [
+   "marketing-planner"
+  ],
+  "마케팅통계분석가 GL": [
+   "gl-marketing-stats"
+  ],
+  "마케팅통계분석가GL": [
+   "gl-marketing-stats"
+  ],
+  "맞춤형화장품조제관리사": [
+   "cosmetic-compounding-manager"
+  ],
+  "매경테스트": [
+   "mk-test"
+  ],
+  "매경TEST": [
+   "mk-test"
+  ],
+  "멀티미디어 콘텐츠제작 전문가": [
+   "multimedia-content-expert"
+  ],
+  "멀티미디어콘텐츠제작 전문가": [
+   "multimedia-content-expert"
+  ],
+  "멀티미디어콘텐츠제작전문가": [
+   "multimedia-content-expert"
+  ],
+  "멀티미디어콘텐츠제작전문가(한국산업인력관리공단)": [
+   "multimedia-content-expert"
+  ],
+  "메카트로닉스 기사": [
+   "mechatronics-engineer"
+  ],
+  "메카트로닉스(산업)기사": [
+   "mechatronics-engineer",
+   "mechatronics-industrial"
+  ],
+  "메카트로닉스기사 (한국산업인력공단)": [
+   "mechatronics-engineer"
+  ],
+  "모바일앱전문가(MAP)": [
+   "mobile-app-expert"
+  ],
+  "무선설비기사": [
+   "radio-equipment-engineer"
+  ],
+  "무역영어": [
+   "trade-english"
+  ],
+  "무역영어(1급/2급)": [
+   "trade-english"
+  ],
+  "물류관리사": [
+   "logistics-manager"
+  ],
+  "미용사(일반, 메이크업, 피부, 네일)자격증": [
+   "beauty-general",
+   "beauty-makeup",
+   "beauty-skin",
+   "beauty-nail"
+  ],
+  "박물관 및 미술관 준학예사": [
+   "curator-associate"
+  ],
+  "박물관 및 미술관 학예사 자격시험": [
+   "curator-associate"
+  ],
+  "박물관 및 미술관준학예사": [
+   "curator-associate"
+  ],
+  "반도체설계기사": [
+   "semiconductor-design-engineer"
+  ],
+  "반도체설계산업기사": [
+   "semiconductor-design-industrial"
+  ],
+  "반도체장비유지보수기능사": [
+   "semiconductor-equipment-craftsman"
+  ],
+  "방송통신기능사(국가기술)": [
+   "broadcast-comm-craftsman"
+  ],
+  "방송통신기사": [
+   "broadcast-comm-engineer"
+  ],
+  "변리사": [
+   "patent-attorney"
+  ],
+  "변호사": [
+   "lawyer"
+  ],
+  "보세사": [
+   "bonded-warehouse"
+  ],
+  "보험계리사": [
+   "actuary"
+  ],
+  "보험중개사": [
+   "insurance-broker"
+  ],
+  "브랜드관리사": [
+   "brand-manager"
+  ],
+  "비주얼머천다이징(VMD)": [
+   "vmd"
+  ],
+  "VMD": [
+   "vmd"
+  ],
+  "비즈니스 머신러닝 GL": [
+   "gl-business-ml"
+  ],
+  "빅데이터 분석기사": [
+   "big-data-analyst-engineer"
+  ],
+  "빅데이터분석기사": [
+   "big-data-analyst-engineer"
+  ],
+  "사회복지사": [
+   "social-worker"
+  ],
+  "사회조사분석 1급/2급": [
+   "social-research-analyst"
+  ],
+  "사회조사분석사": [
+   "social-research-analyst"
+  ],
+  "산업안전기사": [
+   "industrial-safety-engineer"
+  ],
+  "샵마스터": [
+   "shop-master"
+  ],
+  "서비스/경험디자인 기사": [
+   "service-experience-design-engineer"
+  ],
+  "서비스경험디자인기사": [
+   "service-experience-design-engineer"
+  ],
+  "세무사": [
+   "tax-accountant"
+  ],
+  "세무사(CTA)": [
+   "tax-accountant"
+  ],
+  "세무회계": [
+   "tax-accounting"
+  ],
+  "세무회계 1~3급": [
+   "tax-accounting"
+  ],
+  "소비자전문상담사 1급/2급": [
+   "consumer-counselor"
+  ],
+  "손해사정사": [
+   "loss-adjuster"
+  ],
+  "수입관리사": [
+   "import-manager"
+  ],
+  "스마트해상물류관리사": [
+   "smart-maritime-logistics"
+  ],
+  "시각디자인기사(한국산업인력관리공단)": [
+   "visual-design-engineer"
+  ],
+  "시스코 CCNA": [
+   "ccna"
+  ],
+  "CCNA": [
+   "ccna"
+  ],
+  "CCNP": [
+   "ccnp"
+  ],
+  "CCIE": [
+   "ccie"
+  ],
+  "신용분석사": [
+   "credit-analyst"
+  ],
+  "실내건축기능사": [
+   "interior-craftsman"
+  ],
+  "실내건축산업기사": [
+   "interior-industrial"
+  ],
+  "실내디자이너자격시험(KOSID)": [
+   "kosid-interior"
+  ],
+  "실내디자인자격시험(KOSID)": [
+   "kosid-interior"
+  ],
+  "어도비 ACE": [
+   "adobe-ace"
+  ],
+  "ACA": [
+   "adobe-aca"
+  ],
+  "열관리 및 냉동공조기사": [
+   "energy-management-engineer",
+   "hvac-engineer"
+  ],
+  "오라클 OCP": [
+   "ocp"
+  ],
+  "OCP": [
+   "ocp"
+  ],
+  "OCP(외국)": [
+   "ocp"
+  ],
+  "OCA": [
+   "oca"
+  ],
+  "OCM": [
+   "ocm"
+  ],
+  "외식경영관리사": [
+   "food-service-manager"
+  ],
+  "외환관리사": [
+   "fx-manager"
+  ],
+  "워드프로세서": [
+   "word-processor"
+  ],
+  "원가분석사": [
+   "cost-analyst"
+  ],
+  "원산지관리사": [
+   "origin-manager"
+  ],
+  "원산지실무사": [
+   "origin-practitioner"
+  ],
+  "웹디자인기능사": [
+   "web-design-craftsman"
+  ],
+  "유통관리사": [
+   "distribution-manager"
+  ],
+  "유통관리사(1급/2급)": [
+   "distribution-manager"
+  ],
+  "은행텔러자격증": [
+   "bank-teller"
+  ],
+  "응급구조사": [
+   "emt"
+  ],
+  "의공기사": [
+   "biomedical-engineer"
+  ],
+  "인간공학기사": [
+   "ergonomics-engineer"
+  ],
+  "인적자원개발사": [
+   "hrd-specialist"
+  ],
+  "인터넷 IEQ(윤리자격)": [
+   "ieq"
+  ],
+  "일반기계기사": [
+   "general-machinery-engineer"
+  ],
+  "임베디드기사": [
+   "embedded-engineer"
+  ],
+  "임베디드시스템기사": [
+   "embedded-engineer"
+  ],
+  "자산관리사(FP)": [
+   "asset-manager-fp"
+  ],
+  "재경관리사": [
+   "finance-accounting-manager"
+  ],
+  "재무분석사(CFA)": [
+   "cfa"
+  ],
+  "재무빅테이터분석사(FDA)": [
+   "financial-big-data-analyst"
+  ],
+  "재무설계사(CFP)": [
+   "cfp"
+  ],
+  "CFP": [
+   "cfp"
+  ],
+  "재무위험관리사": [
+   "financial-risk-manager-kr"
+  ],
+  "재무위험관리사(FRM)": [
+   "frm"
+  ],
+  "FRM": [
+   "frm"
+  ],
+  "전기공사기사": [
+   "electrical-construction-engineer"
+  ],
+  "전기공사기서": [
+   "electrical-construction-engineer"
+  ],
+  "전기기사": [
+   "electrical-engineer"
+  ],
+  "전기철도기사": [
+   "electric-railway-engineer"
+  ],
+  "전산세무 1급": [
+   "computerized-tax"
+  ],
+  "전산세무 2급": [
+   "computerized-tax"
+  ],
+  "전산응용건축제도기능사": [
+   "arch-cad-craftsman"
+  ],
+  "전산회계 1~2급": [
+   "computerized-accounting"
+  ],
+  "전산회계운용사": [
+   "computerized-accounting-operator"
+  ],
+  "전산회계운용사 1~3급": [
+   "computerized-accounting-operator"
+  ],
+  "전자계산기기사": [
+   "computer-engineer"
+  ],
+  "전자계산기조직응용기사": [
+   "computer-organization-engineer"
+  ],
+  "전자기사": [
+   "electronics-engineer"
+  ],
+  "전자상거래관리사": [
+   "ecommerce-manager"
+  ],
+  "전자상거래관리사(1급/2급)": [
+   "ecommerce-manager"
+  ],
+  "전자상거래운용사": [
+   "ecommerce-operator"
+  ],
+  "전자출판기능사(국가기술)": [
+   "e-publishing-craftsman"
+  ],
+  "정밀측정기술사": [
+   "precision-measurement-pe"
+  ],
+  "정보검색사": [
+   "info-search"
+  ],
+  "정보보안관리사(ISM)": [
+   "ism"
+  ],
+  "정보보안기사": [
+   "info-security-engineer"
+  ],
+  "정보보안기사/기능사": [
+   "info-security-engineer"
+  ],
+  "정보보안기사/산업기사": [
+   "info-security-engineer",
+   "info-security-industrial"
+  ],
+  "정보보호전문가(SIS)": [
+   "sis"
+  ],
+  "정보시스템감사사(CISA)": [
+   "cisa"
+  ],
+  "CISA": [
+   "cisa"
+  ],
+  "정보시스템보안전문가(CISSP)": [
+   "cissp"
+  ],
+  "CISSP": [
+   "cissp"
+  ],
+  "정보처리기능사": [
+   "info-processing-craftsman"
+  ],
+  "정보처리기사": [
+   "info-processing-engineer"
+  ],
+  "정보처리기사/기술사": [
+   "info-processing-engineer",
+   "info-management-pe"
+  ],
+  "정보처리기사/산업기사": [
+   "info-processing-engineer",
+   "info-processing-industrial"
+  ],
+  "정보통신기사": [
+   "info-comm-engineer"
+  ],
+  "정사서 2급 자격증": [
+   "librarian-2"
+  ],
+  "정사서 2급 자격증(트랙졸업 시 취득)": [
+   "librarian-2"
+  ],
+  "정책분석평가사": [
+   "policy-analyst"
+  ],
+  "제품디자인기사(산업기사, 기술사)": [
+   "product-design-engineer",
+   "product-design-industrial",
+   "product-design-pe"
+  ],
+  "제품응용모델링기능사": [
+   "product-modeling-craftsman"
+  ],
+  "주니어TESAT": [
+   "junior-tesat"
+  ],
+  "TESAT": [
+   "tesat"
+  ],
+  "증권투자권유대행인": [
+   "securities-solicitor"
+  ],
+  "지적기사": [
+   "cadastral-engineer"
+  ],
+  "컨벤션기획사": [
+   "convention-planner"
+  ],
+  "컨벤션기획사 1급/2급": [
+   "convention-planner"
+  ],
+  "컬러리스트 기사": [
+   "colorist-engineer"
+  ],
+  "컬러리스트기사": [
+   "colorist-engineer"
+  ],
+  "컬러리스트기사(한국산업인력관리공단)": [
+   "colorist-engineer"
+  ],
+  "컬러리스트 산업기사": [
+   "colorist-industrial"
+  ],
+  "컬러리스트산업기사": [
+   "colorist-industrial"
+  ],
+  "컴퓨터 활용능력": [
+   "computer-literacy"
+  ],
+  "컴퓨터활용 능력(1급/2급)": [
+   "computer-literacy"
+  ],
+  "컴퓨터활용능력": [
+   "computer-literacy"
+  ],
+  "컴퓨터활용능력(1급/2급)": [
+   "computer-literacy"
+  ],
+  "컴퓨터그래픽스 운용기능사": [
+   "computer-graphics-craftsman"
+  ],
+  "컴퓨터그래픽스 운용기능사(국가기술)": [
+   "computer-graphics-craftsman"
+  ],
+  "컴퓨터그래픽스운용기능사": [
+   "computer-graphics-craftsman"
+  ],
+  "컴퓨터응용기계제도사": [
+   "mech-cad-craftsman"
+  ],
+  "컴퓨터패션디자인운용마스터": [
+   "computer-fashion-design"
+  ],
+  "콘텐츠기획개발사": [
+   "content-planner"
+  ],
+  "투자자산운용사": [
+   "investment-manager"
+  ],
+  "판매관리사": [
+   "sales-manager"
+  ],
+  "패션스타일리스트": [
+   "fashion-stylist"
+  ],
+  "패션스타일리스트기사": [
+   "fashion-stylist"
+  ],
+  "펀드투자권유대행인": [
+   "fund-solicitor"
+  ],
+  "품질경영기사": [
+   "quality-management-engineer"
+  ],
+  "프로그래밍 관련(SUN 마이크로시스템즈 SCJP, SCJD, WCD)": [
+   "ocjp"
+  ],
+  "SCJP": [
+   "ocjp"
+  ],
+  "OCJP": [
+   "ocjp"
+  ],
+  "OCJ,P": [
+   "ocjp"
+  ],
+  "OCWCD": [
+   "ocwcd"
+  ],
+  "OCBCD": [
+   "ocbcd"
+  ],
+  "한국로봇산업협회 로봇기술자격 (RBT)": [
+   "robot-tech-rbt"
+  ],
+  "한국사능력검정시험": [
+   "korean-history"
+  ],
+  "한국사능력시험1급": [
+   "korean-history"
+  ],
+  "한국어교원 2급 자격취득(영역별 교과목 이수 필수, 졸업 후 국립국어원에 개별 신청)": [
+   "korean-teacher-2"
+  ],
+  "행정사": [
+   "administrative-agent"
+  ],
+  "호텔서비스사": [
+   "hotel-service"
+  ],
+  "회계관리 1~2급": [
+   "accounting-manager"
+  ],
+  "회계실무(FAT) 1~2급": [
+   "fat"
+  ],
+  "AFPK": [
+   "afpk"
+  ],
+  "AWS Certified Machine Learning – Specialty": [
+   "aws-ml-specialty"
+  ],
+  "CAD/CAM 기술사": [
+   "cad-cam-pe"
+  ],
+  "CPIM(국제 생산 및 재고 관리사)": [
+   "cpim"
+  ],
+  "CPIM(Certified in Production and Inventory Management)": [
+   "cpim"
+  ],
+  "CRM 전문가 GL": [
+   "gl-crm"
+  ],
+  "CRM전문가GL": [
+   "gl-crm"
+  ],
+  "CRS": [
+   "crs"
+  ],
+  "ERP 정보관리사": [
+   "erp-info-manager"
+  ],
+  "ERP 정보관리사(물류1급)": [
+   "erp-info-manager"
+  ],
+  "Fanuc Robot Certification": [
+   "fanuc-robot"
+  ],
+  "GTQ": [
+   "gtq"
+  ],
+  "GTQi": [
+   "gtqi"
+  ],
+  "GTQid": [
+   "gtqid"
+  ],
+  "IoT지식능력검정(cp.kiot.or.kr)": [
+   "iot-knowledge"
+  ],
+  "LPIC": [
+   "lpic"
+  ],
+  "MCITP": [
+   "mcitp"
+  ],
+  "MCSA": [
+   "mcsa"
+  ],
+  "MCSD": [
+   "mcsd"
+  ],
+  "MCSE": [
+   "mcse"
+  ],
+  "MOS": [
+   "mos"
+  ],
+  "MOS자격증": [
+   "mos"
+  ],
+  "PCT": [
+   "pct"
+  ],
+  "Python (PCAP, PCPP)": [
+   "python-institute"
+  ],
+  "RFID-GL": [
+   "rfid-gl"
+  ],
+  "ROS (Robot Operating System) Certification": [
+   "ros-certification"
+  ],
+  "SAP Global Certification": [
+   "sap-certification"
+  ],
+  "SAS": [
+   "sas-certification"
+  ],
+  "SAS Global Certification": [
+   "sas-certification"
+  ],
+  "SCNA": [
+   "scna"
+  ],
+  "SCSA": [
+   "scsa"
+  ],
+  "Siemens PLC Certification": [
+   "siemens-plc"
+  ],
+  "SMAT(서비스경영자격)": [
+   "smat"
+  ],
+  "SQL 전문가": [
+   "sqlp"
+  ],
+  "SQLD (SQL 개발자)": [
+   "sqld"
+  ],
+  "SQLD개발자": [
+   "sqld"
+  ],
+  "TensorFlow Developer Certificate": [
+   "tensorflow-developer"
+  ],
+  "U-로봇": [
+   "u-robot"
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "track-bigdata",
+  "name": "빅데이터트랙",
+  "kind": "track",
+  "affiliation": "컴퓨터공학부",
+  "college": null,
+  "keywords": [
+    "데이터",
+    "AI",
+    "프로그래밍"
+  ],
+  "_note": "과목 구성과 이수구분은 설명을 위한 가상 값이다. 실제 교육과정표로 바꾼다.",
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "BD101",
+          "category": "전공기초"
+        },
+        {
+          "code": "BD201",
+          "category": "전공필수"
+        },
+        {
+          "code": "BD210",
+          "category": "전공필수"
+        },
+        {
+          "code": "BD220",
+          "category": "전공필수"
+        },
+        {
+          "code": "BD305",
+          "category": "전공필수"
+        },
+        {
+          "code": "BD490",
+          "category": "전공필수"
+        },
+        {
+          "code": "EF220",
+          "category": "전공선택"
+        },
+        {
+          "code": "EF235",
+          "category": "전공선택"
+        },
+        {
+          "code": "EF315",
+          "category": "전공선택"
+        },
+        {
+          "code": "EC305",
+          "category": "전공선택"
+        },
+        {
+          "code": "BD310",
+          "category": "전공선택"
+        },
+        {
+          "code": "BD320",
+          "category": "전공선택"
+        },
+        {
+          "code": "BD330",
+          "category": "전공선택"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "BD305",
+          "requires": [
+            "BD201",
+            "BD220"
+          ]
+        },
+        {
+          "course": "BD490",
+          "requires": [
+            "BD305"
+          ]
+        }
+      ],
+      "entryConditions": [
+        {
+          "type": "manual",
+          "text": "2023학년도 신입생부터 컴퓨터공학부 트랙은 트랙기초 과목에서 일정 수준 이상 성취해야 선택할 수 있다."
+        }
+      ]
+    }
+  ],
+  "_unverified": [
+    "빅데이터트랙의 소속 학부는 확인이 필요하다. 가상 값으로 컴퓨터공학부를 넣었다."
+  ]
+}

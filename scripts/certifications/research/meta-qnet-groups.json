@@ -1,0 +1,202 @@
+{
+ "checkedAt": "2026-11-26",
+ "groups": [
+  {
+   "id": "qnet-engineer",
+   "name": "국가기술자격 기사·산업기사 정기 시험",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "2026년 제1회",
+     "applyFrom": "2026-01-12",
+     "applyTo": "2026-01-15",
+     "examDate": "2026-01-30",
+     "examTo": "2026-03-03",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "2026년 제2회",
+     "applyFrom": "2026-04-20",
+     "applyTo": "2026-04-23",
+     "examDate": "2026-05-09",
+     "examTo": "2026-05-29",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "2026년 제3회",
+     "applyFrom": "2026-07-20",
+     "applyTo": "2026-07-23",
+     "examDate": "2026-08-07",
+     "examTo": "2026-09-01",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제1회",
+     "applyFrom": "2027-01-18",
+     "applyTo": "2027-01-21",
+     "examDate": "2027-02-12",
+     "examTo": "2027-03-02",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제2회",
+     "applyFrom": "2027-04-12",
+     "applyTo": "2027-04-15",
+     "examDate": "2027-05-07",
+     "examTo": "2027-05-26",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제3회",
+     "applyFrom": "2027-07-20",
+     "applyTo": "2027-07-23",
+     "examDate": "2027-08-13",
+     "examTo": "2027-09-01",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ]
+  },
+  {
+   "id": "qnet-craftsman",
+   "name": "국가기술자격 기능사 정기 시험",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "2026년 제1회",
+     "applyFrom": "2026-01-06",
+     "applyTo": "2026-01-09",
+     "examDate": "2026-01-20",
+     "examTo": "2026-01-24",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "2026년 제2회",
+     "applyFrom": "2026-03-16",
+     "applyTo": "2026-03-20",
+     "examDate": "2026-04-04",
+     "examTo": "2026-04-09",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "2026년 제3회",
+     "applyFrom": "2026-06-08",
+     "applyTo": "2026-06-11",
+     "examDate": "2026-06-27",
+     "examTo": "2026-07-02",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "2026년 제4회",
+     "applyFrom": "2026-08-24",
+     "applyTo": "2026-08-27",
+     "examDate": "2026-09-16",
+     "examTo": "2026-09-21",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제1회",
+     "applyFrom": "2027-01-05",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-19",
+     "examTo": "2027-01-23",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제2회",
+     "applyFrom": "2027-03-15",
+     "applyTo": "2027-03-19",
+     "examDate": "2027-04-03",
+     "examTo": "2027-04-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제3회",
+     "applyFrom": "2027-06-07",
+     "applyTo": "2027-06-10",
+     "examDate": "2027-06-26",
+     "examTo": "2027-06-30",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제4회",
+     "applyFrom": "2027-08-23",
+     "applyTo": "2027-08-26",
+     "examDate": "2027-09-21",
+     "examTo": "2027-09-25",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ]
+  },
+  {
+   "id": "qnet-pe",
+   "name": "국가기술자격 기술사 정기 시험",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제138회",
+     "applyFrom": "2026-01-06",
+     "applyTo": "2026-01-09",
+     "examDate": "2026-02-07",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제139회",
+     "applyFrom": "2026-04-13",
+     "applyTo": "2026-04-16",
+     "examDate": "2026-05-16",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제140회",
+     "applyFrom": "2026-07-13",
+     "applyTo": "2026-07-16",
+     "examDate": "2026-08-22",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제141회",
+     "applyFrom": "2027-01-05",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-30",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제142회",
+     "applyFrom": "2027-04-05",
+     "applyTo": "2027-04-08",
+     "examDate": "2027-05-22",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제143회",
+     "applyFrom": "2027-07-12",
+     "applyTo": "2027-07-15",
+     "examDate": "2027-08-21",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ]
+  }
+ ],
+ "certifications": [],
+ "_notes": "출처: 고용노동부 공고 '2026년도 국가기술자격 검정시행계획(재공고)'(제2025-412호, 2025-12-04 등록)와 '2027년도 국가기술자격 검정시행계획'(제2026-518호, 2026-11-23 등록, 11-25 수정: 금속재창호·플라스틱창호기능사 직무분야만 수정). 날짜는 각 공고의 붙임2(전체 시행계획 hwpx) 3.가 '정기검정 시행계획' 표에서 옮겼다. 큐넷 페이지는 스크립트로 그려져 자동으로 읽지 못해 큐넷 공지와는 직접 대조하지 못했다(같은 계획을 큐넷에도 공고한다고 적혀 있음). 블로그 날짜는 쓰지 않았다. 2027 공고됨(확인일 2026-11-26). 확정 시행계획이며 '부득이한 사유가 있으면 시행기관장이 일정을 조정할 수 있다'는 단서가 있다. 종목별 세부 일정은 큐넷에서 다시 확인해야 한다. 기사·산업기사·서비스분야는 같은 회차 일정(연 3회)이고 필기는 CBT라 시험 기간이 여러 날(examDate~examTo). 시험 기간 끝날 = 응시자격 심사기준일. 기능사는 연 4회 + 산업수요 맞춤형고·특성화고 필기면제자 검정(필기 없음, 실기만: 2026 실기 접수 5.11~5.14, 2027 5.10~5.14)은 넣지 않았다. 기능사 제2회 접수는 2026년 3.18(수), 2027년 3.18(목)을 빼고 받는다(표에는 전체 범위). 기술사는 연 3회, 필기는 하루(토요일). 회차 이름은 통산 번호(2026: 제138~140회, 2027: 제141~143회). 2027년 큐넷 차세대 시스템 구축으로 2027-10-08 18:00 ~ 10-18 09:00 원서접수·환불·자격증 발급 등 큐넷 서비스가 중단된다. 기능장(2026 제79·80회, 2027 제81·82회)은 이번 묶음에 넣지 않았다. 상시검정 기능사 14종목(정기 회차 없음): 지게차운전, 굴착기운전, 미용사(일반·피부·네일·메이크업), 한식·양식·중식·일식조리, 제과, 제빵, 건축도장, 방수. 종목별 시행 회차(2027 별첨1 '등급별·회별 시행종목 현황'). 기능사 1·2·3·4회 모두: 전산응용건축제도, 전산응용기계제도, 웹디자인개발, 컴퓨터그래픽, 3D프린터운용, 전기 등. 일부 회차만: 전산응용토목제도 1·3·4, 전자출판 1·3·4, 전자캐드 2·3·4, 정보기기운용 1·2·4, 공간정보융합 4, 스마트공장 4, 바이오공정 3, 이륜자동차정비 3 등(2026도 전산응용건축제도 1·2·3·4로 같음). 정보처리기능사는 2026·2027 정기 기능사 표에 없다. 기사·산업기사 회차(2027): 정보처리기사·산업기사 1·2·3, 산업안전기사·산업기사 1·2·3, 컬러리스트기사·산업기사 1·2·3, 품질경영기사 1·2·3, 컴퓨터시스템기사 1·3(산업기사 없음), 사무자동화산업기사 1·2·3, 사회조사분석사2급 1·2·3, 멀티미디어콘텐츠제작전문가 1·2·3, 시각디자인기사 2, 제품디자인기사 2(산업기사 미시행), 직업상담사1급 3, 직업상담사2급 1·2·3. 기술사는 종목마다 141·142·143 중 일부만 시행. 검정시행 조정제도(격년 시행): 2026은 24개 종목 대상, 2027은 8개 종목 미시행(별첨3). 해당 종목은 scheduleRounds 정할 때 별첨3을 확인해야 한다. 2026 수시검정(공공조달관리사, 스마트공장산업기사·기능사, 이륜자동차정비기능사, 바이오공정기능사)은 정기 시험이 아니어서 넣지 않았다."
+}

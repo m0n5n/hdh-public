@@ -1,0 +1,111 @@
+{
+  "_note": "공개 로드맵 예시. 사람, 회사, 학기별 배치는 모두 가상 값이다. 전공 과목은 학교 홈페이지 교육과정소개 표의 실제 과목코드를, 교양·일반선택은 상상력교양대학 교육과정소개 표의 실제 과목코드(생활속의 빅데이터 GEN0726, 자기개발과 진로탐색 GEN0792)를 썼다. 실제 서비스에서는 졸업 동문의 동의를 받아 센터가 올리고, 재학생은 익명으로 공개한다.",
+  "items": [
+    {
+      "id": "shared-alumni-findata",
+      "title": "금융권 데이터 분석가로 간 선배의 4년",
+      "targetJob": "금융 데이터 분석가",
+      "program": "convergence-1",
+      "slots": { "primary": "track-biz-econ", "secondary": "track-econ-fin" },
+      "additions": [{ "type": "md", "unit": "md-ai" }],
+      "origin": { "type": "alumni", "label": "졸업 동문 · 시중은행 데이터팀(가상)" },
+      "stats": { "views": 412, "imports": 57, "mentoring": true },
+      "keywords": ["금융", "데이터", "통계"],
+      "afterGraduation": [
+        { "year": 1, "text": "은행 데이터팀 입사, SQL과 대시보드 업무로 시작" },
+        { "year": 2, "text": "금융 데이터 분석 자격 취득, 리스크 모델 프로젝트 참여" },
+        { "year": 4, "text": "신용평가 모델 담당으로 직무 이동" }
+      ],
+      "terms": [
+        { "term": 1, "goal": "경제학 기초와 데이터 교양 익히기", "items": [
+          { "kind": "course", "code": "CTS0013", "area": "primary", "status": "done" },
+          { "kind": "course", "code": "GEN0726", "area": "liberal", "status": "done" },
+          { "kind": "activity", "name": "신입생 진로탐색 캠프", "points": 60, "status": "done" } ] },
+        { "term": 2, "items": [
+          { "kind": "course", "code": "M020022", "area": "primary", "status": "done" },
+          { "kind": "course", "code": "CTS0016", "area": "secondary", "status": "done" },
+          { "kind": "activity", "name": "트랙 탐색 특강", "points": 40, "status": "done" } ] },
+        { "term": 3, "goal": "트랙 확정, 통계 과목 성적 관리", "items": [
+          { "kind": "course", "code": "R013012", "area": "primary", "status": "done" },
+          { "kind": "course", "code": "R01F001", "area": "secondary", "status": "done" },
+          { "kind": "external", "name": "토익 응시", "status": "done" } ] },
+        { "term": 4, "items": [
+          { "kind": "course", "code": "R013008", "area": "primary", "status": "done" },
+          { "kind": "course", "code": "R01F002", "area": "secondary", "status": "done" },
+          { "kind": "course", "code": "R010090", "area": "secondary", "status": "done" },
+          { "kind": "program", "name": "AI 활용 마이크로디그리 시작", "status": "done" } ] },
+        { "term": 5, "goal": "머신러닝 경제분석과 금융시장 이해", "items": [
+          { "kind": "course", "code": "R010108", "area": "primary", "status": "done" },
+          { "kind": "course", "code": "R010009", "area": "secondary", "status": "done" },
+          { "kind": "course", "code": "GEN0792", "area": "free", "status": "done" },
+          { "kind": "activity", "name": "HSP 프로젝트", "points": 100, "status": "done" } ] },
+        { "term": 6, "items": [
+          { "kind": "course", "code": "R010012", "area": "secondary", "status": "done" },
+          { "kind": "course", "code": "R010113", "area": "secondary", "status": "done" },
+          { "kind": "external", "name": "데이터 분석 자격 시험", "status": "done" } ] },
+        { "term": 7, "goal": "현장실습으로 실무 경험", "items": [
+          { "kind": "course", "code": "R01F005", "area": "secondary", "status": "done" },
+          { "kind": "course", "code": "R01F003", "area": "secondary", "status": "done" },
+          { "kind": "program", "name": "현장실습 학기", "status": "done" } ] },
+        { "term": 8, "items": [
+          { "kind": "course", "code": "R013006", "area": "primary", "status": "done" },
+          { "kind": "course", "code": "R01F006", "area": "secondary", "status": "done" } ] }
+      ]
+    },
+    {
+      "id": "shared-recommended-security",
+      "title": "융합보안학과 침해사고 대응 추천 로드맵",
+      "targetJob": "침해사고 대응 담당자",
+      "program": "deep",
+      "slots": { "primary": "dept-convergence-security" },
+      "additions": [{ "type": "md", "unit": "md-privacy" }],
+      "origin": { "type": "recommended", "label": "학과 추천 · 융합보안학과(가상)" },
+      "stats": { "views": 233, "imports": 31, "mentoring": false },
+      "keywords": ["보안", "관제", "포렌식"],
+      "afterGraduation": [
+        { "year": 1, "text": "보안관제 업무로 시작" },
+        { "year": 3, "text": "침해사고 대응팀으로 이동, 포렌식 자격 준비" }
+      ],
+      "terms": [
+        { "term": 5, "goal": "침해대응 기본기", "items": [
+          { "kind": "course", "code": "Y040018", "area": "primary", "status": "planned" },
+          { "kind": "course", "code": "Y040019", "area": "primary", "status": "planned" },
+          { "kind": "external", "name": "정보보안기사 필기", "status": "planned" } ] },
+        { "term": 6, "items": [
+          { "kind": "course", "code": "Y040023", "area": "primary", "status": "planned" },
+          { "kind": "course", "code": "Y040036", "area": "primary", "status": "planned" },
+          { "kind": "activity", "name": "보안 경진대회", "points": 80, "status": "planned" } ] },
+        { "term": 7, "items": [
+          { "kind": "course", "code": "Y040029", "area": "primary", "status": "planned" },
+          { "kind": "program", "name": "현장실습 학기", "status": "planned" } ] },
+        { "term": 8, "items": [
+          { "kind": "course", "code": "Y040035", "area": "primary", "status": "planned" },
+          { "kind": "course", "code": "Y040037", "area": "primary", "status": "planned" } ] }
+      ]
+    },
+    {
+      "id": "shared-student-bigdata",
+      "title": "경영 데이터 쪽으로 방향 튼 3학년의 계획",
+      "targetJob": "데이터 기반 경영 컨설턴트",
+      "program": "convergence-1",
+      "slots": { "primary": "track-biz-econ", "secondary": "track-bigdata" },
+      "additions": [],
+      "origin": { "type": "student", "label": "재학생 · 익명" },
+      "stats": { "views": 96, "imports": 12, "mentoring": false },
+      "keywords": ["경영", "데이터", "컨설팅"],
+      "afterGraduation": [],
+      "terms": [
+        { "term": 6, "items": [
+          { "kind": "course", "code": "V022006", "area": "secondary", "status": "planned" },
+          { "kind": "course", "code": "V020010", "area": "secondary", "status": "planned" },
+          { "kind": "course", "code": "R010005", "area": "primary", "status": "planned" } ] },
+        { "term": 7, "items": [
+          { "kind": "course", "code": "V022003", "area": "secondary", "status": "planned" },
+          { "kind": "course", "code": "V020012", "area": "secondary", "status": "planned" } ] },
+        { "term": 8, "items": [
+          { "kind": "course", "code": "V022009", "area": "secondary", "status": "planned" },
+          { "kind": "course", "code": "R013006", "area": "primary", "status": "planned" } ] }
+      ]
+    }
+  ]
+}

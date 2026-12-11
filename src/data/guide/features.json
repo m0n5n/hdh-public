@@ -1,0 +1,777 @@
+{
+  "_note": "기능 목록의 원본(G-1). 가이드(/guide)·투어(코치)·/help 기능 한눈에·첫 화면 기능 소개·ⓘ가 모두 이 파일의 이름과 한 줄 설명을 읽는다(화면 문구 ko.hub.features·ko.hub.uses·ko.landing.core는 이 파일에서 만든다). features: 메뉴·묶음 화면에 있는 기능(키는 features/hub/groups.ts와 같아야 한다, tests/guide-features.test.ts). start: 시작하기 묶음(메뉴 밖). name 이름 · desc 한 줄 설명(무엇을 대신해 주는지) · who 어떤 학생에게 필요한지(학생 말투) · uses 이럴 때 써요 문장 · group 묶음(start 시작하기 / plan 계획 / check 현황 / act 활동 / help 상담·도움) · screen 들어가는 화면 id(deptScreen: 학과 소속이면) · time 걸리는 시간 · chapter 가이드 장 id(src/data/guide/scenes). find: 통합 검색이 찾는 말(옛 이름·평소 말, AC-2).",
+  "groups": {
+    "start": "시작하기",
+    "plan": "계획",
+    "check": "현황",
+    "act": "활동",
+    "help": "상담·도움"
+  },
+  "features": {
+    "roadmap": {
+      "name": "진로 로드맵",
+      "desc": "목표에서 졸업 후까지 한 장 지도와 진단",
+      "who": "학기마다 뭘 들을지 정하고 싶어요",
+      "uses": [
+        "학기마다 뭘 들을지 정하고 싶어요",
+        "내 계획으로 졸업이 되는지 보고 싶어요",
+        "내 로드맵을 잘 짰는지 알고 싶어요"
+      ],
+      "group": "plan",
+      "screen": "roadmap",
+      "time": "1분",
+      "chapter": "roadmap",
+      "find": [
+        "로드맵",
+        "계획",
+        "학기별 과목",
+        "시간표",
+        "다음 학기"
+      ]
+    },
+    "quickPlan": {
+      "name": "질문 3개로 계획 만들기",
+      "desc": "답 3개로 학기별 과목 채우기",
+      "who": "질문 몇 개로 계획을 빨리 받고 싶어요",
+      "uses": [
+        "질문 몇 개로 계획을 빨리 받고 싶어요"
+      ],
+      "group": "plan",
+      "screen": "plan-quick",
+      "time": "30초",
+      "chapter": "quick",
+      "find": [
+        "빠른 계획",
+        "자동 배치",
+        "질문 3개"
+      ]
+    },
+    "explore": {
+      "name": "트랙 추천",
+      "desc": "관심 분야로 조합 찾기",
+      "who": "어떤 트랙이 나랑 맞을까?",
+      "uses": [
+        "어떤 트랙이 나랑 맞을까?"
+      ],
+      "group": "plan",
+      "screen": "explore",
+      "time": "1분",
+      "chapter": "roadmap",
+      "deptScreen": "design",
+      "find": [
+        "트랙 추천",
+        "적성",
+        "관심 분야"
+      ]
+    },
+    "change": {
+      "name": "트랙 바꾸면?",
+      "desc": "신청 조건과 졸업 시기",
+      "who": "트랙 바꾸면 졸업이 늦어질까?",
+      "uses": [
+        "트랙 바꾸면 졸업이 늦어질까?",
+        "학과를 옮기면 들은 학점은 어떻게 돼?"
+      ],
+      "group": "plan",
+      "screen": "change",
+      "time": "1분",
+      "chapter": "change",
+      "find": [
+        "트랙 변경",
+        "전과",
+        "전부",
+        "부전공",
+        "복수전공",
+        "마이크로디그리",
+        "MD"
+      ]
+    },
+    "compare": {
+      "name": "만약에 비교함",
+      "desc": "바꾼 판끼리 비교",
+      "who": "두 가지 계획을 나란히 비교하고 싶어요",
+      "uses": [
+        "두 가지 계획을 나란히 비교하고 싶어요"
+      ],
+      "group": "plan",
+      "screen": "compare",
+      "time": "1분",
+      "chapter": "roadmap",
+      "find": [
+        "비교함",
+        "만약에",
+        "비교"
+      ]
+    },
+    "timetable": {
+      "name": "시간표 짜 보기",
+      "desc": "다음 학기 과목을 주간 격자에 끌어 놓고 겹침 · 공강을 봐요",
+      "who": "다음 학기 시간표를 미리 짜 보고 싶어요",
+      "uses": [
+        "다음 학기 시간표를 미리 짜 보고 싶어요",
+        "공강 요일과 겹치는 과목을 보고 싶어요"
+      ],
+      "group": "plan",
+      "screen": "timetable",
+      "time": "2분",
+      "chapter": "timetable",
+      "find": [
+        "시간표",
+        "공강",
+        "수강신청",
+        "분반",
+        "시간표 짜기"
+      ]
+    },
+    "career": {
+      "name": "로드맵의 목표",
+      "desc": "목표 직무에 맞춰 로드맵 정리하기",
+      "who": "원하는 직무에 맞는 과목과 자격증은?",
+      "uses": [
+        "원하는 직무에 맞는 과목과 자격증은?"
+      ],
+      "group": "plan",
+      "screen": "career",
+      "time": "1분",
+      "chapter": "roadmap",
+      "find": [
+        "진로 목표",
+        "직무",
+        "취업",
+        "목표"
+      ]
+    },
+    "roadmaps": {
+      "name": "내 로드맵 목록",
+      "desc": "로드맵 여러 개 관리",
+      "who": "로드맵을 여러 개 만들어 두고 싶어요",
+      "uses": [
+        "로드맵을 여러 개 만들어 두고 싶어요"
+      ],
+      "group": "plan",
+      "screen": "roadmaps",
+      "time": "1분",
+      "chapter": "roadmap",
+      "find": [
+        "로드맵 목록",
+        "대표 로드맵"
+      ]
+    },
+    "shared": {
+      "name": "선배 로드맵",
+      "desc": "선배·학과 추천 로드맵",
+      "who": "선배들은 어떤 순서로 들었을까?",
+      "uses": [
+        "선배들은 어떤 순서로 들었을까?"
+      ],
+      "group": "plan",
+      "screen": "shared",
+      "time": "1분",
+      "chapter": "roadmap",
+      "find": [
+        "선배",
+        "공개 로드맵",
+        "추천 로드맵"
+      ]
+    },
+    "status": {
+      "name": "이수 현황",
+      "desc": "트랙별 학점과 남은 과목",
+      "who": "지금까지 몇 학점 들었지?",
+      "uses": [
+        "지금까지 몇 학점 들었지?",
+        "트랙별로 얼마나 남았어?"
+      ],
+      "group": "check",
+      "screen": "status",
+      "time": "30초",
+      "chapter": "status",
+      "find": [
+        "이수 현황",
+        "학점",
+        "몇 학점",
+        "성적",
+        "평점"
+      ]
+    },
+    "navigate": {
+      "name": "졸업 내비",
+      "desc": "놓치면 밀리는 과목",
+      "who": "놓치면 졸업이 밀리는 과목이 있을까?",
+      "uses": [
+        "놓치면 졸업이 밀리는 과목이 있을까?"
+      ],
+      "group": "check",
+      "screen": "navigate",
+      "time": "30초",
+      "chapter": "status",
+      "find": [
+        "졸업 내비",
+        "졸업 시기",
+        "언제 졸업",
+        "선수과목"
+      ]
+    },
+    "checklist": {
+      "name": "학기 체크리스트",
+      "desc": "이번 학기에 챙길 것 · 이번 주 할 일",
+      "who": "이번 학기에 챙길 게 뭐지?",
+      "uses": [
+        "이번 학기에 챙길 게 뭐지?",
+        "이번 주에 마감되는 게 뭐지?",
+        "수강신청·성적 발표 때마다 뭘 해야 하는지 알려 줘요"
+      ],
+      "group": "check",
+      "screen": "todo",
+      "time": "30초",
+      "chapter": "activities",
+      "find": [
+        "할 일",
+        "체크리스트",
+        "이번 주",
+        "마감"
+      ]
+    },
+    "requirements": {
+      "name": "졸업요건",
+      "desc": "학번별 졸업요건",
+      "who": "내 학번 졸업요건을 원문으로 보고 싶어요",
+      "uses": [
+        "내 학번 졸업요건을 원문으로 보고 싶어요"
+      ],
+      "group": "check",
+      "screen": "requirements",
+      "time": "30초",
+      "chapter": "status",
+      "find": [
+        "졸업요건",
+        "졸업 조건",
+        "이수 현황",
+        "학점",
+        "130학점"
+      ]
+    },
+    "bingo": {
+      "name": "교양 빙고",
+      "desc": "교양 요건 빙고판",
+      "who": "교양 영역 뭐가 비었지?",
+      "uses": [
+        "교양 영역 뭐가 비었지?"
+      ],
+      "group": "check",
+      "screen": "liberal-bingo",
+      "time": "1분",
+      "chapter": "status",
+      "find": [
+        "빙고",
+        "교양",
+        "선택필수교양",
+        "교양 영역"
+      ]
+    },
+    "timemachine": {
+      "name": "휴학 타임머신",
+      "desc": "휴학·복학 시기별 졸업 시기",
+      "who": "휴학하면 졸업이 얼마나 밀릴까?",
+      "uses": [
+        "휴학하면 졸업이 얼마나 밀릴까?",
+        "언제 복학하는 게 좋을까?"
+      ],
+      "group": "check",
+      "screen": "timemachine",
+      "time": "1분",
+      "chapter": "status",
+      "find": [
+        "휴학",
+        "복학",
+        "타임머신",
+        "군대"
+      ]
+    },
+    "fill": {
+      "name": "학점 채우는 방법",
+      "desc": "계절학기·K-MOOC로 채우기",
+      "who": "모자란 학점을 계절학기로 채울 수 있을까?",
+      "uses": [
+        "모자란 학점을 계절학기로 채울 수 있을까?"
+      ],
+      "group": "check",
+      "screen": "navigate",
+      "time": "1분",
+      "chapter": "status",
+      "find": [
+        "계절학기",
+        "K-MOOC",
+        "학점 채우기"
+      ]
+    },
+    "diploma": {
+      "name": "졸업장 미리보기",
+      "desc": "받을 학위와 졸업장",
+      "who": "졸업장에 어떤 학위가 적힐까?",
+      "uses": [
+        "졸업장에 어떤 학위가 적힐까?"
+      ],
+      "group": "check",
+      "screen": "diploma-preview",
+      "time": "1분",
+      "chapter": "status",
+      "find": [
+        "졸업장",
+        "학위"
+      ]
+    },
+    "calendar": {
+      "name": "학사일정",
+      "desc": "내 신청 기간과 마감 · 휴대폰 캘린더 미리 알림",
+      "who": "수강신청·트랙변경 신청은 언제야?",
+      "uses": [
+        "수강신청·트랙변경 신청은 언제야?",
+        "신청 마감을 휴대폰 캘린더 알림으로 받고 싶어요"
+      ],
+      "group": "check",
+      "screen": "calendar",
+      "time": "30초",
+      "chapter": "activities",
+      "find": [
+        "학사일정",
+        "수강신청",
+        "캘린더",
+        "일정"
+      ]
+    },
+    "wrapped": {
+      "name": "학기 결산(Wrapped)",
+      "desc": "한 학기 돌아보기",
+      "who": "이번 학기를 돌아보고 싶어요",
+      "uses": [
+        "이번 학기를 돌아보고 싶어요"
+      ],
+      "group": "check",
+      "screen": "wrapped",
+      "time": "1분",
+      "chapter": "activities",
+      "find": [
+        "Wrapped",
+        "랩드",
+        "결산",
+        "돌아보기",
+        "학기 돌아보기"
+      ]
+    },
+    "style": {
+      "name": "수업 스타일",
+      "desc": "평가 방식·과제로 과목 고르기",
+      "who": "시험 대신 과제로 평가하는 과목을 찾고 싶어요",
+      "uses": [
+        "시험 대신 과제로 평가하는 과목을 찾고 싶어요"
+      ],
+      "group": "check",
+      "screen": "roadmap",
+      "time": "1분",
+      "chapter": "roadmap",
+      "find": [
+        "수업 스타일",
+        "과제",
+        "시험",
+        "평가 방식"
+      ]
+    },
+    "activities": {
+      "name": "비교과·자격증",
+      "desc": "포인트와 자격증 일정",
+      "who": "비교과 점수를 어떻게 채우지?",
+      "uses": [
+        "비교과 점수를 어떻게 채우지?",
+        "따 둘 만한 자격증은?"
+      ],
+      "group": "act",
+      "screen": "activities",
+      "time": "1분",
+      "chapter": "activities",
+      "find": [
+        "비교과",
+        "포인트",
+        "800점",
+        "자격증"
+      ]
+    },
+    "notices": {
+      "name": "공지",
+      "desc": "현장실습·추천채용·교환 공지",
+      "who": "현장실습·추천채용 공지를 모아 보고 싶어요",
+      "uses": [
+        "현장실습·추천채용 공지를 모아 보고 싶어요"
+      ],
+      "group": "act",
+      "screen": "notices",
+      "time": "30초",
+      "chapter": "activities",
+      "find": [
+        "공지",
+        "현장실습",
+        "IPP",
+        "추천채용",
+        "교환학생"
+      ]
+    },
+    "overseas": {
+      "name": "해외 프로그램",
+      "desc": "교환·연수와 졸업 영향",
+      "who": "교환학생 가면 졸업이 늦어질까?",
+      "uses": [
+        "교환학생 가면 졸업이 늦어질까?"
+      ],
+      "group": "act",
+      "screen": "overseas",
+      "time": "1분",
+      "chapter": "activities",
+      "find": [
+        "해외",
+        "교환학생",
+        "어학연수"
+      ]
+    },
+    "grad": {
+      "name": "대학원",
+      "desc": "이어지는 대학원 학과·학석사연계",
+      "who": "대학원이나 학석사연계를 알아보고 싶어요",
+      "uses": [
+        "대학원이나 학석사연계를 알아보고 싶어요"
+      ],
+      "group": "act",
+      "screen": "grad",
+      "time": "1분",
+      "chapter": "activities",
+      "find": [
+        "대학원",
+        "학석사연계",
+        "석사"
+      ]
+    },
+    "portfolio": {
+      "name": "포트폴리오",
+      "desc": "역량별 활동 PDF",
+      "who": "활동을 역량별로 정리해 PDF로 받고 싶어요",
+      "uses": [
+        "활동을 역량별로 정리해 PDF로 받고 싶어요"
+      ],
+      "group": "act",
+      "screen": "portfolio",
+      "time": "1분",
+      "chapter": "activities",
+      "find": [
+        "포트폴리오",
+        "PDF",
+        "한 장"
+      ]
+    },
+    "guide": {
+      "name": "사용 가이드",
+      "desc": "기능마다 1분, 누를 곳을 직접 보여 드려요",
+      "who": "처음 와서 무엇부터 눌러야 할지 모르겠는 학생",
+      "uses": [
+        "처음이라 어디부터 봐야 할지 모르겠어요",
+        "이 기능을 어떻게 쓰는지 보고 싶어요"
+      ],
+      "group": "help",
+      "screen": "guide",
+      "time": "1분",
+      "chapter": "start",
+      "find": [
+        "가이드",
+        "사용법",
+        "도움말",
+        "처음"
+      ]
+    },
+    "features": {
+      "name": "기능 한눈에",
+      "desc": "이럴 때 쓰는 기능 찾기",
+      "who": "어떤 기능이 있는지 한눈에 보고 싶어요",
+      "uses": [
+        "어떤 기능이 있는지 한눈에 보고 싶어요"
+      ],
+      "group": "help",
+      "screen": "help-features",
+      "time": "30초",
+      "chapter": "start",
+      "find": [
+        "기능",
+        "기능 목록",
+        "전체 기능"
+      ]
+    },
+    "consult": {
+      "name": "상담",
+      "desc": "물어볼 곳과 상담 카드",
+      "who": "이건 누구에게 물어봐야 할까?",
+      "uses": [
+        "이건 누구에게 물어봐야 할까?"
+      ],
+      "group": "help",
+      "screen": "consult",
+      "time": "1분",
+      "chapter": "consult",
+      "find": [
+        "상담",
+        "물어볼 곳",
+        "지도교수",
+        "학사 문의"
+      ]
+    },
+    "consultCard": {
+      "name": "상담 준비 카드",
+      "desc": "상담 전 질문 정리",
+      "who": "교수님 상담 전에 질문을 정리하고 싶어요",
+      "uses": [
+        "교수님 상담 전에 질문을 정리하고 싶어요"
+      ],
+      "group": "help",
+      "screen": "consult-card",
+      "time": "1분",
+      "chapter": "consult",
+      "find": [
+        "상담 카드",
+        "상담 준비",
+        "공유 링크"
+      ]
+    },
+    "questions": {
+      "name": "질문으로 찾기",
+      "desc": "학교 원문에서 찾기",
+      "who": "학교 규정 원문에서 답을 찾고 싶어요",
+      "uses": [
+        "학교 규정 원문에서 답을 찾고 싶어요"
+      ],
+      "group": "help",
+      "screen": "questions",
+      "time": "1분",
+      "chapter": "consult",
+      "find": [
+        "질문",
+        "규정",
+        "원문",
+        "학칙"
+      ]
+    },
+    "glossary": {
+      "name": "용어 사전",
+      "desc": "학사 용어 풀이",
+      "who": "전공기초·일반선택이 무슨 말이야?",
+      "uses": [
+        "전공기초·일반선택이 무슨 말이야?"
+      ],
+      "group": "help",
+      "screen": "glossary",
+      "time": "30초",
+      "chapter": "consult",
+      "find": [
+        "용어",
+        "사전",
+        "전공기초",
+        "일반선택"
+      ]
+    },
+    "sources": {
+      "name": "자료 신뢰",
+      "desc": "자료 출처와 기준일",
+      "who": "이 숫자는 어디서 온 거야?",
+      "uses": [
+        "이 숫자는 어디서 온 거야?"
+      ],
+      "group": "help",
+      "screen": "sources",
+      "time": "30초",
+      "chapter": "consult",
+      "find": [
+        "출처",
+        "기준일",
+        "자료 신뢰"
+      ]
+    },
+    "settings": {
+      "name": "설정",
+      "desc": "움직임·진동·다시 입력",
+      "who": "움직임·진동을 끄고 싶어요",
+      "uses": [
+        "움직임·진동을 끄고 싶어요"
+      ],
+      "group": "help",
+      "screen": "settings",
+      "time": "30초",
+      "chapter": "consult",
+      "find": [
+        "설정",
+        "움직임",
+        "진동",
+        "홈 화면에 추가",
+        "앱 설치"
+      ]
+    },
+    "myData": {
+      "name": "내 데이터",
+      "desc": "내보내기·가져오기·지우기",
+      "who": "내 데이터를 내보내거나 지우고 싶어요",
+      "uses": [
+        "내 데이터를 내보내거나 지우고 싶어요"
+      ],
+      "group": "help",
+      "screen": "my-data",
+      "time": "1분",
+      "chapter": "transcript",
+      "find": [
+        "내 데이터",
+        "내보내기",
+        "가져오기",
+        "백업",
+        "지우기"
+      ]
+    },
+    "privacy": {
+      "name": "개인정보",
+      "desc": "내 정보가 있는 곳",
+      "who": "내 성적은 어디에 저장돼?",
+      "uses": [
+        "내 성적은 어디에 저장돼?"
+      ],
+      "group": "help",
+      "screen": "privacy",
+      "time": "30초",
+      "chapter": "transcript",
+      "find": [
+        "개인정보",
+        "저장"
+      ]
+    },
+    "changes": {
+      "name": "업데이트 노트",
+      "desc": "날짜별 바뀐 것",
+      "who": "최근에 뭐가 바뀌었지?",
+      "uses": [
+        "최근에 뭐가 바뀌었지?",
+        "지난번에 들어온 뒤 뭐가 바뀌었지?"
+      ],
+      "group": "help",
+      "screen": "changes",
+      "time": "30초",
+      "chapter": "consult",
+      "find": [
+        "업데이트",
+        "바뀐 것",
+        "새 기능"
+      ]
+    },
+    "about": {
+      "name": "서비스 소개",
+      "desc": "왜 만들었고 어떻게 계산하는지",
+      "who": "이 서비스는 누가 왜 만들었어요?",
+      "uses": [
+        "이 서비스는 누가 왜 만들었어요?",
+        "졸업 시기를 어떻게 계산하는지 알고 싶어요"
+      ],
+      "group": "help",
+      "screen": "about",
+      "time": "30초",
+      "chapter": "consult",
+      "find": [
+        "소개",
+        "팀",
+        "공모전"
+      ]
+    },
+    "community": {
+      "name": "커뮤니티",
+      "desc": "같은 조합 로드맵·이야기",
+      "who": "같은 조합 학생들 이야기가 궁금해요",
+      "uses": [
+        "같은 조합 학생들 이야기가 궁금해요"
+      ],
+      "group": "help",
+      "screen": "community",
+      "time": "1분",
+      "chapter": "change",
+      "find": [
+        "커뮤니티",
+        "이야기"
+      ]
+    }
+  },
+  "start": {
+    "demo": {
+      "name": "체험 학생 고르기",
+      "desc": "가상 학생으로 바로 둘러보기",
+      "who": "내 성적 없이 먼저 써 보고 싶어요",
+      "uses": [
+        "내 성적 없이 먼저 써 보고 싶어요"
+      ],
+      "group": "start",
+      "screen": "login",
+      "time": "30초",
+      "chapter": "start"
+    },
+    "home": {
+      "name": "내 졸업 계획 3문장",
+      "desc": "졸업 시기·남은 것·지금 할 일",
+      "who": "지금 내 상황을 한눈에 보고 싶어요",
+      "uses": [
+        "지금 내 상황을 한눈에 보고 싶어요"
+      ],
+      "group": "start",
+      "screen": "home",
+      "time": "30초",
+      "chapter": "start"
+    },
+    "transcript": {
+      "name": "성적표 붙여넣기",
+      "desc": "복사해 붙이면 과목을 알아서 읽기",
+      "who": "내 성적으로 계산해 보고 싶어요",
+      "uses": [
+        "내 성적으로 계산해 보고 싶어요"
+      ],
+      "group": "start",
+      "screen": "input",
+      "time": "1분",
+      "chapter": "transcript"
+    },
+    "search": {
+      "name": "통합 검색",
+      "desc": "화면·과목·용어를 한 번에 찾기",
+      "who": "어디에 있는지 모르겠어요",
+      "uses": [
+        "어디에 있는지 모르겠어요"
+      ],
+      "group": "start",
+      "screen": "home",
+      "time": "30초",
+      "chapter": "start"
+    }
+  },
+  "landing": {
+    "plan": {
+      "feature": "roadmap",
+      "title": "한 장 진로 로드맵",
+      "line": "학기별 계획과 점검"
+    },
+    "left": {
+      "feature": "status",
+      "title": "졸업요건 한눈에",
+      "line": "남은 것을 표 하나로"
+    },
+    "change": {
+      "feature": "change",
+      "title": "트랙 바꾸면? 미리 계산",
+      "line": "바꾸기 전에 졸업 시기"
+    },
+    "miss": {
+      "feature": "navigate",
+      "title": "놓치면 1년 밀리는 것",
+      "line": "한 학기만 열리는 과목·마감"
+    },
+    "consult": {
+      "feature": "consultCard",
+      "title": "상담 준비 카드",
+      "line": "교수님께 보여 줄 한 장"
+    }
+  }
+}

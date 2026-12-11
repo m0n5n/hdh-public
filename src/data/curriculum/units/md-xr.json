@@ -1,0 +1,57 @@
+{
+  "id": "md-xr",
+  "name": "확장현실 전문과정",
+  "kind": "md",
+  "affiliation": "스마트융합교육센터",
+  "college": null,
+  "keywords": [],
+  "_note": "과정 이름·유형·과목 구성은 학교 Micro Degree과정 안내(https://hansung.ac.kr/hansung/6215/subview.do, 2026-11-27 원문은 data-sources/school/학사안내)의 2026학년도 운영 과정 그대로다. 과목코드·학점은 2025~2026 학교 시간표(https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp)에서 과목명으로 찾았다(data-sources/school/시간표/마이크로디그리_과목코드_2026.csv). scripts/curriculum-md.mts로 넣었다. 마이크로디그리 판정은 과목코드로만 세므로 category는 쓰지 않는다(형식을 맞추려고 전공선택으로 적었다).",
+  "_source": [
+    "https://hansung.ac.kr/hansung/6215/subview.do",
+    "https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp"
+  ],
+  "md": {
+    "type": "유형1",
+    "form": "현장연계형",
+    "credits": 9,
+    "category": "전공선택"
+  },
+  "versions": [
+    {
+      "years": {
+        "from": 2017
+      },
+      "operatingYears": [
+        2026
+      ],
+      "courses": [
+        {
+          "code": "V023009",
+          "category": "전공선택"
+        },
+        {
+          "code": "V023005",
+          "category": "전공선택"
+        },
+        {
+          "code": "V023008",
+          "category": "전공선택"
+        },
+        {
+          "code": "V020036",
+          "category": "전공선택"
+        }
+      ],
+      "uncodedCourses": [],
+      "prerequisites": [
+        {
+          "course": "V023005",
+          "requires": [
+            "V023009"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

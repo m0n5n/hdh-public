@@ -1,0 +1,88 @@
+'use client';
+
+// AF-2 휴대폰 전용(768px 미만, 디자인 예외 결정 49): 졸업 카드가 위로 지나가면 머리 아래 붙는 한 줄, 이번 학기 체크 줄을 밀어 완료.
+// 값은 ../viewModel.ts(miniBarOf · swipeDone)가 만든다. PC에서는 그리지 않는다(md:hidden · 손가락 입력만).
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { ko } from '@/content/ko';
+import { Icon } from '@/components/icons';
+import { miniBarOf, swipeDone } from '../viewModel';
+
+const h = ko.hub;
+
+/** 졸업 카드([data-plan-summary])가 머리 위로 지나가면 보이는 한 줄. 누르면 맨 위로 */
+export function MiniBar({ when }: { when: { degree: string; lateTerms: number } }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const band = document.querySelector('[data-plan-summary]');
+    if (!band || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.bottom < 80), { rootMargin: '-64px 0px 0px 0px' });
+    io.observe(band);
+    return () => io.disconnect();
+  }, []);
+  if (!show || typeof document === 'undefined') return null;
+  const v = miniBarOf(when);
+  return createPortal(
+    <div className="no-print fixed inset-x-0 top-[calc(var(--header-height)+1px)] z-20 border-b border-line bg-card/95 px-4 backdrop-blur md:hidden" data-mini-bar>
+      <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={h.mobile.miniTop} className="hdh-press flex min-h-[44px] w-full items-center gap-2 text-left">
+        <span className="text-body font-bold tabular-nums text-deep">{v.text}</span>
+        {v.late && <span className="rounded-chip bg-warn-bg px-2 py-0.5 text-small font-bold text-warn">{v.late}</span>}
+        <Icon name="chevron-down" size={16} className="ml-auto rotate-180 text-muted" />
+      </button>
+    </div>,
+    document.body,
+  );
+}
+
+/** 손가락으로 왼쪽으로 밀면 완료(체크 줄만). 키보드 · 화면 낭독기는 체크 목록(할 일 전체)에서 같은 일을 한다 */
+export function SwipeRow({ enabled, onDone, children }: { enabled: boolean; onDone: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  if (!enabled) return <>{children}</>;
+  return (
+    <div className="relative overflow-hidden rounded-card" data-swipe-row>
+      <span aria-hidden className="absolute inset-y-0 right-0 flex items-center gap-1 px-4 text-caption font-bold text-success">
+        <Icon name="check" size={16} />
+        {h.mobile.swipeHint}
+      </span>
+      <div
+        ref={ref}
+        className="relative touch-pan-y bg-page"
+        style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? 'none' : 'transform 160ms ease-out' }}
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'touch') return;
+          start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          setDragging(true);
+        }}
+        onPointerMove={(e) => {
+          const s = start.current;
+          if (!s || s.id !== e.pointerId) return;
+          const x = e.clientX - s.x;
+          if (Math.abs(e.clientY - s.y) > Math.abs(x)) return;
+          setDx(Math.min(0, x));
+        }}
+        onPointerUp={() => {
+          const w = ref.current?.offsetWidth ?? 0;
+          const done = swipeDone(dx, w);
+          start.current = null;
+          setDragging(false);
+          setDx(0);
+          if (done) onDone();
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+          setDragging(false);
+          setDx(0);
+        }}
+        onClickCapture={(e) => {
+          // 밀다가 놓은 것은 누름으로 보지 않는다
+          if (dx < -8) e.stopPropagation();
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

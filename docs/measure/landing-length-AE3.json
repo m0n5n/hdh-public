@@ -1,0 +1,281 @@
+{
+  "base": "http://localhost:3100",
+  "sizes": [
+    {
+      "size": "1366×768",
+      "total": 6017,
+      "screens": 7.83,
+      "corridor": 500,
+      "sticky": false,
+      "sections": [
+        {
+          "name": "header",
+          "height": 73
+        },
+        {
+          "name": "promise",
+          "height": 696
+        },
+        {
+          "name": "trust-chips",
+          "height": 85
+        },
+        {
+          "name": "corridor",
+          "height": 500
+        },
+        {
+          "name": "core:plan",
+          "height": 527
+        },
+        {
+          "name": "core:left",
+          "height": 527
+        },
+        {
+          "name": "core:change",
+          "height": 527
+        },
+        {
+          "name": "core:miss",
+          "height": 556
+        },
+        {
+          "name": "core:consult",
+          "height": 556
+        },
+        {
+          "name": "trust",
+          "height": 683
+        },
+        {
+          "name": "differ",
+          "height": 562
+        },
+        {
+          "name": "more",
+          "height": 554
+        },
+        {
+          "name": "faq",
+          "height": 396
+        },
+        {
+          "name": "final",
+          "height": 369
+        },
+        {
+          "name": "footer",
+          "height": 606
+        }
+      ]
+    },
+    {
+      "size": "1440×900",
+      "total": 6151,
+      "screens": 6.83,
+      "corridor": 500,
+      "sticky": false,
+      "sections": [
+        {
+          "name": "header",
+          "height": 73
+        },
+        {
+          "name": "promise",
+          "height": 828
+        },
+        {
+          "name": "trust-chips",
+          "height": 85
+        },
+        {
+          "name": "corridor",
+          "height": 500
+        },
+        {
+          "name": "core:plan",
+          "height": 527
+        },
+        {
+          "name": "core:left",
+          "height": 527
+        },
+        {
+          "name": "core:change",
+          "height": 527
+        },
+        {
+          "name": "core:miss",
+          "height": 556
+        },
+        {
+          "name": "core:consult",
+          "height": 556
+        },
+        {
+          "name": "trust",
+          "height": 683
+        },
+        {
+          "name": "differ",
+          "height": 562
+        },
+        {
+          "name": "more",
+          "height": 554
+        },
+        {
+          "name": "faq",
+          "height": 396
+        },
+        {
+          "name": "final",
+          "height": 369
+        },
+        {
+          "name": "footer",
+          "height": 608
+        }
+      ]
+    },
+    {
+      "size": "1920×1080",
+      "total": 6331,
+      "screens": 5.86,
+      "corridor": 500,
+      "sticky": false,
+      "sections": [
+        {
+          "name": "header",
+          "height": 73
+        },
+        {
+          "name": "promise",
+          "height": 1008
+        },
+        {
+          "name": "trust-chips",
+          "height": 85
+        },
+        {
+          "name": "corridor",
+          "height": 500
+        },
+        {
+          "name": "core:plan",
+          "height": 527
+        },
+        {
+          "name": "core:left",
+          "height": 527
+        },
+        {
+          "name": "core:change",
+          "height": 527
+        },
+        {
+          "name": "core:miss",
+          "height": 556
+        },
+        {
+          "name": "core:consult",
+          "height": 556
+        },
+        {
+          "name": "trust",
+          "height": 683
+        },
+        {
+          "name": "differ",
+          "height": 562
+        },
+        {
+          "name": "more",
+          "height": 554
+        },
+        {
+          "name": "faq",
+          "height": 396
+        },
+        {
+          "name": "final",
+          "height": 369
+        },
+        {
+          "name": "footer",
+          "height": 608
+        }
+      ]
+    },
+    {
+      "size": "390×844",
+      "total": 8659,
+      "screens": 10.26,
+      "corridor": 436,
+      "sticky": false,
+      "sections": [
+        {
+          "name": "header",
+          "height": 65
+        },
+        {
+          "name": "promise",
+          "height": 821
+        },
+        {
+          "name": "trust-chips",
+          "height": 127
+        },
+        {
+          "name": "corridor",
+          "height": 436
+        },
+        {
+          "name": "core:plan",
+          "height": 613
+        },
+        {
+          "name": "core:left",
+          "height": 433
+        },
+        {
+          "name": "core:change",
+          "height": 375
+        },
+        {
+          "name": "core:miss",
+          "height": 453
+        },
+        {
+          "name": "core:consult",
+          "height": 582
+        },
+        {
+          "name": "trust",
+          "height": 798
+        },
+        {
+          "name": "differ",
+          "height": 881
+        },
+        {
+          "name": "more",
+          "height": 1151
+        },
+        {
+          "name": "faq",
+          "height": 439
+        },
+        {
+          "name": "final",
+          "height": 508
+        },
+        {
+          "name": "footer",
+          "height": 653
+        }
+      ]
+    }
+  ]
+}

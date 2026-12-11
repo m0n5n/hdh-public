@@ -1,0 +1,911 @@
+[
+ {
+  "board": "교내 추천채용",
+  "id": "24512",
+  "title": "[지원추천][고노부X미래내일일경험] 에스팀/패션 디지털 콘텐츠 제작 및 운영- 8주 인턴(~11/28)",
+  "org": "",
+  "date": "2026-11-26",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24512"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24511",
+  "title": "[추천채용] [ 석사이상 ] 브레튼 연구원(AI데이터분석/ 정책분석) 모집 (~11/27, 18:00)",
+  "org": "",
+  "date": "2026-11-26",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24511"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24498",
+  "title": "[지원추천][고노부X미래내일일경험] 인턴형/ 스튜디오161, MBN, SBS 등 총 7곳- 8주 인턴(~11/28)",
+  "org": "",
+  "date": "2026-11-25",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24498"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24477",
+  "title": "[추천채용](주)엑셀세라퓨틱스 총무(채용연계형 인턴) 모집 (~11/29)",
+  "org": "",
+  "date": "2026-11-23",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24477"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24471",
+  "title": "[추천채용] (주)미미박스 AI 콘텐츠·Meta 퍼포먼스 마케터 인턴(채용연계형) (~11/30)",
+  "org": "",
+  "date": "2026-11-20",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24471"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24467",
+  "title": "[추천채용] [특허법인 YNP] 상표연구원 및 출원관리 담당자 채용 전환형 인턴(~11/29,※적합자 채용시 조기 마감 또는 채용시 까지)",
+  "org": "",
+  "date": "2026-11-19",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24467"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24436",
+  "title": "[추천채용] 대신정보통신(주) SI 사업부문 (HW/네트웍 / 보안 / 기술영업) 각 채용 (~11/26)",
+  "org": "",
+  "date": "2026-11-16",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24436"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24419",
+  "title": "[추천채용] [쿠팡로지스틱스서비스/1년 계약] 채용 담당자(helper recruiter) (~12/10)",
+  "org": "",
+  "date": "2026-11-12",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24419"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24389",
+  "title": "[추천채용/서류가산] 메타넷그룹 AI 서비스 인프라·플랫폼 엔지니어 채용 연계형 교육 인턴 (교육 3개월) (~12/13)",
+  "org": "",
+  "date": "2026-11-09",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24389"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24382",
+  "title": "[추천채용] (주)오토시스 기구·기계설계(CAD) 신입/ 경력2년 이하 채용 (~11/29)",
+  "org": "",
+  "date": "2026-11-09",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24382"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24362",
+  "title": "[추천채용] (주)아남전자 연구소 회로설계 신입 정규 (~11/29)",
+  "org": "",
+  "date": "2026-11-04",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24362"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24358",
+  "title": "[추천채용/서류가산] [토스페이먼츠] Product Design Assistant 3개월 계약 (~11/29)",
+  "org": "",
+  "date": "2026-11-04",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24358"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24354",
+  "title": "[추천채용/서류가산점부여] 패스트파이브 [신입]오피스세일즈 정규 채용 (12/6, 주단위 추천으로 마감일 전까지 적극 지원 권장)",
+  "org": "",
+  "date": "2026-11-03",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24354"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24461",
+  "title": "[추천채용/서류우선검토] (주)보령 2027년 상반기 제약영업(MR) 신입사원 (~11/22)",
+  "org": "",
+  "date": "2026-11-18",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24461"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24428",
+  "title": "[추천채용/서류가산] 법무법인(유한) 태평양 [송무/ 비서/ 총무/ [경력]정보기술(IT)] 채용연계인턴 (~11/24)",
+  "org": "",
+  "date": "2026-11-16",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24428"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24423",
+  "title": "[추천채용/서류우선검토] (주)나우패킹 3개(물류기획운영/ 컨설팅/ 인사) 부문 채용(~11/25)",
+  "org": "",
+  "date": "2026-11-13",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24423"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24408",
+  "title": "[추천채용/ 서류가산] 아이크래프트(주) 신입 3개 부문 모집(~11/18)",
+  "org": "",
+  "date": "2026-11-10",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24408"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24377",
+  "title": "[추천채용/서류면제] 뱅크샐러드금융서비스 금융 솔루션 전문가 채용연계형 인턴십 2기 (~11/23)",
+  "org": "",
+  "date": "2026-11-06",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24377"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24350",
+  "title": "[추천채용/서류가산] 마카롱팩토리 채용·인사 운영 담당자 People팀 (전환형 인턴) (~11/08)",
+  "org": "",
+  "date": "2026-11-02",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24350"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24346",
+  "title": "[추천채용] (주)소나기크리에이티브 편집디자이너 [부산 취업 가능자] 채용 (~11/12)",
+  "org": "",
+  "date": "2026-10-30",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24346"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24333",
+  "title": "[추천채용/동문추천] [아리랑TV SHOW K-POP] 뉴미디어 콘텐츠 &SNS 마케팅 담당자 채용(~11/4)",
+  "org": "",
+  "date": "2026-10-27",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24333"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24331",
+  "title": "[추천채용/서류면제] (주)데이원컴퍼니 공공사업 전환형 인턴 정부지원사업 기획/운영 매니저(~11/12)",
+  "org": "",
+  "date": "2026-10-26",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24331"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24322",
+  "title": "[추천채용/서류면제] (주)트레이딩스핀 금융 크리에이터(애널리스트) 채용 (~10/29)",
+  "org": "",
+  "date": "2026-10-21",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24322"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24302",
+  "title": "[추천채용/포폴제출시, 서류가산] 대림바스(주) 디자인팀 체험형 인턴(6개월) (~10/25)",
+  "org": "",
+  "date": "2026-10-19",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24302"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24300",
+  "title": "[추천채용] (주)풀릭스 채용전환형 인턴(소프트웨어 엔지니어) (~10/29)",
+  "org": "",
+  "date": "2026-10-19",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24300"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24299",
+  "title": "[추천채용] (주)파트론(삼성전자협력사)_기구설계 2개 부문 (전자담배/웨어러블) 신입(~10/22)",
+  "org": "",
+  "date": "2026-10-16",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24299"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24298",
+  "title": "[추천채용/서류가산] [케이엔유(KNU Cosmetics)] 수입화장품 마케팅 Assistant BM 인턴 (~10/26)",
+  "org": "",
+  "date": "2026-10-16",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24298"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24297",
+  "title": "[추천채용/서류가산] 한샘(HANSSEM) 리하우스 TR 영업직 채용연계형 인턴 (~10/21)",
+  "org": "",
+  "date": "2026-10-15",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24297"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24281",
+  "title": "[추천채용] (주)디라이트파트너 제조 데이터·AI 신입 엔지니어 채용 (~10/29)",
+  "org": "",
+  "date": "2026-10-14",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24281"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24274",
+  "title": "[추천채용/서류면제] KG모빌리티플랫폼(K Car) 2026 하반기 차량평가사(신입) (~10/25)",
+  "org": "",
+  "date": "2026-10-14",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24274"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24270",
+  "title": "[추천채용] (주)스타일딜리셔스(슈트패브릭) 정장 렌탈센터 매장직 채용(~10/28)",
+  "org": "",
+  "date": "2026-10-14",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24270"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24257",
+  "title": "[추천채용/서류면제] (주)삼원페이퍼 본사 지류영업관리 신입/경력(3년 이하) (~10/25)",
+  "org": "",
+  "date": "2026-10-13",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24257"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24237",
+  "title": "[추천채용] 한큐한신익스프레스코리아 포워더(해상 수출입) 신입(~10/22)",
+  "org": "",
+  "date": "2026-10-12",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24237"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24236",
+  "title": "[파수 AI] 26년 3차 신입공채 직군별 모집 (~10/25)",
+  "org": "",
+  "date": "2026-10-12",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24236"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24226",
+  "title": "[추천채용] Hermès Korea 세일즈 신입(1년 계약) (~10/29)",
+  "org": "",
+  "date": "2026-10-08",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24226"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24224",
+  "title": "[에이아이티스토리(주)] AI 및 플랫폼 신입 개발자(~10/15)",
+  "org": "",
+  "date": "2026-10-07",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24224"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24211",
+  "title": "[추천채용][토스] Operations Assistant (Commerce/Risk)(3개월계약-연장 가능) (~10/11)",
+  "org": "",
+  "date": "2026-10-02",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24211"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24210",
+  "title": "[추천채용] (주)파트론(삼성전자협력사)_제조기술팀 (해외출장 가능자/ 군필자) 신입(~10/6)",
+  "org": "",
+  "date": "2026-10-02",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24210"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24206",
+  "title": "[추천채용/ 서류가산] (주)이카운트 ERP서버개발 신입(~10/11)",
+  "org": "",
+  "date": "2026-09-28",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24206"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24181",
+  "title": "[추천채용] [특허법인 YNP] 출원관리 사무직 3개월 전환형인턴(~10/15,마감일 전 상시 추천 중)",
+  "org": "",
+  "date": "2026-09-21",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24181"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24178",
+  "title": "[추천채용/서류면제] 키엔스코리아 세일즈 신입 추가 모집(~11/4)",
+  "org": "",
+  "date": "2026-09-18",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24178"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24175",
+  "title": "[추천채용] 삼성전자 협력사/ (주)디아이 연구소 H/W개발직 (전기전자 전공자) 대졸 신입(~9/27)",
+  "org": "",
+  "date": "2026-09-17",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24175"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24173",
+  "title": "[추천채용/ 서류가산] (주)와이즈넛 기술영업직(신입)2명 채용(~10/1)",
+  "org": "",
+  "date": "2026-09-17",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24173"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24153",
+  "title": "[추천채용] 한성대학교 국제교류지원팀 행정사무 임시직 채용(~9/16,18:00)",
+  "org": "",
+  "date": "2026-09-14",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24153"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24146",
+  "title": "[추천채용] (주)파트론(삼성전자협력사)_군필자) 전장 카메라 기구설계 신입(~9/16)",
+  "org": "",
+  "date": "2026-09-11",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24146"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24121",
+  "title": "[추천채용] (주)파트론(삼성전자협력사)_제조기술팀 (해외출장 가능자/ 군필자) 신입(~9/10)",
+  "org": "",
+  "date": "2026-09-07",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24121"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24062",
+  "title": "[추천채용] (주)티벨 인사총무 신입(연장~9/27)",
+  "org": "",
+  "date": "2026-08-24",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24062"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24059",
+  "title": "[추천채용] (주)파트론(삼성전자협력사)_[2개부문] 전자담배 기기 H/W설계 , 기구설계 (군필자) 신입(~8/26)",
+  "org": "",
+  "date": "2026-08-21",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24059"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24048",
+  "title": "[추천채용/서류가산] (주)켐론FDA코리아(미국식약청 공식 에이전트) 사무직 정규 신입(~09/20)",
+  "org": "",
+  "date": "2026-08-18",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24048"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24035",
+  "title": "[추천채용/서류가산] 제이네스트(주) 경영지원&운영관리 담당자 채용(~8/23)",
+  "org": "",
+  "date": "2026-08-10",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24035"
+ },
+ {
+  "board": "교내 추천채용",
+  "id": "24031",
+  "title": "[추천채용](주)코롭 상품기획MD(골프웨어) 정규신입(~9/22)",
+  "org": "",
+  "date": "2026-08-07",
+  "deadline": "",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/resource/view/24031"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24370",
+  "title": "[★교수님 추천채용] (주)엠엘소프트 IT보안 기술지원 엔지니어 채용 (신입/경력, ~12/1)",
+  "org": "(주)엠엘소프트",
+  "date": "2026-11-05",
+  "deadline": "2026-12-01/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24370"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24368",
+  "title": "[★교수님 추천채용] 지니언스(주) 보안 솔루션 엔지니어·MSS·인사총무·개발직 인턴 및 하반기 공개채용 (~12/31)",
+  "org": "지니언스(주)",
+  "date": "2026-11-05",
+  "deadline": "2026-12-31/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24368"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24367",
+  "title": "[★교수님 추천채용] (주)이너버스 신입 채용 (~11/26)",
+  "org": "(주)이너버스",
+  "date": "2026-11-05",
+  "deadline": "2026-11-26/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24367"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24366",
+  "title": "[★교수님 추천채용] 굿모닝아이텍(주)직무별 모집 (~11/26,12/3 마감일 상이 )",
+  "org": "굿모닝아이텍(주)",
+  "date": "2026-11-05",
+  "deadline": "2026-12-03/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24366"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24327",
+  "title": "[★교수님 추천채용](주)파이오링크 보안관제 (~12/7)",
+  "org": "(주)파이오링크",
+  "date": "2026-10-22",
+  "deadline": "2026-12-07/",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24327"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24309",
+  "title": "[★교수님 추천채용] (주)타임게이트 2026년 미들웨어(WEB/WAS) 엔지니어 신입/경력 채용 (~채용시)",
+  "org": "(주)타임게이트",
+  "date": "2026-10-20",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24309"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24113",
+  "title": "♣♣♣[영상- 면접특강]IT기업 이경봉교수님 기업연계 _필수시청 추천♣♣♣",
+  "org": "한성대학교 대학일자리플러스센터",
+  "date": "2026-09-03",
+  "deadline": "상시채용",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24113"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23863",
+  "title": "[★교수님추천채용] 시너지시스템즈(주) 기업 Solution (ERP, MES) 프로젝트 업무지원 (채용시)",
+  "org": "시너지시스템즈(주)",
+  "date": "2026-06-04",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23863"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22897",
+  "title": "[교수님 추천채용]드림시큐리티_마케팅기획 12개월 계약(~11/29, 마감일 전 상시 접수 중 )",
+  "org": "★드림시큐리티",
+  "date": "2025-10-20",
+  "deadline": "2026-11-29/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22897"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24417",
+  "title": "[★교수님 추천채용] 에스코코리아 음향기기 시스템 엔지니어 (실 운전 가능자) 전환형 인턴 (~연장 11/22)",
+  "org": "ESCO",
+  "date": "2026-11-12",
+  "deadline": "2026-11-22/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24417"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24372",
+  "title": "[★교수님 추천채용] (주)넷마블 마케팅 비용/매출 정산 (~11/21)",
+  "org": "(주)넷마블",
+  "date": "2026-11-05",
+  "deadline": "2026-12-21/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24372"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24371",
+  "title": "[★교수님 추천채용] (주)시큐브 보안솔루션(SW) 기술지원·회계관리팀 신입/경력 모집 (~11/8)",
+  "org": "(주)시큐브",
+  "date": "2026-11-05",
+  "deadline": "2026-11-08/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24371"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24329",
+  "title": "[★교수님 추천채용] 지니언스(주) 하반기 공개 채용/ 인턴 직무별(~10/31)",
+  "org": "지니언스(주)",
+  "date": "2026-10-22",
+  "deadline": "2026-10-31/",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24329"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24328",
+  "title": "[★교수님 추천채용](주)아이퀘스트 프로그램 설치 및 유지보수(~11/12)",
+  "org": "(주)아이퀘스트",
+  "date": "2026-10-22",
+  "deadline": "2026-11-12/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24328"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24326",
+  "title": "[★교수님 추천채용](주)드림시스 장비 자동화 제품 생산 신입 채용(~11/21)",
+  "org": "드림시스",
+  "date": "2026-10-22",
+  "deadline": "2026-11-21/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24326"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24313",
+  "title": "[★교수님 추천채용] (주)에이엠 SW Protocol 및 RF 개발 (신입·경력) (~11/11)",
+  "org": "(주)에이엠",
+  "date": "2026-10-20",
+  "deadline": "2026-11-11/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24313"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24312",
+  "title": "[★교수님 추천채용] (주)엔플럭스 공공기관 업무시스템 유지보수 SM (신입 및 경력3년이내) (~11/12)",
+  "org": "(주)엔플럭스",
+  "date": "2026-10-20",
+  "deadline": "2026-11-12/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24312"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24311",
+  "title": "[★교수님 추천채용] (주)이스트소프트 (~11/19)",
+  "org": "(주)이스트소프트",
+  "date": "2026-10-20",
+  "deadline": "2026-11-19/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24311"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24310",
+  "title": "[★교수님 추천채용] (주)안랩 2026 연구소 집중 채용 (~10/25)",
+  "org": "(주)안랩",
+  "date": "2026-10-20",
+  "deadline": "2026-10-25/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24310"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24308",
+  "title": "[★교수님 추천채용] (주)썬더소프트코리아 Global IT Support Engineer[영어/중국어 유창자] (~11/15)",
+  "org": "(주)썬더소프트코리아",
+  "date": "2026-10-20",
+  "deadline": "2026-11-15/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24308"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24285",
+  "title": "[★교수님 추천채용] 굿모닝아이텍(주) 프로젝트사업본부 외 신입 모집 (~10/28, 10/31)",
+  "org": "굿모닝아이텍(주)",
+  "date": "2026-10-15",
+  "deadline": "2026-10-28/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24285"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24166",
+  "title": "[★★교수님 추천채용] (주)썬더소프트코리아_ Global IT Support Engineer[영어/중국어 유창자] (~10/11)",
+  "org": "(주)썬더소프트코리아",
+  "date": "2026-09-16",
+  "deadline": "2026-10-11/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24166"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24111",
+  "title": "[★교수님 추천채용] [최대2개월 단기] 모바일 웹/앱 QA테스트 (~채용시)",
+  "org": "(주)한패스",
+  "date": "2026-09-03",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24111"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "24057",
+  "title": "[★교수님 추천채용] 유티정보(주) 사내 총무 운영지원 6개월 계약 (~채용 시)",
+  "org": "유티정보(주)",
+  "date": "2026-08-19",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/24057"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23929",
+  "title": "[★교수님 추천채용] 넷마블 마케팅 비용/매출 정산 1년 계약직 (~10/22)",
+  "org": "넷마블",
+  "date": "2026-06-19",
+  "deadline": "2026-10-22/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23929"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23928",
+  "title": "[★교수님 추천채용] 이너버스(주) 기술영업, 통합보안관리 엔지니어 (~10/27)",
+  "org": "이너버스(주)",
+  "date": "2026-06-19",
+  "deadline": "2026-10-27/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23928"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23892",
+  "title": "[★교수님 추천채용] 슈어소프트테크(주) 기술영업, 회계 (~11/19)",
+  "org": "슈어소프트테크(주)",
+  "date": "2026-06-10",
+  "deadline": "2026-11-19/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23892"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23862",
+  "title": "[★교수님 추천채용] 테크하임(주) SW엔지니어(설치 및 유지보수) [운전가능자](~10/23)",
+  "org": "테크하임(주)",
+  "date": "2026-06-04",
+  "deadline": "2026-10-23/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23862"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23768",
+  "title": "[★교수님 추천채용] 에스에스앤씨(주)보안·MDR 엔지니어 (~11/18)",
+  "org": "SSNC",
+  "date": "2026-05-07",
+  "deadline": "2026-11-18/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23768"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23604",
+  "title": "[★교수님 추천채용] 솔트웨어(주) 총무,영업지원 관리 (~11/5)",
+  "org": "솔트웨어(주)",
+  "date": "2026-03-27",
+  "deadline": "2026-11-05/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23604"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23602",
+  "title": "[★교수님 추천채용] (주)포시에스 솔루션 유지보수 영업직(~10/27)",
+  "org": "(주)포시에스",
+  "date": "2026-03-27",
+  "deadline": "2026-10-27/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23602"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23601",
+  "title": "[★교수님 추천채용] (주)타임게이트 _DT사업부 영업사원 (채용시)",
+  "org": "(주)타임게이트",
+  "date": "2026-03-27",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23601"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23600",
+  "title": "[★교수님 추천채용] (주)이스트소프트 글로벌AI더빙 계약3개월(~마감)",
+  "org": "이스트소프트",
+  "date": "2026-03-27",
+  "deadline": "2026-10-11/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23600"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23598",
+  "title": "[★교수님 추천채용] (주)이테크시스템·에티버스그룹 신입/인턴 채용 (~11/04)",
+  "org": "에티버스그룹",
+  "date": "2026-03-27",
+  "deadline": "2026-11-04/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23598"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23552",
+  "title": "♣♣♣[영상- 면접특강]IT기업 이경봉교수님 기업연계 _필수시청 추천♣♣♣",
+  "org": "한성대학교 대학일자리플러스센터",
+  "date": "2026-03-19",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23552"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23432",
+  "title": "[★교수님 추천채용1.] 슈어소프트테크(주)_7건 신입/채험형인턴형(~채용시)",
+  "org": "슈어소프트테크(주)",
+  "date": "2026-02-13",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23432"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23431",
+  "title": "[★교수님 추천채용2.] (주)아던트_(전공무관) IT 컨설턴트 신입(~채용시)",
+  "org": "(주)아던트",
+  "date": "2026-02-13",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23431"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23427",
+  "title": "[★교수님 추천채용1.] 슈어소프트테크(주)_7건 신입/채험형인턴형(~채용시)",
+  "org": "슈어소프트테크(주)",
+  "date": "2026-02-11",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23427"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23408",
+  "title": "[★교수님 추천채용1.] 슈어소프트테크_총6개 직무(신입)(~채용시)",
+  "org": "슈어소프트테크",
+  "date": "2026-02-03",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23408"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23381",
+  "title": "[★교수님 추천채용1.] 슈어소프트테크_총4개 직무(신입)(~채용시)",
+  "org": "슈어소프트테크",
+  "date": "2026-01-16",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23381"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23330",
+  "title": "[★교수님 추천채용]인사팀 육아휴직대체 1년 계약 사무직(~10/28)",
+  "org": "드림시큐리티",
+  "date": "2025-12-30",
+  "deadline": "2026-10-28/23:59",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23330"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "23108",
+  "title": "[★교수님 추천채용6.] 아던트_IT 컨설턴트 신입(채용시)",
+  "org": "아던트",
+  "date": "2025-11-19",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/23108"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22896",
+  "title": "[교수님 추천채용]대아정보시스템_SM 개발자 인턴(재용시)",
+  "org": "★대아정보시스템",
+  "date": "2025-10-20",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22896"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22893",
+  "title": "[교수님 추천채용] 슈어소프트테크 사업개발][기술영업] 신입(~채용시)",
+  "org": "★슈어소프트테크",
+  "date": "2025-10-20",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22893"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22785",
+  "title": "[교수님 추천채용]대아정보시스템_SM 개발자 인턴(재용시)",
+  "org": "★대아정보시스템",
+  "date": "2025-09-29",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22785"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22783",
+  "title": "[교수님 추천채용] IT기업별(총 10개 기업) 모집 _인턴형(채용시)",
+  "org": "★영림원소프트랩 외",
+  "date": "2025-09-29",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22783"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22503",
+  "title": "[추천채용] 스킨이데아(메디필) 품질구매 신입(~9/14)",
+  "org": "스킨이데아",
+  "date": "2025-09-02",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22503"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22284",
+  "title": "[교수님 추천채용] SW부문 4개 직무 정규가능 인턴( 채용시)",
+  "org": "★썬더소프트코리아",
+  "date": "2025-08-22",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22284"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22283",
+  "title": "[교수님 추천채용] 개발자 부문 정규기회부여 인턴형(채용시)",
+  "org": "★영림원소프트랩",
+  "date": "2025-08-22",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22283"
+ },
+ {
+  "board": "취업전담교수 추천채용",
+  "id": "22282",
+  "title": "[교수님 추천채용](주)위세아이텍 영업지원팀_인턴(채용시)",
+  "org": "★(주)위세아이텍",
+  "date": "2025-08-22",
+  "deadline": "채용시",
+  "url": "https://career.hansung.ac.kr/ko/recruitment/recommend/recommend/view/22282"
+ }
+]

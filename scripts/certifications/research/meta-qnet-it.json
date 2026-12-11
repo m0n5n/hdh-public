@@ -1,0 +1,595 @@
+{
+ "checkedAt": "2026-11-26",
+ "certifications": [
+  {
+   "id": "info-processing-engineer",
+   "status": "active",
+   "name": "정보처리기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제2회",
+    "2026년 제3회",
+    "2027년 제1회",
+    "2027년 제2회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제1·2·3회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "info-processing-industrial",
+   "status": "active",
+   "name": "정보처리산업기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제2회",
+    "2026년 제3회",
+    "2027년 제1회",
+    "2027년 제2회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 산업기사 제1·2·3회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "info-processing-craftsman",
+   "status": "active",
+   "name": "정보처리기능사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [],
+   "note": "국가기술자격법 시행규칙 별표 종목표(고용노동부령 제368호 기준 큐넷 종목 변천표)에는 남아 있으나, 2026·2027 검정시행계획의 정기 기능사 회별 시행종목 표와 상시검정 종목에 없음. 큐넷 정보기술 분야 종목 목록에도 보이지 않음. 시행 회차 확인 필요(검정 중단 여부 확인 필요)."
+  },
+  {
+   "id": "info-management-pe",
+   "status": "active",
+   "name": "정보관리기술사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-pe",
+   "scheduleRounds": [
+    "제138회",
+    "제139회",
+    "제140회",
+    "제141회",
+    "제142회",
+    "제143회"
+   ],
+   "sessions": [],
+   "note": "2026 제138·139·140회, 2027 제141·142·143회 모두 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "info-security-engineer",
+   "status": "active",
+   "name": "정보보안기사",
+   "kind": "national-technical",
+   "issuer": "한국방송통신전파진흥원",
+   "applyUrl": "https://www.cq.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-01-29",
+     "examDate": "2026-02-09",
+     "examTo": "2026-03-06",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-05-11",
+     "applyTo": "2026-05-14",
+     "examDate": "2026-05-22",
+     "examTo": "2026-06-15",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-08-31",
+     "applyTo": "2026-09-03",
+     "examDate": "2026-09-14",
+     "examTo": "2026-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-28",
+     "examDate": "2027-02-10",
+     "examTo": "2027-03-05",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-05-10",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-05-24",
+     "examTo": "2027-06-14",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-08-30",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-13",
+     "examTo": "2027-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ],
+   "note": "한국방송통신전파진흥원 시행(큐넷 묶음 아님). 회차·날짜는 고용노동부 검정시행계획(2026·2027) 중 한국방송통신전파진흥원 '정기검정 시행일정'과 '종목별 시행회차'(1·2·4회) 표에서 옮김. 필기는 CBT라 시험 기간이 여러 날(examDate~examTo), 세부 시행일은 CQ-Net 별도 공지. 제3회는 특성화고 필기면제자 검정(필기 없음)이라 넣지 않음. 예전에는 한국인터넷진흥원이 시행했음."
+  },
+  {
+   "id": "info-security-industrial",
+   "status": "active",
+   "name": "정보보안산업기사",
+   "kind": "national-technical",
+   "issuer": "한국방송통신전파진흥원",
+   "applyUrl": "https://www.cq.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-01-29",
+     "examDate": "2026-02-09",
+     "examTo": "2026-03-06",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-05-11",
+     "applyTo": "2026-05-14",
+     "examDate": "2026-05-22",
+     "examTo": "2026-06-15",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-08-31",
+     "applyTo": "2026-09-03",
+     "examDate": "2026-09-14",
+     "examTo": "2026-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-28",
+     "examDate": "2027-02-10",
+     "examTo": "2027-03-05",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-05-10",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-05-24",
+     "examTo": "2027-06-14",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-08-30",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-13",
+     "examTo": "2027-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ],
+   "note": "한국방송통신전파진흥원 시행(큐넷 묶음 아님). 회차·날짜는 고용노동부 검정시행계획(2026·2027) 중 한국방송통신전파진흥원 '정기검정 시행일정'과 '종목별 시행회차'(1·2·4회) 표에서 옮김. 필기는 CBT라 시험 기간이 여러 날(examDate~examTo), 세부 시행일은 CQ-Net 별도 공지. 제3회는 특성화고 필기면제자 검정(필기 없음)이라 넣지 않음. 예전에는 한국인터넷진흥원이 시행했음."
+  },
+  {
+   "id": "info-comm-engineer",
+   "status": "active",
+   "name": "정보통신기사",
+   "kind": "national-technical",
+   "issuer": "한국방송통신전파진흥원",
+   "applyUrl": "https://www.cq.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-01-29",
+     "examDate": "2026-02-09",
+     "examTo": "2026-03-06",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-05-11",
+     "applyTo": "2026-05-14",
+     "examDate": "2026-05-22",
+     "examTo": "2026-06-15",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-08-31",
+     "applyTo": "2026-09-03",
+     "examDate": "2026-09-14",
+     "examTo": "2026-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-28",
+     "examDate": "2027-02-10",
+     "examTo": "2027-03-05",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-05-10",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-05-24",
+     "examTo": "2027-06-14",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-08-30",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-13",
+     "examTo": "2027-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ],
+   "note": "한국방송통신전파진흥원 시행(큐넷 묶음 아님). 회차·날짜는 고용노동부 검정시행계획(2026·2027) 중 한국방송통신전파진흥원 '정기검정 시행일정'과 '종목별 시행회차'(1·2·4회) 표에서 옮김. 필기는 CBT라 시험 기간이 여러 날(examDate~examTo), 세부 시행일은 CQ-Net 별도 공지. 제3회는 특성화고 필기면제자 검정(필기 없음)이라 넣지 않음."
+  },
+  {
+   "id": "broadcast-comm-engineer",
+   "status": "active",
+   "name": "방송통신기사",
+   "kind": "national-technical",
+   "issuer": "한국방송통신전파진흥원",
+   "applyUrl": "https://www.cq.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-01-29",
+     "examDate": "2026-02-09",
+     "examTo": "2026-03-06",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-08-31",
+     "applyTo": "2026-09-03",
+     "examDate": "2026-09-14",
+     "examTo": "2026-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-28",
+     "examDate": "2027-02-10",
+     "examTo": "2027-03-05",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-08-30",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-13",
+     "examTo": "2027-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ],
+   "note": "한국방송통신전파진흥원 시행(큐넷 묶음 아님). 회차·날짜는 고용노동부 검정시행계획(2026·2027) 중 한국방송통신전파진흥원 '정기검정 시행일정'과 '종목별 시행회차'(1·4회) 표에서 옮김. 필기는 CBT라 시험 기간이 여러 날(examDate~examTo), 세부 시행일은 CQ-Net 별도 공지. 제3회는 특성화고 필기면제자 검정(필기 없음)이라 넣지 않음."
+  },
+  {
+   "id": "broadcast-comm-craftsman",
+   "status": "active",
+   "name": "방송통신기능사",
+   "kind": "national-technical",
+   "issuer": "한국방송통신전파진흥원",
+   "applyUrl": "https://www.cq.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-01-29",
+     "examDate": "2026-02-09",
+     "examTo": "2026-03-06",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-28",
+     "examDate": "2027-02-10",
+     "examTo": "2027-03-05",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ],
+   "note": "한국방송통신전파진흥원 시행(큐넷 묶음 아님). 회차·날짜는 고용노동부 검정시행계획(2026·2027) 중 한국방송통신전파진흥원 '정기검정 시행일정'과 '종목별 시행회차'(1회) 표에서 옮김. 필기는 CBT라 시험 기간이 여러 날(examDate~examTo), 세부 시행일은 CQ-Net 별도 공지. 제3회는 특성화고 필기면제자 검정(필기 없음)이라 넣지 않음. 2027 계획상 연 1회(실기 경기 광주)."
+  },
+  {
+   "id": "radio-equipment-engineer",
+   "status": "active",
+   "name": "무선설비기사",
+   "kind": "national-technical",
+   "issuer": "한국방송통신전파진흥원",
+   "applyUrl": "https://www.cq.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-26",
+     "applyTo": "2026-01-29",
+     "examDate": "2026-02-09",
+     "examTo": "2026-03-06",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-05-11",
+     "applyTo": "2026-05-14",
+     "examDate": "2026-05-22",
+     "examTo": "2026-06-15",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-08-31",
+     "applyTo": "2026-09-03",
+     "examDate": "2026-09-14",
+     "examTo": "2026-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-28",
+     "examDate": "2027-02-10",
+     "examTo": "2027-03-05",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-05-10",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-05-24",
+     "examTo": "2027-06-14",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-08-30",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-13",
+     "examTo": "2027-10-08",
+     "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752"
+    }
+   ],
+   "note": "한국방송통신전파진흥원 시행(큐넷 묶음 아님). 회차·날짜는 고용노동부 검정시행계획(2026·2027) 중 한국방송통신전파진흥원 '정기검정 시행일정'과 '종목별 시행회차'(1·2·4회) 표에서 옮김. 필기는 CBT라 시험 기간이 여러 날(examDate~examTo), 세부 시행일은 CQ-Net 별도 공지. 제3회는 특성화고 필기면제자 검정(필기 없음)이라 넣지 않음."
+  },
+  {
+   "id": "electronics-engineer",
+   "status": "active",
+   "name": "전자기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제2회",
+    "2026년 제3회",
+    "2027년 제1회",
+    "2027년 제2회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제1·2·3회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "computer-engineer",
+   "status": "abolished",
+   "name": "전자계산기기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287",
+   "sessions": [],
+   "note": "2026년 전자계산기조직응용기사와 함께 컴퓨터시스템기사로 통합(2026년도 검정시행계획 \"’26년 통합: 2→1종목\"). 컴퓨터시스템기사는 2027 기사 제1·3회 시행."
+  },
+  {
+   "id": "computer-organization-engineer",
+   "status": "abolished",
+   "name": "전자계산기조직응용기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287",
+   "sessions": [],
+   "note": "2026년 전자계산기기사와 함께 컴퓨터시스템기사로 통합(2026년도 검정시행계획 \"’26년 통합: 2→1종목\"). 컴퓨터시스템기사는 2027 기사 제1·3회 시행."
+  },
+  {
+   "id": "embedded-engineer",
+   "status": "active",
+   "name": "임베디드기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제3회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제3회만 시행(검정시행계획 별첨1). 임베디드산업기사는 없음."
+  },
+  {
+   "id": "semiconductor-design-engineer",
+   "status": "abolished",
+   "name": "반도체설계기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "sessions": [],
+   "note": "큐넷 국가기술자격 종목 변천표에서 고용노동부령 제255호 개정 때 <폐지>로 표시. 대체 종목은 없음. 폐지 시행 연도는 확인 필요."
+  },
+  {
+   "id": "semiconductor-design-industrial",
+   "status": "renamed",
+   "name": "반도체커스텀레이아웃산업기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제2회",
+    "2027년 제2회"
+   ],
+   "sessions": [],
+   "note": "옛 이름: 반도체설계산업기사. 큐넷 전자 분야 종목 목록과 2026·2027 검정시행계획에는 반도체커스텀레이아웃산업기사만 있고 반도체설계산업기사는 없음. 이름 변경 공식 근거(시행규칙 개정)는 확인 필요(교육업체 글로만 확인). 2026·2027 모두 산업기사 제2회만 시행."
+  },
+  {
+   "id": "semiconductor-equipment-craftsman",
+   "status": "renamed",
+   "name": "반도체설비보전기능사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-craftsman",
+   "scheduleRounds": [
+    "2026년 제2회",
+    "2026년 제4회",
+    "2027년 제2회",
+    "2027년 제4회"
+   ],
+   "sessions": [],
+   "note": "옛 이름: 반도체장비유지보수기능사(큐넷 종목 변천표에서 고용노동부령 제329호 개정 때 이름 변경). 2026·2027 모두 기능사 제2·4회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "biomedical-engineer",
+   "status": "active",
+   "name": "의공기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제3회",
+    "2027년 제1회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제1·3회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "electrical-engineer",
+   "status": "active",
+   "name": "전기기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제2회",
+    "2026년 제3회",
+    "2027년 제1회",
+    "2027년 제2회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제1·2·3회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "electrical-construction-engineer",
+   "status": "active",
+   "name": "전기공사기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제2회",
+    "2026년 제3회",
+    "2027년 제1회",
+    "2027년 제2회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제1·2·3회 시행(검정시행계획 별첨1)."
+  },
+  {
+   "id": "electric-railway-engineer",
+   "status": "active",
+   "name": "전기철도기사",
+   "kind": "national-technical",
+   "issuer": "한국산업인력공단",
+   "applyUrl": "https://www.q-net.or.kr/",
+   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
+   "scheduleGroup": "qnet-engineer",
+   "scheduleRounds": [
+    "2026년 제3회",
+    "2027년 제3회"
+   ],
+   "sessions": [],
+   "note": "2026·2027 모두 기사 제3회만 시행(검정시행계획 별첨1)."
+  }
+ ]
+}

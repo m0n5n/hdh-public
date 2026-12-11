@@ -1,0 +1,56 @@
+{
+  "id": "md-ai",
+  "name": "AI 활용 마이크로디그리",
+  "kind": "md",
+  "affiliation": "스마트융합교육센터",
+  "college": null,
+  "keywords": [
+    "AI",
+    "데이터"
+  ],
+  "_note": "과목 구성은 학교 Micro Degree과정 페이지(2026-11-26 확인, 유형1 융합형)의 과목명 그대로다. 과목코드·학점은 상상력교양대학 교육과정소개 표(data-sources/school/교육과정표/교양교과목_2026-11-26.csv)에서 이름으로 찾았다: AI와 SW 기초 GEN0926, 생활속의 빅데이터 GEN0726, 생활속의 인공지능 GEN0727, 생성형 AI의 활용 GEN0960(모두 3학점 교양). 마이크로디그리 판정은 과목코드로만 세므로 category는 쓰지 않는다(형식을 맞추려고 전공선택으로 적었다).",
+  "_source": [
+    "https://hansung.ac.kr/hansung/6215/subview.do",
+    "https://hansung.ac.kr/LibArt/5417/subview.do",
+    "https://hansung.ac.kr/LibArt/5432/subview.do"
+  ],
+  "_unverified": [
+    "융합형은 \"융합선택 또는 융합교양 1과목 이상 필수 수강\" 조건이 있다. 이 조건은 계산하지 않는다(확인 필요)."
+  ],
+  "md": {
+    "type": "유형1",
+    "form": "융합형",
+    "credits": 9,
+    "category": "전공선택"
+  },
+  "versions": [
+    {
+      "years": {
+        "from": 2017
+      },
+      "operatingYears": [
+        2026
+      ],
+      "courses": [
+        {
+          "code": "GEN0926",
+          "category": "전공선택"
+        },
+        {
+          "code": "GEN0726",
+          "category": "전공선택"
+        },
+        {
+          "code": "GEN0727",
+          "category": "전공선택"
+        },
+        {
+          "code": "GEN0960",
+          "category": "전공선택"
+        }
+      ],
+      "uncodedCourses": [],
+      "prerequisites": []
+    }
+  ]
+}

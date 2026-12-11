@@ -1,0 +1,1689 @@
+{
+  "_note": "스마트자기관리시스템의 상담·컨설팅·멘토링·튜터링 프로그램(2025~2026, 공개 목록). scripts/consult-import.mts가 data-sources/school/상담/상담_프로그램_2025-2026.csv에서 만든다. 손으로 고치지 않는다. 분야는 이름으로 다시 분류했고 상담이 아닌 줄은 뺐다.",
+  "_source": [
+    "https://hsportal.hansung.ac.kr/ko/program/all"
+  ],
+  "collectedAt": "2026-11-27",
+  "programs": [
+    {
+      "id": "cp-12738",
+      "topic": "mind",
+      "name": "2024-겨울 집단상담 프로그램",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2024-11-29",
+        "end": "2024-12-22"
+      },
+      "run": {
+        "start": "2025-01-02",
+        "end": "2025-01-23"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12738"
+    },
+    {
+      "id": "cp-12794",
+      "topic": "career",
+      "name": "2024-겨울학기 진로취업멘토링",
+      "department": "진로취업지원팀",
+      "apply": {
+        "start": "2024-12-20",
+        "end": "2024-12-25"
+      },
+      "run": {
+        "start": "2025-01-01",
+        "end": "2025-01-31"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12794"
+    },
+    {
+      "id": "cp-12798",
+      "topic": "mind",
+      "name": "(2024-겨울학기)심리검사 데이: 마음건강과 자기성장 심리증진 프로젝트",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-01-06",
+        "end": "2025-01-19"
+      },
+      "run": {
+        "start": "2025-01-13",
+        "end": "2025-01-26"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12798"
+    },
+    {
+      "id": "cp-12830",
+      "topic": "mind",
+      "name": "2024학년도 마음건강 자가진단 셀프케어 프로그램",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-01-15",
+        "end": "2025-02-21"
+      },
+      "run": {
+        "start": "2025-01-20",
+        "end": "2025-02-21"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12830"
+    },
+    {
+      "id": "cp-12806",
+      "topic": "career",
+      "name": "빌드업 프로젝트",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-02-11",
+        "end": "2025-02-19"
+      },
+      "run": {
+        "start": "2025-02-11",
+        "end": "2025-02-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12806"
+    },
+    {
+      "id": "cp-12807",
+      "topic": "career",
+      "name": "점프업 프로젝트",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-02-11",
+        "end": "2025-02-19"
+      },
+      "run": {
+        "start": "2025-02-11",
+        "end": "2025-02-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12807"
+    },
+    {
+      "id": "cp-12868",
+      "topic": "study",
+      "name": "2025학년도 1학기 한성튜터링",
+      "department": "교육혁신원",
+      "apply": {
+        "start": "2025-02-26",
+        "end": "2025-03-17"
+      },
+      "run": {
+        "start": "2025-03-18",
+        "end": "2025-06-08"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12868"
+    },
+    {
+      "id": "cp-12871",
+      "topic": "study",
+      "name": "2025학년도 1학기 학습능력향상튜터링",
+      "department": "교육혁신원",
+      "apply": {
+        "start": "2025-02-26",
+        "end": "2025-03-17"
+      },
+      "run": {
+        "start": "2025-03-19",
+        "end": "2025-06-08"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12871"
+    },
+    {
+      "id": "cp-12867",
+      "topic": "study",
+      "name": "2025-1학기 한성 글로벌튜터링",
+      "department": "국제교류원",
+      "apply": {
+        "start": "2025-02-27",
+        "end": "2025-03-07"
+      },
+      "run": {
+        "start": "2025-03-24",
+        "end": "2025-06-13"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12867"
+    },
+    {
+      "id": "cp-12882",
+      "topic": "career",
+      "name": "[재맞고] 점프업 프로젝트",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-03-02",
+        "end": "2025-06-10"
+      },
+      "run": {
+        "start": "2025-03-02",
+        "end": "2025-06-10"
+      },
+      "target": "재학생, 휴학생, 수료생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12882"
+    },
+    {
+      "id": "cp-12883",
+      "topic": "career",
+      "name": "[재맞고] 빌드업 프로젝트",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-03-02",
+        "end": "2025-06-10"
+      },
+      "run": {
+        "start": "2025-03-02",
+        "end": "2025-06-10"
+      },
+      "target": "재학생, 휴학생, 수료생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12883"
+    },
+    {
+      "id": "cp-12960",
+      "topic": "international",
+      "name": "2025-1 외국인 유학생 상담",
+      "department": "국제교류원",
+      "apply": {
+        "start": "2025-03-03",
+        "end": "2025-06-22"
+      },
+      "run": {
+        "start": "2025-03-03",
+        "end": "2025-06-23"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12960"
+    },
+    {
+      "id": "cp-12854",
+      "topic": "writing",
+      "name": "2025학년도 1학기 내외국인 표현능력 상담",
+      "department": "상상력교양대학",
+      "apply": {
+        "start": "2025-03-09",
+        "end": "2025-06-16"
+      },
+      "run": {
+        "start": "2025-03-10",
+        "end": "2025-06-17"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12854"
+    },
+    {
+      "id": "cp-12906",
+      "topic": "study",
+      "name": "[미래플러스대학] 2025학년도 1학기 HS-동행 튜터링 프로그램",
+      "department": "교육혁신원",
+      "apply": {
+        "start": "2025-03-10",
+        "end": "2025-03-24"
+      },
+      "run": {
+        "start": "2025-04-05",
+        "end": "2025-05-31"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12906"
+    },
+    {
+      "id": "cp-12914",
+      "topic": "mind",
+      "name": "(2025-1)자기효능감 증진 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2025-03-10",
+        "end": "2025-03-16"
+      },
+      "run": {
+        "start": "2025-03-24",
+        "end": "2025-05-30"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12914"
+    },
+    {
+      "id": "cp-12919",
+      "topic": "study",
+      "name": "2025학년도 1학기 컴퓨터공학부 전공튜터링",
+      "department": "IT공과대학",
+      "apply": {
+        "start": "2025-03-10",
+        "end": "2025-03-14"
+      },
+      "run": {
+        "start": "2025-03-24",
+        "end": "2025-06-13"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12919"
+    },
+    {
+      "id": "cp-12925",
+      "topic": "study",
+      "name": "2025학년도 1학기 시스템반도체트랙 전공튜터링",
+      "department": "IT공과대학",
+      "apply": {
+        "start": "2025-03-11",
+        "end": "2025-03-17"
+      },
+      "run": {
+        "start": "2025-03-18",
+        "end": "2025-06-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12925"
+    },
+    {
+      "id": "cp-12921",
+      "topic": "study",
+      "name": "2025학년도 1학기 문학문화콘텐츠학과 전공튜터링",
+      "department": "창의융합대학 문학문화콘텐츠학과",
+      "apply": {
+        "start": "2025-03-14",
+        "end": "2025-03-20"
+      },
+      "run": {
+        "start": "2025-03-24",
+        "end": "2025-06-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12921"
+    },
+    {
+      "id": "cp-12916",
+      "topic": "design",
+      "name": "2025-1 공공행정트랙, 법&정책트랙 짝선후배 멘토링",
+      "department": "사회과학대학 행정",
+      "apply": {
+        "start": "2025-03-17",
+        "end": "2025-03-21"
+      },
+      "run": {
+        "start": "2025-03-17",
+        "end": "2025-04-13"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12916"
+    },
+    {
+      "id": "cp-12951",
+      "topic": "career",
+      "name": "스트롱 활용 직업흥미",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-03-25",
+        "end": "2025-04-28"
+      },
+      "run": {
+        "start": "2025-04-29",
+        "end": "2025-04-29"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12951"
+    },
+    {
+      "id": "cp-12962",
+      "topic": "mind",
+      "name": "2025학년도 마음건강 자가진단 캠페인 '모두의 마음나들이'",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-04-01",
+        "end": "2025-04-02"
+      },
+      "run": {
+        "start": "2025-04-01",
+        "end": "2025-04-02"
+      },
+      "target": "전체 학생/외부인",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12962"
+    },
+    {
+      "id": "cp-12862",
+      "topic": "study",
+      "name": "2025학년도 1학기 학습컨설팅",
+      "department": "교육혁신원",
+      "apply": {
+        "start": "2025-04-07",
+        "end": "2025-05-06"
+      },
+      "run": {
+        "start": "2025-05-12",
+        "end": "2025-06-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12862"
+    },
+    {
+      "id": "cp-12982",
+      "topic": "mind",
+      "name": "2025-1학기 집단상담 프로그램",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-04-14",
+        "end": "2025-04-28"
+      },
+      "run": {
+        "start": "2025-05-12",
+        "end": "2025-06-02"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12982"
+    },
+    {
+      "id": "cp-12922",
+      "topic": "career",
+      "name": "2025-1학기 진로멘토링",
+      "department": "진로취업지원팀",
+      "apply": {
+        "start": "2025-04-16",
+        "end": "2025-04-23"
+      },
+      "run": {
+        "start": "2025-04-23",
+        "end": "2025-06-08"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12922"
+    },
+    {
+      "id": "cp-12923",
+      "topic": "career",
+      "name": "2025-1학기 취업멘토링",
+      "department": "진로취업지원팀",
+      "apply": {
+        "start": "2025-04-16",
+        "end": "2025-04-23"
+      },
+      "run": {
+        "start": "2025-04-23",
+        "end": "2025-06-08"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/12923"
+    },
+    {
+      "id": "cp-13046",
+      "topic": "design",
+      "name": "디자인대학 멘토링 프로그램-디대의 마블",
+      "department": "ICT디자인학부",
+      "apply": {
+        "start": "2025-04-24",
+        "end": "2025-04-28"
+      },
+      "run": {
+        "start": "2025-05-01",
+        "end": "2025-06-05"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13046"
+    },
+    {
+      "id": "cp-13063",
+      "topic": "mind",
+      "name": "2025년 자기성장 심리증진 프로젝트 1차",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-05-02",
+        "end": "2025-05-18"
+      },
+      "run": {
+        "start": "2025-05-19",
+        "end": "2025-06-01"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13063"
+    },
+    {
+      "id": "cp-13083",
+      "topic": "career",
+      "name": "2025년 하계 방학 에니어그램과 진로 설계 집단 상담",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-05-14",
+        "end": "2025-07-21"
+      },
+      "run": {
+        "start": "2025-07-22",
+        "end": "2025-07-22"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13083"
+    },
+    {
+      "id": "cp-13146",
+      "topic": "career",
+      "name": "2025-하계 취업멘토링",
+      "department": "진로취업지원팀",
+      "apply": {
+        "start": "2025-06-09",
+        "end": "2025-06-23"
+      },
+      "run": {
+        "start": "2025-06-24",
+        "end": "2025-08-15"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13146"
+    },
+    {
+      "id": "cp-13147",
+      "topic": "career",
+      "name": "2025-하계 진로멘토링",
+      "department": "진로취업지원팀",
+      "apply": {
+        "start": "2025-06-09",
+        "end": "2025-06-23"
+      },
+      "run": {
+        "start": "2025-06-24",
+        "end": "2025-08-15"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13147"
+    },
+    {
+      "id": "cp-13142",
+      "topic": "mind",
+      "name": "2025-여름학기 집단상담 프로그램",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-06-16",
+        "end": "2025-06-30"
+      },
+      "run": {
+        "start": "2025-07-09",
+        "end": "2025-07-30"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13142"
+    },
+    {
+      "id": "cp-13164",
+      "topic": "mind",
+      "name": "2025학년도 다같이 심리여행 프로그램",
+      "department": "학생처 학생생활상담센터",
+      "apply": {
+        "start": "2025-06-23",
+        "end": "2025-07-10"
+      },
+      "run": {
+        "start": "2025-07-10",
+        "end": "2025-09-04"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13164"
+    },
+    {
+      "id": "cp-13175",
+      "topic": "career",
+      "name": "2025 상상력인재학부 진로진단상담 프로그램",
+      "department": "창의융합대학 상상력인재학부",
+      "apply": {
+        "start": "2025-06-23",
+        "end": "2025-06-30"
+      },
+      "run": {
+        "start": "2025-07-09",
+        "end": "2025-07-10"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13175"
+    },
+    {
+      "id": "cp-13165",
+      "topic": "writing",
+      "name": "2025학년도 여름방학 내외국인 표현능력 상담",
+      "department": "상상력교양대학",
+      "apply": {
+        "start": "2025-06-30",
+        "end": "2025-08-21"
+      },
+      "run": {
+        "start": "2025-06-30",
+        "end": "2025-08-22"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13165"
+    },
+    {
+      "id": "cp-13210",
+      "topic": "career",
+      "name": "졸업생(졸업예정자 포함) 1:1 진로취업 컨설팅",
+      "department": "대학일자리플러스센터",
+      "apply": {
+        "start": "2025-08-14",
+        "end": "2025-08-20"
+      },
+      "run": {
+        "start": "2025-08-21",
+        "end": "2025-08-21"
+      },
+      "target": "수료생, 졸업생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13210"
+    },
+    {
+      "id": "cp-13235",
+      "topic": "study",
+      "name": "2025학년도 2학기 한성튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2025-08-25",
+        "end": "2025-09-18"
+      },
+      "run": {
+        "start": "2025-08-25",
+        "end": "2025-11-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13235"
+    },
+    {
+      "id": "cp-13236",
+      "topic": "study",
+      "name": "2025학년도 2학기 학습능력향상튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2025-08-25",
+        "end": "2025-09-17"
+      },
+      "run": {
+        "start": "2025-08-25",
+        "end": "2025-12-07"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13236"
+    },
+    {
+      "id": "cp-13224",
+      "topic": "study",
+      "name": "2025-2학기 한성 글로벌 튜터링",
+      "department": "글로컬협력처 글로벌원스톱센터",
+      "apply": {
+        "start": "2025-09-01",
+        "end": "2025-09-07"
+      },
+      "run": {
+        "start": "2025-09-22",
+        "end": "2025-12-12"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13224"
+    },
+    {
+      "id": "cp-13266",
+      "topic": "career",
+      "name": "2025-2학기 진로멘토링",
+      "department": "대학일자리플러스센터 지역청년고용팀",
+      "apply": {
+        "start": "2025-09-01",
+        "end": "2025-09-22"
+      },
+      "run": {
+        "start": "2025-09-23",
+        "end": "2025-11-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13266"
+    },
+    {
+      "id": "cp-13274",
+      "topic": "career",
+      "name": "2025-2학기 취업멘토링",
+      "department": "대학일자리플러스센터 지역청년고용팀",
+      "apply": {
+        "start": "2025-09-01",
+        "end": "2025-09-22"
+      },
+      "run": {
+        "start": "2025-09-23",
+        "end": "2025-11-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13274"
+    },
+    {
+      "id": "cp-13428",
+      "topic": "international",
+      "name": "2025-2 외국인 유학생 상담",
+      "department": "글로벌인재대학",
+      "apply": {
+        "start": "2025-09-01",
+        "end": "2025-12-19"
+      },
+      "run": {
+        "start": "2025-09-01",
+        "end": "2025-12-19"
+      },
+      "target": "전체 학생/대학원생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13428"
+    },
+    {
+      "id": "cp-13315",
+      "topic": "study",
+      "name": "2025학년도 2학기 시스템반도체트랙 전공튜터링",
+      "department": "IT공과대학",
+      "apply": {
+        "start": "2025-09-04",
+        "end": "2025-09-11"
+      },
+      "run": {
+        "start": "2025-09-04",
+        "end": "2025-12-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13315"
+    },
+    {
+      "id": "cp-13316",
+      "topic": "study",
+      "name": "2025학년도 2학기 전자트랙 전공튜터링",
+      "department": "IT공과대학",
+      "apply": {
+        "start": "2025-09-04",
+        "end": "2025-09-11"
+      },
+      "run": {
+        "start": "2025-09-04",
+        "end": "2025-12-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13316"
+    },
+    {
+      "id": "cp-13208",
+      "topic": "writing",
+      "name": "2025학년도 2학기 내외국인 표현능력 상담",
+      "department": "상상력교양대학 기초교양학부",
+      "apply": {
+        "start": "2025-09-07",
+        "end": "2025-12-11"
+      },
+      "run": {
+        "start": "2025-09-08",
+        "end": "2025-12-12"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13208"
+    },
+    {
+      "id": "cp-13294",
+      "topic": "mind",
+      "name": "(2025-2)자기효능감 증진 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2025-09-08",
+        "end": "2025-09-15"
+      },
+      "run": {
+        "start": "2025-09-22",
+        "end": "2025-11-21"
+      },
+      "target": "재학생, 휴학생, 수료생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13294"
+    },
+    {
+      "id": "cp-13348",
+      "topic": "study",
+      "name": "2025학년도 2학기 컴퓨터공학부 전공튜터링",
+      "department": "IT공과대학",
+      "apply": {
+        "start": "2025-09-09",
+        "end": "2025-09-14"
+      },
+      "run": {
+        "start": "2025-09-15",
+        "end": "2025-12-07"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13348"
+    },
+    {
+      "id": "cp-13381",
+      "topic": "career",
+      "name": "나만의 해외진출 전략 수립 Career consulting",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2025-09-11",
+        "end": "2025-09-29"
+      },
+      "run": {
+        "start": "2025-09-22",
+        "end": "2025-09-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13381"
+    },
+    {
+      "id": "cp-13391",
+      "topic": "study",
+      "name": "[미래플러스대학] 2025학년도 2학기 HS-동행 튜터링 프로그램",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2025-09-12",
+        "end": "2025-09-29"
+      },
+      "run": {
+        "start": "2025-09-30",
+        "end": "2025-12-06"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13391"
+    },
+    {
+      "id": "cp-13317",
+      "topic": "career",
+      "name": "[재맞고] 점프업 프로젝트",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2025-09-15",
+        "end": "2025-11-20"
+      },
+      "run": {
+        "start": "2025-09-15",
+        "end": "2025-11-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13317"
+    },
+    {
+      "id": "cp-13318",
+      "topic": "career",
+      "name": "[재맞고] 빌드업 프로젝트",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2025-09-15",
+        "end": "2025-11-20"
+      },
+      "run": {
+        "start": "2025-09-15",
+        "end": "2025-11-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13318"
+    },
+    {
+      "id": "cp-13419",
+      "topic": "design",
+      "name": "2025-2 상상력인재학부 트랙멘토링",
+      "department": "창의융합대학 상상력인재학부",
+      "apply": {
+        "start": "2025-09-23",
+        "end": "2025-09-28"
+      },
+      "run": {
+        "start": "2025-09-23",
+        "end": "2025-12-20"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13419"
+    },
+    {
+      "id": "cp-13251",
+      "topic": "study",
+      "name": "2025학년도 2학기 학습컨설팅",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2025-10-13",
+        "end": "2025-11-05"
+      },
+      "run": {
+        "start": "2025-11-10",
+        "end": "2025-12-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13251"
+    },
+    {
+      "id": "cp-13461",
+      "topic": "design",
+      "name": "2025학년도 2학기 트라이앵글 전공트랙팀상담",
+      "department": "교육혁신처 자율전공설계지원센터",
+      "apply": {
+        "start": "2025-10-13",
+        "end": "2025-10-30"
+      },
+      "run": {
+        "start": "2025-10-14",
+        "end": "2025-10-31"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13461"
+    },
+    {
+      "id": "cp-13465",
+      "topic": "mind",
+      "name": "2025-2학기 집단상담 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2025-10-20",
+        "end": "2025-10-30"
+      },
+      "run": {
+        "start": "2025-11-03",
+        "end": "2025-11-24"
+      },
+      "target": "재학생, 휴학생, 수료생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13465"
+    },
+    {
+      "id": "cp-13572",
+      "topic": "mind",
+      "name": "2025학년도 마음건강 자가진단 디지털 스트레스 측정",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2025-11-03",
+        "end": "2025-11-28"
+      },
+      "run": {
+        "start": "2025-11-03",
+        "end": "2025-11-28"
+      },
+      "target": "재학생, 휴학생, 수료생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13572"
+    },
+    {
+      "id": "cp-13514",
+      "topic": "career",
+      "name": "SAP 관련직무 졸업생 특강 및 멘토링",
+      "department": "IT공과대학",
+      "apply": {
+        "start": "2025-11-10",
+        "end": "2025-11-25"
+      },
+      "run": {
+        "start": "2025-11-28",
+        "end": "2025-11-28"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13514"
+    },
+    {
+      "id": "cp-13573",
+      "topic": "mind",
+      "name": "2025-겨울 집단상담 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2025-12-08",
+        "end": "2025-12-17"
+      },
+      "run": {
+        "start": "2025-12-23",
+        "end": "2026-01-13"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13573"
+    },
+    {
+      "id": "cp-13586",
+      "topic": "career",
+      "name": "2025-동계 진로멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2025-12-10",
+        "end": "2025-12-26"
+      },
+      "run": {
+        "start": "2025-12-27",
+        "end": "2026-02-01"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13586"
+    },
+    {
+      "id": "cp-13588",
+      "topic": "career",
+      "name": "2025-동계 취업멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2025-12-10",
+        "end": "2025-12-26"
+      },
+      "run": {
+        "start": "2025-12-27",
+        "end": "2026-02-01"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13588"
+    },
+    {
+      "id": "cp-13575",
+      "topic": "mind",
+      "name": "2025년 자기성장 심리증진 프로젝트 2차",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2025-12-22",
+        "end": "2026-01-04"
+      },
+      "run": {
+        "start": "2026-01-05",
+        "end": "2026-01-21"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13575"
+    },
+    {
+      "id": "cp-13557",
+      "topic": "writing",
+      "name": "2025학년도 겨울방학 내외국인 표현능력 상담",
+      "department": "상상력교양대학 사고와표현과정",
+      "apply": {
+        "start": "2025-12-28",
+        "end": "2026-02-18"
+      },
+      "run": {
+        "start": "2025-12-29",
+        "end": "2026-02-19"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13557"
+    },
+    {
+      "id": "cp-13638",
+      "topic": "career",
+      "name": "동문 현직자 라이브 멘토링(직무특강)",
+      "department": "대학일자리플러스센터 지역청년고용팀",
+      "apply": {
+        "start": "2026-01-15",
+        "end": "2026-02-11"
+      },
+      "run": {
+        "start": "2026-02-19",
+        "end": "2026-02-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13638"
+    },
+    {
+      "id": "cp-13637",
+      "topic": "mind",
+      "name": "2025학년도 마음건강 자가진단 셀프케어 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-01-19",
+        "end": "2026-01-27"
+      },
+      "run": {
+        "start": "2026-01-26",
+        "end": "2026-02-06"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13637"
+    },
+    {
+      "id": "cp-13916",
+      "topic": "career",
+      "name": "[재맞고] 26-1학기 빌드업/점프업 프로젝트",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-03-01",
+        "end": "2026-07-07"
+      },
+      "run": {
+        "start": "2026-03-01",
+        "end": "2026-07-07"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13916"
+    },
+    {
+      "id": "cp-13710",
+      "topic": "writing",
+      "name": "2026학년도 1학기 내외국인 표현능력 상담",
+      "department": "상상력교양대학 기초교양학부",
+      "apply": {
+        "start": "2026-03-03",
+        "end": "2026-06-18"
+      },
+      "run": {
+        "start": "2026-03-03",
+        "end": "2026-06-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13710"
+    },
+    {
+      "id": "cp-13679",
+      "topic": "study",
+      "name": "2026-1학기 한성 글로벌 튜터링",
+      "department": "글로컬협력처 글로벌원스톱센터",
+      "apply": {
+        "start": "2026-03-04",
+        "end": "2026-03-09"
+      },
+      "run": {
+        "start": "2026-03-23",
+        "end": "2026-06-12"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13679"
+    },
+    {
+      "id": "cp-13692",
+      "topic": "mind",
+      "name": "(2026-1)자기효능감 증진 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-03-09",
+        "end": "2026-03-15"
+      },
+      "run": {
+        "start": "2026-03-23",
+        "end": "2026-05-29"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13692"
+    },
+    {
+      "id": "cp-13712",
+      "topic": "study",
+      "name": "2026학년도 1학기 전공튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-03-10",
+        "end": "2026-03-10"
+      },
+      "run": {
+        "start": "2026-03-23",
+        "end": "2026-06-22"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13712"
+    },
+    {
+      "id": "cp-13720",
+      "topic": "study",
+      "name": "2026-1학기 미플 대상 한성 AX 융합 튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-03-16",
+        "end": "2026-04-13"
+      },
+      "run": {
+        "start": "2026-04-21",
+        "end": "2026-06-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13720"
+    },
+    {
+      "id": "cp-13730",
+      "topic": "international",
+      "name": "2026-1 외국인 유학생 상담",
+      "department": "글로벌인재대학",
+      "apply": {
+        "start": "2026-03-16",
+        "end": "2026-06-22"
+      },
+      "run": {
+        "start": "2026-03-16",
+        "end": "2026-06-22"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13730"
+    },
+    {
+      "id": "cp-13719",
+      "topic": "study",
+      "name": "2026-1학기 한성 AX 융합 튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-03-17",
+        "end": "2026-03-31"
+      },
+      "run": {
+        "start": "2026-04-03",
+        "end": "2026-06-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13719"
+    },
+    {
+      "id": "cp-13767",
+      "topic": "design",
+      "name": "2026학년도 1학기 전공설계지도(AA) 상담",
+      "department": "교육혁신처 자율전공설계지원센터",
+      "apply": {
+        "start": "2026-04-01",
+        "end": "2026-06-30"
+      },
+      "run": {
+        "start": "2026-04-01",
+        "end": "2026-06-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13767"
+    },
+    {
+      "id": "cp-13755",
+      "topic": "career",
+      "name": "2026-1학기 진로멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-04-03",
+        "end": "2026-04-13"
+      },
+      "run": {
+        "start": "2026-04-14",
+        "end": "2026-06-12"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13755"
+    },
+    {
+      "id": "cp-13756",
+      "topic": "career",
+      "name": "2026-1학기 취업멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-04-03",
+        "end": "2026-04-13"
+      },
+      "run": {
+        "start": "2026-04-14",
+        "end": "2026-06-12"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13756"
+    },
+    {
+      "id": "cp-13689",
+      "topic": "study",
+      "name": "2026학년도 1학기 학습컨설팅",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-04-06",
+        "end": "2026-05-06"
+      },
+      "run": {
+        "start": "2026-05-11",
+        "end": "2026-06-19"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13689"
+    },
+    {
+      "id": "cp-13769",
+      "topic": "study",
+      "name": "2026-1학기 글로벌 브릿지 튜터링",
+      "department": "글로벌K비즈니스학과",
+      "apply": {
+        "start": "2026-04-06",
+        "end": "2026-04-23"
+      },
+      "run": {
+        "start": "2026-04-28",
+        "end": "2026-06-30"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13769"
+    },
+    {
+      "id": "cp-13766",
+      "topic": "mind",
+      "name": "2026-1학기 집단상담 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-04-13",
+        "end": "2026-04-26"
+      },
+      "run": {
+        "start": "2026-05-07",
+        "end": "2026-05-28"
+      },
+      "target": "재학생, 휴학생, 제적생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13766"
+    },
+    {
+      "id": "cp-13828",
+      "topic": "career",
+      "name": "[대플] 2026년 1학기 자기소개서 면접 A to Z 클리닉",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-04-28",
+        "end": "2026-05-25"
+      },
+      "run": {
+        "start": "2026-05-27",
+        "end": "2026-05-27"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13828"
+    },
+    {
+      "id": "cp-13871",
+      "topic": "design",
+      "name": "2026학년도 1학기 트라이앵글 전공트랙팀상담",
+      "department": "교육혁신처 자율전공설계지원센터",
+      "apply": {
+        "start": "2026-05-11",
+        "end": "2026-06-05"
+      },
+      "run": {
+        "start": "2026-05-19",
+        "end": "2026-06-05"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13871"
+    },
+    {
+      "id": "cp-13902",
+      "topic": "career",
+      "name": "2026-하계 취업멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-06-04",
+        "end": "2026-06-16"
+      },
+      "run": {
+        "start": "2026-06-18",
+        "end": "2026-08-26"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13902"
+    },
+    {
+      "id": "cp-13903",
+      "topic": "career",
+      "name": "2026-하계 진로멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-06-04",
+        "end": "2026-06-16"
+      },
+      "run": {
+        "start": "2026-06-18",
+        "end": "2026-08-26"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13903"
+    },
+    {
+      "id": "cp-13915",
+      "topic": "mind",
+      "name": "2026-여름 집단상담 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-06-15",
+        "end": "2026-06-24"
+      },
+      "run": {
+        "start": "2026-07-08",
+        "end": "2026-07-29"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13915"
+    },
+    {
+      "id": "cp-13921",
+      "topic": "mind",
+      "name": "2026년 자기성장 심리증진 프로젝트 1차",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-06-15",
+        "end": "2026-06-28"
+      },
+      "run": {
+        "start": "2026-06-29",
+        "end": "2026-07-14"
+      },
+      "target": "재학생, 휴학생, 제적생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13921"
+    },
+    {
+      "id": "cp-13952",
+      "topic": "writing",
+      "name": "2026학년도 여름방학 내외국인 표현능력 상담",
+      "department": "상상력교양대학 기초교양학부",
+      "apply": {
+        "start": "2026-06-23",
+        "end": "2026-08-20"
+      },
+      "run": {
+        "start": "2026-06-23",
+        "end": "2026-08-21"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/13952"
+    },
+    {
+      "id": "cp-14017",
+      "topic": "career",
+      "name": "[재맞고] 2026년 졸업생 현직자 밀착 직무 멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-08-24",
+        "end": "2026-10-15"
+      },
+      "run": {
+        "start": "2026-09-01",
+        "end": "2026-10-16"
+      },
+      "target": "재학생, 휴학생, 수료생, 졸업유예",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14017"
+    },
+    {
+      "id": "cp-14010",
+      "topic": "mind",
+      "name": "(2026-2)자기효능감 증진 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-08-31",
+        "end": "2026-09-10"
+      },
+      "run": {
+        "start": "2026-09-21",
+        "end": "2026-11-27"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14010"
+    },
+    {
+      "id": "cp-14013",
+      "topic": "study",
+      "name": "2026-2학기 글로벌 브릿지 튜터링",
+      "department": "글로벌K비즈니스학과",
+      "apply": {
+        "start": "2026-08-31",
+        "end": "2026-09-07"
+      },
+      "run": {
+        "start": "2026-09-16",
+        "end": "2026-11-29"
+      },
+      "target": "재학생, 휴학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14013"
+    },
+    {
+      "id": "cp-14014",
+      "topic": "international",
+      "name": "2026-2 외국인 유학생 상담",
+      "department": "글로벌인재대학",
+      "apply": {
+        "start": "2026-08-31",
+        "end": "2027-01-31"
+      },
+      "run": {
+        "start": "2026-08-31",
+        "end": "2027-01-31"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14014"
+    },
+    {
+      "id": "cp-14046",
+      "topic": "writing",
+      "name": "2026학년도 2학기 내외국인 표현능력 상담",
+      "department": "상상력교양대학 기초교양학부",
+      "apply": {
+        "start": "2026-08-31",
+        "end": "2026-12-10"
+      },
+      "run": {
+        "start": "2026-08-31",
+        "end": "2026-12-11"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14046"
+    },
+    {
+      "id": "cp-14138",
+      "topic": "study",
+      "name": "2026학년도 2학기 전공튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-08-31",
+        "end": "2026-09-20"
+      },
+      "run": {
+        "start": "2026-08-31",
+        "end": "2026-12-18"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14138"
+    },
+    {
+      "id": "cp-14043",
+      "topic": "study",
+      "name": "2026-2학기 한성 AX 융합 튜터링",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-09-01",
+        "end": "2026-09-21"
+      },
+      "run": {
+        "start": "2026-09-28",
+        "end": "2026-12-04"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14043"
+    },
+    {
+      "id": "cp-14095",
+      "topic": "design",
+      "name": "2026학년도 2학기 전공설계지도(AA) 상담",
+      "department": "교육혁신처 학생성공·전공설계센터",
+      "apply": {
+        "start": "2026-09-01",
+        "end": "2026-12-31"
+      },
+      "run": {
+        "start": "2026-09-01",
+        "end": "2026-12-31"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14095"
+    },
+    {
+      "id": "cp-14070",
+      "topic": "study",
+      "name": "2026-2학기 한성 글로벌 튜터링",
+      "department": "글로컬협력처 글로벌원스톱센터",
+      "apply": {
+        "start": "2026-09-04",
+        "end": "2026-09-10"
+      },
+      "run": {
+        "start": "2026-09-28",
+        "end": "2026-12-11"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14070"
+    },
+    {
+      "id": "cp-14125",
+      "topic": "design",
+      "name": "2026-2 선배와의 만남: 소규모 트랙 멘토링",
+      "department": "교육혁신처 학생성공·전공설계센터",
+      "apply": {
+        "start": "2026-09-09",
+        "end": "2026-12-06"
+      },
+      "run": {
+        "start": "2026-09-09",
+        "end": "2026-12-09"
+      },
+      "target": "전체 학생/대학원생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14125"
+    },
+    {
+      "id": "cp-14083",
+      "topic": "career",
+      "name": "2026-2학기 취업멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-09-10",
+        "end": "2026-09-18"
+      },
+      "run": {
+        "start": "2026-09-18",
+        "end": "2026-11-27"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14083"
+    },
+    {
+      "id": "cp-14084",
+      "topic": "career",
+      "name": "2026-2학기 진로멘토링",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-09-10",
+        "end": "2026-09-17"
+      },
+      "run": {
+        "start": "2026-09-18",
+        "end": "2026-12-11"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14084"
+    },
+    {
+      "id": "cp-14096",
+      "topic": "study",
+      "name": "2026-2학기 한성 AX 융합 튜터링(미래플러스대학)",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-09-10",
+        "end": "2026-10-18"
+      },
+      "run": {
+        "start": "2026-10-26",
+        "end": "2026-12-04"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14096"
+    },
+    {
+      "id": "cp-14072",
+      "topic": "career",
+      "name": "[재맞고]26-2학기 AI 실무 활용 역량 특강&검사 2차 모집",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-09-11",
+        "end": "2026-10-23"
+      },
+      "run": {
+        "start": "2026-09-21",
+        "end": "2026-10-31"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14072"
+    },
+    {
+      "id": "cp-14048",
+      "topic": "career",
+      "name": "[대플] 2026년 2학기 자기소개서 면접 A to Z 클리닉",
+      "department": "대학일자리플러스센터 진로취업지원팀",
+      "apply": {
+        "start": "2026-09-17",
+        "end": "2026-10-08"
+      },
+      "run": {
+        "start": "2026-10-12",
+        "end": "2026-10-12"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14048"
+    },
+    {
+      "id": "cp-14124",
+      "topic": "design",
+      "name": "2026-2 공공행정트랙, 법&정책트랙 짝선후배 멘토링",
+      "department": "공공행정트랙",
+      "apply": {
+        "start": "2026-09-17",
+        "end": "2026-09-18"
+      },
+      "run": {
+        "start": "2026-09-17",
+        "end": "2026-10-07"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14124"
+    },
+    {
+      "id": "cp-14126",
+      "topic": "design",
+      "name": "2026학년도 2학기 트라이앵글 전공트랙팀상담",
+      "department": "교육혁신처 학생성공·전공설계센터",
+      "apply": {
+        "start": "2026-09-21",
+        "end": "2026-10-16"
+      },
+      "run": {
+        "start": "2026-09-29",
+        "end": "2026-10-16"
+      },
+      "target": "전체 학생/대학원생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14126"
+    },
+    {
+      "id": "cp-14041",
+      "topic": "study",
+      "name": "2026학년도 2학기 학습컨설팅",
+      "department": "교육혁신처 교수학습센터",
+      "apply": {
+        "start": "2026-10-12",
+        "end": "2026-11-16"
+      },
+      "run": {
+        "start": "2026-11-09",
+        "end": "2026-12-18"
+      },
+      "target": "재학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14041"
+    },
+    {
+      "id": "cp-14122",
+      "topic": "mind",
+      "name": "2026-2학기 집단상담 프로그램",
+      "department": "학생진로취업처 학생생활상담센터",
+      "apply": {
+        "start": "2026-10-12",
+        "end": "2026-10-25"
+      },
+      "run": {
+        "start": "2026-11-04",
+        "end": "2026-11-25"
+      },
+      "target": "재학생, 휴학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14122"
+    },
+    {
+      "id": "cp-14146",
+      "topic": "design",
+      "name": "2026-2학기 AI응용학과 교수님과 함께하는 소규모 멘토링",
+      "department": "창의융합대학 AI응용학과",
+      "apply": {
+        "start": "2026-10-12",
+        "end": "2026-10-16"
+      },
+      "run": {
+        "start": "2026-10-27",
+        "end": "2026-11-04"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14146"
+    },
+    {
+      "id": "cp-14188",
+      "topic": "career",
+      "name": "2026학년도 한성대학교 산업시스템공학부SAP 관련직무 멘토링",
+      "department": "IT공과대학 산업시스템공학부",
+      "apply": {
+        "start": "2026-11-10",
+        "end": "2026-11-12"
+      },
+      "run": {
+        "start": "2026-11-13",
+        "end": "2026-11-13"
+      },
+      "target": "전체 학생",
+      "url": "https://hsportal.hansung.ac.kr/ko/program/all/view/14188"
+    }
+  ]
+}

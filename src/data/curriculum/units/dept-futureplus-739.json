@@ -1,0 +1,268 @@
+{
+  "id": "dept-futureplus-739",
+  "name": "뷰티디자인학과",
+  "kind": "department",
+  "affiliation": "뷰티디자인학과",
+  "college": null,
+  "keywords": [],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 뷰티디자인학과 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원자료는 data-sources/school/교육과정표, 변환용 CSV는 data-sources/curriculum/변환용_CSV/전체_트랙학과_합본.csv. 선수과목은 학교 표에 없어 비어 있다. 개설학기는 같은 과목코드가 나오는 모든 단위의 학기를 합친 값이다.",
+  "_source": [
+    "https://hansung.ac.kr/futureplus/739/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 기존 4개 단위와 같게 둔 가정이다(docs/decisions.md 22)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "W030001",
+          "category": "전공기초"
+        },
+        {
+          "code": "W030002",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030003",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030004",
+          "category": "전공기초"
+        },
+        {
+          "code": "W030005",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030006",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030011",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030038",
+          "category": "전공기초"
+        },
+        {
+          "code": "W030014",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030015",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030016",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030035",
+          "category": "전공기초"
+        },
+        {
+          "code": "W030017",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030018",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030019",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030020",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030021",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030022",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030023",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030024",
+          "category": "전공선택"
+        },
+        {
+          "code": "W520034",
+          "category": "전공선택"
+        },
+        {
+          "code": "T030109",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030026",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030028",
+          "category": "전공필수"
+        },
+        {
+          "code": "W030037",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030039",
+          "category": "전공필수"
+        },
+        {
+          "code": "W520033",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030029",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030030",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030031",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030032",
+          "category": "전공필수"
+        },
+        {
+          "code": "T030113",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030033",
+          "category": "전공선택"
+        },
+        {
+          "code": "W030040",
+          "category": "전공선택"
+        },
+        {
+          "code": "W520020",
+          "category": "전공선택"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "W030011",
+          "requires": [
+            "W030002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030006",
+          "requires": [
+            "W030004"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030038",
+          "requires": [
+            "W030004"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030037",
+          "requires": [
+            "W030017"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030039",
+          "requires": [
+            "W030006",
+            "W030017"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030017",
+          "requires": [
+            "W030006"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030026",
+          "requires": [
+            "W030022"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030022",
+          "requires": [
+            "W030002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030035",
+          "requires": [
+            "W030001"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030023",
+          "requires": [
+            "W030006"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030014",
+          "requires": [
+            "W030016",
+            "W030006"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030016",
+          "requires": [
+            "W030006"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030032",
+          "requires": [
+            "W030006",
+            "W030017"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "W030003",
+          "requires": [
+            "W030001"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "_note": "W-3 뒤(2026-12-01). npm run build → next start, lighthouse 13 휴대폰 3번 가운데 값. 홈의 \"전\"은 main(1fedaea)을 같은 방법으로 잰 값",
+  "landing": {
+    "url": "/",
+    "before": {
+      "url": "/",
+      "formFactor": "mobile",
+      "runs": 3,
+      "pick": "median",
+      "performance": 76,
+      "accessibility": 100,
+      "fcp": "1.1 s",
+      "lcp": "1.1 s",
+      "tbt": "1,170 ms",
+      "cls": "0.004",
+      "totalBytes": 1108460,
+      "lighthouse": "13.6.0",
+      "eachRun": [
+        {
+          "performance": 54,
+          "lcp": "5.6 s",
+          "tbt": "1,360 ms"
+        },
+        {
+          "performance": 76,
+          "lcp": "1.1 s",
+          "tbt": "1,170 ms"
+        },
+        {
+          "performance": 76,
+          "lcp": "1.1 s",
+          "tbt": "1,200 ms"
+        }
+      ],
+      "_note": "W 연출 전 기준값(2026-12-01). W-1 바탕(토큰·위 메뉴·바닥)만 적용했고 첫 화면 내용은 main과 같은 빌드. npm run build → next start, lighthouse 13 휴대폰 3번 가운데 값"
+    },
+    "after": {
+      "formFactor": "mobile",
+      "runs": 3,
+      "pick": "median",
+      "performance": 76,
+      "accessibility": 100,
+      "fcp": "1.1 s",
+      "lcp": "1.1 s",
+      "tbt": "1,120 ms",
+      "cls": "0",
+      "totalBytes": 928672,
+      "lighthouse": "13.6.0",
+      "eachRun": [
+        {
+          "performance": 78,
+          "lcp": "1.1 s",
+          "tbt": "950 ms"
+        },
+        {
+          "performance": 67,
+          "lcp": "3.6 s",
+          "tbt": "1,030 ms"
+        },
+        {
+          "performance": 76,
+          "lcp": "1.1 s",
+          "tbt": "1,120 ms"
+        }
+      ]
+    }
+  },
+  "home": {
+    "url": "/#yoon",
+    "before": {
+      "formFactor": "mobile",
+      "runs": 3,
+      "pick": "median",
+      "performance": 38,
+      "accessibility": 100,
+      "fcp": "1.1 s",
+      "lcp": "7.8 s",
+      "tbt": "1,220 ms",
+      "cls": "0.271",
+      "totalBytes": 1072346,
+      "lighthouse": "13.6.0",
+      "eachRun": [
+        {
+          "performance": 38,
+          "lcp": "7.8 s",
+          "tbt": "1,220 ms"
+        },
+        {
+          "performance": 37,
+          "lcp": "7.9 s",
+          "tbt": "1,350 ms"
+        },
+        {
+          "performance": 38,
+          "lcp": "7.9 s",
+          "tbt": "1,210 ms"
+        }
+      ]
+    },
+    "after": {
+      "formFactor": "mobile",
+      "runs": 3,
+      "pick": "median",
+      "performance": 53,
+      "accessibility": 100,
+      "fcp": "1.1 s",
+      "lcp": "7.4 s",
+      "tbt": "1,090 ms",
+      "cls": "0",
+      "totalBytes": 990589,
+      "lighthouse": "13.6.0",
+      "eachRun": [
+        {
+          "performance": 53,
+          "lcp": "7.4 s",
+          "tbt": "1,090 ms"
+        },
+        {
+          "performance": 51,
+          "lcp": "7.4 s",
+          "tbt": "1,250 ms"
+        },
+        {
+          "performance": 53,
+          "lcp": "7.4 s",
+          "tbt": "1,090 ms"
+        }
+      ]
+    }
+  }
+}

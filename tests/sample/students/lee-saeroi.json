@@ -1,0 +1,57 @@
+{
+  "id": "lee-saeroi",
+  "name": "이새로이",
+  "_note": "가상 학생. 1학년 1학기를 마치고 트랙을 고르기 전에 희망 조합으로 4년 로드맵을 그려 보는 신입생이다.",
+  "admissionYear": 2026,
+  "affiliation": "사회과학부",
+  "college": null,
+  "program": "convergence-1",
+  "slots": {
+    "primary": "track-biz-econ",
+    "secondary": "track-bigdata"
+  },
+  "additions": [],
+  "completedTerms": 1,
+  "extracurricularPoints": 90,
+  "competencyPoints": { "creativity": 30, "convergence": 20, "self-management": 20, "interpersonal": 20, "global-communication": 0, "global-citizenship": 0 },
+  "completedPrograms": ["p26-bcc5989e"],
+  "targetJob": "데이터 기반 경영 컨설턴트",
+  "records": [
+    {
+      "term": "2026-1",
+      "code": "GE100",
+      "grade": "A0",
+      "area": "liberal"
+    },
+    {
+      "term": "2026-1",
+      "code": "GE110",
+      "grade": "B+",
+      "area": "liberal"
+    },
+    {
+      "term": "2026-1",
+      "code": "GE120",
+      "grade": "A0",
+      "area": "liberal"
+    },
+    {
+      "term": "2026-1",
+      "code": "GE130",
+      "grade": "A+",
+      "area": "liberal"
+    },
+    {
+      "term": "2026-1",
+      "code": "EC101",
+      "grade": "A0",
+      "area": "primary"
+    },
+    {
+      "term": "2026-1",
+      "code": "FR210",
+      "grade": "B+",
+      "area": "free"
+    }
+  ]
+}

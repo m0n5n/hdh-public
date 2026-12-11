@@ -1,0 +1,163 @@
+name: ci
+
+# Actions 시간 아끼기(2026-12-04, docs/decisions.md 52)
+# - 문서만 바뀌면(docs/**, *.md) 무거운 검사를 건너뛴다. changes 작업이 바뀐 파일을 보고 정한다.
+#   건너뛴 작업은 "skipped"로 남아 PR을 막지 않는다(paths-ignore는 워크플로 전체가 안 떠서 확인이 "대기"로 남을 수 있어 쓰지 않는다).
+# - 같은 브랜치에 새로 푸시하면 이전 실행을 취소한다.
+# - main 푸시: test 작업의 타입 검사 · 코드 규칙 · 테스트만. 빌드 · 예산 · security · db-smoke · e2e는 PR에서만.
+# - e2e는 main으로 가는 PR에서만. Lighthouse는 CI에 없다(측정 스크립트는 손으로 돌림). 넣게 되면 e2e와 같은 조건을 쓴다.
+# - 캐시: npm(setup-node), Playwright 브라우저(~/.cache/ms-playwright, 버전별).
+# - e2e 다시 돌리기는 Playwright retries 1(playwright.config.ts)뿐이다. 작업 다시 돌리기도 한 번까지만.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 문서만 바뀌었는지
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "비교할 커밋이 없어 모두 검사해요"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files="$(git diff --name-only "$BASE...$HEAD")"
+          echo "$files"
+          code="$(printf '%s\n' "$files" | grep -vE '^docs/|\.md$' | grep -v '^$' || true)"
+          if [ -n "$code" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "문서만 바뀌었어요: 검사를 건너뛰어요"; echo "code=false" >> "$GITHUB_OUTPUT"; fi
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 타입 검사
+        run: npm run typecheck
+      - name: 코드 규칙 검사
+        run: npm run lint
+      - name: 계산·데이터·화면 값 테스트
+        run: npm test
+      - name: 빌드(모든 화면이 정적 파일로 만들어지는지)
+        if: github.event_name == 'pull_request'
+        run: npm run build
+      - name: 학교 API 코드가 브라우저 번들에 없는지(S-1)
+        if: github.event_name == 'pull_request'
+        run: node --experimental-strip-types scripts/check-school-bundle.mts
+      - name: 화면마다 처음 받는 JS 크기 예산(AF-1, 넘으면 실패)
+        if: github.event_name == 'pull_request'
+        run: npm run perf-budget
+      - name: 자료 신뢰 화면의 바깥 링크(없어진 주소는 경고만, #78)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: npm run check-links -- --warn
+
+  security:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Git 이력에서 비밀값 검사
+        run: >-
+          docker run --rm --network none
+          --user "$(id -u):$(id -g)"
+          --volume "$PWD:/repo:ro" --workdir /repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git --redact=100 --verbose --ignore-gitleaks-allow --log-opts='--all --full-history' .
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
+        with:
+          node-version: 22
+      - name: npm 의존성 취약점 검사
+        if: ${{ !cancelled() }}
+        run: npm audit --package-lock-only
+
+  # 데이터베이스 행 수준 보안 스모크 테스트. Supabase 없이 PostgreSQL 16에 마이그레이션을 차례로 적용하고
+  # supabase/tests/plain-postgres/run.sh로 RLS 검사를 실행한다. FAIL·ERROR 줄이 있으면 실패한다. 비밀 값을 쓰지 않는다.
+  db-smoke:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hdh_check
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: psql 확인
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+      - name: 행 수준 보안 스모크 테스트
+        env:
+          PGURL: postgres://postgres:postgres@localhost:5432/hdh_check
+        run: bash supabase/tests/plain-postgres/run.sh
+
+  # 시연 흐름 끝-끝 테스트와 접근성 검사(M-6). main으로 가는 PR에서만. 비밀 값을 쓰지 않는다.
+  e2e:
+    needs: changes
+    if: github.event_name == 'pull_request' && github.base_ref == 'main' && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright 버전
+        id: pw
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: 브라우저 캐시
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: 브라우저 설치(캐시 없을 때)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: 브라우저 시스템 라이브러리(캐시 있을 때)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: 빌드
+        run: npm run build
+      - name: 끝-끝 테스트(PC·휴대폰, axe 접근성, 실패한 테스트는 한 번만 다시)
+        run: npm run e2e
+      - name: 화면 글자 수(목표의 120%를 넘으면 경고만, AC-3)
+        if: always()
+        continue-on-error: true
+        run: npm run text-budget -- --check

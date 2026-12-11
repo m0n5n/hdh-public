@@ -1,0 +1,86 @@
+{
+  "base": "http://localhost:3100",
+  "how": "스크롤 전 첫 화면에서 main 안에 보이는 글 줄 수(세로 가운데가 4px 안이면 같은 줄), 화면 전체 높이, 첫 h1 글자 크기. PC 1440×900 · 휴대폰 375×812, 체험 학생 송바름(2026-12-04에 가상 학생으로 바뀐 자리)",
+  "rows": [
+    {
+      "screen": "landing",
+      "name": "첫 화면",
+      "size": "pc",
+      "lines": 12,
+      "height": 14440,
+      "h1": "80px"
+    },
+    {
+      "screen": "home",
+      "name": "홈",
+      "size": "pc",
+      "lines": 10,
+      "height": 3280,
+      "h1": "56px"
+    },
+    {
+      "screen": "roadmap",
+      "name": "진로 로드맵",
+      "size": "pc",
+      "lines": 20,
+      "height": 3704,
+      "h1": "56px"
+    },
+    {
+      "screen": "requirements",
+      "name": "졸업요건",
+      "size": "pc",
+      "lines": 22,
+      "height": 3672,
+      "h1": "56px"
+    },
+    {
+      "screen": "change",
+      "name": "트랙 바꾸면?",
+      "size": "pc",
+      "lines": 19,
+      "height": 8091,
+      "h1": "56px"
+    },
+    {
+      "screen": "landing",
+      "name": "첫 화면",
+      "size": "mobile",
+      "lines": 15,
+      "height": 13338,
+      "h1": "40px"
+    },
+    {
+      "screen": "home",
+      "name": "홈",
+      "size": "mobile",
+      "lines": 17,
+      "height": 4371,
+      "h1": "32px"
+    },
+    {
+      "screen": "roadmap",
+      "name": "진로 로드맵",
+      "size": "mobile",
+      "lines": 14,
+      "height": 4849,
+      "h1": "32px"
+    },
+    {
+      "screen": "requirements",
+      "name": "졸업요건",
+      "size": "mobile",
+      "lines": 13,
+      "height": 5348,
+      "h1": "32px"
+    },
+    {
+      "screen": "change",
+      "name": "트랙 바꾸면?",
+      "size": "mobile",
+      "lines": 11,
+      "height": 9403,
+      "h1": "32px"
+    }
+  ]
+}

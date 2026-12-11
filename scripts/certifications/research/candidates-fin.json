@@ -1,0 +1,218 @@
+[
+ {
+  "id": "cpa",
+  "candidate": "공인회계사"
+ },
+ {
+  "id": "actuary",
+  "candidate": "보험계리사"
+ },
+ {
+  "id": "loss-adjuster",
+  "candidate": "손해사정사"
+ },
+ {
+  "id": "insurance-broker",
+  "candidate": "보험중개사"
+ },
+ {
+  "id": "distribution-manager",
+  "candidate": "유통관리사"
+ },
+ {
+  "id": "ecommerce-manager",
+  "candidate": "전자상거래관리사"
+ },
+ {
+  "id": "ecommerce-operator",
+  "candidate": "전자상거래운용사"
+ },
+ {
+  "id": "sales-manager",
+  "candidate": "판매관리사"
+ },
+ {
+  "id": "computer-literacy",
+  "candidate": "컴퓨터활용능력"
+ },
+ {
+  "id": "word-processor",
+  "candidate": "워드프로세서"
+ },
+ {
+  "id": "computerized-accounting-operator",
+  "candidate": "전산회계운용사"
+ },
+ {
+  "id": "trade-english",
+  "candidate": "무역영어"
+ },
+ {
+  "id": "origin-manager",
+  "candidate": "원산지관리사"
+ },
+ {
+  "id": "origin-practitioner",
+  "candidate": "원산지실무사"
+ },
+ {
+  "id": "bonded-warehouse",
+  "candidate": "보세사"
+ },
+ {
+  "id": "international-trade-specialist",
+  "candidate": "국제무역사"
+ },
+ {
+  "id": "import-manager",
+  "candidate": "수입관리사(있는지 확인)"
+ },
+ {
+  "id": "smart-maritime-logistics",
+  "candidate": "스마트해상물류관리사(있는지 확인)"
+ },
+ {
+  "id": "investment-advisor-legacy",
+  "candidate": "금융투자상담사(지금 이름 확인)"
+ },
+ {
+  "id": "fund-solicitor",
+  "candidate": "펀드투자권유대행인"
+ },
+ {
+  "id": "securities-solicitor",
+  "candidate": "증권투자권유대행인"
+ },
+ {
+  "id": "financial-risk-manager-kr",
+  "candidate": "재무위험관리사"
+ },
+ {
+  "id": "investment-manager",
+  "candidate": "투자자산운용사"
+ },
+ {
+  "id": "afpk",
+  "candidate": "AFPK"
+ },
+ {
+  "id": "cfp",
+  "candidate": "CFP"
+ },
+ {
+  "id": "frm",
+  "candidate": "FRM"
+ },
+ {
+  "id": "cfa",
+  "candidate": "CFA"
+ },
+ {
+  "id": "fx-manager",
+  "candidate": "외환관리사"
+ },
+ {
+  "id": "credit-analyst",
+  "candidate": "신용분석사"
+ },
+ {
+  "id": "asset-manager-fp",
+  "candidate": "자산관리사(FP)"
+ },
+ {
+  "id": "bank-teller",
+  "candidate": "은행텔러"
+ },
+ {
+  "id": "finance-accounting-manager",
+  "candidate": "재경관리사"
+ },
+ {
+  "id": "accounting-manager",
+  "candidate": "회계관리(1급·2급)"
+ },
+ {
+  "id": "computerized-tax",
+  "candidate": "전산세무(1급·2급)"
+ },
+ {
+  "id": "computerized-accounting",
+  "candidate": "전산회계(1급·2급)"
+ },
+ {
+  "id": "tax-accounting",
+  "candidate": "세무회계(1~3급)"
+ },
+ {
+  "id": "corporate-accounting",
+  "candidate": "기업회계(1~3급)"
+ },
+ {
+  "id": "fat",
+  "candidate": "FAT(회계실무)"
+ },
+ {
+  "id": "cost-analyst",
+  "candidate": "원가분석사"
+ },
+ {
+  "id": "tesat",
+  "candidate": "TESAT"
+ },
+ {
+  "id": "junior-tesat",
+  "candidate": "주니어 TESAT"
+ },
+ {
+  "id": "mk-test",
+  "candidate": "매경TEST"
+ },
+ {
+  "id": "smat",
+  "candidate": "SMAT(서비스경영자격)"
+ },
+ {
+  "id": "erp-info-manager",
+  "candidate": "ERP 정보관리사"
+ },
+ {
+  "id": "brand-manager",
+  "candidate": "브랜드관리사"
+ },
+ {
+  "id": "marketing-planner",
+  "candidate": "마케팅기획전문가"
+ },
+ {
+  "id": "food-service-manager",
+  "candidate": "외식경영관리사"
+ },
+ {
+  "id": "hrd-specialist",
+  "candidate": "인적자원개발사"
+ },
+ {
+  "id": "purchasing-manager",
+  "candidate": "구매자재관리사"
+ },
+ {
+  "id": "crs",
+  "candidate": "CRS(종류 확인)"
+ },
+ {
+  "id": "policy-analyst",
+  "candidate": "정책분석평가사"
+ },
+ {
+  "id": "cmc",
+  "candidate": "국제공인컨설턴트(CMC)"
+ },
+ {
+  "id": "cpim",
+  "candidate": "CPIM"
+ },
+ {
+  "id": "financial-big-data-analyst",
+  "candidate": "재무빅데이터분석사"
+ }
+]

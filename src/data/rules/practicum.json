@@ -1,0 +1,18 @@
+{
+  "_note": "로드맵에 넣을 수 있는 국내 현장실습 과정(졸업장 미리보기의 \"산학협력\" 학점). 학업이수가이드의 산학협력과정 부분에 있는 값만 쓴다. 해외현장실습은 해외 프로그램(src/data/overseas/programs.json, overseas-practicum)에 있다.",
+  "checkedAt": "2026-11-27",
+  "programs": [
+    { "id": "domestic-1m", "name": "국내현장실습 1개월", "credits": 3, "majorMax": 12, "minCompletedTerms": null },
+    { "id": "domestic-2m", "name": "국내현장실습 2개월", "credits": 6, "majorMax": 12, "minCompletedTerms": null },
+    { "id": "domestic-4m", "name": "국내현장실습 4개월", "credits": 15, "majorMax": 12, "minCompletedTerms": null },
+    { "id": "ipp-4m", "name": "IPP현장실습 4개월", "credits": 15, "majorMax": 12, "minCompletedTerms": 4 }
+  ],
+  "perProgramMax": 15,
+  "majorMax": 12,
+  "total": 24,
+  "source": "2026-1학기 학업이수가이드 PDF 49~50쪽(인쇄 47~48쪽) 산학협력과정: 국내·해외현장실습 1개월 3학점, 2개월 6학점, 4개월 15학점(일반선택·전공선택, P/NP). 하나의 프로그램은 최대 15학점, 전공선택 12학점 이내, 현장실습·IPP 합산 최대 24학점. IPP현장실습 4학기 이상 이수자, 4개월 기준 15학점(전공 12, 일반선택 3). data-sources/school/PDF_텍스트/교육과정표/2026-1학기 수강신청 안내 및 학업이수가이드_260206.md",
+  "_unverified": [
+    "1·2개월 과정을 방학에 하는지 학기 중에 하는지는 자료에 없다. 로드맵에서는 고른 학기의 학점으로 넣는다(그 학기 수강 한도 안에서 센다).",
+    "처음 넣는 값은 일반선택(free)이다. 전공 학점 인정은 참가 전 승인이 있어야 해서(현장실습 운영에 관한 규정) 학생이 바꾼다."
+  ]
+}

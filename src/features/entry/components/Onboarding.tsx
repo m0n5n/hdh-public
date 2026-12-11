@@ -1,0 +1,583 @@
+'use client';
+
+// 처음 온 학생 시작 흐름(M-1): 기본 정보 → 성적표 붙여넣기 → 이번 학기 → 목표. 단계마다 뒤로 가기·건너뛰기.
+// 성적표 인식은 브라우저 안에서만 한다(lib/entry). 붙여 넣은 글과 이름·학번은 저장하지 않는다.
+import { useMemo, useState } from 'react';
+import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/build-student';
+import { inferGaps, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
+import type { Area } from '@/lib/curriculum/schema';
+import type { InProgressCourse } from '@/lib/roadmap';
+import { courseName, cur, directory, inSessionToday, todayIso } from '@/features/demo/data';
+import { loadJobs } from '@/lib/career';
+import { useApp, type MyInfo } from '@/features/demo/appContext';
+import {
+  admissionYears,
+  affiliationOptions,
+  buildSchoolCompare,
+  buildTranscriptView,
+  bundleProblem,
+  collegeOfUnit,
+  guessArea,
+  nextTermAfter,
+  previewReport,
+  programOptions,
+  searchCourses,
+  targetTerms,
+  unitsOfAffiliation,
+} from '@/features/entry/viewModel';
+import { Button, Card, Chip, FIELD, Mark, Note, PageTitle, Select, Tag } from '@/components/ui';
+import { Illustration } from '@/components/illustrations/Isometric';
+import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
+import { Icon } from '@/components/icons';
+import { ko } from '@/content/ko';
+
+const t = ko.entry;
+const known = (code: string) => cur.catalog.has(code);
+const EMPTY: TranscriptParse = { header: { admissionYear: null, affiliation: null, gradeYear: null }, terms: [], courses: [], ungraded: [], overall: null, schoolCategories: null, unitRows: [], unreadLines: [] };
+type Role = 'primary' | 'secondary' | 'minor';
+const omit = <T,>(o: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
+
+// 목표 직무 목록: 직무 → 키워드 대응표(src/data/career/jobs.json) 하나를 쓴다(RM-2: 예전 "진로 역산" 가상 목록을 지움). 고른 직무는 로드맵의 목표가 된다
+const JOBS = loadJobs();
+
+export function Onboarding() {
+  const { saveMe, me, clearMe } = useApp();
+  const thisYear = Number(todayIso().slice(0, 4));
+  const nowTerm = inSessionToday();
+  const affiliations = useMemo(() => affiliationOptions(directory, cur), []);
+  const [step, setStep] = useState(0);
+  // 1단계
+  const [year, setYear] = useState(Math.min(thisYear, 2024));
+  const [affiliation, setAffiliation] = useState(affiliations[0]?.id ?? '');
+  const programs = programOptions(cur, year);
+  const [program, setProgram] = useState(programs[0]?.id ?? 'convergence-1');
+  const units = unitsOfAffiliation(directory, cur, affiliation);
+  const majors = useMemo(() => [...cur.units.values()].filter((u) => u.kind !== 'md').map((u) => ({ id: u.id, label: u.name })), []);
+  const [slots, setSlots] = useState<Record<Role, string>>({ primary: units[0]?.id ?? '', secondary: units[1]?.id ?? '', minor: '' });
+  const [prefilled, setPrefilled] = useState(false);
+  // 2단계
+  const [text, setText] = useState('');
+  const [parse, setParse] = useState<TranscriptParse | null>(null);
+  const [yearAnswered, setYearAnswered] = useState(false);
+  const [choices, setChoices] = useState<Record<string, UnknownChoice>>({});
+  // 3단계
+  const [enrolled, setEnrolled] = useState<(InProgressCourse & { area: Area })[]>([]);
+  const [query, setQuery] = useState('');
+  const [leave, setLeave] = useState('');
+  const [points, setPoints] = useState('');
+  // 4단계
+  const [jobId, setJobId] = useState<string>('');
+  const [jobText, setJobText] = useState('');
+  const [target, setTarget] = useState('');
+  const [interests, setInterests] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const roles = programs.find((p) => p.id === program)?.roles ?? ['primary'];
+  const profile: Profile = {
+    displayName: t.meName,
+    admissionYear: year,
+    affiliation,
+    college: collegeOfUnit(directory, slots.primary),
+    program,
+    slots: { primary: slots.primary, ...(roles.includes('secondary') && slots.secondary ? { secondary: slots.secondary } : {}), ...(roles.includes('minor') && slots.minor ? { minor: slots.minor } : {}) },
+    leaveTerms: leave === '' ? undefined : Math.max(0, Math.min(12, Number(leave) || 0)),
+    extracurricularPoints: points === '' ? undefined : Math.max(0, Math.floor(Number(points) || 0)),
+    targetJob: jobId === 'own' ? jobText.trim() || undefined : JOBS.find((j) => j.id === jobId)?.name,
+  };
+  // 고른 값이 바뀔 때마다 다시 만든다(과목 수십 개라 가볍다)
+  const student = (() => {
+    try {
+      return buildStudent(parse ?? EMPTY, profile, choices);
+    } catch {
+      return null;
+    }
+  })();
+  const isDept = cur.units.get(slots.primary)?.kind === 'department';
+
+  const pickAffiliation = (a: string) => {
+    setAffiliation(a);
+    const list = unitsOfAffiliation(directory, cur, a);
+    setSlots((s) => ({ ...s, primary: list[0]?.id ?? '', secondary: list[1]?.id ?? s.secondary }));
+  };
+  const read = () => {
+    const p = parseTranscript(text);
+    setParse(p);
+    setChoices({});
+    setYearAnswered(false);
+    // 수강 중(성적 없음) 과목은 3단계에 미리 넣는다
+    if (p.ungraded.length > 0 && enrolled.length === 0) setEnrolled(p.ungraded.map((c) => ({ code: c.code, area: c.area })));
+  };
+  const acceptYear = () => {
+    if (!parse) return;
+    if (parse.header.admissionYear) setYear(parse.header.admissionYear);
+    const a = parse.header.affiliation;
+    if (a && affiliations.some((o) => o.id === a) && a !== affiliation) pickAffiliation(a);
+    setPrefilled(true);
+    setYearAnswered(true);
+  };
+  const finish = () => {
+    if (!student) return setError(t.basic.bundleError);
+    const problem = bundleProblem(cur, student);
+    if (problem) {
+      setError(problem);
+      setStep(0);
+      return;
+    }
+    const info: MyInfo = {
+      student,
+      enrolled: enrolled.map((c) => ({ code: c.code, area: c.area })),
+      goals: { jobId: jobId || undefined, jobText: jobId === 'own' ? jobText.trim() || undefined : undefined, targetTerm: target || undefined, interests },
+      readCourses: student.records.length + student.customRecords.length,
+    };
+    saveMe(info);
+  };
+  const next = () => (step === 3 ? finish() : setStep(step + 1));
+
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-4">
+        <PageTitle title={t.title} sub={`${t.progress(step + 1, 4)} · ${t.steps[step]}`} />
+        {/* 온보딩 단계 머리의 일러스트 자리(D-014, 한 화면에 하나). 휴대폰에서는 자리를 아끼려고 숨긴다 */}
+        <Illustration name={ILLUSTRATION_SLOT.onboarding} size={88} className="hidden flex-none md:block" />
+      </div>
+      <div className="mb-4" data-tour="entry-steps" data-guide="entry-steps">
+        <div className="flex gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1} aria-label={t.progress(step + 1, 4)}>
+          {t.steps.map((name, i) => (
+            <div key={name} className="min-w-0 flex-1">
+              <div className={`h-2 rounded-full ${i <= step ? 'bg-blue' : 'bg-tint'}`} />
+              <p className={`mt-1 truncate text-caption ${i === step ? 'font-bold text-deep' : 'text-muted'}`}>{name}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 flex items-start gap-1 text-caption text-muted">
+          <Icon name="info" size={16} className="mt-0.5 flex-none" />
+          {t.privacy}
+        </p>
+        {me && (
+          <p className="mt-1 text-caption text-muted">
+            {t.reenterSub} ·{' '}
+            <button type="button" onClick={clearMe} className="min-h-[44px] font-bold text-blue underline underline-offset-4">
+              {t.clearMine}
+            </button>
+          </p>
+        )}
+      </div>
+      {error && (
+        <div className="mb-4">
+          <Note title={error}>{t.basic.sub}</Note>
+        </div>
+      )}
+
+      {step === 0 && (
+        <Card>
+          <p className="text-section text-deep">{t.basic.title}</p>
+          <p className="mb-4 text-caption text-muted">{t.basic.sub}</p>
+          {prefilled && <p className="mb-2 text-caption font-semibold text-blue">{t.basic.fromTranscript}</p>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="text-caption text-muted">
+              {t.basic.year}
+              <Select label={t.basic.year} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 w-full">
+                {admissionYears(cur, thisYear).map((y) => (
+                  <option key={y} value={y}>
+                    {t.basic.yearOption(y)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="text-caption text-muted">
+              {t.basic.affiliation}
+              <Select label={t.basic.affiliation} value={affiliation} onChange={pickAffiliation} className="mt-1 w-full">
+                {affiliations.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <label className="text-caption text-muted">
+              {t.basic.program}
+              <Select label={t.basic.program} value={program} onChange={setProgram} className="mt-1 w-full">
+                {programs.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            {roles.map((role) => {
+              const options = role === 'primary' ? units : majors.filter((m) => m.id !== slots.primary);
+              return (
+                <label key={role} className="text-caption text-muted">
+                  {t.basic.slot[role]}
+                  <Select label={t.basic.slot[role]} value={slots[role]} onChange={(v) => setSlots((s) => ({ ...s, [role]: v }))} className="mt-1 w-full">
+                    {role !== 'primary' && <option value="">-</option>}
+                    {options.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </Select>
+                  {role === 'primary' && units.length === 0 && <span className="mt-1 block">{t.basic.noUnits}</span>}
+                </label>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
+      {step === 1 && <PasteStep text={text} setText={setText} read={read} parse={parse} yearAnswered={yearAnswered} acceptYear={acceptYear} rejectYear={() => { setYearAnswered(true); setStep(0); }} choices={choices} setChoices={setChoices} student={student} isDept={isDept} />}
+
+      {step === 2 && (
+        <Card>
+          <p className="text-section text-deep">{t.term.title}</p>
+          <p className="mb-4 text-caption text-muted">{t.term.sub}</p>
+          <p className="text-body font-bold text-deep">{t.term.enrolled}</p>
+          {enrolled.length === 0 ? (
+            <p className="mt-1 text-caption text-muted">{t.term.none}</p>
+          ) : (
+            <ul className="mt-1 space-y-1">
+              {enrolled.map((c) => (
+                <li key={c.code} className="flex flex-wrap items-center gap-2 rounded-box bg-tint2 px-2 text-caption">
+                  <b>{courseName(c.code)}</b>
+                  <span className="text-muted">
+                    {c.code} · {(isDept ? t.paste.areaDept : t.paste.area)[c.area]}
+                  </span>
+                  <button type="button" className="ml-auto min-h-[44px] px-2 text-muted" onClick={() => setEnrolled((x) => x.filter((y) => y.code !== c.code))}>
+                    {t.term.remove}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.term.search} aria-label={t.term.search} className={`mt-2 w-full ${FIELD}`} />
+          {query.trim() && (
+            <ul className="mt-1 space-y-1">
+              {searchCourses(cur, query).length === 0 && <li className="text-caption text-muted">{t.term.noMatch}</li>}
+              {searchCourses(cur, query)
+                .filter((o) => !enrolled.some((c) => c.code === o.id))
+                .map((o) => (
+                  <li key={o.id}>
+                    <button
+                      type="button"
+                      className="flex min-h-[44px] w-full items-center gap-2 rounded-box border border-line px-2 text-left text-caption"
+                      onClick={() => {
+                        setEnrolled((x) => [...x, { code: o.id, area: student ? guessArea(cur, student, o.id) : 'free' }]);
+                        setQuery('');
+                      }}
+                    >
+                      <Icon name="plus" size={16} className="text-blue" />
+                      <span className="min-w-0 flex-1">{o.label}</span>
+                      <span className="font-bold text-blue">{t.term.add}</span>
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          )}
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="text-caption text-muted">
+              {t.term.leave}
+              <input type="number" min={0} max={12} inputMode="numeric" value={leave} onChange={(e) => setLeave(e.target.value)} placeholder={String(inferGaps(parse ?? EMPTY).reduce((n, g) => n + g.terms, 0))} className={`mt-1 w-full ${FIELD}`} />
+              <span className="mt-1 block">{t.term.leaveHint(inferGaps(parse ?? EMPTY).reduce((n, g) => n + g.terms, 0))}</span>
+            </label>
+            <label className="text-caption text-muted">
+              {t.term.points}
+              <input type="number" min={0} inputMode="numeric" value={points} onChange={(e) => setPoints(e.target.value)} placeholder="0" className={`mt-1 w-full ${FIELD}`} />
+              <span className="mt-1 block">{t.term.pointsHint}</span>
+            </label>
+          </div>
+        </Card>
+      )}
+
+      {step === 3 && (
+        <Card>
+          <p className="text-section text-deep">{t.goal.title}</p>
+          <p className="mb-4 text-caption text-muted">{t.goal.sub}</p>
+          <p className="text-body font-bold text-deep">{t.goal.job}</p>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {JOBS.map((j) => (
+              <Chip key={j.id} on={jobId === j.id} onClick={() => setJobId(jobId === j.id ? '' : j.id)}>
+                {j.name}
+              </Chip>
+            ))}
+            <Chip on={jobId === 'own'} onClick={() => setJobId(jobId === 'own' ? '' : 'own')}>
+              {t.goal.jobOwn}
+            </Chip>
+          </div>
+          {jobId === 'own' && <input value={jobText} onChange={(e) => setJobText(e.target.value.slice(0, 60))} placeholder={t.goal.jobPlaceholder} aria-label={t.goal.jobOwn} className={`mt-2 w-full ${FIELD}`} />}
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="text-caption text-muted">
+              {t.goal.target}
+              <Select label={t.goal.target} value={target} onChange={setTarget} className="mt-1 w-full">
+                <option value="">{t.goal.targetNone}</option>
+                {targetTerms(nextTermAfter(parse, nowTerm ? `${nowTerm.year}-${nowTerm.semester}` : `${thisYear}-1`)).map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            <div className="text-caption text-muted">
+              {t.goal.interests}
+              <div className="mt-1 flex flex-wrap gap-2">
+                {t.goal.interestOptions.map((x) => (
+                  <Chip key={x} on={interests.includes(x)} onClick={() => setInterests((all) => (all.includes(x) ? all.filter((y) => y !== x) : [...all, x]))}>
+                    {x}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+          </div>
+          <p className="mt-4 text-caption text-muted">{t.storedHere}</p>
+        </Card>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <Button kind="ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
+          <Icon name="chevron-left" size={16} /> {t.back}
+        </Button>
+        <div className="flex flex-wrap gap-2">
+          {step < 3 && (
+            <Button kind="secondary" onClick={() => setStep(step + 1)}>
+              {t.skip}
+            </Button>
+          )}
+          <Button onClick={next} disabled={step === 0 && !slots.primary} guide="entry-next">
+            {step === 3 ? t.finish : t.next} {step < 3 && <Icon name="chevron-right" size={16} />}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PasteStep({
+  text,
+  setText,
+  read,
+  parse,
+  yearAnswered,
+  acceptYear,
+  rejectYear,
+  choices,
+  setChoices,
+  student,
+  isDept,
+}: {
+  text: string;
+  setText: (v: string) => void;
+  read: () => void;
+  parse: TranscriptParse | null;
+  yearAnswered: boolean;
+  acceptYear: () => void;
+  rejectYear: () => void;
+  choices: Record<string, UnknownChoice>;
+  setChoices: (fn: (c: Record<string, UnknownChoice>) => Record<string, UnknownChoice>) => void;
+  student: ReturnType<typeof buildStudent> | null;
+  isDept: boolean;
+}) {
+  const p = t.paste;
+  const view = parse ? buildTranscriptView(parse, known, isDept) : null;
+  const report = student ? previewReport(cur, student) : null;
+  const compare = parse && report ? buildSchoolCompare(parse, report, isDept) : null;
+  const toneClass = { ok: 'text-success', warn: 'text-warn', muted: 'text-muted' } as const;
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+      <Card>
+        <p className="text-section text-deep">{p.title}</p>
+        <p className="text-caption text-muted">{p.how}</p>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={p.placeholder}
+          aria-label={p.title}
+          spellCheck={false}
+          autoComplete="off"
+          data-guide="entry-paste"
+          className="mt-2 h-56 w-full rounded-box border border-line bg-sunken p-4 font-mono text-caption text-ink"
+        />
+        <div className="mt-2">
+          <Button onClick={read} disabled={!text.trim()} guide="entry-read">
+            {p.read}
+          </Button>
+        </div>
+      </Card>
+      <div className="min-w-0 space-y-4">
+        {!view ? (
+          <Card>
+            <p className="text-caption text-muted">{p.empty}</p>
+          </Card>
+        ) : (
+          <>
+            <Card>
+              <p className="flex flex-wrap items-center gap-2 text-section text-deep">
+                {view.summary}
+                {view.any && view.overall.status === 'match' && <Tag tone="success" icon="check">{view.overall.text}</Tag>}
+              </p>
+              {view.yearAsk && !yearAnswered && (
+                <div className="mt-2 flex flex-wrap items-center gap-2 rounded-box bg-tint2 p-2 text-caption">
+                  <span className="min-w-0 flex-1 basis-48 font-bold text-deep">
+                    {view.yearAsk}
+                    {view.affiliation && <span className="ml-1 font-normal text-muted">({p.affiliationSeen(view.affiliation)})</span>}
+                  </span>
+                  <Button size="sm" onClick={acceptYear}>
+                    {p.yearYes}
+                  </Button>
+                  <Button size="sm" kind="secondary" onClick={rejectYear}>
+                    {p.yearNo}
+                  </Button>
+                </div>
+              )}
+              {view.any && (
+                <>
+                  <p className="mt-4 text-body font-bold text-deep">{p.termsTitle}</p>
+                  <p className="text-caption text-muted">{p.termsSub}</p>
+                  <ul className="mt-2 divide-y divide-line text-caption">
+                    {[...view.terms, view.overall].map((r) => (
+                      <li key={r.key} className={`flex flex-wrap items-center gap-x-2 py-2 ${r.key === 'overall' ? 'font-bold' : ''}`}>
+                        <span className="w-36 flex-none text-deep">{r.label}</span>
+                        <span className="text-ink">{r.line}</span>
+                        <span className={`ml-auto inline-flex items-center gap-1 font-semibold ${toneClass[r.tone]}`}>
+                          <Icon name={r.tone === 'ok' ? 'check' : r.tone === 'warn' ? 'alert' : 'info'} size={16} />
+                          {r.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  {view.seasonNote && <p className="mt-1 text-caption text-muted">{view.seasonNote}</p>}
+                </>
+              )}
+            </Card>
+
+            {view.unknown.length > 0 && (
+              <Card>
+                <p className="text-body font-bold text-warn">{p.unknownTitle(view.unknown.length)}</p>
+                <p className="text-caption text-muted">{p.unknownSub}</p>
+                <ul className="mt-2 space-y-1">
+                  {view.unknown.map((u) => {
+                    const chosen = choices[u.key];
+                    return (
+                      <li key={u.key} className="flex flex-wrap items-center gap-2 rounded-box bg-tint2 px-2 py-1 text-caption">
+                        <span className="min-w-0 flex-1 basis-48">
+                          <b>{u.name}</b> <span className="text-muted">{u.code} · {u.term} · {u.credits}학점 · {u.grade}</span>
+                          {chosen && <span className="ml-1 font-semibold text-deep">· {chosen === 'custom' ? p.chosenCustom : p.chosenDrop}</span>}
+                        </span>
+                        {chosen ? (
+                          <Button size="sm" kind="ghost" onClick={() => setChoices((c) => omit(c, u.key))}>
+                            {p.undo}
+                          </Button>
+                        ) : (
+                          <>
+                            <Button size="sm" kind="secondary" onClick={() => setChoices((c) => ({ ...c, [u.key]: 'custom' }))}>
+                              {p.asCustom}
+                            </Button>
+                            <Button size="sm" kind="ghost" onClick={() => setChoices((c) => ({ ...c, [u.key]: 'drop' }))}>
+                              {p.drop}
+                            </Button>
+                          </>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            )}
+
+            {view.unread.length > 0 && (
+              <Card>
+                <p className="text-body font-bold text-warn">{p.unreadTitle(view.unread.length)}</p>
+                <p className="text-caption text-muted">{p.unreadSub}</p>
+                <ul className="mt-1 list-disc pl-4 font-mono text-caption text-ink">
+                  {view.unread.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+
+            {view.ungraded.length > 0 && (
+              <Card>
+                <p className="text-body font-bold text-deep">{p.ungradedTitle(view.ungraded.length)}</p>
+                <p className="text-caption text-muted">{p.ungradedSub}</p>
+                <p className="mt-1 text-caption text-ink">{view.ungraded.map((c) => c.name || c.code).join(', ')}</p>
+              </Card>
+            )}
+
+            {compare && (
+              <Card>
+                <p className="text-body font-bold text-deep">{p.compareTitle}</p>
+                <p className="text-caption text-muted">{p.compareSub}</p>
+                <div className="mt-2 overflow-x-auto">
+                  <table className="w-full min-w-[320px] text-caption">
+                    <thead>
+                      <tr className="bg-tint text-left text-deep">
+                        <th className="p-2">{p.compareCol.item}</th>
+                        <th className="p-2 text-right">{p.compareCol.school}</th>
+                        <th className="p-2 text-right">{p.compareCol.site}</th>
+                        <th className="p-2">
+                          <span className="sr-only">{p.compareSame}</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {compare.rows.map((r) => (
+                        <tr key={r.label} className={`border-b border-tint ${r.same ? '' : 'bg-tint2 font-bold'}`}>
+                          <td className="p-2">{r.label}</td>
+                          <td className="p-2 text-right tabular-nums">{r.school}</td>
+                          <td className="p-2 text-right tabular-nums">{r.site}</td>
+                          <td className="p-2">{r.same ? <Mark tone="success" icon="check">{p.compareSame}</Mark> : <Mark tone="warn" icon="alert">{p.compareDiff}</Mark>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className={`mt-2 text-caption ${compare.allSame ? 'text-success' : 'text-warn'}`}>{compare.conclusion}</p>
+              </Card>
+            )}
+
+            {view.any && (
+              <Card>
+                <p className="text-body font-bold text-deep">{p.coursesTitle}</p>
+                <div className="mt-2 max-h-96 overflow-auto">
+                  <table className="w-full min-w-[420px] text-caption">
+                    <thead className="sticky top-0">
+                      <tr className="bg-tint text-left text-deep">
+                        <th className="p-2">{p.col.term}</th>
+                        <th className="p-2">{p.col.name}</th>
+                        <th className="p-2">{p.col.credits}</th>
+                        <th className="p-2">{p.col.grade}</th>
+                        <th className="p-2">{p.col.area}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {view.courses.map((c) => (
+                        <tr key={c.key} className="border-b border-tint align-top">
+                          <td className="p-2 whitespace-nowrap text-muted">{c.term}</td>
+                          <td className="p-2">
+                            {c.name}
+                            {c.retake && (
+                              <span className="ml-1">
+                                <Tag tone="gray">{p.retake}</Tag>
+                              </span>
+                            )}
+                            <span className="block text-muted">{c.code}</span>
+                          </td>
+                          <td className="p-2">{c.credits}</td>
+                          <td className="p-2">{c.grade}</td>
+                          <td className="p-2">
+                            {c.category && <span className="text-muted">{c.category} · </span>}
+                            {c.area}
+                            {c.note && <span className="block text-warn">{c.note}</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

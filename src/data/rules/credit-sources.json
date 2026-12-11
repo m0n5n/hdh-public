@@ -1,0 +1,307 @@
+{
+  "_note": "정규 수강신청 말고 학점을 받는 제도 다섯 가지(K-MOOC, 외부사이버, 타대학 학점교류, 상상더학기, 내가그린학기)의 규칙(src/lib/curriculum/credit-sources.ts가 읽고 src/lib/engine/credit-sources.ts·src/lib/roadmap/check.ts가 계산한다). 학교 홈페이지 학사안내 원문(data-sources/school/학사안내/학교홈페이지_학사안내_원문_2026-11-27.md)과 2026-1학기 학업이수가이드(data-sources/school/PDF_텍스트/교육과정표/2026-1학기 수강신청 안내 및 학업이수가이드_260206.md)에 적힌 값만 넣었다. 원문끼리 다른 값은 conflicts에 둘 다 적고 화면에 \"학교 확인 필요\"로 보인다. 담당 부서는 이름만 적고 전화번호는 넣지 않는다.",
+  "checkedAt": "2026-11-27",
+  "termCap": {
+    "base": 18,
+    "extended": 21,
+    "seasonal": 6,
+    "source": "수강학점(학점이월제) https://www.hansung.ac.kr/hansung/6226/subview.do (학점이월을 더한 최대 21학점, 16학번 이후), 계절학기 https://www.hansung.ac.kr/hansung/6224/subview.do (계절학기 당 최대 6학점, 타대학 학점교류 포함)"
+  },
+  "sources": [
+    {
+      "id": "kmooc",
+      "name": "K-MOOC",
+      "url": "https://www.hansung.ac.kr/hansung/6241/subview.do",
+      "qaQuery": "K-MOOC 학점인정",
+      "recognition": ["liberal"],
+      "recognitionLabel": "자율교양",
+      "grading": "pf",
+      "gpa": false,
+      "insideTermCap": false,
+      "insideTermCapVerified": true,
+      "limits": { "perCourse": 3, "perTerm": 3, "total": 3, "totalWithInHouse": 6, "graduatingTerm": 3 },
+      "earlyEmployed": { "perCourse": 3, "perTerm": 6, "total": 12 },
+      "hours": [
+        { "credits": 1, "videoMinutes": 375, "studyHours": 15 },
+        { "credits": 2, "videoMinutes": 750, "studyHours": 30 },
+        { "credits": 3, "videoMinutes": 1125, "studyHours": 45 }
+      ],
+      "eligibility": ["초과학기자는 인정 신청을 할 수 없어요", "졸업예정자는 졸업예정학기에 한해 최대 3학점까지 인정해요", "재학생 인정학점과 조기취업·창업자 인정학점은 중복으로 인정하지 않아요"],
+      "timing": ["1학기 인정: 1월~6월 말 이수, 서류 제출 6월 말(별도 공지)", "2학기 인정: 7월~12월 말 이수, 서류 제출 12월 말(별도 공지)"],
+      "steps": ["K-MOOC 홈페이지(www.kmooc.kr)에서 수강신청", "K-MOOC 홈페이지에서 이수증 발급", "신청서와 증빙서류를 상상력교양대학 교학팀에 제출", "상상력교양대학 교양교육위원회 심의", "교육혁신처장 승인 뒤 학점 인정"],
+      "office": "상상력교양대학 교학팀",
+      "conflicts": [
+        {
+          "topic": "한도",
+          "values": [
+            { "text": "과목당 1학점(학기당 1학점, 재학기간 중 최대 3학점), 본교 개발 강좌에 한해 추가 3학점(최대 6학점)", "where": "K-MOOC 6241 본문" },
+            { "text": "과목당 최대 3학점, 한 학기 최대 3학점, 졸업 시까지 3학점(※6학점)", "where": "K-MOOC 6241 학점인정 기준 표" }
+          ],
+          "used": "계산은 표 값(과목당 3, 학기당 3, 재학 중 3, 본교 개발 강좌 포함 6)을 쓴다"
+        },
+        {
+          "topic": "조기취업자 한도",
+          "values": [
+            { "text": "재학 중 조기취업자: 과목당 최대 3학점(학기당 6학점, 재학기간 중 최대 12학점)", "where": "K-MOOC 6241 본문" },
+            { "text": "조기취업·창업자: 과목당 3학점, 한 학기 6학점, 졸업 시까지 12학점", "where": "K-MOOC 6241 학점인정 기준 표" }
+          ],
+          "used": "본문은 조기취업자, 표는 조기취업·창업자라고 적었다. 학생이 \"조기취업·창업자\"를 고를 때만 이 값을 쓴다"
+        }
+      ],
+      "_unverified": ["일반 강좌와 본교 개발 강좌의 이수 시간은 합칠 수 없다(원문). 본교 개발 강좌 여부는 학생이 고른다", "인정 학점은 교양교육위원회 심의 뒤 정해진다. 학점을 모르면 0학점(심의 전)으로 넣는다"]
+    },
+    {
+      "id": "cyber",
+      "name": "외부사이버(한양사이버·KCU)",
+      "url": "https://www.hansung.ac.kr/hansung/6243/subview.do",
+      "qaQuery": "외부 사이버 강좌",
+      "recognition": ["liberal"],
+      "recognitionLabel": "일반교양(시간표 표기)",
+      "grading": "graded",
+      "gpa": true,
+      "gpaVerified": false,
+      "insideTermCap": true,
+      "insideTermCapVerified": true,
+      "limits": { "perTerm": 6 },
+      "codePrefixes": ["U121", "U122"],
+      "providers": [
+        { "prefix": "U121", "name": "한양사이버(대학 e-러닝 기반 학점인정 컨소시엄)" },
+        { "prefix": "U122", "name": "KCU(한국대학가상교육연합)" }
+      ],
+      "eligibility": ["수강신청 때 사이버로 표기된 과목만 들을 수 있어요"],
+      "timing": ["본교 수강신청 기간에 신청해요(학사일정·수강은 해당 외부 사이버에 문의)"],
+      "steps": ["본교 수강신청에서 사이버 표기 과목 신청", "해당 홈페이지(한양사이버·KCU)에서 수강"],
+      "office": "학사운영팀",
+      "conflicts": [
+        {
+          "topic": "운영 여부",
+          "values": [
+            { "text": "외부 사이버 강좌 (군E-러닝만 운영)", "where": "외부사이버/군e-러닝 6243 제목" },
+            { "text": "2025-1~2026-2 시간표에 U121(한양사이버)·U122(KCU) 과목이 열려 있음(2026-2에도 U122070 등)", "where": "학교 시간표 조회(data-sources/school/시간표/시간표_개설과목_2025-2026.csv)" }
+          ],
+          "used": "시간표에 있는 과목을 고를 수 있게 하고 운영 여부는 학교 확인 필요로 보인다"
+        }
+      ],
+      "_unverified": ["성적이 등급으로 나오고 평점에 들어가는지는 원문에 없다. 성적표에 등급이 찍혀 있어 평점에 넣는다(확인 필요)", "한 학기 6학점은 교외 사이버 강좌의 총 수강학점이다(수강신청 6225, 사이버 표기 과목만)"]
+    },
+    {
+      "id": "exchange",
+      "name": "타대학 학점교류",
+      "url": "https://www.hansung.ac.kr/hansung/6240/subview.do",
+      "qaQuery": "타대학 학점교류",
+      "recognition": ["free", "major-request", "liberal"],
+      "recognitionLabel": "일반선택(기본) · 전공 인정 요청 · 교양",
+      "grading": "graded",
+      "gpa": true,
+      "gpaVerified": false,
+      "insideTermCap": true,
+      "insideTermCapVerified": true,
+      "limits": { "perTerm": 6, "perSeason": 6 },
+      "exchangeEligibility": { "fromTerm": 3, "toTerm": 7, "minGpa": 3.0, "consultFromTerm": 8 },
+      "partners": ["가톨릭대학교", "강서대학교(舊.KC대학교)", "건국대학교", "경일대학교", "광운대학교", "국민대학교", "덕성여자대학교", "동국대학교", "동덕여자대학교", "동의대학교", "명지대학교", "부경대학교", "삼육대학교", "상명대학교", "서경대학교", "서울과학기술대학교", "서울시립대학교", "서울여자대학교", "성공회대학교", "성신여자대학교", "세종대학교", "숙명여자대학교", "숭실대학교", "중앙대학교", "추계예술대학교", "한경국립대학교", "한국방송통신대학교", "한국외국어대학교", "홍익대학교", "한국항공대학교", "호서대학교"],
+      "eligibility": ["3학기(1학년 이상) ~ 7학기(4학년 1학기) 재학생", "평균 평점 B0(3.0) 이상", "휴학생은 신청할 수 없어요", "학칙에 의해 징계 받은 사실이 없어야 해요", "학위 취득 학기는 소속 대학에서 다녀야 해요", "8학기 이상이거나 졸업예정자는 졸업에 꼭 필요할 때만(신청 전 담당자 상담)"],
+      "timing": ["교류대학의 타대학 학생 수강신청 기간에 신청해요"],
+      "steps": ["종합정보시스템 → 교무 → 학점교류 신청", "전공으로 인정받으려면 '전공학점 인정 요청서'를 출력해 학장·학과장(전공주임) 승인 뒤 학사운영팀에 제출", "일반선택·교양으로 인정받으면 교양을 눌러 과목 정보를 넣고 신청"],
+      "office": "학사운영팀",
+      "conflicts": [
+        {
+          "topic": "자격 학기",
+          "values": [
+            { "text": "1학년 이상(3학기) ~ 4학년 1학기(7학기) 평균 평점 B0(3.0) 이상인 재학생(휴학생 제외)", "where": "타대학학점교류 6240" },
+            { "text": "1학년 이상 수료하고 평균평점 B0(3.0) 이상인 재학생(휴학생 불가)", "where": "학업이수가이드 PDF 55쪽(인쇄 53쪽)" }
+          ],
+          "used": "계산은 3~7학기(6240)를 쓰고, 8학기 이상은 막지 않고 상담 안내를 보인다"
+        },
+        {
+          "topic": "교류대학 수",
+          "values": [
+            { "text": "31개 대학(경일대·동의대·호서대는 RISE사업단에서 별도 모집)", "where": "타대학학점교류 6240" },
+            { "text": "총 28개 대학(경일대·동의대·호서대 없음)", "where": "학업이수가이드 PDF 55쪽(인쇄 53쪽)" }
+          ],
+          "used": "목록은 6240의 31개 이름을 쓴다"
+        },
+        {
+          "topic": "남학생의 여자대학 학점교류",
+          "values": [
+            { "text": "남학생 → 여자 대학으로의 학점교류는 제한될 수 있음", "where": "타대학학점교류 6240" },
+            { "text": "남학생의 여자대학으로의 학점교류는 계절학기만 허용함", "where": "학업이수가이드 PDF 55쪽(인쇄 53쪽)" }
+          ],
+          "used": "계산하지 않고 안내만 한다"
+        }
+      ],
+      "notes": ["정규학기 교류학점은 본교 수강신청 제한학점(18학점)에, 계절학기 교류학점은 계절학기 제한학점(6학점)에 들어가요(6240 유의사항, 학업이수가이드 \"교내 수강신청 학점과 합산\")", "교류대학이 보낸 100점 만점 원점수를 본교 절대평가 등급으로 바꿔 성적을 줘요(학업이수가이드)", "학점교류로 딴 과목은 재수강할 수 없어요", "타교의 전공 과목만 본교 전공으로 인정받을 수 있고, 학점이 본교와 같아야 해요"],
+      "_unverified": ["성적이 평점에 들어가는지 원문에 직접 적혀 있지 않다. 등급으로 바꿔 준다는 학업이수가이드 문장에 따라 평점에 넣는다(확인 필요)", "전공 인정 요청은 학과 승인 전까지 일반선택으로 센다"]
+    },
+    {
+      "id": "imagine-summer",
+      "name": "상상더학기",
+      "url": "https://www.hansung.ac.kr/hansung/6223/subview.do",
+      "qaQuery": "상상더학기",
+      "recognition": ["as-course"],
+      "recognitionLabel": "2학기 과목으로 인정(과목의 이수구분 그대로)",
+      "grading": "graded",
+      "gpa": true,
+      "gpaVerified": true,
+      "insideTermCap": true,
+      "insideTermCapVerified": true,
+      "limits": { "perSummer": 9, "withSecondTerm": 18, "annual": 36 },
+      "eligibility": ["2학기 등록 예정 재학생", "하계 졸업(수료) 예정자(8학기차 이상)는 들을 수 없어요", "2학기 휴학 예정자는 들을 수 없어요", "상상더학기를 들으면 반드시 2학기에 등록해야 해요(미등록 시 학점 이수 처리 불가)"],
+      "timing": ["개설 과목은 5월 중 학사운영팀이 따로 공지해요", "강의 일정: 이론 3주 / 실습 7주(트랙·담당부서 안내)"],
+      "courseTypes": ["트랙(전공): 실기·실습 중심의 트랙 기초 교과목", "트랙(전공): 필수 교과목 중 2~3강좌 이상 개설 교과목", "교양: 사회봉사 Ⅰ·Ⅱ 등 필수 교과목", "창의융합교육과정", "서비스러닝 과목, 현장실습 및 인턴십 프로그램", "창업대체학점제, 진로탐색학점제 등 학점 인정 프로그램"],
+      "steps": ["5월 학사공지에서 상상더학기 개설 과목 확인", "여름방학에 최대 9학점 수강", "2학기 등록(수강·이수 학점과 성적은 2학기로 인정)"],
+      "office": "학사운영팀",
+      "conflicts": [
+        {
+          "topic": "교양 개설 과목",
+          "values": [
+            { "text": "교양: 사회봉사 Ⅰ, Ⅱ 등 필수 교과목", "where": "상상더학기 6223" },
+            { "text": "교양: 사회봉사 Ⅰ,Ⅱ 등 필수 교과목, HS프라임", "where": "학업이수가이드 PDF 43쪽(인쇄 41쪽)" }
+          ],
+          "used": "안내만 한다(계산에 쓰지 않음)"
+        }
+      ],
+      "notes": ["학기 한도를 늘리는 제도가 아니라 2학기 부담을 여름으로 나누는 제도예요(1학기 18 + 상상더학기 1~9 + 2학기 9~17 = 36학점 이내)"],
+      "_unverified": ["\"하계 졸업(수료) 예정자(8학기차 이상)\"는 8학기 이상을 다닌 뒤 여름에 졸업하는 학생으로 읽었다"]
+    },
+    {
+      "id": "my-semester",
+      "name": "내가그린학기",
+      "url": "https://www.hansung.ac.kr/hansung/6239/subview.do",
+      "qaQuery": "내가그린학기",
+      "recognition": ["free", "major-request", "liberal"],
+      "recognitionLabel": "과정·프로그램마다 달라요",
+      "grading": "pf",
+      "gpa": false,
+      "gpaVerified": true,
+      "insideTermCap": true,
+      "insideTermCapVerified": false,
+      "tracks": [
+        {
+          "id": "global",
+          "name": "글로벌리더",
+          "office": "국제교류지원팀",
+          "perTerm": { "min": 2, "max": 18 },
+          "total": 36,
+          "programs": [
+            { "id": "exchange", "name": "교환학생", "link": "overseas", "overseasProgram": "exchange", "note": "해외 프로그램 화면과 같은 데이터로 계산해요(졸업장 미리보기 \"글로벌리더\")" },
+            { "id": "visiting", "name": "방문학생", "link": "overseas", "overseasProgram": "visiting", "note": "해외 프로그램 화면과 같은 데이터로 계산해요(졸업장 미리보기 \"글로벌리더\")" },
+            { "id": "language", "name": "학기 어학연수", "link": "overseas", "overseasProgram": "semester-language", "note": "교양학점 최대 15학점 인정(P/N), 학업이수가이드 PDF 48쪽" },
+            { "id": "disney", "name": "디즈니 인턴십(Disney College)", "link": "overseas", "overseasProgram": "disney", "note": "교양 12학점 인정(P/N), 전공 최대 9학점, 학업이수가이드 PDF 48쪽" }
+          ]
+        },
+        {
+          "id": "industry",
+          "name": "산학협력",
+          "office": "현장실습지원센터, IPP사업단, 산학교육지원센터",
+          "perTerm": { "min": 3, "max": 15 },
+          "total": 24,
+          "programs": [
+            { "id": "domestic-4m", "name": "국내현장실습 4개월", "link": "practicum", "practicum": "domestic-4m", "note": "현장실습과 같은 데이터로 계산해요(졸업장 미리보기 \"산학협력\")" },
+            { "id": "domestic-2m", "name": "국내현장실습 2개월", "link": "practicum", "practicum": "domestic-2m" },
+            { "id": "domestic-1m", "name": "국내현장실습 1개월", "link": "practicum", "practicum": "domestic-1m" },
+            { "id": "ipp-4m", "name": "IPP현장실습 4개월", "link": "practicum", "practicum": "ipp-4m" },
+            {
+              "id": "industry-edu",
+              "name": "산학협력교육프로그램",
+              "credits": [3, 6, 9, 12, 15],
+              "creditsBasis": "교육시간 45시간 이상 3학점 이내, 90시간 6, 135시간 9, 180시간 12, 225시간 15학점 이내",
+              "recognition": ["free", "major-request"],
+              "insideTermCap": true,
+              "total": 24,
+              "minCompletedTerms": 4,
+              "note": "교육 수행 학기 학점으로 인정, 그 학기 수강신청 가능학점 안에서 인정 학점을 빼고 다른 과목을 들을 수 있어요(학업이수가이드 PDF 51쪽). 현장실습 교과목을 포함한 전체 합산 최대 24학점, 프로그램별 15학점(전공 12학점 이내)"
+            },
+            {
+              "id": "sw-ai",
+              "name": "SW·AI 산학협력 교육프로그램",
+              "credits": [6],
+              "recognition": ["free", "major-request"],
+              "insideTermCap": null,
+              "total": 6,
+              "note": "한 학기 6학점, 재학 중 최대 6학점. 컴퓨터공학부 트랙 소속은 전공선택, 그 밖은 일반선택. 계절학기 운영 예정(학업이수가이드 PDF 53쪽)"
+            },
+            {
+              "id": "job-plus",
+              "name": "대학일자리플러스센터 특화프로그램",
+              "credits": [3],
+              "recognition": ["free"],
+              "insideTermCap": null,
+              "total": 9,
+              "note": "1학기 3학점, 재학 중 최대 9학점, P/NP(학업이수가이드 PDF 52쪽). 이수구분은 원문에 없어 일반선택으로 넣는다(담당 부서 확인)"
+            },
+            {
+              "id": "joint-research",
+              "name": "산학공동연구프로젝트",
+              "credits": [3],
+              "recognition": ["free", "major-request"],
+              "insideTermCap": true,
+              "total": 18,
+              "minCompletedTerms": 1,
+              "note": "한 학기 3학점, 재학 중 \"상상설계 진로\"를 포함해 최대 18학점(전공선택 최대 9학점), 그 학기 수강신청 가능학점 안에서 인정(학업이수가이드 PDF 53쪽)"
+            }
+          ]
+        },
+        {
+          "id": "startup",
+          "name": "창업실습",
+          "office": "창업지원센터",
+          "perTerm": { "min": 3, "max": 6 },
+          "total": 18,
+          "programs": [
+            { "id": "startup-club", "name": "창업동아리실습", "credits": [3], "recognition": ["free"], "insideTermCap": null, "total": 6, "note": "학기당 3학점, 재학 중 최대 6학점, P/NP. 그 학기 창업동아리 선정 학생 중 창업교과목 1과목(3학점) 이상 이수자(학업이수가이드 PDF 54쪽). 이수구분은 원문에 없어 일반선택으로 넣는다(담당 부서 확인)" },
+            { "id": "startup-company", "name": "창업기업실습", "credits": [6], "recognition": ["free"], "insideTermCap": null, "total": 12, "minCompletedTerms": 4, "note": "학기당 6학점, 재학 중 최대 12학점, P/NP. 4학기 이상 이수, 창업교과목 2과목(6학점) 이상, 신청일 1개월 전 창업, 전공 관련 업종(학업이수가이드 PDF 54쪽). 창업동아리실습과 함께 들을 수 없고 순서대로는 가능" }
+          ]
+        },
+        {
+          "id": "career",
+          "name": "진로탐색",
+          "office": "진로취업지원팀",
+          "perTerm": { "min": 3, "max": 9 },
+          "total": 18,
+          "programs": [
+            { "id": "career-design", "name": "진로탐색학점제(상상설계진로)", "credits": [3, 6, 9], "recognition": ["free", "major-request"], "insideTermCap": true, "total": 18, "minCompletedTerms": 2, "note": "상상설계 진로 1·2·3 전공선택, 4·5·6 일반선택, 7·8·9 복수전공선택. 개별 수강가능 학점 이내에서 정규 과목과 병행 신청, 재학 중 총 18학점(전공선택 최대 9학점)(학업이수가이드 PDF 54~55쪽)" }
+          ]
+        }
+      ],
+      "eligibility": ["프로그램마다 참가 전에 서류를 내고 승인을 받아야 학점을 인정받아요"],
+      "timing": ["프로그램마다 담당 부서 공지에 따라 신청해요"],
+      "steps": ["과정 고르기(글로벌리더·산학협력·창업실습·진로탐색)", "프로그램 고르기", "참가 전 담당 부서에 서류 제출·승인", "프로그램을 마치면 인정 학점이 그 학기에 들어가요"],
+      "office": "과정별 담당 부서",
+      "conflicts": [
+        {
+          "topic": "창업실습 한 학기 인정 학점",
+          "values": [
+            { "text": "창업실습 1학기 3~6학점, 재학 중 최대 18학점", "where": "내가그린학기 6239 과정별 프로그램 표" },
+            { "text": "창업대체학점제·진로탐색학점제 1학기 3~9학점, 재학 중 최대 18학점", "where": "학업이수가이드 PDF 47쪽(인쇄 45쪽) 과정 안내 표" }
+          ],
+          "used": "점검은 6239 값(3~6)을 쓴다"
+        },
+        {
+          "topic": "진로탐색 한 학기 인정 학점",
+          "values": [
+            { "text": "진로탐색 1학기 3~9학점, 재학 중 최대 18학점", "where": "내가그린학기 6239, 학업이수가이드 PDF 47쪽 표" },
+            { "text": "한 학기에 3학점 이상 18학점 이내로 설계, 12학점 미만이면 학교수업과 병행", "where": "학업이수가이드 PDF 55쪽(인쇄 53쪽) 진로탐색 유의사항" }
+          ],
+          "used": "점검은 표 값(3~9)을 쓴다"
+        },
+        {
+          "topic": "산학협력 프로그램 목록",
+          "values": [
+            { "text": "국내외 현장실습 및 산학협력교육 프로그램, IPP형 일학습병행, IPP장기현장실습(1학기 3~15학점, 재학 중 24)", "where": "내가그린학기 6239" },
+            { "text": "국내외 현장실습·K-MOVE 스쿨·IPP현장실습·일학습병행(3~15, 24) + 대학일자리플러스센터 특화(3, 9) + SW·AI 산학협력(6, 6) + 산학공동연구프로젝트(3, 18)", "where": "학업이수가이드 PDF 47쪽(인쇄 45쪽)" }
+          ],
+          "used": "프로그램은 학업이수가이드 목록을 쓴다"
+        },
+        {
+          "topic": "글로벌리더 프로그램 목록",
+          "values": [
+            { "text": "해외교류(교환학생/어학연수), 디즈니 인턴십(1학기 2~18학점, 재학 중 36)", "where": "내가그린학기 6239" },
+            { "text": "교환/방문, 단기·학기 어학연수, Disney College, 1+1(2~18, 36) + KOICA 해외봉사(3~15, 15)", "where": "학업이수가이드 PDF 47쪽(인쇄 45쪽)" }
+          ],
+          "used": "로드맵에는 해외 프로그램 화면과 같은 프로그램(교환·방문, 학기 어학연수, 디즈니)만 바로 넣는다"
+        }
+      ],
+      "_unverified": ["창업실습·대학일자리플러스·SW·AI 프로그램 학기에 정규 과목을 함께 들을 수 있는지, 인정 학점이 수강신청 학점 한도 안에 드는지는 원문에 없다(insideTermCap: null). 한도 안으로 세고 \"담당 부서 확인\"을 보인다", "이수구분이 원문에 없는 프로그램은 일반선택으로 넣는다"]
+    }
+  ]
+}

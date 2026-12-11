@@ -1,0 +1,67 @@
+{
+  "id": "lim-gaon",
+  "name": "임가온",
+  "_note": "가상 학생. 이름·성적·이력은 가상 값, 과목은 학교 과목표의 실제 코드다(전공은 트랙·학과 교육과정소개 표, 교양은 상상력교양대학 교육과정소개 표와 학교 시간표 조회). 실제 학생의 과목·성적·학번은 넣지 않았다. 시연 상황: 창의융합대학 융합보안학과 2023학번 심화전공(전공기초 3 + 전공필수 21 + 전공선택 54 = 78). 4학기를 다닌 뒤 일반휴학(2025-1부터 2학기)을 하고 2026-1에 복학했다. 전공은 앞서 들었지만 교양이 28학점에 못 미치고(21학점), 비교과도 310점이라 졸업 기준 800까지 멀다. 2026-2 수강 과목은 넣지 않았다(수강신청 전 학생). 마친 비교과는 2026학년도 운영 기록에서 골라 넣은 가상 이력이다.",
+  "admissionYear": 2023,
+  "affiliation": "융합보안학과",
+  "college": "창의융합대학",
+  "program": "deep",
+  "slots": {
+    "primary": "dept-convergence-security"
+  },
+  "additions": [],
+  "completedTerms": 5,
+  "entrySemester": 1,
+  "upcomingTerm": "2026-2",
+  "pastLeaves": [
+    {
+      "from": "2025-1",
+      "terms": 2,
+      "kind": "general"
+    }
+  ],
+  "previousTermRegisteredCredits": 15,
+  "extracurricularPoints": 310,
+  "completedPrograms": [
+    "p26-3b21ece8",
+    "p26-eaf4c83c"
+  ],
+  "completedOperated": [
+    "op-13666",
+    "op-13702"
+  ],
+  "englishExempt": false,
+  "customRecords": [],
+  "earlyEmployed": false,
+  "records": [
+    { "term": "2023-1", "code": "REQ0020", "grade": "B+", "area": "liberal" },
+    { "term": "2023-1", "code": "REQ0311", "grade": "A0", "area": "liberal" },
+    { "term": "2023-1", "code": "REQ0421", "grade": "B+", "area": "liberal" },
+    { "term": "2023-1", "code": "GEN0926", "grade": "A0", "area": "liberal" },
+    { "term": "2023-1", "code": "GEN0677", "grade": "B+", "area": "liberal" },
+    { "term": "2023-1", "code": "Y040001", "grade": "B+", "area": "primary" },
+    { "term": "2023-1", "code": "Y040002", "grade": "A0", "area": "primary" },
+    { "term": "2023-2", "code": "GEN0757", "grade": "B0", "area": "liberal" },
+    { "term": "2023-2", "code": "Y040004", "grade": "B+", "area": "primary" },
+    { "term": "2023-2", "code": "Y040005", "grade": "A0", "area": "primary" },
+    { "term": "2023-2", "code": "Y040033", "grade": "A+", "area": "primary" },
+    { "term": "2023-2", "code": "CTS0002", "grade": "C+", "area": "free" },
+    { "term": "2024-1", "code": "Y040006", "grade": "B0", "area": "primary" },
+    { "term": "2024-1", "code": "Y040009", "grade": "B+", "area": "primary" },
+    { "term": "2024-1", "code": "Y040007", "grade": "A0", "area": "primary" },
+    { "term": "2024-1", "code": "Y040017", "grade": "B+", "area": "primary" },
+    { "term": "2024-1", "code": "Y040019", "grade": "A0", "area": "primary" },
+    { "term": "2024-1", "code": "GEN0704", "grade": "B0", "area": "free" },
+    { "term": "2024-2", "code": "Y040012", "grade": "A0", "area": "primary" },
+    { "term": "2024-2", "code": "Y040023", "grade": "B+", "area": "primary" },
+    { "term": "2024-2", "code": "Y040010", "grade": "A+", "area": "primary" },
+    { "term": "2024-2", "code": "Y040011", "grade": "B0", "area": "primary" },
+    { "term": "2024-2", "code": "Y040015", "grade": "B+", "area": "primary" },
+    { "term": "2024-2", "code": "GEN0914", "grade": "A0", "area": "liberal" },
+    { "term": "2026-1", "code": "Y040018", "grade": "A0", "area": "primary" },
+    { "term": "2026-1", "code": "Y040030", "grade": "B+", "area": "primary" },
+    { "term": "2026-1", "code": "Y040031", "grade": "A0", "area": "primary" },
+    { "term": "2026-1", "code": "Y040028", "grade": "B0", "area": "primary" },
+    { "term": "2026-1", "code": "GEN0727", "grade": "A+", "area": "liberal" }
+  ]
+}

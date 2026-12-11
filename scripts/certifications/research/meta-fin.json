@@ -1,0 +1,2150 @@
+{
+ "checkedAt": "2026-11-26",
+ "certifications": [
+  {
+   "id": "cpa",
+   "status": "active",
+   "name": "공인회계사",
+   "kind": "national-professional",
+   "issuer": "금융위원회(시험 시행: 금융감독원)",
+   "applyUrl": "https://cpa.fss.or.kr/",
+   "_source": "https://cpa.fss.or.kr/cpa/bbs/B0000365/list.do?menuNo=1200002",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제61회",
+     "applyFrom": "2026-01-08",
+     "applyTo": "2026-01-20",
+     "examDate": "2026-03-02",
+     "_source": "https://cpa.fss.or.kr/cpa/cmmn/file/fileDown.do?menuNo=&atchFileId=78191bc6e3f844259bed4f9375bd52a8&fileSn=2&bbsId=B0000365"
+    }
+   ],
+   "note": "1차시험 기준. 2027년도 제62회 시행계획은 2026-11-26 현재 시험공고 게시판에 아직 없음(매년 11월 공고, 1차 원서접수 1월·시험 2월 하순 예정)."
+  },
+  {
+   "id": "actuary",
+   "status": "active",
+   "name": "보험계리사",
+   "kind": "national-professional",
+   "issuer": "금융감독원(시험 시행: 보험개발원)",
+   "applyUrl": "https://certi.kidi.or.kr/",
+   "_source": "https://www.fss.or.kr/fss/bbs/B0000190/view.do?nttId=208737&menuNo=200221",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제49회",
+     "applyFrom": "2026-02-24",
+     "applyTo": "2026-02-27",
+     "examDate": "2026-04-12",
+     "_source": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?menuNo=200221&atchFileId=314ba20bd65642fca340aa2b75865f94&fileSn=1&bbsId="
+    }
+   ],
+   "note": "1차시험 기준(손해사정사와 같은 공고). 2027년 시행계획은 아직 공고 전(2026년 공고는 2026-01-09 게시)."
+  },
+  {
+   "id": "loss-adjuster",
+   "status": "active",
+   "name": "손해사정사",
+   "kind": "national-professional",
+   "issuer": "금융감독원(시험 시행: 보험개발원)",
+   "applyUrl": "https://certi.kidi.or.kr/",
+   "_source": "https://www.fss.or.kr/fss/bbs/B0000190/view.do?nttId=208737&menuNo=200221",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제49회",
+     "applyFrom": "2026-02-24",
+     "applyTo": "2026-02-27",
+     "examDate": "2026-04-12",
+     "_source": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?menuNo=200221&atchFileId=314ba20bd65642fca340aa2b75865f94&fileSn=1&bbsId="
+    }
+   ],
+   "note": "1차시험 기준(보험계리사와 같은 공고). 2027년 시행계획은 아직 공고 전."
+  },
+  {
+   "id": "insurance-broker",
+   "status": "active",
+   "name": "보험중개사",
+   "kind": "national-professional",
+   "issuer": "금융감독원(시험 시행: 보험개발원)",
+   "applyUrl": "https://certi.kidi.or.kr/",
+   "_source": "https://www.fss.or.kr/fss/bbs/B0000190/view.do?nttId=208737&menuNo=200221",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제32회",
+     "applyFrom": "2026-10-13",
+     "applyTo": "2026-10-16",
+     "examDate": "2026-11-15",
+     "_source": "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?menuNo=200221&atchFileId=314ba20bd65642fca340aa2b75865f94&fileSn=2&bbsId="
+    }
+   ],
+   "note": "2027년 시행계획은 아직 공고 전."
+  },
+  {
+   "id": "distribution-manager",
+   "status": "active",
+   "name": "유통관리사",
+   "kind": "national-professional",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examguide.do?mm=31&cd=0201",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-04-16",
+     "applyTo": "2026-04-22",
+     "examDate": "2026-05-09",
+     "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-07-30",
+     "applyTo": "2026-08-05",
+     "examDate": "2026-08-22",
+     "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-10-22",
+     "applyTo": "2026-10-28",
+     "examDate": "2026-11-14",
+     "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    }
+   ],
+   "note": "유통산업발전법에 따른 국가자격(상공회의소 일정표에 '국가전문자격 정기시험'으로 분류). 1회·3회는 2·3급만, 2회는 1·2·3급. 2027년 일정은 아직 미게시."
+  },
+  {
+   "id": "ecommerce-manager",
+   "status": "active",
+   "name": "전자상거래관리사",
+   "kind": "national-technical",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examguide.do?mm=33&cd=0101",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-05-21",
+     "applyTo": "2026-05-27",
+     "examDate": "2026-06-13",
+     "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    }
+   ],
+   "note": "필기 기준(실기는 09.24~09.30 접수, 10.17 시험). 2027년 일정은 아직 미게시."
+  },
+  {
+   "id": "ecommerce-operator",
+   "status": "active",
+   "name": "전자상거래운용사",
+   "kind": "national-technical",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examguide.do?mm=32&cd=0105",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-05-21",
+     "applyTo": "2026-05-27",
+     "examDate": "2026-06-13",
+     "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    }
+   ],
+   "note": "필기 기준(실기는 09.24~09.30 접수, 10.17 시험). 2027년 일정은 아직 미게시."
+  },
+  {
+   "id": "sales-manager",
+   "status": "renamed",
+   "name": "유통관리사",
+   "kind": "national-professional",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/files/2022_KrochamGoodEx.pdf",
+   "sessions": [],
+   "note": "옛 이름 판매관리사. 검색 결과에서 대한상공회의소 자격 안내 자료(2021·2022 KorchamGoodEx PDF)에 '판매관리사(現 유통관리사)'로 적혀 있다고 나오나, PDF 본문 글자를 직접 뽑지 못해 원문 대조는 못 함(확인 필요). 현재 대한상공회의소 종목 목록에 판매관리사는 없음. 이름이 바뀐 연도는 확인하지 못함. 일정은 distribution-manager 항목 참고."
+  },
+  {
+   "id": "computer-literacy",
+   "status": "active",
+   "name": "컴퓨터활용능력",
+   "kind": "national-technical",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examschedule.do",
+   "sessions": [],
+   "note": "상시 시험(2026년 시행일정표에 정기시험 회차 없음, 1·2급 필기·실기 모두 상시)."
+  },
+  {
+   "id": "word-processor",
+   "status": "active",
+   "name": "워드프로세서",
+   "kind": "national-technical",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examschedule.do",
+   "sessions": [],
+   "note": "상시 시험(2026년 시행일정표에 정기시험 회차 없음)."
+  },
+  {
+   "id": "computerized-accounting-operator",
+   "status": "active",
+   "name": "전산회계운용사",
+   "kind": "national-technical",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examguide.do?mm=41&cd=0104",
+   "sessions": [],
+   "note": "상시 시험(1·2·3급). 다만 1급은 필기가 5·8·11월 매주 일요일, 실기가 2026-04-18·2026-10-10에만 열림(출처: https://license.korcham.net/co/examschedule.do 2026 일정표)."
+  },
+  {
+   "id": "trade-english",
+   "status": "active",
+   "name": "무역영어",
+   "kind": "national-accredited",
+   "issuer": "대한상공회의소",
+   "applyUrl": "https://license.korcham.net/",
+   "_source": "https://license.korcham.net/co/examguide.do?mm=51&cd=0301",
+   "sessions": [],
+   "note": "상시 시험(1·2·3급). 1급은 5·8·11월 매주 일요일 시행(2026 일정표). 국가공인자격(산업통상부 제2025-1호)."
+  },
+  {
+   "id": "origin-manager",
+   "status": "active",
+   "name": "원산지관리사",
+   "kind": "national-accredited",
+   "issuer": "한국원산지정보원",
+   "applyUrl": "https://www.ftaedu.or.kr/exam/?type=application&gubun=P",
+   "_source": "https://www.ftaedu.or.kr/page/?c=906406",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제38회",
+     "applyFrom": "2026-01-02",
+     "applyTo": "2026-01-15",
+     "examDate": "2026-02-07",
+     "_source": "https://www.ftaedu.or.kr/exam/?type=schedule&gubun=P"
+    },
+    {
+     "year": 2026,
+     "round": "제39회",
+     "applyFrom": "2026-07-17",
+     "applyTo": "2026-07-30",
+     "examDate": "2026-08-22",
+     "_source": "https://www.ftaedu.or.kr/exam/?type=schedule&gubun=P"
+    }
+   ],
+   "note": "관세청 공인 국가공인 민간자격(2012-12-27 공인). 2027년 회차는 2026-11-26 기준 시험일정 목록에 없음."
+  },
+  {
+   "id": "origin-practitioner",
+   "status": "active",
+   "name": "원산지실무사",
+   "kind": "private",
+   "issuer": "한국원산지정보원",
+   "applyUrl": "https://www.ftaedu.or.kr/exam/?type=application&gubun=S",
+   "_source": "https://www.ftaedu.or.kr/page/?c=399078",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제21회",
+     "applyFrom": "2026-07-17",
+     "applyTo": "2026-07-30",
+     "examDate": "2026-08-22",
+     "_source": "https://www.ftaedu.or.kr/exam/?type=schedule&gubun=S"
+    }
+   ],
+   "note": "자격소개 페이지에 '등록 민간자격(공인 아님)'으로 적혀 있음. 2027년 회차 미공고."
+  },
+  {
+   "id": "bonded-warehouse",
+   "status": "active",
+   "name": "보세사",
+   "kind": "national-professional",
+   "issuer": "관세청(시험 시행: 한국관세물류협회)",
+   "applyUrl": "https://www.kcla.kr/web/inc/html/3-9.asp",
+   "_source": "https://www.customs.go.kr/kcs/na/ntt/selectNttInfo.do?mi=2895&bbsId=1364&nttSn=10159866&nttSnUrl=74f6f6742f6801c26f4e542e63ee976a",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "2026년도",
+     "applyFrom": "2026-04-06",
+     "applyTo": "2026-04-17",
+     "examDate": "2026-07-04",
+     "_source": "https://www.customs.go.kr/kcs/na/ntt/selectNttInfo.do?mi=2895&bbsId=1364&nttSn=10159866&nttSnUrl=74f6f6742f6801c26f4e542e63ee976a"
+    }
+   ],
+   "note": "관세법 제165조에 근거한 국가자격(관세청장 시행). 관세청 공고 제2026-70호(2026-04-01). 빈자리 추가접수 2026-06-22~06-23 별도. 연 1회 시행, 2027년 공고는 보통 4월 초라 아직 없음."
+  },
+  {
+   "id": "international-trade-specialist",
+   "status": "active",
+   "name": "국제무역사 1급",
+   "kind": "private",
+   "issuer": "한국무역협회(무역아카데미)",
+   "applyUrl": "https://newtradecampus.kita.net/page/user_certificate_apply?exam_type=ITS",
+   "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice?post_seq=22884",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제65회",
+     "applyFrom": "2026-03-02",
+     "applyTo": "2026-03-15",
+     "examDate": "2026-03-28",
+     "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice?post_seq=22884"
+    },
+    {
+     "year": 2026,
+     "round": "제66회",
+     "applyFrom": "2026-06-29",
+     "applyTo": "2026-07-12",
+     "examDate": "2026-07-25",
+     "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice?post_seq=22884"
+    },
+    {
+     "year": 2026,
+     "round": "제67회",
+     "applyFrom": "2026-11-02",
+     "applyTo": "2026-11-15",
+     "examDate": "2026-11-28",
+     "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice?post_seq=22884"
+    }
+   ],
+   "note": "등록민간자격(제2008-0013호). 비대면 온라인(IBT) 시험. 2027년 일정 공고는 2026-11-26 기준 확인되지 않음(2026년 일정은 2025-11-05 공고). 같은 이름의 다른 기관 등록 민간자격이 여럿 있으니 무역협회 것만 해당."
+  },
+  {
+   "id": "import-manager",
+   "status": "active",
+   "name": "수입관리사(CPI)",
+   "kind": "private",
+   "issuer": "한국수입협회",
+   "applyUrl": "https://cpi.koima.kr/",
+   "_source": "https://cpi.koima.kr/",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제24회",
+     "applyFrom": "2026-09-14",
+     "applyTo": "2026-10-20",
+     "examDate": "2026-10-31",
+     "_source": "https://cpi.koima.kr/"
+    }
+   ],
+   "note": "민간자격정보서비스 등록번호 2014-0065(등록 당시 관리기관명 (사)한국수입업협회). 2027년 제25회 일정은 '추후 공지'."
+  },
+  {
+   "id": "smart-maritime-logistics",
+   "status": "active",
+   "name": "스마트해상물류관리사",
+   "kind": "national-accredited",
+   "issuer": "울산항만공사",
+   "applyUrl": "https://www.usmac.or.kr/",
+   "_source": "https://www.usmac.or.kr/bbs/BBSMSTR_000000000637/view.do?nttId=B000000009315Zh3oE3",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제2회 정기검정",
+     "applyFrom": "2026-07-08",
+     "applyTo": "2026-07-14",
+     "examDate": "2026-08-08",
+     "_source": "https://www.usmac.or.kr/bbs/BBSMSTR_000000000637/view.do?nttId=B000000009315Zh3oE3"
+    }
+   ],
+   "note": "해양수산부 공인 국가공인 민간자격(제2024-1호). 정기검정 외에 2026년 '완화검정'도 따로 시행됐지만 날짜는 넣지 않음. 2027년 계획 미공고."
+  },
+  {
+   "id": "investment-advisor-legacy",
+   "status": "renamed",
+   "name": "증권투자권유자문인력",
+   "kind": "private",
+   "issuer": "금융투자협회",
+   "applyUrl": "https://license.kofia.or.kr/",
+   "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제33회",
+     "applyFrom": "2026-01-12",
+     "applyTo": "2026-01-16",
+     "examDate": "2026-02-08",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제34회",
+     "applyFrom": "2026-03-23",
+     "applyTo": "2026-03-27",
+     "examDate": "2026-04-19",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제35회",
+     "applyFrom": "2026-09-14",
+     "applyTo": "2026-09-18",
+     "examDate": "2026-10-18",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    }
+   ],
+   "note": "옛 이름 금융투자상담사(증권·펀드·파생상품투자상담사). 지금은 증권투자권유자문인력·펀드투자권유자문인력·파생상품투자권유자문인력 세 시험으로 나뉘며 sessions는 증권투자권유자문인력 기준. 2026 펀드투자권유자문인력 시험일: 03.08, 05.31, 11.29 / 파생상품투자권유자문인력: 03.29, 06.21, 12.20(같은 출처). 이름이 바뀐 시점은 확인하지 못함. 2027 일정은 아직 게시 안 됨. 금융투자협회가 자본시장법·협회 규정에 따라 시행하는 자격시험(국가공인 민간자격 목록에서 확인하지 못함, 업무 수행 요건 성격). kind는 private로 분류함."
+  },
+  {
+   "id": "fund-solicitor",
+   "status": "active",
+   "name": "펀드투자권유대행인",
+   "kind": "private",
+   "issuer": "금융투자협회",
+   "applyUrl": "https://license.kofia.or.kr/",
+   "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제23회",
+     "applyFrom": "2026-04-27",
+     "applyTo": "2026-04-30",
+     "examDate": "2026-05-31",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제24회",
+     "applyFrom": "2026-11-02",
+     "applyTo": "2026-11-06",
+     "examDate": "2026-11-29",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    }
+   ],
+   "note": "2027 일정은 아직 게시 안 됨. 금융투자협회가 자본시장법·협회 규정에 따라 시행하는 자격시험(국가공인 민간자격 목록에서 확인하지 못함, 업무 수행 요건 성격). kind는 private로 분류함."
+  },
+  {
+   "id": "securities-solicitor",
+   "status": "active",
+   "name": "증권투자권유대행인",
+   "kind": "private",
+   "issuer": "금융투자협회",
+   "applyUrl": "https://license.kofia.or.kr/",
+   "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제23회",
+     "applyFrom": "2026-03-23",
+     "applyTo": "2026-03-27",
+     "examDate": "2026-04-19",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제24회",
+     "applyFrom": "2026-09-14",
+     "applyTo": "2026-09-18",
+     "examDate": "2026-10-18",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    }
+   ],
+   "note": "2027 일정은 아직 게시 안 됨. 금융투자협회가 자본시장법·협회 규정에 따라 시행하는 자격시험(국가공인 민간자격 목록에서 확인하지 못함, 업무 수행 요건 성격). kind는 private로 분류함."
+  },
+  {
+   "id": "financial-risk-manager-kr",
+   "status": "active",
+   "name": "재무위험관리사",
+   "kind": "private",
+   "issuer": "금융투자협회",
+   "applyUrl": "https://license.kofia.or.kr/",
+   "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제18회",
+     "applyFrom": "2026-08-18",
+     "applyTo": "2026-08-21",
+     "examDate": "2026-09-13",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    }
+   ],
+   "note": "연 1회. 2027 일정은 아직 게시 안 됨. 금융투자협회가 자본시장법·협회 규정에 따라 시행하는 자격시험(국가공인 민간자격 목록에서 확인하지 못함, 업무 수행 요건 성격). kind는 private로 분류함."
+  },
+  {
+   "id": "investment-manager",
+   "status": "active",
+   "name": "투자자산운용사",
+   "kind": "private",
+   "issuer": "금융투자협회",
+   "applyUrl": "https://license.kofia.or.kr/",
+   "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제44회",
+     "applyFrom": "2025-12-22",
+     "applyTo": "2025-12-26",
+     "examDate": "2026-01-18",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제45회",
+     "applyFrom": "2026-04-13",
+     "applyTo": "2026-04-17",
+     "examDate": "2026-05-10",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제46회",
+     "applyFrom": "2026-07-27",
+     "applyTo": "2026-07-31",
+     "examDate": "2026-08-23",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2026,
+     "round": "제47회",
+     "applyFrom": "2026-10-12",
+     "applyTo": "2026-10-16",
+     "examDate": "2026-11-08",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    }
+   ],
+   "note": "제44회는 2025년 12월 접수, 2026년 1월 시험(협회 2026년도 일정에 포함). 2027 일정은 아직 게시 안 됨. 금융투자협회가 자본시장법·협회 규정에 따라 시행하는 자격시험(국가공인 민간자격 목록에서 확인하지 못함, 업무 수행 요건 성격). kind는 private로 분류함."
+  },
+  {
+   "id": "afpk",
+   "status": "active",
+   "name": "AFPK",
+   "kind": "private",
+   "issuer": "한국재무설계협회(IFPK, 옛 한국FPSB)",
+   "applyUrl": "https://www.ifpk.org/",
+   "_source": "https://www.ifpk.org/?mnu_usn=27",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제93회",
+     "applyFrom": "2026-02-23",
+     "applyTo": "2026-03-09",
+     "examDate": "2026-03-21",
+     "_source": "https://www.ifpk.org/?mnu_usn=27"
+    },
+    {
+     "year": 2026,
+     "round": "제94회",
+     "applyFrom": "2026-07-27",
+     "applyTo": "2026-08-10",
+     "examDate": "2026-08-22",
+     "_source": "https://www.ifpk.org/?mnu_usn=27"
+    },
+    {
+     "year": 2026,
+     "round": "제95회",
+     "applyFrom": "2026-10-26",
+     "applyTo": "2026-11-09",
+     "examDate": "2026-11-21",
+     "_source": "https://www.ifpk.org/?mnu_usn=27"
+    },
+    {
+     "year": 2027,
+     "round": "제96회",
+     "applyFrom": "2027-02-22",
+     "applyTo": "2027-03-08",
+     "examDate": "2027-03-20",
+     "_source": "https://www.ifpk.org/?mnu_usn=67&mode=view&page_no=1&data_usn=192666"
+    },
+    {
+     "year": 2027,
+     "round": "제97회",
+     "applyFrom": "2027-07-26",
+     "applyTo": "2027-08-09",
+     "examDate": "2027-08-21",
+     "_source": "https://www.ifpk.org/?mnu_usn=67&mode=view&page_no=1&data_usn=192666"
+    },
+    {
+     "year": 2027,
+     "round": "제98회",
+     "applyFrom": "2027-10-25",
+     "applyTo": "2027-11-08",
+     "examDate": "2027-11-20",
+     "_source": "https://www.ifpk.org/?mnu_usn=67&mode=view&page_no=1&data_usn=192666"
+    }
+   ],
+   "note": "한국FPSB가 2026-02-04 법인명을 한국재무설계협회로 바꿈(마이데일리 2026-02-24 보도). 2027 회차 번호(96~98회)는 2026년 회차에서 이어 붙인 값이고 공지 원문에서 회차 번호는 보이지 않음. 지정교육기관 교육 수료 후 응시. 국가공인 여부는 확인하지 못함(private로 둠)."
+  },
+  {
+   "id": "cfp",
+   "status": "active",
+   "name": "CFP",
+   "kind": "international",
+   "issuer": "FPSB International Korea",
+   "applyUrl": "https://korea.fpsb.org/exam_application/",
+   "_source": "https://korea.fpsb.org/exam/",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "2026 CFP 시험",
+     "applyFrom": "2026-09-15",
+     "applyTo": "2026-11-02",
+     "examDate": "2026-11-21",
+     "_source": "https://korea.fpsb.org/exam/"
+    }
+   ],
+   "note": "한국FPSB(현 한국재무설계협회)와 국제FPSB의 CFP 라이선스 계약이 끝나 2026년부터 FPSB International Korea가 직접 시행(연 1회). 2027 일정은 공식 페이지에 아직 없음."
+  },
+  {
+   "id": "frm",
+   "status": "active",
+   "name": "FRM(Financial Risk Manager)",
+   "kind": "international",
+   "issuer": "GARP(Global Association of Risk Professionals)",
+   "applyUrl": "https://www.garp.org/frm",
+   "_source": "https://www.garp.org/frm",
+   "sessions": [],
+   "note": "시행기관 일정 확인(Part I·II, CBT 시험 기간제). 날짜는 확인하지 않음."
+  },
+  {
+   "id": "cfa",
+   "status": "active",
+   "name": "CFA(Chartered Financial Analyst)",
+   "kind": "international",
+   "issuer": "CFA Institute",
+   "applyUrl": "https://www.cfainstitute.org/programs/cfa-program",
+   "_source": "https://www.cfainstitute.org/programs/cfa-program",
+   "sessions": [],
+   "note": "시행기관 일정 확인(Level I~III, CBT 시험 기간제). 날짜는 확인하지 않음."
+  },
+  {
+   "id": "fx-manager",
+   "status": "active",
+   "name": "외환관리사",
+   "kind": "private",
+   "issuer": "한국무역협회 무역아카데미",
+   "applyUrl": "https://newtradecampus.kita.net/page/user_certificate_exam3_guide",
+   "_source": "https://newtradecampus.kita.net/page/user_certificate_exam3_guide",
+   "sessions": [],
+   "note": "등록민간자격(2008-0014). 54시간 취득과정을 듣고 과목별 평가로 취득하는 과정형이라 정기 시험 일정이 없음. 안내 페이지의 운영계획은 2021년 \"모집 계획 없음\"까지만 보여 지금 모집 여부는 확인 필요. 이름이 비슷한 한국금융연수원 외환전문역Ⅰ·Ⅱ종(국가공인, 2026 시험일 03.28/07.11/11.21)과는 다른 자격."
+  },
+  {
+   "id": "credit-analyst",
+   "status": "active",
+   "name": "신용분석사",
+   "kind": "national-accredited",
+   "issuer": "한국금융연수원",
+   "applyUrl": "https://www.kbi.or.kr/",
+   "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제64회",
+     "applyFrom": "2026-01-20",
+     "applyTo": "2026-01-27",
+     "examDate": "2026-02-28",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2026,
+     "round": "제65회",
+     "applyFrom": "2026-05-05",
+     "applyTo": "2026-05-12",
+     "examDate": "2026-06-13",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2026,
+     "round": "제66회",
+     "applyFrom": "2026-09-22",
+     "applyTo": "2026-09-29",
+     "examDate": "2026-10-31",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    }
+   ],
+   "note": "2027 일정은 아직 게시 안 됨."
+  },
+  {
+   "id": "asset-manager-fp",
+   "status": "active",
+   "name": "자산관리사(FP)",
+   "kind": "national-accredited",
+   "issuer": "한국금융연수원",
+   "applyUrl": "https://www.kbi.or.kr/",
+   "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제67회",
+     "applyFrom": "2026-03-03",
+     "applyTo": "2026-03-10",
+     "examDate": "2026-04-11",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2026,
+     "round": "제68회",
+     "applyFrom": "2026-06-16",
+     "applyTo": "2026-06-23",
+     "examDate": "2026-07-25",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2026,
+     "round": "제69회",
+     "applyFrom": "2026-10-06",
+     "applyTo": "2026-10-13",
+     "examDate": "2026-11-14",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    }
+   ],
+   "note": "은행FP라고도 부름. 2027 일정은 아직 게시 안 됨."
+  },
+  {
+   "id": "bank-teller",
+   "status": "active",
+   "name": "은행텔러",
+   "kind": "private",
+   "issuer": "한국금융연수원",
+   "applyUrl": "https://www.kbi.or.kr/",
+   "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제57회",
+     "applyFrom": "2026-03-03",
+     "applyTo": "2026-03-10",
+     "examDate": "2026-04-11",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2026,
+     "round": "제58회",
+     "applyFrom": "2026-08-11",
+     "applyTo": "2026-08-18",
+     "examDate": "2026-09-19",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    }
+   ],
+   "note": "2027 일정은 아직 게시 안 됨."
+  },
+  {
+   "id": "finance-accounting-manager",
+   "status": "active",
+   "name": "재경관리사",
+   "kind": "national-accredited",
+   "issuer": "삼일회계법인",
+   "applyUrl": "https://www.samilexam.com/",
+   "_source": "https://www.samilexam.com/exam-register/schedule",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제122회",
+     "applyFrom": "2026-01-06",
+     "applyTo": "2026-01-13",
+     "examDate": "2026-01-31",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제123회",
+     "applyFrom": "2026-02-26",
+     "applyTo": "2026-03-05",
+     "examDate": "2026-03-28",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제124회",
+     "applyFrom": "2026-04-16",
+     "applyTo": "2026-04-23",
+     "examDate": "2026-05-16",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제125회",
+     "applyFrom": "2026-05-26",
+     "applyTo": "2026-06-02",
+     "examDate": "2026-06-20",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제126회",
+     "applyFrom": "2026-06-30",
+     "applyTo": "2026-07-07",
+     "examDate": "2026-07-25",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제127회",
+     "applyFrom": "2026-08-20",
+     "applyTo": "2026-08-27",
+     "examDate": "2026-09-19",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제128회",
+     "applyFrom": "2026-10-15",
+     "applyTo": "2026-10-22",
+     "examDate": "2026-11-14",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제129회",
+     "applyFrom": "2026-11-24",
+     "applyTo": "2026-12-01",
+     "examDate": "2026-12-19",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    }
+   ],
+   "note": "2026년 연 8회(제122~129회). 시험일정 화면의 데이터(/api/user/exam-plan/all)로 확인. 2027년 일정은 아직 게시되지 않음."
+  },
+  {
+   "id": "accounting-manager",
+   "status": "active",
+   "name": "회계관리 1급·2급",
+   "kind": "national-accredited",
+   "issuer": "삼일회계법인",
+   "applyUrl": "https://www.samilexam.com/",
+   "_source": "https://www.samilexam.com/exam-register/schedule",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제127회",
+     "applyFrom": "2026-01-06",
+     "applyTo": "2026-01-13",
+     "examDate": "2026-01-31",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제128회",
+     "applyFrom": "2026-02-26",
+     "applyTo": "2026-03-05",
+     "examDate": "2026-03-28",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제129회",
+     "applyFrom": "2026-04-16",
+     "applyTo": "2026-04-23",
+     "examDate": "2026-05-16",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제130회",
+     "applyFrom": "2026-05-26",
+     "applyTo": "2026-06-02",
+     "examDate": "2026-06-20",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제131회",
+     "applyFrom": "2026-06-30",
+     "applyTo": "2026-07-07",
+     "examDate": "2026-07-25",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제132회",
+     "applyFrom": "2026-08-20",
+     "applyTo": "2026-08-27",
+     "examDate": "2026-09-19",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제133회",
+     "applyFrom": "2026-10-15",
+     "applyTo": "2026-10-22",
+     "examDate": "2026-11-14",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제134회",
+     "applyFrom": "2026-11-24",
+     "applyTo": "2026-12-01",
+     "examDate": "2026-12-19",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    }
+   ],
+   "note": "회차 번호는 1급 기준(제127~134회). 2급은 같은 날짜에 제128~135회로 시행. 2027년 일정은 아직 게시되지 않음."
+  },
+  {
+   "id": "computerized-tax",
+   "status": "active",
+   "name": "전산세무 1급·2급",
+   "kind": "national-accredited",
+   "issuer": "한국세무사회",
+   "applyUrl": "https://license.kacpta.or.kr/",
+   "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제124회",
+     "applyFrom": "2026-01-02",
+     "applyTo": "2026-01-08",
+     "examDate": "2026-01-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제125회",
+     "applyFrom": "2026-03-05",
+     "applyTo": "2026-03-11",
+     "examDate": "2026-04-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제126회",
+     "applyFrom": "2026-04-30",
+     "applyTo": "2026-05-07",
+     "examDate": "2026-06-06",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제127회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-08",
+     "examDate": "2026-08-01",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제128회",
+     "applyFrom": "2026-08-27",
+     "applyTo": "2026-09-02",
+     "examDate": "2026-10-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제129회",
+     "applyFrom": "2026-11-05",
+     "applyTo": "2026-11-11",
+     "examDate": "2026-12-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제130회",
+     "applyFrom": "2027-01-01",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-30",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제131회",
+     "applyFrom": "2027-03-04",
+     "applyTo": "2027-03-10",
+     "examDate": "2027-04-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제132회",
+     "applyFrom": "2027-04-29",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-06-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제133회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-07",
+     "examDate": "2027-07-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제134회",
+     "applyFrom": "2027-08-26",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-10-02",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제135회",
+     "applyFrom": "2027-11-04",
+     "applyTo": "2027-11-10",
+     "examDate": "2027-12-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    }
+   ],
+   "note": "전산세무·전산회계는 같은 회차(전산세무회계 자격시험)로 함께 시행. 2027년 일정(제130~135회)도 공고됨."
+  },
+  {
+   "id": "computerized-accounting",
+   "status": "active",
+   "name": "전산회계 1급·2급",
+   "kind": "national-accredited",
+   "issuer": "한국세무사회",
+   "applyUrl": "https://license.kacpta.or.kr/",
+   "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제124회",
+     "applyFrom": "2026-01-02",
+     "applyTo": "2026-01-08",
+     "examDate": "2026-01-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제125회",
+     "applyFrom": "2026-03-05",
+     "applyTo": "2026-03-11",
+     "examDate": "2026-04-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제126회",
+     "applyFrom": "2026-04-30",
+     "applyTo": "2026-05-07",
+     "examDate": "2026-06-06",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제127회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-08",
+     "examDate": "2026-08-01",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제128회",
+     "applyFrom": "2026-08-27",
+     "applyTo": "2026-09-02",
+     "examDate": "2026-10-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제129회",
+     "applyFrom": "2026-11-05",
+     "applyTo": "2026-11-11",
+     "examDate": "2026-12-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제130회",
+     "applyFrom": "2027-01-01",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-30",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제131회",
+     "applyFrom": "2027-03-04",
+     "applyTo": "2027-03-10",
+     "examDate": "2027-04-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제132회",
+     "applyFrom": "2027-04-29",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-06-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제133회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-07",
+     "examDate": "2027-07-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제134회",
+     "applyFrom": "2027-08-26",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-10-02",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제135회",
+     "applyFrom": "2027-11-04",
+     "applyTo": "2027-11-10",
+     "examDate": "2027-12-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    }
+   ],
+   "note": "전산세무와 같은 회차·날짜(전산세무회계 자격시험)."
+  },
+  {
+   "id": "tax-accounting",
+   "status": "active",
+   "name": "세무회계 1급·2급·3급",
+   "kind": "national-accredited",
+   "issuer": "한국세무사회",
+   "applyUrl": "https://license.kacpta.or.kr/",
+   "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제121회",
+     "applyFrom": "2026-01-02",
+     "applyTo": "2026-01-08",
+     "examDate": "2026-01-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제122회",
+     "applyFrom": "2026-03-05",
+     "applyTo": "2026-03-11",
+     "examDate": "2026-04-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제123회",
+     "applyFrom": "2026-04-30",
+     "applyTo": "2026-05-07",
+     "examDate": "2026-06-06",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제124회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-08",
+     "examDate": "2026-08-01",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제125회",
+     "applyFrom": "2026-08-27",
+     "applyTo": "2026-09-02",
+     "examDate": "2026-10-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제126회",
+     "applyFrom": "2026-11-05",
+     "applyTo": "2026-11-11",
+     "examDate": "2026-12-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제127회",
+     "applyFrom": "2027-01-01",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-30",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제128회",
+     "applyFrom": "2027-03-04",
+     "applyTo": "2027-03-10",
+     "examDate": "2027-04-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제129회",
+     "applyFrom": "2027-04-29",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-06-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제130회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-07",
+     "examDate": "2027-07-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제131회",
+     "applyFrom": "2027-08-26",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-10-02",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제132회",
+     "applyFrom": "2027-11-04",
+     "applyTo": "2027-11-10",
+     "examDate": "2027-12-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    }
+   ],
+   "note": "시행기관은 한국공인회계사회가 아니라 한국세무사회. 전산세무회계와 같은 날짜."
+  },
+  {
+   "id": "corporate-accounting",
+   "status": "active",
+   "name": "기업회계 1급·2급·3급",
+   "kind": "private",
+   "issuer": "한국세무사회",
+   "applyUrl": "https://license.kacpta.or.kr/",
+   "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제95회",
+     "applyFrom": "2026-01-02",
+     "applyTo": "2026-01-08",
+     "examDate": "2026-01-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제96회",
+     "applyFrom": "2026-03-05",
+     "applyTo": "2026-03-11",
+     "examDate": "2026-04-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제97회",
+     "applyFrom": "2026-04-30",
+     "applyTo": "2026-05-07",
+     "examDate": "2026-06-06",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제98회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-08",
+     "examDate": "2026-08-01",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제99회",
+     "applyFrom": "2026-08-27",
+     "applyTo": "2026-09-02",
+     "examDate": "2026-10-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2026,
+     "round": "제100회",
+     "applyFrom": "2026-11-05",
+     "applyTo": "2026-11-11",
+     "examDate": "2026-12-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제101회",
+     "applyFrom": "2027-01-01",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-30",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제102회",
+     "applyFrom": "2027-03-04",
+     "applyTo": "2027-03-10",
+     "examDate": "2027-04-03",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제103회",
+     "applyFrom": "2027-04-29",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-06-05",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제104회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-07",
+     "examDate": "2027-07-31",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제105회",
+     "applyFrom": "2027-08-26",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-10-02",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    },
+    {
+     "year": 2027,
+     "round": "제106회",
+     "applyFrom": "2027-11-04",
+     "applyTo": "2027-11-10",
+     "examDate": "2027-12-04",
+     "_source": "https://license.kacpta.or.kr/web/info/info_diary_2027.aspx"
+    }
+   ],
+   "note": "한국세무사회 '인증' 자격으로 표기(국가공인 아님). 시행기관은 한국공인회계사회가 아니라 한국세무사회. 전산세무회계와 같은 날짜."
+  },
+  {
+   "id": "fat",
+   "status": "active",
+   "name": "FAT(회계실무) 1급·2급",
+   "kind": "national-accredited",
+   "issuer": "한국공인회계사회",
+   "applyUrl": "https://at.kicpa.or.kr/",
+   "_source": "https://at.kicpa.or.kr/home/main.jsp",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제88회",
+     "applyFrom": "2026-02-11",
+     "applyTo": "2026-02-19",
+     "examDate": "2026-02-28",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제89회",
+     "applyFrom": "2026-04-02",
+     "applyTo": "2026-04-09",
+     "examDate": "2026-04-18",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제90회",
+     "applyFrom": "2026-05-28",
+     "applyTo": "2026-06-04",
+     "examDate": "2026-06-13",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제91회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-09",
+     "examDate": "2026-07-18",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제92회",
+     "applyFrom": "2026-08-06",
+     "applyTo": "2026-08-13",
+     "examDate": "2026-08-22",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제93회",
+     "applyFrom": "2026-10-01",
+     "applyTo": "2026-10-08",
+     "examDate": "2026-10-17",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제94회",
+     "applyFrom": "2026-11-05",
+     "applyTo": "2026-11-12",
+     "examDate": "2026-11-21",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2026,
+     "round": "제95회",
+     "applyFrom": "2026-12-03",
+     "applyTo": "2026-12-10",
+     "examDate": "2026-12-19",
+     "_source": "https://at.kicpa.or.kr/home/main.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제96회",
+     "applyFrom": "2027-02-11",
+     "applyTo": "2027-02-18",
+     "examDate": "2027-02-27",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제97회",
+     "applyFrom": "2027-04-01",
+     "applyTo": "2027-04-08",
+     "examDate": "2027-04-17",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제98회",
+     "applyFrom": "2027-05-27",
+     "applyTo": "2027-06-03",
+     "examDate": "2027-06-12",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제99회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-08",
+     "examDate": "2027-07-17",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제100회",
+     "applyFrom": "2027-08-05",
+     "applyTo": "2027-08-12",
+     "examDate": "2027-08-21",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제101회",
+     "applyFrom": "2027-09-30",
+     "applyTo": "2027-10-07",
+     "examDate": "2027-10-16",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제102회",
+     "applyFrom": "2027-10-28",
+     "applyTo": "2027-11-04",
+     "examDate": "2027-11-13",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제103회",
+     "applyFrom": "2027-12-02",
+     "applyTo": "2027-12-09",
+     "examDate": "2027-12-18",
+     "_source": "https://at.kicpa.or.kr/home/main_2027.jsp"
+    }
+   ],
+   "note": "AT자격시험(FAT·TAT) 회차. 매 회차 FAT 1·2급과 TAT 1·2급을 함께 시행. 2026 제88회 접수기간은 1일 연장된 값(공지 주석)."
+  },
+  {
+   "id": "cost-analyst",
+   "status": "active",
+   "name": "원가분석사",
+   "kind": "national-accredited",
+   "issuer": "한국원가관리협회",
+   "applyUrl": "https://www.costanalyst.or.kr/",
+   "_source": "https://www.costanalyst.or.kr/ctg1/pg01.htm",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제22회",
+     "applyFrom": "2026-04-03",
+     "applyTo": "2026-04-09",
+     "examDate": "2026-05-09",
+     "_source": "https://www.costanalyst.or.kr/ctg6/pg01_view.htm?SCH_NTT_SN=252&page=1"
+    },
+    {
+     "year": 2026,
+     "round": "제23회",
+     "applyFrom": "2026-09-11",
+     "applyTo": "2026-09-17",
+     "examDate": "2026-10-17",
+     "_source": "https://www.costanalyst.or.kr/ctg6/pg01_view.htm?SCH_NTT_SN=252&page=1"
+    }
+   ],
+   "note": "국가공인(공인번호 제2023-01호, 기획재정부). 시험은 서울에서만 시행. 2027년 일정은 아직 공고되지 않음."
+  },
+  {
+   "id": "tesat",
+   "status": "active",
+   "name": "TESAT(경제이해력검증시험)",
+   "kind": "national-accredited",
+   "issuer": "한국경제신문",
+   "applyUrl": "https://www.tesat.or.kr/",
+   "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제103회",
+     "applyFrom": "2025-12-30",
+     "applyTo": "2026-01-26",
+     "examDate": "2026-02-07",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular?&page=2"
+    },
+    {
+     "year": 2026,
+     "round": "제104회",
+     "applyFrom": "2026-02-10",
+     "applyTo": "2026-03-09",
+     "examDate": "2026-03-21",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular?&page=2"
+    },
+    {
+     "year": 2026,
+     "round": "제105회",
+     "applyFrom": "2026-03-24",
+     "applyTo": "2026-05-04",
+     "examDate": "2026-05-16",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular?&page=2"
+    },
+    {
+     "year": 2026,
+     "round": "제106회",
+     "applyFrom": "2026-05-19",
+     "applyTo": "2026-06-15",
+     "examDate": "2026-06-27",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular?&page=2"
+    },
+    {
+     "year": 2026,
+     "round": "제107회",
+     "applyFrom": "2026-06-30",
+     "applyTo": "2026-07-27",
+     "examDate": "2026-08-08",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular?&page=2"
+    },
+    {
+     "year": 2026,
+     "round": "제108회",
+     "applyFrom": "2026-08-11",
+     "applyTo": "2026-09-07",
+     "examDate": "2026-09-19",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular?&page=2"
+    },
+    {
+     "year": 2026,
+     "round": "제109회",
+     "applyFrom": "2026-09-22",
+     "applyTo": "2026-10-26",
+     "examDate": "2026-11-07",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2026,
+     "round": "제110회",
+     "applyFrom": "2026-11-10",
+     "applyTo": "2026-12-07",
+     "examDate": "2026-12-19",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제111회",
+     "applyFrom": "2026-12-22",
+     "applyTo": "2027-02-08",
+     "examDate": "2027-02-20",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제112회",
+     "applyFrom": "2027-02-23",
+     "applyTo": "2027-03-15",
+     "examDate": "2027-03-27",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제113회",
+     "applyFrom": "2027-03-30",
+     "applyTo": "2027-05-03",
+     "examDate": "2027-05-15",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제114회",
+     "applyFrom": "2027-05-18",
+     "applyTo": "2027-06-14",
+     "examDate": "2027-06-26",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제115회",
+     "applyFrom": "2027-06-29",
+     "applyTo": "2027-08-02",
+     "examDate": "2027-08-14",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제116회",
+     "applyFrom": "2027-08-10",
+     "applyTo": "2027-09-20",
+     "examDate": "2027-10-02",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제117회",
+     "applyFrom": "2027-10-05",
+     "applyTo": "2027-10-25",
+     "examDate": "2027-11-06",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제118회",
+     "applyFrom": "2027-11-09",
+     "applyTo": "2027-12-06",
+     "examDate": "2027-12-18",
+     "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular"
+    }
+   ],
+   "note": "2027년 정기시험(제111~118회)까지 공고됨."
+  },
+  {
+   "id": "junior-tesat",
+   "status": "active",
+   "name": "주니어 TESAT",
+   "kind": "private",
+   "issuer": "한국경제신문",
+   "applyUrl": "https://www.tesat.or.kr/",
+   "_source": "https://www.tesat.or.kr/html.frm.junior.intro/outline.regular",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제44회",
+     "applyFrom": "2025-12-30",
+     "applyTo": "2026-01-26",
+     "examDate": "2026-02-07",
+     "_source": "https://www.tesat.or.kr/app.frm.junior.exam/schedule.regular"
+    },
+    {
+     "year": 2026,
+     "round": "제45회",
+     "applyFrom": "2026-06-30",
+     "applyTo": "2026-07-27",
+     "examDate": "2026-08-08",
+     "_source": "https://www.tesat.or.kr/app.frm.junior.exam/schedule.regular"
+    },
+    {
+     "year": 2026,
+     "round": "제46회",
+     "applyFrom": "2026-09-22",
+     "applyTo": "2026-10-26",
+     "examDate": "2026-11-07",
+     "_source": "https://www.tesat.or.kr/app.frm.junior.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제47회",
+     "applyFrom": "2026-12-22",
+     "applyTo": "2027-02-08",
+     "examDate": "2027-02-20",
+     "_source": "https://www.tesat.or.kr/app.frm.junior.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제48회",
+     "applyFrom": "2027-06-29",
+     "applyTo": "2027-08-02",
+     "examDate": "2027-08-14",
+     "_source": "https://www.tesat.or.kr/app.frm.junior.exam/schedule.regular"
+    },
+    {
+     "year": 2027,
+     "round": "제49회",
+     "applyFrom": "2027-10-05",
+     "applyTo": "2027-10-25",
+     "examDate": "2027-11-06",
+     "_source": "https://www.tesat.or.kr/app.frm.junior.exam/schedule.regular"
+    }
+   ],
+   "note": "청소년(중·고생) 대상 경제이해력 검증시험으로 대학생 대상이 아님. 공식 페이지에 국가공인 표기가 없어 private로 분류(민간자격 등록 여부는 확인 못 함. 민간자격정보서비스가 11월 점검 중)."
+  },
+  {
+   "id": "mk-test",
+   "status": "active",
+   "name": "매경TEST",
+   "kind": "national-accredited",
+   "issuer": "매일경제신문사",
+   "applyUrl": "https://exam.mk.co.kr/online_intro.php",
+   "_source": "https://exam.mk.co.kr/online_main.php?MM=2",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제111회",
+     "applyFrom": "2025-12-01",
+     "applyTo": "2025-12-22",
+     "examDate": "2026-01-03",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제112회",
+     "applyFrom": "2026-01-05",
+     "applyTo": "2026-02-23",
+     "examDate": "2026-03-07",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제113회",
+     "applyFrom": "2026-03-09",
+     "applyTo": "2026-04-06",
+     "examDate": "2026-04-18",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제114회",
+     "applyFrom": "2026-04-20",
+     "applyTo": "2026-05-18",
+     "examDate": "2026-05-30",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제115회",
+     "applyFrom": "2026-06-01",
+     "applyTo": "2026-06-29",
+     "examDate": "2026-07-11",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제116회",
+     "applyFrom": "2026-07-13",
+     "applyTo": "2026-08-24",
+     "examDate": "2026-09-05",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제117회",
+     "applyFrom": "2026-09-07",
+     "applyTo": "2026-10-12",
+     "examDate": "2026-10-24",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2026,
+     "round": "제118회",
+     "applyFrom": "2026-10-26",
+     "applyTo": "2026-11-23",
+     "examDate": "2026-12-05",
+     "_source": "https://exam.mk.co.kr/view.php?id=mktest_notice&no=1457 (시험일), https://exam.mk.co.kr/list.php?id=mktest_notice (회차별 접수 안내 공지)"
+    },
+    {
+     "year": 2027,
+     "round": "제119회",
+     "applyFrom": "2026-12-07",
+     "applyTo": "2026-12-28",
+     "examDate": "2027-01-09",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제120회",
+     "applyFrom": "2027-01-11",
+     "applyTo": "2027-02-15",
+     "examDate": "2027-02-27",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제121회",
+     "applyFrom": "2027-03-01",
+     "applyTo": "2027-03-29",
+     "examDate": "2027-04-10",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제122회",
+     "applyFrom": "2027-04-12",
+     "applyTo": "2027-05-17",
+     "examDate": "2027-05-29",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제123회",
+     "applyFrom": "2027-05-31",
+     "applyTo": "2027-06-28",
+     "examDate": "2027-07-10",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제124회",
+     "applyFrom": "2027-07-12",
+     "applyTo": "2027-08-23",
+     "examDate": "2027-09-04",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제125회",
+     "applyFrom": "2027-09-06",
+     "applyTo": "2027-10-11",
+     "examDate": "2027-10-23",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    },
+    {
+     "year": 2027,
+     "round": "제126회",
+     "applyFrom": "2027-10-25",
+     "applyTo": "2027-11-22",
+     "examDate": "2027-12-04",
+     "_source": "https://exam.mk.co.kr/online_main.php?MM=2"
+    }
+   ],
+   "note": "2026년 시험일은 2026년도 시행계획 공지 이미지에서, 접수기간은 회차별 접수 안내 공지 제목에 적힌 정규 접수기간에서 가져옴(특별추가접수 제외). 2027년 일정은 '예정'으로 공고되어 바뀔 수 있음."
+  },
+  {
+   "id": "smat",
+   "status": "active",
+   "name": "SMAT(서비스경영자격)",
+   "kind": "national-accredited",
+   "issuer": "한국생산성본부",
+   "applyUrl": "https://license.kpc.or.kr/",
+   "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2026-01-01",
+     "applyTo": "2026-01-07",
+     "examDate": "2026-02-07",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-03-05",
+     "applyTo": "2026-03-11",
+     "examDate": "2026-04-11",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-04-23",
+     "applyTo": "2026-04-29",
+     "examDate": "2026-05-30",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-05-07",
+     "applyTo": "2026-05-13",
+     "examDate": "2026-06-13",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제5회",
+     "applyFrom": "2026-07-02",
+     "applyTo": "2026-07-08",
+     "examDate": "2026-08-08",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제6회",
+     "applyFrom": "2026-09-10",
+     "applyTo": "2026-09-16",
+     "examDate": "2026-10-17",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제7회",
+     "applyFrom": "2026-10-22",
+     "applyTo": "2026-10-28",
+     "examDate": "2026-11-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제8회",
+     "applyFrom": "2026-11-05",
+     "applyTo": "2026-11-11",
+     "examDate": "2026-12-12",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    }
+   ],
+   "note": "모듈 A·B·C를 같은 날 시행. 2027년 일정은 아직 게시되지 않음."
+  },
+  {
+   "id": "erp-info-manager",
+   "status": "active",
+   "name": "ERP 정보관리사",
+   "kind": "national-accredited",
+   "issuer": "한국생산성본부",
+   "applyUrl": "https://license.kpc.or.kr/",
+   "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제1회",
+     "applyFrom": "2025-12-24",
+     "applyTo": "2025-12-31",
+     "examDate": "2026-01-24",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제2회",
+     "applyFrom": "2026-02-25",
+     "applyTo": "2026-03-04",
+     "examDate": "2026-03-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제3회",
+     "applyFrom": "2026-04-29",
+     "applyTo": "2026-05-06",
+     "examDate": "2026-05-30",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제4회",
+     "applyFrom": "2026-06-24",
+     "applyTo": "2026-07-01",
+     "examDate": "2026-07-25",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제5회",
+     "applyFrom": "2026-08-19",
+     "applyTo": "2026-08-26",
+     "examDate": "2026-09-19",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2026,
+     "round": "제6회",
+     "applyFrom": "2026-10-28",
+     "applyTo": "2026-11-04",
+     "examDate": "2026-11-28",
+     "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    }
+   ],
+   "note": "회계·인사·생산·물류 분야, 1·2급. 2027년 일정은 아직 게시되지 않음."
+  },
+  {
+   "id": "brand-manager",
+   "status": "active",
+   "name": "브랜드관리사",
+   "kind": "private",
+   "issuer": "사단법인 한국자격진흥협회",
+   "applyUrl": "http://www.kq.or.kr/",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "민간자격정보서비스 등록번호 2011-0494(등록). 시행기관 홈페이지에서 2026·2027 시험일정을 찾지 못함. 이름이 비슷한 식품·스포츠·AI브랜드관리사(다른 기관)도 등록돼 있음."
+  },
+  {
+   "id": "marketing-planner",
+   "status": "active",
+   "name": "마케팅기획전문가",
+   "kind": "private",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "같은 이름의 등록 민간자격이 7개 이상(대교에듀스퀘어 2026-005699, 한국직업능력진흥원 2026-004639, 휴넷이지런 2025-005815, 국민평생교육원, 한국자격증협회, 한국자격평가협회, 지식캠퍼스 등)으로 대부분 온라인 강좌 수료형. 어느 기관 것인지 특정하지 못해 시행기관·일정은 비워 둠."
+  },
+  {
+   "id": "food-service-manager",
+   "status": "active",
+   "name": "외식경영관리사",
+   "kind": "private",
+   "issuer": "(사)한국외식산업협회",
+   "applyUrl": "https://www.kofsia.or.kr/",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "민간자격정보서비스 등록번호 2012-0590(등록, 취득현황 있음). 같은 이름으로 한국프랜차이즈산업협회(2012-0338) 등 7개 기관이 더 등록돼 있음. 협회 홈페이지가 스크립트로 그려져 일정을 확인하지 못함."
+  },
+  {
+   "id": "hrd-specialist",
+   "status": "active",
+   "name": "인적자원개발사(HRDE)",
+   "kind": "private",
+   "issuer": "(사)한국평생교육협회",
+   "applyUrl": "https://www.klea.net/bbs/board.php?bo_table=exam_accept",
+   "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_schedule",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제60회",
+     "applyFrom": "2026-03-30",
+     "applyTo": "2026-04-24",
+     "examDate": "2026-05-02",
+     "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제61회",
+     "applyFrom": "2026-07-06",
+     "applyTo": "2026-07-31",
+     "examDate": "2026-08-08",
+     "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_schedule"
+    },
+    {
+     "year": 2026,
+     "round": "제62회",
+     "applyFrom": "2026-10-12",
+     "applyTo": "2026-11-13",
+     "examDate": "2026-11-21",
+     "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_schedule"
+    }
+   ],
+   "note": "민간자격정보서비스 등록번호 2008-0321(등록). 2027년 일정 미게시."
+  },
+  {
+   "id": "purchasing-manager",
+   "status": "active",
+   "name": "구매자재관리사(K.P.M.)",
+   "kind": "private",
+   "issuer": "(사)한국구매자재관리협회",
+   "applyUrl": "https://www.ikpma.org/",
+   "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp",
+   "sessions": [
+    {
+     "year": 2027,
+     "round": "제98회",
+     "applyFrom": "2027-02-01",
+     "applyTo": "2027-02-16",
+     "examDate": "2027-03-06",
+     "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제99회",
+     "applyFrom": "2027-04-26",
+     "applyTo": "2027-05-11",
+     "examDate": "2027-05-22",
+     "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제100회",
+     "applyFrom": "2027-07-26",
+     "applyTo": "2027-08-10",
+     "examDate": "2027-08-28",
+     "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp"
+    },
+    {
+     "year": 2027,
+     "round": "제101회",
+     "applyFrom": "2027-10-25",
+     "applyTo": "2027-11-05",
+     "examDate": "2027-11-20",
+     "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp"
+    }
+   ],
+   "note": "민간자격정보서비스 등록번호 2010-0239, 구분 '등록'(협회 페이지에 예전 국가공인 문구가 주석으로만 남아 있어 지금은 공인 아님으로 판단, 확인 필요). 2026년 회차(제94~97회 추정)는 홈페이지가 2027년 일정으로 바뀌어 날짜를 확인하지 못함."
+  },
+  {
+   "id": "crs",
+   "status": "not-found",
+   "name": "",
+   "kind": "",
+   "issuer": "",
+   "applyUrl": "",
+   "_source": "https://www.pqi.or.kr/inf/qul/infQulList.do",
+   "sessions": [],
+   "note": "어떤 CRS인지 특정하지 못함. 민간자격정보서비스에 'CRS' 등록 자격이 여럿(한국자격검정평가진흥원 2017-004457, ATM항공승무원학원 2014-1514, 항공·여행예약발권(CRS)실무자 2021-005898, CRS(컨디셔닝케어전문가) 2017-002569) 있음. 항공예약시스템(CRS) 자격이면 여행·관광 분야 자격일 가능성이 큼. 대학 페이지의 원래 표기를 확인해야 함."
+  },
+  {
+   "id": "policy-analyst",
+   "status": "active",
+   "name": "정책분석평가사",
+   "kind": "private",
+   "issuer": "사단법인 한국공공정책평가협회",
+   "applyUrl": "https://www.policyanalyst.net/",
+   "_source": "https://www.policyanalyst.net/schedule/index.html?no=3",
+   "sessions": [],
+   "note": "민간자격정보서비스 등록번호 2008-0609(등록). 협회에 '2026년 연간 자격시험 시행 공고' 달력이 있으나 달력 형식이라 회차별 날짜를 정확히 읽지 못해 비워 둠(1차·2차 시험 구조). 시행기관 일정 확인."
+  },
+  {
+   "id": "cmc",
+   "status": "active",
+   "name": "국제공인경영컨설턴트(CMC)",
+   "kind": "international",
+   "issuer": "ICMCI(국내 양성과정: 한국경영기술지도사회)",
+   "applyUrl": "https://www.cmc-global.org/",
+   "_source": "https://www.ddaily.co.kr/page/view/2024082911134058205",
+   "sessions": [],
+   "note": "시행기관 일정 확인. 국내는 한국경영기술지도사회 양성과정 수료(출석 80%, 수료시험 70점 이상)로 취득하는 과정형. 근거는 2024년 기사뿐이고 2026·2027 모집 공고와 국내 공식 신청 주소는 확인하지 못함."
+  },
+  {
+   "id": "cpim",
+   "status": "active",
+   "name": "CPIM(Certified in Planning and Inventory Management)",
+   "kind": "international",
+   "issuer": "ASCM(Association for Supply Chain Management, 옛 APICS)",
+   "applyUrl": "https://www.ascm.org/learning-development/certifications-credentials/cpim/",
+   "_source": "https://www.ascm.org/learning-development/certifications-credentials/cpim/",
+   "sessions": [],
+   "note": "시행기관 일정 확인(CBT 예약제)."
+  },
+  {
+   "id": "financial-big-data-analyst",
+   "status": "active",
+   "name": "재무빅데이터분석사(FDA) 1급·2급",
+   "kind": "private",
+   "issuer": "한국공인회계사회",
+   "applyUrl": "https://fda.kicpa.or.kr/",
+   "_source": "https://fda.kicpa.or.kr/Exam/Schedule?menupageno=26",
+   "sessions": [
+    {
+     "year": 2026,
+     "round": "제10회",
+     "applyFrom": "2025-12-15",
+     "applyTo": "2026-01-15",
+     "examDate": "2026-01-24",
+     "_source": "https://fda.kicpa.or.kr/Exam/Schedule?menupageno=26"
+    },
+    {
+     "year": 2026,
+     "round": "제11회",
+     "applyFrom": "2026-04-06",
+     "applyTo": "2026-05-07",
+     "examDate": "2026-05-16",
+     "_source": "https://fda.kicpa.or.kr/Exam/Schedule?menupageno=26"
+    },
+    {
+     "year": 2026,
+     "round": "제12회",
+     "applyFrom": "2026-08-10",
+     "applyTo": "2026-09-10",
+     "examDate": "2026-09-19",
+     "_source": "https://fda.kicpa.or.kr/Exam/Schedule?menupageno=26"
+    }
+   ],
+   "note": "등록 민간자격(등록번호 2020-001066), 온라인 비대면 시험. 제13회(2027년 시행 예정) 일정은 추후 공지 예정이라고 안내함(2026-11-24 공지)."
+  }
+ ]
+}

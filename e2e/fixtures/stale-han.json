@@ -1,0 +1,25 @@
+{
+  "_note": "AE-1 원인 1 재현용 옛 체험 저장값(가상). 예전 체험 학생 한다온이 경제 트랙이었을 때의 로드맵과 지금 교육과정 데이터에 없는 임시 과목코드",
+  "roadmaps": {
+    "han": [
+      {
+        "id": "r-han-main",
+        "title": "내 로드맵",
+        "program": "convergence-1",
+        "slots": { "primary": "track-biz-econ", "secondary": "track-econ-fin" },
+        "additions": [],
+        "representative": true,
+        "chosen": true,
+        "afterGraduation": [{ "year": 1, "text": "옛 계획 메모" }],
+        "terms": [
+          { "term": 1, "items": [{ "kind": "course", "code": "GE100", "area": "liberal", "status": "done" }, { "kind": "course", "code": "EC101", "area": "primary", "status": "done" }] },
+          { "term": 2, "items": [{ "kind": "course", "code": "CS101", "area": "free", "status": "done" }] },
+          { "term": 6, "items": [{ "kind": "course", "code": "EC305", "area": "free", "status": "enrolled" }, { "kind": "course", "code": "EF220", "area": "free", "status": "enrolled" }, { "kind": "course", "code": "EF310", "area": "free", "status": "enrolled" }] },
+          { "term": 7, "items": [{ "kind": "course", "code": "FR210", "area": "primary", "status": "planned" }] },
+          { "term": 10, "items": [{ "kind": "credits", "area": "free", "credits": 15 }] }
+        ]
+      }
+    ]
+  },
+  "events": []
+}

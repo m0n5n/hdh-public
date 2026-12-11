@@ -1,0 +1,117 @@
+{
+  "id": "track-engineering-5022",
+  "name": "응용산업데이터공학트랙",
+  "kind": "track",
+  "affiliation": "산업시스템공학부",
+  "college": null,
+  "keywords": [],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 응용산업데이터공학트랙 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원자료는 data-sources/school/교육과정표, 변환용 CSV는 data-sources/curriculum/변환용_CSV/전체_트랙학과_합본.csv. 선수과목은 학교 표에 없어 비어 있다. 개설학기는 같은 과목코드가 나오는 모든 단위의 학기를 합친 값이다.",
+  "_source": [
+    "https://hansung.ac.kr/Engineering/5022/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 기존 4개 단위와 같게 둔 가정이다(docs/decisions.md 22)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "CTE0029",
+          "category": "전공기초"
+        },
+        {
+          "code": "V070044",
+          "category": "전공선택"
+        },
+        {
+          "code": "V070045",
+          "category": "전공선택"
+        },
+        {
+          "code": "V076009",
+          "category": "전공필수"
+        },
+        {
+          "code": "V076017",
+          "category": "전공필수"
+        },
+        {
+          "code": "V070026",
+          "category": "전공선택"
+        },
+        {
+          "code": "V074012",
+          "category": "전공선택"
+        },
+        {
+          "code": "V070068",
+          "category": "전공선택"
+        },
+        {
+          "code": "V071014",
+          "category": "전공선택"
+        },
+        {
+          "code": "V076004",
+          "category": "전공필수"
+        },
+        {
+          "code": "V076016",
+          "category": "전공필수"
+        },
+        {
+          "code": "V076003",
+          "category": "전공필수"
+        },
+        {
+          "code": "V076012",
+          "category": "전공필수"
+        },
+        {
+          "code": "V076015",
+          "category": "전공필수"
+        },
+        {
+          "code": "V070067",
+          "category": "전공선택"
+        },
+        {
+          "code": "V070069",
+          "category": "전공선택"
+        },
+        {
+          "code": "V070070",
+          "category": "전공선택"
+        },
+        {
+          "code": "V070071",
+          "category": "전공선택"
+        },
+        {
+          "code": "V070078",
+          "category": "전공선택"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "V076015",
+          "requires": [
+            "V070078"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "V076012",
+          "requires": [
+            "V076004"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "_note": "한성대학교 일반대학원 학과(계열별)와 가까운 학부 단위. scripts/grad-import.mts가 data-sources/school/대학원/일반대학원_학과_2026-11-27.csv와 directory.json으로 만든다. 손으로 고치지 않는다. 학위과정(석사·박사)은 원문 목록에 없어 넣지 않았다. 학과 사무실 위치·전화는 넣지 않는다(학교 페이지 링크로).",
+  "_source": [
+    "https://www.hansung.ac.kr/hansung/6092/subview.do",
+    "https://www.hansung.ac.kr/hansung/6093/subview.do"
+  ],
+  "_hdhGuess": true,
+  "_unverified": "가까운 학부 단위(nearUnits)는 HDH가 학과 이름·분야로 짝지은 추정이다. 대학원 교학팀 확인 필요.",
+  "collectedAt": "2026-11-27",
+  "pages": {
+    "general": "https://www.hansung.ac.kr/hansung/6092/subview.do",
+    "special": "https://www.hansung.ac.kr/hansung/6093/subview.do"
+  },
+  "departments": [
+    {
+      "id": "gd-01",
+      "name": "한국어교육학과",
+      "field": "인문계열",
+      "nearUnits": [
+        "track-hmnart-5586",
+        "dept-global-1513"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-02",
+      "name": "영어영문학과",
+      "field": "인문계열",
+      "nearUnits": [
+        "track-hmnart-5572",
+        "track-hmnart-5579",
+        "track-hmnart-5643"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-03",
+      "name": "사학과",
+      "field": "인문계열",
+      "nearUnits": [
+        "track-hmnart-5601",
+        "track-hmnart-5608",
+        "track-hmnart-5629",
+        "track-hmnart-5636"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-04",
+      "name": "문헌정보학과",
+      "field": "인문계열",
+      "nearUnits": [
+        "track-hmnart-5615",
+        "track-hmnart-5622"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-05",
+      "name": "문화콘텐츠학과",
+      "field": "인문계열",
+      "nearUnits": [
+        "track-hmnart-5593",
+        "dept-crecon-2771",
+        "track-hmnart-5608"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-06",
+      "name": "경영학과",
+      "field": "사회계열",
+      "nearUnits": [
+        "track-sclscn-5330",
+        "track-sclscn-5338",
+        "track-sclscn-5346"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-07",
+      "name": "행정학과",
+      "field": "사회계열",
+      "nearUnits": [
+        "track-sclscn-5297",
+        "track-sclscn-5305"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-08",
+      "name": "무역학과",
+      "field": "사회계열",
+      "nearUnits": [
+        "track-sclscn-5262",
+        "track-sclscn-5269"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-09",
+      "name": "경제학과",
+      "field": "사회계열",
+      "nearUnits": [
+        "track-biz-econ",
+        "track-econ-fin",
+        "track-sclscn-5290"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-10",
+      "name": "경제・부동산학과",
+      "field": "사회계열",
+      "nearUnits": [
+        "track-sclscn-5315",
+        "track-sclscn-5323"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-11",
+      "name": "국제이주협력학과",
+      "field": "사회계열",
+      "nearUnits": [],
+      "nearUnmatched": [
+        "이민·다문화트랙"
+      ],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-12",
+      "name": "산업경영공학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "track-engineering-4994",
+        "track-engineering-5022"
+      ],
+      "nearUnmatched": [
+        "시스템경영공학트랙",
+        "생산물류시스템트랙",
+        "컨설팅트랙"
+      ],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-13",
+      "name": "정보컴퓨터공학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "track-engineering-4889",
+        "track-bigdata",
+        "track-engineering-4903",
+        "track-engineering-4910"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-14",
+      "name": "컴퓨터공학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "track-engineering-4889",
+        "track-bigdata",
+        "track-engineering-4903",
+        "track-engineering-4910"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-15",
+      "name": "전자정보공학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "track-engineering-4917",
+        "track-engineering-4924"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-16",
+      "name": "IT융합공학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "track-engineering-4966",
+        "track-engineering-4973",
+        "track-engineering-4980",
+        "track-engineering-4987"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-17",
+      "name": "기계시스템공학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "track-engineering-4931",
+        "track-engineering-4938",
+        "dept-crecon-2798"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-18",
+      "name": "AI응용학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "dept-crecon-2779"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-19",
+      "name": "융합보안학과",
+      "field": "공학계열",
+      "nearUnits": [
+        "dept-convergence-security",
+        "track-engineering-4980"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-20",
+      "name": "미디어디자인학과",
+      "field": "예・체능계열",
+      "nearUnits": [
+        "track-design-5126",
+        "track-design-5147",
+        "track-design-5133",
+        "track-design-5175",
+        "track-design-5168"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-21",
+      "name": "융합예술학과",
+      "field": "예・체능계열",
+      "nearUnits": [
+        "dept-hmnart-5650",
+        "dept-hmnart-5657",
+        "dept-hmnart-5664",
+        "dept-hmnart-5671",
+        "dept-hmnart-5678"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-22",
+      "name": "회화과",
+      "field": "예・체능계열",
+      "nearUnits": [
+        "dept-hmnart-5650",
+        "dept-hmnart-5657"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-23",
+      "name": "무용학과",
+      "field": "예・체능계열",
+      "nearUnits": [
+        "dept-hmnart-5664",
+        "dept-hmnart-5671",
+        "dept-hmnart-5678"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-24",
+      "name": "의류패션산업학과",
+      "field": "예・체능계열",
+      "nearUnits": [
+        "track-design-5105",
+        "track-design-5112",
+        "track-design-5119"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-25",
+      "name": "이스포츠콘텐츠학과",
+      "field": "예・체능계열",
+      "nearUnits": [],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-26",
+      "name": "지식서비스&컨설팅학과",
+      "field": "학과간 협동과정",
+      "nearUnits": [],
+      "nearUnmatched": [
+        "컨설팅트랙",
+        "스마트제조혁신컨설팅학과"
+      ],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-27",
+      "name": "스마트융합컨설팅학과",
+      "field": "학과간 협동과정",
+      "nearUnits": [],
+      "nearUnmatched": [
+        "컨설팅트랙",
+        "스마트제조혁신컨설팅학과"
+      ],
+      "_hdhGuess": true
+    },
+    {
+      "id": "gd-28",
+      "name": "뉴미디어광고프로모션학과",
+      "field": "학과간 협동과정",
+      "nearUnits": [
+        "track-design-5126",
+        "track-sclscn-5330"
+      ],
+      "nearUnmatched": [],
+      "_hdhGuess": true
+    }
+  ],
+  "specialSchools": [
+    {
+      "name": "경영대학원"
+    },
+    {
+      "name": "행정대학원"
+    },
+    {
+      "name": "예술대학원"
+    },
+    {
+      "name": "국방과학대학원"
+    },
+    {
+      "name": "지식서비스&컨설팅대학원"
+    },
+    {
+      "name": "부동산대학원"
+    },
+    {
+      "name": "교육대학원"
+    }
+  ]
+}

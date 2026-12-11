@@ -1,0 +1,156 @@
+{
+  "id": "track-biz-econ",
+  "name": "기업ㆍ경제분석트랙",
+  "kind": "track",
+  "affiliation": "사회과학부",
+  "college": null,
+  "keywords": [
+    "경제분석",
+    "통계",
+    "기업"
+  ],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 기업ㆍ경제분석트랙 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원본표와 변환용 CSV는 data-sources/curriculum에 있다. 선수과목은 학교 표에 없어 비어 있다.",
+  "_source": [
+    "https://hansung.ac.kr/SclScn/5276/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 가상 학생 가운데 가장 이른 입학년도에 맞춘 가정이다(docs/decisions.md)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "M020037",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020022",
+          "category": "전공선택"
+        },
+        {
+          "code": "CTS0013",
+          "category": "전공기초"
+        },
+        {
+          "code": "R013012",
+          "category": "전공필수"
+        },
+        {
+          "code": "R010110",
+          "category": "전공선택"
+        },
+        {
+          "code": "R013013",
+          "category": "전공필수"
+        },
+        {
+          "code": "R01F001",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010004",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010090",
+          "category": "전공선택"
+        },
+        {
+          "code": "R013008",
+          "category": "전공필수"
+        },
+        {
+          "code": "R013009",
+          "category": "전공필수"
+        },
+        {
+          "code": "R01F002",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010009",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010071",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010108",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010005",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010012",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010111",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010113",
+          "category": "전공선택"
+        },
+        {
+          "code": "R013014",
+          "category": "전공필수"
+        },
+        {
+          "code": "R010092",
+          "category": "전공선택"
+        },
+        {
+          "code": "R010128",
+          "category": "전공선택"
+        },
+        {
+          "code": "R013015",
+          "category": "전공필수"
+        },
+        {
+          "code": "R013006",
+          "category": "전공필수"
+        }
+      ],
+      "prerequisites": [
+        {
+          "course": "R010005",
+          "requires": [
+            "R01F002"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R010113",
+          "requires": [
+            "R01F001",
+            "R013012"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R010111",
+          "requires": [
+            "R013012"
+          ],
+          "source": "syllabus-2026"
+        },
+        {
+          "course": "R013013",
+          "requires": [
+            "R013012"
+          ],
+          "source": "syllabus-2026"
+        }
+      ]
+    }
+  ]
+}

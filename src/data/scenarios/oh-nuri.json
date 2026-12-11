@@ -1,0 +1,64 @@
+{
+  "id": "oh-nuri",
+  "name": "오누리",
+  "_note": "가상 학생. 이름·성적·이력은 가상 값, 과목은 학교 과목표의 실제 코드다(전공은 트랙·학과 교육과정소개 표, 교양은 상상력교양대학 교육과정소개 표와 학교 시간표 조회). 실제 학생의 과목·성적·학번은 넣지 않았다. 시연 상황: 창의융합대학 융합보안학과 2023학번 심화전공(학교 화면 기준 전공기초 3 + 전공필수 21 + 전공선택 54 = 78). 3학기를 다닌 뒤 군휴학(2024-2부터 3학기)을 하고 2026-1에 복학했다. 2023-2의 확률 및 통계(Y040004)는 D0이다(재수강하지 않음). 2026-2 수강 중 5과목 15학점은 기록(records)이 아니라 체험 로드맵의 2026-2 학기에 수강 중(enrolled)으로 넣는다(lib/school/demo.ts DEMO_ENROLLMENTS). 비교과 430점, 마친 비교과는 2026학년도 운영 기록에서 골라 넣은 가상 이력이다.",
+  "admissionYear": 2023,
+  "affiliation": "융합보안학과",
+  "college": "창의융합대학",
+  "program": "deep",
+  "slots": {
+    "primary": "dept-convergence-security"
+  },
+  "additions": [],
+  "completedTerms": 4,
+  "entrySemester": 1,
+  "upcomingTerm": "2026-2",
+  "pastLeaves": [
+    {
+      "from": "2024-2",
+      "terms": 3,
+      "kind": "military"
+    }
+  ],
+  "previousTermRegisteredCredits": 18,
+  "extracurricularPoints": 430,
+  "completedPrograms": [
+    "p26-d578c24d",
+    "p26-62768b9f",
+    "p26-1df37dae"
+  ],
+  "completedOperated": [
+    "op-13669",
+    "op-13690",
+    "op-13679"
+  ],
+  "englishExempt": false,
+  "customRecords": [],
+  "earlyEmployed": false,
+  "records": [
+    { "term": "2023-1", "code": "GEN0925", "grade": "A0", "area": "liberal" },
+    { "term": "2023-1", "code": "REQ0313", "grade": "B+", "area": "liberal" },
+    { "term": "2023-1", "code": "GEN0926", "grade": "A+", "area": "liberal" },
+    { "term": "2023-1", "code": "GEN0690", "grade": "B0", "area": "liberal" },
+    { "term": "2023-1", "code": "Y040001", "grade": "A0", "area": "primary" },
+    { "term": "2023-1", "code": "Y040002", "grade": "B+", "area": "primary" },
+    { "term": "2023-2", "code": "REQ0423", "grade": "A0", "area": "liberal" },
+    { "term": "2023-2", "code": "GEN0893", "grade": "A0", "area": "liberal" },
+    { "term": "2023-2", "code": "GEN0765", "grade": "B+", "area": "liberal" },
+    { "term": "2023-2", "code": "GEN0669", "grade": "A+", "area": "liberal" },
+    { "term": "2023-2", "code": "Y040004", "grade": "D0", "area": "primary" },
+    { "term": "2023-2", "code": "Y040005", "grade": "B+", "area": "primary" },
+    { "term": "2024-1", "code": "Y040006", "grade": "B+", "area": "primary" },
+    { "term": "2024-1", "code": "Y040009", "grade": "A0", "area": "primary" },
+    { "term": "2024-1", "code": "Y040016", "grade": "B+", "area": "primary" },
+    { "term": "2024-1", "code": "Y040021", "grade": "A+", "area": "primary" },
+    { "term": "2024-1", "code": "GEN0727", "grade": "B0", "area": "liberal" },
+    { "term": "2024-1", "code": "GEN0699", "grade": "A0", "area": "free" },
+    { "term": "2026-1", "code": "Y040007", "grade": "B+", "area": "primary" },
+    { "term": "2026-1", "code": "Y040018", "grade": "A0", "area": "primary" },
+    { "term": "2026-1", "code": "Y040028", "grade": "B0", "area": "primary" },
+    { "term": "2026-1", "code": "Y040020", "grade": "A0", "area": "primary" },
+    { "term": "2026-1", "code": "Y040031", "grade": "B+", "area": "primary" },
+    { "term": "2026-1", "code": "GEN0886", "grade": "A+", "area": "liberal" }
+  ]
+}

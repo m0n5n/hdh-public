@@ -1,0 +1,98 @@
+{
+  "id": "track-hmnart-5586",
+  "name": "한국어교육트랙",
+  "kind": "track",
+  "affiliation": "크리에이티브인문학부",
+  "college": null,
+  "keywords": [],
+  "_note": "과목 구성과 이수구분은 학교 홈페이지 한국어교육트랙 \"교육과정소개\" 표(2026-11-26 확인)를 scripts/curriculum-csv.mts로 옮긴 것이다. 원자료는 data-sources/school/교육과정표, 변환용 CSV는 data-sources/curriculum/변환용_CSV/전체_트랙학과_합본.csv. 선수과목은 학교 표에 없어 비어 있다. 개설학기는 같은 과목코드가 나오는 모든 단위의 학기를 합친 값이다.",
+  "_source": [
+    "https://hansung.ac.kr/HmnArt/5586/subview.do"
+  ],
+  "_unverified": [
+    "학교 홈페이지 교육과정소개(2026-11-26 확인)에는 적용 학번이 없음. 학부 확인 필요",
+    "적용학번시작 2023은 기존 4개 단위와 같게 둔 가정이다(docs/decisions.md 22)."
+  ],
+  "versions": [
+    {
+      "years": {
+        "from": 2023
+      },
+      "courses": [
+        {
+          "code": "M020028",
+          "category": "전공선택"
+        },
+        {
+          "code": "M020036",
+          "category": "전공선택"
+        },
+        {
+          "code": "CTH0027",
+          "category": "전공기초"
+        },
+        {
+          "code": "P010021",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010133",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010176",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010124",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010162",
+          "category": "전공선택"
+        },
+        {
+          "code": "P013015",
+          "category": "전공필수"
+        },
+        {
+          "code": "P010134",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010177",
+          "category": "전공선택"
+        },
+        {
+          "code": "P013013",
+          "category": "전공필수"
+        },
+        {
+          "code": "P013010",
+          "category": "전공필수"
+        },
+        {
+          "code": "P013011",
+          "category": "전공필수"
+        },
+        {
+          "code": "P010115",
+          "category": "전공선택"
+        },
+        {
+          "code": "P013014",
+          "category": "전공필수"
+        },
+        {
+          "code": "P010116",
+          "category": "전공선택"
+        },
+        {
+          "code": "P010125",
+          "category": "전공선택"
+        }
+      ],
+      "prerequisites": []
+    }
+  ]
+}

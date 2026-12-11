@@ -1,0 +1,5245 @@
+{
+ "_note": "scripts/extracurricular/import-sessions.mts로 만든다(손으로 고치지 않음). sessions는 스마트자기관리시스템 상세 페이지의 회차 수(가장 늦게 시작한 운영분), runs는 운영분마다의 회차 수와 운영 기간, weights는 핵심역량 지수(%). 회차 수가 없는 프로그램은 화면에서 1회로 보고 \"회차 정보 없음\"으로 보인다.",
+ "_source": "연간목록_실제역량_매칭(data-sources/school/비교과프로그램/연간목록_실제역량_매칭_2026-11-27.csv) + 스마트자기관리시스템 프로그램 상세(https://hsportal.hansung.ac.kr/ko/program/all/list/all/1?status=all&s_status=ALL&sort=date (최신순 1~107쪽, 신청 시작 2025-02 이후 전체), 2026-11-26 수집)",
+ "asOf": "2026-11-26",
+ "items": {
+  "p26-0021c272": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14097",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 35,
+    "self-management": 35,
+    "interpersonal": 10,
+    "global-citizenship": 10
+   }
+  },
+  "p26-012d9b21": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13929",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-02fa7432": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13726",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-19",
+      "to": "2026-05-25"
+     }
+    },
+    {
+     "no": "14156",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-09-02",
+      "to": "2026-09-29"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "convergence": 24,
+    "self-management": 6,
+    "interpersonal": 14,
+    "global-communication": 16
+   }
+  },
+  "p26-04780e6e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14186",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-061ce7ce": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13946",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-08",
+      "to": "2026-06-17"
+     }
+    },
+    {
+     "no": "14045",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-09",
+      "to": "2026-11-20"
+     }
+    }
+   ]
+  },
+  "p26-072a730a": {
+   "sessions": 13,
+   "runs": [
+    {
+     "no": "13402",
+     "sessions": 13,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 50
+   }
+  },
+  "p26-07aa1df9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13287",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-01",
+      "to": "2025-12-01"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-0c0e23e6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13732",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-02",
+      "to": "2026-04-09"
+     }
+    },
+    {
+     "no": "14102",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-10-06",
+      "to": "2026-10-08"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 40,
+    "interpersonal": 60
+   }
+  },
+  "p26-0d1eeeb6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13318",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-15",
+      "to": "2025-11-20"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 50
+   }
+  },
+  "p26-0df4ce41": {
+   "sessions": 7,
+   "runs": [
+    {
+     "no": "13778",
+     "sessions": 5,
+     "operate": null
+    },
+    {
+     "no": "14031",
+     "sessions": 7,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-0f72bd70": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13108",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-29",
+      "to": "2025-05-30"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-0fae2c54": {
+   "sessions": 6,
+   "runs": [
+    {
+     "no": "14104",
+     "sessions": 6,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 10,
+    "self-management": 40,
+    "interpersonal": 20
+   }
+  },
+  "p26-101c132a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13640",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 40,
+    "interpersonal": 20
+   }
+  },
+  "p26-10e89f9b": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13092",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-19",
+      "to": "2025-07-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 19,
+    "convergence": 51,
+    "self-management": 10,
+    "interpersonal": 20
+   }
+  },
+  "p26-110c81a0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13562",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 40,
+    "self-management": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-135d258e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13653",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 50
+   }
+  },
+  "p26-14046083": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13665",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-09",
+      "to": "2026-06-05"
+     }
+    },
+    {
+     "no": "14005",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-07",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "global-communication": 90,
+    "global-citizenship": 10
+   }
+  },
+  "p26-142d61cc": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13681",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-1597fae0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13310",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-01",
+      "to": "2025-12-20"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-162efdbc": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13052",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 30,
+    "global-communication": 20
+   }
+  },
+  "p26-164ae58d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14161",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-10-31",
+      "to": "2026-11-01"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "interpersonal": 60
+   }
+  },
+  "p26-17c6ebe7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13170",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-06-18",
+      "to": "2025-07-01"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-18e686b7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13651",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-02",
+      "to": "2026-08-28"
+     }
+    },
+    {
+     "no": "14034",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-08-09",
+      "to": "2027-02-26"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 20,
+    "interpersonal": 40,
+    "global-citizenship": 20
+   }
+  },
+  "p26-197bdcee": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13930",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-198a44ab": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13316",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-04",
+      "to": "2025-12-19"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-19991eb8": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12897",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-03-10",
+      "to": "2025-03-23"
+     }
+    },
+    {
+     "no": "13577",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-12-08",
+      "to": "2025-12-29"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 33,
+    "convergence": 33,
+    "self-management": 33
+   }
+  },
+  "p26-19e7926e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13585",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-1a45c013": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14133",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "convergence": 30,
+    "self-management": 10,
+    "interpersonal": 20
+   }
+  },
+  "p26-1ad12f9f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12939",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-1ad6bf78": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13744",
+     "sessions": 4,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "self-management": 50,
+    "interpersonal": 40
+   }
+  },
+  "p26-1ae57ffd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14214",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-11-10",
+      "to": "2026-11-12"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "self-management": 60
+   }
+  },
+  "p26-1c554b14": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13978",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-21",
+      "to": "2026-08-02"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 100
+   }
+  },
+  "p26-1cf32b7e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13841",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-20",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-1d3ea4cc": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13565",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 60
+   }
+  },
+  "p26-1df37dae": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13679",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-23",
+      "to": "2026-06-12"
+     }
+    },
+    {
+     "no": "14070",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-28",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 25,
+    "interpersonal": 25,
+    "global-communication": 25,
+    "global-citizenship": 25
+   }
+  },
+  "p26-20b49442": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13991",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-07",
+      "to": "2026-09-01"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-21d8178f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13862",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 60,
+    "self-management": 40
+   }
+  },
+  "p26-227aa581": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13955",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-15",
+      "to": "2026-08-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 70,
+    "interpersonal": 10
+   }
+  },
+  "p26-2600550f": {
+   "sessions": 5,
+   "runs": [
+    {
+     "no": "13790",
+     "sessions": 5,
+     "operate": null
+    },
+    {
+     "no": "14246",
+     "sessions": 5,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 60
+   }
+  },
+  "p26-26edeb41": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13598",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-279579d9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13831",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-23",
+      "to": "2026-05-24"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 50
+   }
+  },
+  "p26-28037d64": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13597",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 80,
+    "interpersonal": 20
+   }
+  },
+  "p26-2803c2ce": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14203",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 10,
+    "interpersonal": 50,
+    "global-citizenship": 20
+   }
+  },
+  "p26-28e5776f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13857",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-02",
+      "to": "2026-06-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "self-management": 30,
+    "interpersonal": 50
+   }
+  },
+  "p26-29aecbef": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13691",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-05-11"
+     }
+    },
+    {
+     "no": "14061",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-14",
+      "to": "2026-11-20"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 40,
+    "interpersonal": 40
+   }
+  },
+  "p26-2a37ea37": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13738",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-01",
+      "to": "2026-08-31"
+     }
+    },
+    {
+     "no": "14082",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-01",
+      "to": "2027-02-28"
+     }
+    }
+   ],
+   "weights": {
+    "interpersonal": 30,
+    "global-communication": 50,
+    "global-citizenship": 20
+   }
+  },
+  "p26-2b7888c8": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14154",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-2bfd10d3": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13451",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-14",
+      "to": "2025-12-10"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 40
+   }
+  },
+  "p26-2e82dd62": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13762",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-15",
+      "to": "2026-04-17"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 80,
+    "interpersonal": 20
+   }
+  },
+  "p26-2fb27164": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13710",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-06-19"
+     }
+    },
+    {
+     "no": "14046",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-08-31",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 80,
+    "interpersonal": 20
+   }
+  },
+  "p26-323c2cf7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13279",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-01",
+      "to": "2025-12-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-35b2c5f1": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14251",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "global-communication": 50,
+    "global-citizenship": 50
+   }
+  },
+  "p26-37504033": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13715",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-24",
+      "to": "2026-03-26"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 70,
+    "interpersonal": 30
+   }
+  },
+  "p26-3807cc8a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12919",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-03-24",
+      "to": "2025-06-13"
+     }
+    },
+    {
+     "no": "13348",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-15",
+      "to": "2025-12-07"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-380cb24d": {
+   "sessions": 12,
+   "runs": [
+    {
+     "no": "13424",
+     "sessions": 12,
+     "operate": {
+      "from": "2025-09-22",
+      "to": "2025-10-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "self-management": 40
+   }
+  },
+  "p26-38189de6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13856",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-02",
+      "to": "2026-06-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "self-management": 30,
+    "interpersonal": 50
+   }
+  },
+  "p26-39431651": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13736",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 20,
+    "interpersonal": 10,
+    "global-citizenship": 10
+   }
+  },
+  "p26-3aa623de": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14090",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 70,
+    "interpersonal": 30
+   }
+  },
+  "p26-3b21ece8": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13666",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-03-09",
+      "to": "2026-06-12"
+     }
+    },
+    {
+     "no": "13818",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-09-07",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "global-communication": 90,
+    "global-citizenship": 10
+   }
+  },
+  "p26-3b2a0019": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13950",
+     "sessions": 4,
+     "operate": {
+      "from": "2026-07-31",
+      "to": "2026-08-28"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 70,
+    "convergence": 30
+   }
+  },
+  "p26-3bcbadee": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13045",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "13431",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "global-communication": 50,
+    "global-citizenship": 50
+   }
+  },
+  "p26-3c23d0d2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13617",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-27",
+      "to": "2025-11-28"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 50,
+    "interpersonal": 20
+   }
+  },
+  "p26-3e67e0e2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13879",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-18",
+      "to": "2026-12-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 70,
+    "interpersonal": 10
+   }
+  },
+  "p26-3ee786cf": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13949",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-22",
+      "to": "2026-08-07"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-3fbb86a8": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13675",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-03-16",
+      "to": "2026-04-13"
+     }
+    },
+    {
+     "no": "13772",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-05-04",
+      "to": "2026-06-01"
+     }
+    },
+    {
+     "no": "14016",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-09-14",
+      "to": "2026-10-12"
+     }
+    },
+    {
+     "no": "14143",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-11-02",
+      "to": "2026-12-04"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 20,
+    "global-communication": 70,
+    "global-citizenship": 10
+   }
+  },
+  "p26-40f9b3d4": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13911",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-417195ae": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13922",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-06",
+      "to": "2026-08-09"
+     }
+    }
+   ],
+   "weights": {
+    "interpersonal": 30,
+    "global-communication": 40,
+    "global-citizenship": 30
+   }
+  },
+  "p26-43093063": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12925",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-03-18",
+      "to": "2025-06-20"
+     }
+    },
+    {
+     "no": "13315",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-04",
+      "to": "2025-12-19"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-45207a84": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13707",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-08",
+      "to": "2026-06-08"
+     }
+    },
+    {
+     "no": "14111",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-10-07",
+      "to": "2026-11-18"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 70,
+    "interpersonal": 10
+   }
+  },
+  "p26-45b560e4": {
+   "sessions": 6,
+   "runs": [
+    {
+     "no": "14103",
+     "sessions": 6,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 10,
+    "self-management": 40,
+    "interpersonal": 20
+   }
+  },
+  "p26-45eef5f8": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13827",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-11",
+      "to": "2026-06-22"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 60,
+    "self-management": 10,
+    "interpersonal": 30
+   }
+  },
+  "p26-460b5146": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13973",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-02",
+      "to": "2026-06-29"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 30,
+    "self-management": 10
+   }
+  },
+  "p26-471428ff": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12873",
+     "sessions": 2,
+     "operate": {
+      "from": "2025-05-27",
+      "to": "2025-06-05"
+     }
+    },
+    {
+     "no": "13091",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-10",
+      "to": "2025-11-18"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 40
+   }
+  },
+  "p26-49f5a4b2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13713",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-16",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-4a39f1e9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13443",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-03",
+      "to": "2025-12-08"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-4a7124d2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13604",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-05",
+      "to": "2025-11-07"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-4a9cd924": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13678",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-25",
+      "to": "2026-05-08"
+     }
+    },
+    {
+     "no": "14062",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-22",
+      "to": "2026-11-16"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 25,
+    "interpersonal": 25,
+    "global-communication": 25,
+    "global-citizenship": 25
+   }
+  },
+  "p26-4b450535": {
+   "sessions": 7,
+   "runs": [
+    {
+     "no": "13760",
+     "sessions": 7,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 50,
+    "self-management": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-4dd836bc": {
+   "sessions": 10,
+   "runs": [
+    {
+     "no": "13797",
+     "sessions": 10,
+     "operate": {
+      "from": "2026-06-04",
+      "to": "2026-06-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "self-management": 40
+   }
+  },
+  "p26-4e2959e3": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13136",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-06-23",
+      "to": "2025-06-27"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 10,
+    "self-management": 70
+   }
+  },
+  "p26-4e3836e3": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13324",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-01",
+      "to": "2025-12-22"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-5081c281": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "14006",
+     "sessions": 4,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "global-communication": 50,
+    "global-citizenship": 50
+   }
+  },
+  "p26-509be8c9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13710",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-06-19"
+     }
+    },
+    {
+     "no": "14046",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-08-31",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 80,
+    "interpersonal": 20
+   }
+  },
+  "p26-50cf4dbd": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13485",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 49,
+    "self-management": 51
+   }
+  },
+  "p26-53f2d242": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13381",
+     "sessions": 2,
+     "operate": {
+      "from": "2025-09-22",
+      "to": "2025-09-30"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "global-communication": 30,
+    "global-citizenship": 10
+   }
+  },
+  "p26-5448f3e0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13677",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-23",
+      "to": "2026-06-12"
+     }
+    },
+    {
+     "no": "14073",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-28",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 25,
+    "interpersonal": 25,
+    "global-communication": 25,
+    "global-citizenship": 25
+   }
+  },
+  "p26-5697bf97": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13550",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-582a8aea": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13481",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-29",
+      "to": "2025-11-04"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 10
+   }
+  },
+  "p26-5885c4d6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13390",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 50,
+    "global-communication": 10
+   }
+  },
+  "p26-5963e937": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13247",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-16",
+      "to": "2025-10-13"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-5b6ad0f5": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13150",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-03-04",
+      "to": "2025-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 60,
+    "global-communication": 40
+   }
+  },
+  "p26-5bfb2291": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13688",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-01",
+      "to": "2026-05-31"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 35,
+    "interpersonal": 45
+   }
+  },
+  "p26-5c9414e6": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13675",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-03-16",
+      "to": "2026-04-13"
+     }
+    },
+    {
+     "no": "13772",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-05-04",
+      "to": "2026-06-01"
+     }
+    },
+    {
+     "no": "14016",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-09-14",
+      "to": "2026-10-12"
+     }
+    },
+    {
+     "no": "14143",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-11-02",
+      "to": "2026-12-04"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 20,
+    "global-communication": 70,
+    "global-citizenship": 10
+   }
+  },
+  "p26-5f3cc55f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13576",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-61825c20": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13046",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-01",
+      "to": "2025-06-05"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 10,
+    "self-management": 30,
+    "interpersonal": 60
+   }
+  },
+  "p26-6208fdf3": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13908",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "interpersonal": 100
+   }
+  },
+  "p26-6223679c": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14217",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 100
+   }
+  },
+  "p26-62713cc9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13407",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-24",
+      "to": "2025-11-28"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 55,
+    "self-management": 40,
+    "interpersonal": 5
+   }
+  },
+  "p26-62768b9f": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13690",
+     "sessions": 5,
+     "operate": null
+    },
+    {
+     "no": "14136",
+     "sessions": 4,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 35,
+    "convergence": 35,
+    "self-management": 30
+   }
+  },
+  "p26-62e752bd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13012",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 20,
+    "interpersonal": 10,
+    "global-communication": 10,
+    "global-citizenship": 40
+   }
+  },
+  "p26-631293d9": {
+   "sessions": 7,
+   "runs": [
+    {
+     "no": "13778",
+     "sessions": 5,
+     "operate": null
+    },
+    {
+     "no": "14031",
+     "sessions": 7,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-63ca2500": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13420",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-64a84bc0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13861",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-17",
+      "to": "2026-07-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 50,
+    "self-management": 20,
+    "interpersonal": 10
+   }
+  },
+  "p26-6566d0a7": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "14240",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-68fcc000": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13710",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-06-19"
+     }
+    },
+    {
+     "no": "14046",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-08-31",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 80,
+    "interpersonal": 20
+   }
+  },
+  "p26-69e94a03": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13111",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-07-21",
+      "to": "2025-07-26"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-6a38b25d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13454",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 40,
+    "interpersonal": 40
+   }
+  },
+  "p26-6bc338dd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13815",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-10",
+      "to": "2026-05-11"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-6ca35f2b": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13775",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-05-08",
+      "to": "2026-05-09"
+     }
+    },
+    {
+     "no": "14195",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "interpersonal": 60,
+    "global-communication": 40
+   }
+  },
+  "p26-6d4d953d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13793",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "self-management": 70
+   }
+  },
+  "p26-6e2289c9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14150",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-6e79e4ab": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12897",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-03-10",
+      "to": "2025-03-23"
+     }
+    },
+    {
+     "no": "13577",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-12-08",
+      "to": "2025-12-29"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 33,
+    "convergence": 33,
+    "self-management": 33
+   }
+  },
+  "p26-6ff23eec": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13640",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 40,
+    "interpersonal": 20
+   }
+  },
+  "p26-70537208": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13214",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-08-18",
+      "to": "2025-08-22"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 50
+   }
+  },
+  "p26-72f48bc5": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14129",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-22",
+      "to": "2026-11-10"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-7509d81d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13789",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "14181",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-7580751f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13914",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-23",
+      "to": "2026-06-26"
+     }
+    },
+    {
+     "no": "13917",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-29",
+      "to": "2026-07-01"
+     }
+    },
+    {
+     "no": "13936",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-07",
+      "to": "2026-07-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-7606d351": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13043",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-06-30",
+      "to": "2025-07-03"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-762477c2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14190",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-18",
+      "to": "2026-09-19"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "interpersonal": 60
+   }
+  },
+  "p26-794ec1f5": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13138",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-06-30",
+      "to": "2025-07-04"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 10,
+    "self-management": 70
+   }
+  },
+  "p26-79da54ed": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13798",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "14248",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-7b6d4ae5": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13570",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-14",
+      "to": "2025-12-12"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-7b95fa2e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13758",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-01",
+      "to": "2026-07-12"
+     }
+    }
+   ]
+  },
+  "p26-7f77a359": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13737",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-06-22"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 10,
+    "interpersonal": 60
+   }
+  },
+  "p26-825c2e54": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13914",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-23",
+      "to": "2026-06-26"
+     }
+    },
+    {
+     "no": "13917",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-29",
+      "to": "2026-07-01"
+     }
+    },
+    {
+     "no": "13936",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-07",
+      "to": "2026-07-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-826ed48c": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13468",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-21",
+      "to": "2025-12-22"
+     }
+    }
+   ],
+   "weights": {
+    "interpersonal": 50,
+    "global-communication": 25,
+    "global-citizenship": 25
+   }
+  },
+  "p26-83068edd": {
+   "sessions": 3,
+   "runs": [
+    {
+     "no": "13654",
+     "sessions": 3,
+     "operate": {
+      "from": "2026-03-02",
+      "to": "2026-06-15"
+     }
+    },
+    {
+     "no": "14078",
+     "sessions": 3,
+     "operate": {
+      "from": "2026-09-01",
+      "to": "2026-12-18"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 10,
+    "interpersonal": 30
+   }
+  },
+  "p26-835cd620": {
+   "sessions": 3,
+   "runs": [
+    {
+     "no": "13676",
+     "sessions": 2,
+     "operate": null
+    },
+    {
+     "no": "14051",
+     "sessions": 3,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 35,
+    "convergence": 35,
+    "self-management": 25,
+    "interpersonal": 5
+   }
+  },
+  "p26-83a79a03": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13850",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "14260",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 35,
+    "convergence": 20,
+    "self-management": 20,
+    "interpersonal": 25
+   }
+  },
+  "p26-84dea8ac": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13492",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "convergence": 60
+   }
+  },
+  "p26-84ffb84a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14098",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 20,
+    "interpersonal": 10,
+    "global-communication": 10
+   }
+  },
+  "p26-851303f4": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13886",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-85eb3a09": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13519",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-17",
+      "to": "2025-12-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 15,
+    "convergence": 15,
+    "self-management": 20,
+    "interpersonal": 20,
+    "global-communication": 15,
+    "global-citizenship": 15
+   }
+  },
+  "p26-86df2f17": {
+   "sessions": 18,
+   "runs": [
+    {
+     "no": "13739",
+     "sessions": 15,
+     "operate": null
+    },
+    {
+     "no": "14089",
+     "sessions": 18,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 60
+   }
+  },
+  "p26-873b7703": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13543",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-8757ba93": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13834",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-16",
+      "to": "2026-05-17"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-87ea152d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13608",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-01-05",
+      "to": "2026-02-28"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 20,
+    "interpersonal": 30
+   }
+  },
+  "p26-88858d24": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13721",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-06-01",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 60,
+    "interpersonal": 20
+   }
+  },
+  "p26-889ed629": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13578",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-896c2098": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13135",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 30,
+    "interpersonal": 40
+   }
+  },
+  "p26-8975eff6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13413",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-27",
+      "to": "2025-09-28"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 50
+   }
+  },
+  "p26-8a1785c7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13709",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-23",
+      "to": "2026-07-13"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-8aac224c": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13218",
+     "sessions": 4,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-8daa6c70": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12945",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-04-01",
+      "to": "2025-07-15"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 29,
+    "self-management": 20,
+    "interpersonal": 31
+   }
+  },
+  "p26-8de183db": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13304",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-12",
+      "to": "2025-10-17"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "global-communication": 30
+   }
+  },
+  "p26-9034c8f2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13858",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-20",
+      "to": "2026-05-21"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 24,
+    "self-management": 51,
+    "interpersonal": 24
+   }
+  },
+  "p26-91968844": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13692",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-23",
+      "to": "2026-05-29"
+     }
+    },
+    {
+     "no": "14010",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-21",
+      "to": "2026-11-27"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 10,
+    "self-management": 60,
+    "interpersonal": 30
+   }
+  },
+  "p26-92223fdd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13968",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-01",
+      "to": "2026-06-22"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-9379107f": {
+   "sessions": 9,
+   "runs": [
+    {
+     "no": "13396",
+     "sessions": 9,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 50
+   }
+  },
+  "p26-93f29723": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13647",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-06-22"
+     }
+    },
+    {
+     "no": "14040",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-08-31",
+      "to": "2026-12-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 30,
+    "self-management": 25,
+    "interpersonal": 20
+   }
+  },
+  "p26-9481e64c": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13235",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-08-25",
+      "to": "2025-11-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-94d538e4": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14139",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 50
+   }
+  },
+  "p26-9598f93f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14144",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-10-05",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 50
+   }
+  },
+  "p26-97df3f3c": {
+   "sessions": 6,
+   "runs": [
+    {
+     "no": "13649",
+     "sessions": 5,
+     "operate": {
+      "from": "2026-03-13",
+      "to": "2026-08-28"
+     }
+    },
+    {
+     "no": "14037",
+     "sessions": 6,
+     "operate": {
+      "from": "2026-11-23",
+      "to": "2026-11-30"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 45,
+    "interpersonal": 55
+   }
+  },
+  "p26-98248808": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13248",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-9cf73782": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13750",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-29",
+      "to": "2026-08-07"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 20,
+    "interpersonal": 20,
+    "global-communication": 60
+   }
+  },
+  "p26-a042a7cf": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13480",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-29",
+      "to": "2025-11-04"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 10
+   }
+  },
+  "p26-a253059d": {
+   "sessions": 3,
+   "runs": [
+    {
+     "no": "13888",
+     "sessions": 3,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 50,
+    "interpersonal": 20,
+    "global-communication": 10
+   }
+  },
+  "p26-a3948e6d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14001",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-08-12",
+      "to": "2026-08-30"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-a43745b2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13924",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-15",
+      "to": "2026-07-03"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 50
+   }
+  },
+  "p26-a45bbfd0": {
+   "sessions": 6,
+   "runs": [
+    {
+     "no": "13944",
+     "sessions": 6,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2026-06-12"
+     }
+    },
+    {
+     "no": "14033",
+     "sessions": 6,
+     "operate": {
+      "from": "2026-09-14",
+      "to": "2026-11-13"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "interpersonal": 60
+   }
+  },
+  "p26-a4877bd1": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13181",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-07-02",
+      "to": "2025-07-04"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 10
+   }
+  },
+  "p26-a48c48d8": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13686",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-02-23",
+      "to": "2026-03-06"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-a4fc32f0": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13507",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-01-07",
+      "to": "2026-01-20"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 15,
+    "convergence": 15,
+    "self-management": 10,
+    "global-communication": 30,
+    "global-citizenship": 30
+   }
+  },
+  "p26-a52d8bb9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13281",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-22",
+      "to": "2025-11-17"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 55,
+    "convergence": 5,
+    "self-management": 5,
+    "interpersonal": 5,
+    "global-communication": 20,
+    "global-citizenship": 10
+   }
+  },
+  "p26-a6146257": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14202",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 20,
+    "interpersonal": 60
+   }
+  },
+  "p26-a6d1a6f3": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13787",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-01",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 35,
+    "convergence": 30,
+    "self-management": 15,
+    "interpersonal": 20
+   }
+  },
+  "p26-a84eb66a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13435",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-15",
+      "to": "2025-11-04"
+     }
+    }
+   ],
+   "weights": {
+    "interpersonal": 20,
+    "global-communication": 40,
+    "global-citizenship": 40
+   }
+  },
+  "p26-a8b184a1": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13683",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 20,
+    "interpersonal": 50
+   }
+  },
+  "p26-a8faa7d2": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "12876",
+     "sessions": 2,
+     "operate": null
+    },
+    {
+     "no": "13250",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 60,
+    "interpersonal": 20
+   }
+  },
+  "p26-aa7e61e9": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13822",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-17",
+      "to": "2026-06-23"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 25,
+    "interpersonal": 75
+   }
+  },
+  "p26-aaeb8a92": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13914",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-23",
+      "to": "2026-06-26"
+     }
+    },
+    {
+     "no": "13917",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-29",
+      "to": "2026-07-01"
+     }
+    },
+    {
+     "no": "13936",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-07",
+      "to": "2026-07-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-ab915931": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13378",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-15",
+      "to": "2025-12-07"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-ad2e6033": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13555",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-01-26",
+      "to": "2026-03-10"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-ad99fb08": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13660",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 55,
+    "self-management": 5,
+    "interpersonal": 40
+   }
+  },
+  "p26-ae017376": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13280",
+     "sessions": 2,
+     "operate": {
+      "from": "2025-09-05",
+      "to": "2025-11-20"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 55,
+    "convergence": 5,
+    "self-management": 5,
+    "interpersonal": 5,
+    "global-communication": 20,
+    "global-citizenship": 10
+   }
+  },
+  "p26-aec27daa": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13167",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-06-30",
+      "to": "2026-02-28"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-aef92509": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13735",
+     "sessions": 4,
+     "operate": {
+      "from": "2026-04-10",
+      "to": "2026-04-30"
+     }
+    },
+    {
+     "no": "14020",
+     "sessions": 4,
+     "operate": {
+      "from": "2026-09-01",
+      "to": "2026-09-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 70,
+    "self-management": 30
+   }
+  },
+  "p26-af2dde7f": {
+   "sessions": 9,
+   "runs": [
+    {
+     "no": "13169",
+     "sessions": 9,
+     "operate": {
+      "from": "2025-06-24",
+      "to": "2025-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 60
+   }
+  },
+  "p26-af98ff38": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13673",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "13997",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-b303672c": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14099",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "interpersonal": 60
+   }
+  },
+  "p26-b33982cd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13687",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-04",
+      "to": "2026-03-06"
+     }
+    },
+    {
+     "no": "14039",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-01",
+      "to": "2026-09-03"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 40,
+    "interpersonal": 40
+   }
+  },
+  "p26-b38aeea6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13852",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 100
+   }
+  },
+  "p26-b3d0b922": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14238",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-12-30",
+      "to": "2027-01-22"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 10,
+    "global-communication": 60,
+    "global-citizenship": 30
+   }
+  },
+  "p26-b456a075": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13904",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-b4d03881": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13521",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-12",
+      "to": "2025-12-10"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 70
+   }
+  },
+  "p26-b6c092f0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13877",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-26",
+      "to": "2026-06-26"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 55,
+    "convergence": 5,
+    "self-management": 5,
+    "interpersonal": 5,
+    "global-communication": 15,
+    "global-citizenship": 15
+   }
+  },
+  "p26-b7bc3fd2": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13667",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-03-09",
+      "to": "2026-06-12"
+     }
+    },
+    {
+     "no": "13817",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-09-07",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "global-communication": 90,
+    "global-citizenship": 10
+   }
+  },
+  "p26-b827e801": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13753",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-09",
+      "to": "2026-04-10"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-b9aa89e6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13919",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-23",
+      "to": "2026-06-28"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 30,
+    "interpersonal": 40
+   }
+  },
+  "p26-bc5652a8": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13777",
+     "sessions": 4,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 40,
+    "convergence": 30,
+    "self-management": 30
+   }
+  },
+  "p26-bcc5989e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13684",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-02-09",
+      "to": "2026-03-06"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-bee2242a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13194",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-bf1b3f4e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13137",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-07-01",
+      "to": "2025-07-21"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "global-communication": 30
+   }
+  },
+  "p26-bf4fcd80": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13522",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-c193f31a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13752",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 40,
+    "interpersonal": 60
+   }
+  },
+  "p26-c2b03d7e": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13781",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-04-10",
+      "to": "2026-05-18"
+     }
+    }
+   ],
+   "weights": {
+    "global-communication": 60,
+    "global-citizenship": 40
+   }
+  },
+  "p26-c36ad79e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13914",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-23",
+      "to": "2026-06-26"
+     }
+    },
+    {
+     "no": "13917",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-29",
+      "to": "2026-07-01"
+     }
+    },
+    {
+     "no": "13936",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-07",
+      "to": "2026-07-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-c37ae8fd": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13385",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 80,
+    "interpersonal": 20
+   }
+  },
+  "p26-c49043ed": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12921",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-03-24",
+      "to": "2025-06-19"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-c4ceaf0f": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13020",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-06",
+      "to": "2025-05-07"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-c552d6ab": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13871",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-19",
+      "to": "2026-06-05"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 51,
+    "self-management": 49
+   }
+  },
+  "p26-c66bb08a": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13699",
+     "sessions": 2,
+     "operate": null
+    },
+    {
+     "no": "13992",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-c6af68f8": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12959",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 50
+   }
+  },
+  "p26-c715f078": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13514",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 15,
+    "convergence": 50,
+    "self-management": 25,
+    "interpersonal": 10
+   }
+  },
+  "p26-c8d430db": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13838",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-01",
+      "to": "2026-06-22"
+     }
+    },
+    {
+     "no": "14200",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-08-31",
+      "to": "2026-12-18"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 50,
+    "self-management": 30,
+    "interpersonal": 10
+   }
+  },
+  "p26-c98d4bd0": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13921",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-06-29",
+      "to": "2026-07-14"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 50,
+    "interpersonal": 30
+   }
+  },
+  "p26-c9ae507a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14068",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-11",
+      "to": "2026-11-19"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 10,
+    "self-management": 20,
+    "interpersonal": 20,
+    "global-communication": 20,
+    "global-citizenship": 20
+   }
+  },
+  "p26-ca072dea": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13701",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-11",
+      "to": "2026-06-08"
+     }
+    },
+    {
+     "no": "14067",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-28",
+      "to": "2026-12-07"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 40
+   }
+  },
+  "p26-cb6fff62": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14079",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-14",
+      "to": "2026-11-06"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 20,
+    "self-management": 20,
+    "interpersonal": 30
+   }
+  },
+  "p26-cbe08462": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14124",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-17",
+      "to": "2026-10-07"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-cc2c7501": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13249",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-19",
+      "to": "2025-09-20"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 20,
+    "interpersonal": 60,
+    "global-communication": 20
+   }
+  },
+  "p26-cccfc09a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13106",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-19",
+      "to": "2025-06-20"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 80
+   }
+  },
+  "p26-ced617b2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13773",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-04",
+      "to": "2026-05-05"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 10,
+    "interpersonal": 70
+   }
+  },
+  "p26-d16f3af0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13523",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-d4997700": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13927",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-d5081660": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "12986",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-09",
+      "to": "2025-05-10"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-d578c24d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13669",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-09",
+      "to": "2026-06-02"
+     }
+    },
+    {
+     "no": "14032",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-07",
+      "to": "2026-12-04"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 35,
+    "convergence": 35,
+    "self-management": 29
+   }
+  },
+  "p26-d59ecda5": {
+   "sessions": 3,
+   "runs": [
+    {
+     "no": "14028",
+     "sessions": 3,
+     "operate": {
+      "from": "2026-09-15",
+      "to": "2026-12-11"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 10
+   }
+  },
+  "p26-d673cb4c": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13395",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-10-31",
+      "to": "2025-12-22"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-d6b24508": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13542",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-12-01",
+      "to": "2026-01-11"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 30,
+    "self-management": 70
+   }
+  },
+  "p26-d6c24270": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13567",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-12-09",
+      "to": "2026-01-19"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-d71c8379": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13960",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-01",
+      "to": "2026-06-20"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "global-communication": 50
+   }
+  },
+  "p26-d90ba00a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13853",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-d99fc631": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13110",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-05-30",
+      "to": "2025-05-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 20,
+    "interpersonal": 40
+   }
+  },
+  "p26-db9fc0b8": {
+   "sessions": 3,
+   "runs": [
+    {
+     "no": "13210",
+     "sessions": 3,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 25,
+    "self-management": 25
+   }
+  },
+  "p26-dcca3e96": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14235",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-11-06",
+      "to": "2026-11-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 80,
+    "convergence": 20
+   }
+  },
+  "p26-de7030eb": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13884",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-09",
+      "to": "2026-06-22"
+     }
+    },
+    {
+     "no": "13899",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-08",
+      "to": "2026-12-19"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-df1b5ae6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13967",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-df444cf0": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13700",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-01",
+      "to": "2026-04-03"
+     }
+    },
+    {
+     "no": "14086",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-09-30",
+      "to": "2026-10-01"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 33,
+    "convergence": 30,
+    "self-management": 27,
+    "interpersonal": 10
+   }
+  },
+  "p26-e2355d3b": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13590",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-01-01",
+      "to": "2026-06-30"
+     }
+    },
+    {
+     "no": "13895",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-07-01",
+      "to": "2026-08-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 50,
+    "interpersonal": 30
+   }
+  },
+  "p26-e279b6e3": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13964",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 30,
+    "interpersonal": 60
+   }
+  },
+  "p26-e2892f61": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "12951",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-e538ef8e": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13885",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 40,
+    "interpersonal": 30
+   }
+  },
+  "p26-e72c3f74": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13849",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-05-21",
+      "to": "2026-06-01"
+     }
+    },
+    {
+     "no": "14253",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-11-24",
+      "to": "2026-12-03"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 30,
+    "self-management": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-e7d9e183": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14101",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-18",
+      "to": "2026-09-19"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 10,
+    "self-management": 40,
+    "interpersonal": 50
+   }
+  },
+  "p26-e7dcf1b7": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13037",
+     "sessions": 2,
+     "operate": null
+    },
+    {
+     "no": "13241",
+     "sessions": 2,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-e7e91dda": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14185",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-10-29",
+      "to": "2026-11-01"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "global-communication": 25,
+    "global-citizenship": 25
+   }
+  },
+  "p26-e8a1bd3b": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13490",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-05",
+      "to": "2026-01-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-e9093e02": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13728",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-02",
+      "to": "2026-06-09"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-e927d4c7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13824",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 50
+   }
+  },
+  "p26-e98ef3bd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13855",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-02",
+      "to": "2026-06-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 20,
+    "self-management": 35,
+    "interpersonal": 35
+   }
+  },
+  "p26-eaba9ca5": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13685",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-03-11"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 51,
+    "self-management": 24,
+    "interpersonal": 24
+   }
+  },
+  "p26-eaf4c83c": {
+   "sessions": 3,
+   "runs": [
+    {
+     "no": "13702",
+     "sessions": 3,
+     "operate": {
+      "from": "2026-03-12",
+      "to": "2026-06-19"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 20,
+    "self-management": 40,
+    "interpersonal": 40
+   }
+  },
+  "p26-eb5a37d4": {
+   "sessions": 5,
+   "runs": [
+    {
+     "no": "13892",
+     "sessions": 5,
+     "operate": {
+      "from": "2026-06-23",
+      "to": "2026-07-06"
+     }
+    },
+    {
+     "no": "14272",
+     "sessions": 5,
+     "operate": {
+      "from": "2026-12-21",
+      "to": "2027-01-05"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 20,
+    "global-communication": 70,
+    "global-citizenship": 10
+   }
+  },
+  "p26-ebd29ae0": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13278",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-07-07",
+      "to": "2025-07-11"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "self-management": 25,
+    "interpersonal": 50
+   }
+  },
+  "p26-ebdde8fd": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13951",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-03",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 10,
+    "global-communication": 20,
+    "global-citizenship": 10
+   }
+  },
+  "p26-ec55622d": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13449",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-ecdfab17": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13158",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 20,
+    "interpersonal": 20,
+    "global-communication": 30,
+    "global-citizenship": 30
+   }
+  },
+  "p26-ee3a02b6": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13661",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-01",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 55,
+    "self-management": 5,
+    "interpersonal": 40
+   }
+  },
+  "p26-ee3a02b6-2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13661",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-01",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 55,
+    "self-management": 5,
+    "interpersonal": 40
+   }
+  },
+  "p26-ee3e554a": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13975",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-eea6ca90": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13870",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-01",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 30,
+    "convergence": 50,
+    "self-management": 10,
+    "interpersonal": 10
+   }
+  },
+  "p26-eef4899b": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13761",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "14162",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 30,
+    "interpersonal": 30,
+    "global-communication": 20,
+    "global-citizenship": 20
+   }
+  },
+  "p26-efb3199b": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14091",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 40,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-f0c64a27": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13689",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-05-11",
+      "to": "2026-06-19"
+     }
+    },
+    {
+     "no": "14041",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-11-09",
+      "to": "2026-12-18"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 100
+   }
+  },
+  "p26-f304a610": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13662",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-10",
+      "to": "2026-12-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 35,
+    "convergence": 35,
+    "self-management": 15,
+    "interpersonal": 15
+   }
+  },
+  "p26-f36939f7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13821",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-27",
+      "to": "2026-06-26"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-f4b01e9c": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13763",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2026-06-15"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-f57e1b1e": {
+   "sessions": 9,
+   "runs": [
+    {
+     "no": "12993",
+     "sessions": 9,
+     "operate": {
+      "from": "2025-05-01",
+      "to": "2025-05-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "self-management": 40
+   }
+  },
+  "p26-f728fed8": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13207",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-09-03",
+      "to": "2025-09-04"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 10
+   }
+  },
+  "p26-f7eb3c7b": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13916",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-03-01",
+      "to": "2026-07-07"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 50
+   }
+  },
+  "p26-f893b1db": {
+   "sessions": 7,
+   "runs": [
+    {
+     "no": "13778",
+     "sessions": 5,
+     "operate": null
+    },
+    {
+     "no": "14031",
+     "sessions": 7,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 50,
+    "convergence": 50
+   }
+  },
+  "p26-f8a08c10": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14065",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-15",
+      "to": "2026-11-06"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 55,
+    "convergence": 5,
+    "self-management": 5,
+    "interpersonal": 5,
+    "global-communication": 20,
+    "global-citizenship": 10
+   }
+  },
+  "p26-f9af5700": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14163",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-10-23",
+      "to": "2026-10-24"
+     }
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-fb2f7480": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13776",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 60,
+    "convergence": 40
+   }
+  },
+  "p26-fb8495c7": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13547",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-11-21",
+      "to": "2025-11-25"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 60,
+    "interpersonal": 40
+   }
+  },
+  "p26-fba58617": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13829",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "convergence": 50,
+    "self-management": 50
+   }
+  },
+  "p26-fc120bcc": {
+   "sessions": 7,
+   "runs": [
+    {
+     "no": "13760",
+     "sessions": 7,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2026-08-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 10,
+    "convergence": 50,
+    "self-management": 20,
+    "interpersonal": 20
+   }
+  },
+  "p26-fc928c99": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "13931",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-04-01",
+      "to": "2026-06-30"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 19,
+    "convergence": 51,
+    "self-management": 10,
+    "interpersonal": 20
+   }
+  },
+  "p26-fd41d1a2": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13714",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 30,
+    "self-management": 40,
+    "interpersonal": 10
+   }
+  },
+  "p26-fd432362": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13749",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-04-13",
+      "to": "2027-01-31"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "interpersonal": 50
+   }
+  },
+  "p26-fe67dffa": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13823",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-06-17",
+      "to": "2026-06-23"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 25,
+    "convergence": 25,
+    "self-management": 25,
+    "interpersonal": 25
+   }
+  },
+  "p26-fe8dd5b6": {
+   "sessions": 2,
+   "runs": [
+    {
+     "no": "14153",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-10-06",
+      "to": "2026-12-18"
+     }
+    }
+   ],
+   "weights": {
+    "global-communication": 60,
+    "global-citizenship": 40
+   }
+  },
+  "p26-febc2daa": {
+   "sessions": 4,
+   "runs": [
+    {
+     "no": "13766",
+     "sessions": 4,
+     "operate": {
+      "from": "2026-05-07",
+      "to": "2026-05-28"
+     }
+    },
+    {
+     "no": "13915",
+     "sessions": 2,
+     "operate": {
+      "from": "2026-07-08",
+      "to": "2026-07-29"
+     }
+    },
+    {
+     "no": "14122",
+     "sessions": 4,
+     "operate": {
+      "from": "2026-11-04",
+      "to": "2026-11-25"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 20,
+    "convergence": 20,
+    "self-management": 30,
+    "interpersonal": 30
+   }
+  },
+  "p26-ff00a883": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13674",
+     "sessions": 1,
+     "operate": null
+    },
+    {
+     "no": "14054",
+     "sessions": 1,
+     "operate": null
+    }
+   ],
+   "weights": {
+    "self-management": 50,
+    "interpersonal": 50
+   }
+  },
+  "p26-ff2c40c4": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "14052",
+     "sessions": 1,
+     "operate": {
+      "from": "2026-09-01",
+      "to": "2026-09-22"
+     }
+    }
+   ],
+   "weights": {
+    "creativity": 15,
+    "convergence": 15,
+    "self-management": 20,
+    "interpersonal": 20,
+    "global-communication": 15,
+    "global-citizenship": 15
+   }
+  },
+  "p26-ffeaf987": {
+   "sessions": 1,
+   "runs": [
+    {
+     "no": "13580",
+     "sessions": 1,
+     "operate": {
+      "from": "2025-12-08",
+      "to": "2026-01-12"
+     }
+    }
+   ],
+   "weights": {
+    "self-management": 25,
+    "interpersonal": 25,
+    "global-communication": 25,
+    "global-citizenship": 25
+   }
+  }
+ }
+}

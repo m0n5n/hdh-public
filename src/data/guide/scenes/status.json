@@ -1,0 +1,80 @@
+{
+  "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
+  "id": "status",
+  "title": "이수 현황·졸업요건",
+  "lead": "얼마나 채웠고 뭐가 남았는지 봐요",
+  "student": "song",
+  "steps": [
+    {
+      "id": "board",
+      "screen": "status",
+      "caption": "지금까지 딴 학점과 졸업 시기를 한눈에 봐요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "status-board"
+        },
+        {
+          "type": "bubble",
+          "target": "status-board",
+          "text": "총 학점과 졸업 시기"
+        }
+      ]
+    },
+    {
+      "id": "basis",
+      "screen": "status",
+      "caption": "기준을 바꾸면 이번 학기 과목까지 넣어 세요.",
+      "actions": [
+        {
+          "type": "move",
+          "target": "status-basis"
+        },
+        {
+          "type": "click",
+          "target": "status-basis"
+        },
+        {
+          "type": "highlight",
+          "target": "status-basis"
+        }
+      ]
+    },
+    {
+      "id": "items",
+      "screen": "status",
+      "caption": "요건마다 얼마나 채웠는지 표로 보여요.",
+      "actions": [
+        {
+          "type": "scroll",
+          "target": "status-items"
+        },
+        {
+          "type": "highlight",
+          "target": "status-items"
+        }
+      ]
+    },
+    {
+      "id": "req",
+      "screen": "requirements",
+      "caption": "졸업요건 탭에서 남은 학점과 이유를 봐요.",
+      "actions": [
+        {
+          "type": "highlight",
+          "target": "req-remaining"
+        },
+        {
+          "type": "bubble",
+          "target": "req-remaining",
+          "text": "왜?를 누르면 근거가 나와요"
+        }
+      ]
+    }
+  ],
+  "learned": [
+    "이수 현황은 지금까지 채운 것이에요",
+    "기준은 세 가지로 바꿔 볼 수 있어요",
+    "졸업요건 탭이 남은 것을 알려 줘요"
+  ]
+}

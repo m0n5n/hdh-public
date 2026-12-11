@@ -1,0 +1,176 @@
+// AF-2 휴대폰 전용 배치(768px 미만, 결정 49): 휴대폰 흐름 한 번과 주요 화면 점검(가로 넘침 · 잘림 · 누르는 자리 44px · axe).
+// 휴대폰 프로젝트(375×812)에서만 돈다. 360 · 412 폭은 같은 점검을 뷰포트만 바꿔 한 번 더 본다.
+import { test, expect, type Page } from '@playwright/test';
+import { axe, noHorizontalScroll, openTab, openTop, prepare, ready } from './helpers';
+
+test.beforeEach(async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', '휴대폰 전용 배치');
+  await prepare(page);
+});
+
+/** 보이는 누를 것(button · a · [role=button]) 가운데 44×44px보다 작은 것. 글 안의 링크(문장 속 a)와 화면 낭독기용은 뺀다 */
+async function smallTargets(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>('main button, main a[href], main [role="button"], [data-mini-bar] button, [data-layout-fab]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden' || el.closest('[aria-hidden="true"], .sr-only, details:not([open]) > :not(summary)')) continue;
+      // 문장 속 링크(줄 높이를 따르는 글자 링크)는 WCAG 2.5.8의 예외
+      if (el.tagName === 'A' && style.display === 'inline') continue;
+      if (r.height < 44 && r.width < 44) out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}" ${Math.round(r.width)}×${Math.round(r.height)}`);
+    }
+    return out;
+  });
+}
+
+/** 글자가 칸 밖으로 잘리는 것(가로로 넘치는데 줄임표나 스크롤이 아닌 것) */
+async function clipped(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>('main h1, main h2, main h3, main p, main button, main li')) {
+      const s = getComputedStyle(el);
+      // 접힌 내용(높이 0인 조상 안)과 보이지 않는 것은 세지 않는다
+      if (el.closest('.sr-only') || !el.checkVisibility() || el.getBoundingClientRect().height < 1) continue;
+      let hiddenParent = false;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (p.getBoundingClientRect().height < 1) hiddenParent = true;
+      if (hiddenParent) continue;
+      if (el.scrollWidth > el.clientWidth + 1 && s.overflowX === 'hidden' && s.textOverflow !== 'ellipsis' && !el.closest('.hdh-m-rail, .hdh-m-chips, [data-map-narrow]')) out.push((el.textContent ?? '').trim().slice(0, 30));
+    }
+    return out;
+  });
+}
+
+/**
+ * 한 줄 줄임표(…)나 줄 수 제한으로 뒤가 잘린 글과, 칸보다 긴 값이 든 입력칸(AF-5: 문선 2026-12-04 "복학 학기: 수강 중 21학점(…" 잘림).
+ * 과목 이름 줄([data-course-name])은 누르면 시트에 다 보여 뺀다
+ */
+async function ellipsized(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>('main *, [data-mini-bar] *')) {
+      if (el.closest('[data-course-name], .sr-only') || !el.checkVisibility() || el.getBoundingClientRect().height < 1) continue;
+      const s = getComputedStyle(el);
+      const field = el instanceof HTMLInputElement && (el.type === 'text' || el.type === 'search' || el.type === '') && el.value !== '';
+      const cut =
+        (s.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1) ||
+        (s.webkitLineClamp !== '' && s.webkitLineClamp !== 'none' && el.scrollHeight > el.clientHeight + 1) ||
+        ((field || el instanceof HTMLTextAreaElement) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1));
+      if (cut) out.push((field || el instanceof HTMLTextAreaElement ? (el as HTMLInputElement).value : (el.textContent ?? '')).trim().slice(0, 30));
+    }
+    return out;
+  });
+}
+
+async function check(page: Page, where: string) {
+  await noHorizontalScroll(page);
+  expect(await clipped(page), `${where}: 잘린 글자`).toEqual([]);
+  if (page.viewportSize()!.width <= 360) expect(await ellipsized(page), `${where}: 줄임표로 잘린 안내`).toEqual([]);
+  expect(await smallTargets(page), `${where}: 44px보다 작은 누를 것`).toEqual([]);
+  const v = await axe(page);
+  expect(v.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`), `${where}: axe`).toEqual([]);
+}
+
+test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드맵 학기 옮기기 → 졸업요건 → 상담 카드 공유', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // 체험 시작
+  await page.goto('/');
+  await ready(page);
+  await page.locator('[data-landing-hero]').getByRole('button', { name: '체험해 보기' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.locator('main').getByRole('button', { name: /송바름/ }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+  const when = page.locator('[data-answer="when"]').getByRole('heading', { level: 1 });
+  await expect(when).toBeVisible({ timeout: 20_000 });
+  // 홈: 졸업 카드가 위로 지나가면 머리 아래 한 줄(같은 졸업 시기)
+  const degree = (await when.innerText()).match(/\d{4}년 \d{1,2}월/)?.[0];
+  expect(degree).toBeTruthy();
+  await page.locator('[data-home-cards]').scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  const mini = page.locator('[data-mini-bar]');
+  await expect(mini).toBeVisible();
+  await expect(mini).toContainText(`${degree} 졸업`);
+  // 이번에 할 일: 졸업 카드의 "지금 할 일" 단추가 그 화면으로 간다
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('[data-answer="now"]').getByRole('button').last().click();
+  await expect(page).not.toHaveURL(/\/$/);
+  // 로드맵: 세로 학기 줄, 지금 학기가 펼쳐져 있다. 칩을 누르면 아래 시트
+  await openTop(page, '로드맵');
+  await expect(page).toHaveURL(/\/roadmap$/);
+  await ready(page);
+  const phone = page.locator('[data-map-phone]');
+  await expect(phone).toBeVisible();
+  await expect(phone.locator('[data-map-phone-open]')).toHaveCount(1);
+  await phone.locator('[data-map-phone-open] button[aria-haspopup="dialog"]').first().click();
+  const chipSheet = page.getByRole('dialog');
+  await expect(chipSheet.locator('[data-map-chip-sheet]')).toBeVisible();
+  await chipSheet.getByRole('button', { name: '이 학기 표 열기' }).click();
+  await expect(chipSheet).toHaveCount(0);
+  // 학기 옮기기: 과목 시트에서 다른 학기를 고르면 그 학기에서 빠진다
+  const items = page.locator('[data-pick]');
+  await expect(items.first()).toBeVisible();
+  const before = await items.count();
+  await items.first().getByRole('button').first().click();
+  const sheet = page.getByRole('dialog');
+  const move = sheet.getByRole('combobox', { name: / 옮기기$/ });
+  const now = await move.inputValue();
+  const values = await move.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  await move.selectOption(values.find((v) => v !== now)!);
+  await expect(sheet).toHaveCount(0);
+  await expect(items).toHaveCount(before - 1);
+  await noHorizontalScroll(page);
+  // 졸업요건: 요건마다 한 줄 + 막대
+  await openTop(page, '졸업요건');
+  await ready(page);
+  await expect(page.locator('[data-small-reqs] [data-mobile-bar]').first()).toBeVisible();
+  // 상담 카드 공유
+  await openTop(page, '상담');
+  await openTab(page, '상담 카드');
+  await ready(page);
+  await page.getByRole('button', { name: '링크 만들기' }).click();
+  await expect(page.getByRole('textbox', { name: '링크 복사' })).toHaveValue(/\/consult\/view#/);
+  await noHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
+const SCREENS = [
+  { path: '/', student: null },
+  { path: '/', student: 'song' },
+  { path: '/roadmap', student: 'song' },
+  { path: '/status?tab=requirements', student: 'song' },
+  { path: '/activities', student: 'song' },
+  { path: '/consult', student: 'song' },
+  // AF-6 시간표 짜 보기
+  { path: '/timetable', student: 'song' },
+] as const;
+
+for (const width of [360, 412]) {
+  for (const s of SCREENS) {
+    test(`${width}px ${s.path}${s.student ? '(체험 학생)' : '(처음 방문자)'}: 가로 넘침 · 잘림 · 누르는 자리 44px · axe`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 360 ? 740 : 915 });
+      if (s.student) {
+        await page.goto(`/#${s.student}`);
+        await ready(page);
+      }
+      await page.goto(s.path);
+      await ready(page);
+      if (s.path === '/' && !s.student) await page.locator('[data-landing]').waitFor();
+      if (s.path === '/timetable') await page.locator('[data-tt-grid]').waitFor();
+      await check(page, `${width} ${s.path}`);
+    });
+  }
+}
+
+test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 본문이 5장 안(바닥 빼고)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await ready(page);
+  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 900);
+  await expect(page.locator('#landing-final')).toBeAttached();
+  const h = await page.evaluate(() => document.querySelector('[data-landing]')!.getBoundingClientRect().height);
+  expect(h / 844).toBeLessThanOrEqual(5);
+});
