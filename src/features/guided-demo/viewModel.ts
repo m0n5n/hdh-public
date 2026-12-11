@@ -2,7 +2,7 @@ import { checkRoadmap, calendarOf, type Roadmap, type RoadmapCheck } from '@/lib
 import { alternativeSections, place, summarize, timetableData, WEEKDAYS, type PlanEntry, type TimetableCourse } from '@/lib/timetable';
 import { reflectPlan } from '@/lib/timetable/reflect';
 import { demoStudents } from '@/lib/school/demo';
-import { buildInitialRoadmap, cur, requiredForNextTerm } from '@/features/demo/data';
+import { buildInitialRoadmap, cur, requiredForNextTerm, requiredGaps } from '@/features/demo/data';
 import { guessArea } from '@/features/entry/viewModel';
 import { limitOf } from '@/features/timetable/viewModel';
 
@@ -11,7 +11,7 @@ function snapshot(check: RoadmapCheck) {
   return {
     total: check.projected.report.total,
     remaining: check.shortfall.credits,
-    missingRequired: check.shortfall.units.flatMap((unit) => unit.missingRequired),
+    requiredCredits: requiredGaps(check.projected).reduce((total, gap) => total + gap.credits, 0),
     points: check.shortfall.points,
   };
 }

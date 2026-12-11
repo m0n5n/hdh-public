@@ -30,12 +30,11 @@ export function GuidedDemo() {
   }
 
   const selectedTerm = plan.roadmap.terms.find((term) => term.term === view.term.term);
-  const covered = [...new Set(view.before.missingRequired)].filter((code) => !plan.after.missingRequired.includes(code));
-  const coveredNames = plan.courses.filter((course) => covered.includes(course.code)).map((course) => course.name);
+  const requiredNames = plan.courses.filter((course) => course.required).map((course) => course.name);
   const rows = [
-    [t.scenario, t.creditPair(view.before.total.earned, view.before.total.required), t.creditPair(plan.after.total.earned, plan.after.total.required)],
+    [t.total, t.creditPair(view.before.total.earned, view.before.total.required), t.creditPair(plan.after.total.earned, plan.after.total.required)],
     [t.remaining, t.credits(view.before.remaining), t.credits(plan.after.remaining)],
-    [t.missing, t.count(new Set(view.before.missingRequired).size), t.count(new Set(plan.after.missingRequired).size)],
+    [t.missing, t.credits(view.before.requiredCredits), t.credits(plan.after.requiredCredits)],
     [t.points, t.pointCount(view.before.points), t.pointCount(plan.after.points)],
   ];
 
@@ -43,7 +42,7 @@ export function GuidedDemo() {
     <div className="mx-auto max-w-[880px] space-y-5" data-guided-demo>
       <header className="rounded-panel border border-line bg-tint p-5 sm:p-7">
         <p className="text-caption font-bold text-blue">{t.context}</p>
-        <h1 className="mt-1 font-display text-screen text-deep">{t.title}</h1>
+        <h1 className="mt-1 font-display text-screen text-deep">{applied ? t.resultPage : t.title}</h1>
         <p className="mt-2 text-body text-ink">{t.intro}</p>
         <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
           <div><dt className="text-caption text-muted">{t.scenario}</dt><dd className="text-section font-bold tabular-nums text-deep">{t.creditPair(view.before.total.earned, view.before.total.required)}</dd></div>
@@ -90,7 +89,7 @@ export function GuidedDemo() {
               {rows.map(([label, before, after]) => <tr key={label} className="border-b border-line"><th scope="row" className="px-2 py-2">{label}</th><td className="px-2 py-2">{before}</td><td className="px-2 py-2 font-bold text-blue">{after}</td></tr>)}
             </tbody>
           </table>
-          {coveredNames.length > 0 && <p className="rounded-box bg-tint p-3 text-body text-ink"><strong>{t.filled}</strong><br />{coveredNames.join(', ')}</p>}
+          {requiredNames.length > 0 && <p className="rounded-box bg-tint p-3 text-body text-ink"><strong>{t.filled}</strong><br />{requiredNames.join(', ')}</p>}
           <div>
             <h3 className="text-section font-bold text-deep">{t.semesterRoadmap}</h3>
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
