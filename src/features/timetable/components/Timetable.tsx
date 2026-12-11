@@ -600,6 +600,7 @@ export function Timetable() {
     showToast(t.reflected(r.added.length, r.moved.length));
   };
   const plans = PLAN_IDS.map((id) => ({ id, entries: board.plans[id] }));
+  const comparison = compareView(plans, limit, nameOf);
   const lines = registrationLines(entries, nameOf);
   const download = (name: string, blob: Blob) => {
     const a = document.createElement("a");
@@ -899,7 +900,7 @@ export function Timetable() {
 
       <div
         className="mb-4 flex flex-wrap items-center gap-2"
-        data-guide="timetable-plans"
+        data-guide="timetable-plans" data-contest-plans
       >
         <Segmented
           value={board.active}
@@ -928,7 +929,7 @@ export function Timetable() {
         ))}
       </div>
 
-      <div className="lg:grid lg:grid-cols-[18rem_1fr] lg:gap-6">
+      <div className="contest-timetable-layout">
         <aside className="hidden lg:block" aria-label={t.listTitle}>
           <h2 className="mb-2 text-section font-bold text-ink">
             {t.listTitle}
@@ -1092,6 +1093,78 @@ export function Timetable() {
             </div>
           </div>
         </div>
+        <div className="contest-timetable-review">
+          <h2 className="text-section font-bold text-deep">{ko.contestDesign.plan}</h2>
+          <div role="group" aria-label={t.plans} className="contest-plan-cards">
+            {comparison.map((r) => (
+              <button key={r.id} type="button" aria-pressed={r.id === board.active} onClick={() => {
+                boardActions.set(key, (b) => ({ ...b, active: r.id }));
+                setNotice(null);
+              }}>
+                <strong>{r.name}</strong><span>{r.credits}</span><small>{r.daysOff}</small>
+              </button>
+            ))}
+          </div>
+          <Section
+            title={t.compare}
+            collapsible
+            summary={t.planName(board.active)}
+            className="contest-timetable-comparison"
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-caption" data-tt-compare>
+                <caption className="sr-only">{t.compare}</caption>
+                <thead>
+                  <tr className="text-left text-muted">
+                    {(
+                      [
+                        "plan",
+                        "credits",
+                        "daysOff",
+                        "longest",
+                        "first",
+                        "evening",
+                        "conflicts",
+                        "only",
+                      ] as const
+                    ).map((k) => (
+                      <th key={k} scope="col" className="px-2 py-1 font-bold">
+                        {t.compareCols[k]}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.map((r) => (
+                    <tr
+                      key={r.id}
+                      className={`border-t border-line-soft ${r.id === board.active ? "font-bold" : ""}`}
+                    >
+                      <th scope="row" className="px-2 py-1 text-left">
+                        {r.name}
+                      </th>
+                      <td className="px-2 py-1 tabular-nums">{r.credits}</td>
+                      <td className="px-2 py-1">{r.daysOff}</td>
+                      <td className="px-2 py-1">{r.longest}</td>
+                      <td className="px-2 py-1 tabular-nums">{r.first}</td>
+                      <td className="px-2 py-1 tabular-nums">{r.evening}</td>
+                      <td className="px-2 py-1 tabular-nums">{r.conflicts}</td>
+                      <td className="px-2 py-1 break-keep">{r.only}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+
+          <div className="contest-timetable-apply">
+            <Button kind="primary" icon="check" onClick={reflect} disabled={entries.length === 0}>
+              {t.reflect}
+            </Button>
+            {reflected && <Button kind="secondary" icon="roadmap" onClick={() => go('roadmap')}>{ko.contestDesign.reflected}</Button>}
+          </div>
+        </div>
+
       </div>
 
       {narrow && (
@@ -1112,63 +1185,8 @@ export function Timetable() {
         {live}
       </div>
 
-      <Section
-        title={t.compare}
-        collapsible
-        summary={t.planName(board.active)}
-        className="mt-6"
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full text-caption" data-tt-compare>
-            <caption className="sr-only">{t.compare}</caption>
-            <thead>
-              <tr className="text-left text-muted">
-                {(
-                  [
-                    "plan",
-                    "credits",
-                    "daysOff",
-                    "longest",
-                    "first",
-                    "evening",
-                    "conflicts",
-                    "only",
-                  ] as const
-                ).map((k) => (
-                  <th key={k} scope="col" className="px-2 py-1 font-bold">
-                    {t.compareCols[k]}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {compareView(plans, limit, nameOf).map((r) => (
-                <tr
-                  key={r.id}
-                  className={`border-t border-line-soft ${r.id === board.active ? "font-bold" : ""}`}
-                >
-                  <th scope="row" className="px-2 py-1 text-left">
-                    {r.name}
-                  </th>
-                  <td className="px-2 py-1 tabular-nums">{r.credits}</td>
-                  <td className="px-2 py-1">{r.daysOff}</td>
-                  <td className="px-2 py-1">{r.longest}</td>
-                  <td className="px-2 py-1 tabular-nums">{r.first}</td>
-                  <td className="px-2 py-1 tabular-nums">{r.evening}</td>
-                  <td className="px-2 py-1 tabular-nums">{r.conflicts}</td>
-                  <td className="px-2 py-1 break-keep">{r.only}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Section>
-
       <Section title={t.export} className="mt-6">
         <div className="flex flex-wrap gap-2">
-          <Button kind="primary" icon="check" onClick={reflect}>
-            {t.reflect}
-          </Button>
           {reflected && (
             <Button
               kind="secondary"

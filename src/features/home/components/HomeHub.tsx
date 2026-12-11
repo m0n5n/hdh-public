@@ -22,7 +22,6 @@ import { InfoButton, SECTION_GAP, Section, Sheet, useSheetState } from '@/compon
 import { Stars, useFirstTime } from '@/components/celebrate';
 import { Icon, type IconName } from '@/components/icons';
 import { Reveal } from '@/components/site';
-import { RoadmapArt } from '@/features/landing/components/RoadmapArt';
 import { Drum, motionMs, useEnterClass, useAfterFirstPaint } from '@/components/motion';
 import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
@@ -346,16 +345,19 @@ function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHe
   const warn = plan.when.tone === 'warn';
   const drum = useGradShift(studentId, plan.when.lateTerms);
   return (
-    <section aria-label={m.label} data-tour="home-hero" data-guide="home-plan" data-plan-summary className="hdh-wash relative -mx-4 px-4 py-8 sm:mx-0 sm:rounded-panel sm:px-8 lg:px-12 lg:py-14">
+    <section aria-label={m.label} data-tour="home-hero" data-guide="home-plan" data-plan-summary data-contest-home className="hdh-wash relative -mx-4 px-4 py-8 sm:mx-0 sm:rounded-panel sm:px-8 lg:px-12 lg:py-14">
       {/* U-2(design.md: 제목 위 작은 라벨 없음): "내 졸업 계획 · 기준" 라벨은 아래 줄 오른쪽 끝의 기준 한 줄로 옮겼다. 구역 이름은 aria-label */}
       <div className="absolute right-2 top-2 flex items-start lg:right-4 lg:top-4">
         <InfoButton />
         <Stars play={stars} label={h.celebrate} />
       </div>
-      {/* 홈 머리 그림(PC): 마친 학기까지 표지판이 켜진 로드맵. 장식이라 화면 낭독기에는 숨긴다 */}
-      <div aria-hidden className="pointer-events-none absolute right-8 top-12 hidden w-[280px] xl:block" data-home-art>
-        <RoadmapArt lit={student.completedTerms} />
-      </div>
+      <button type="button" className="contest-progress hdh-press" onClick={() => go('grad')}>
+        <span className="contest-ring" style={{ '--contest-progress': `${hero.total.percent}%` } as CSSProperties}>
+          <strong>{hero.total.earned} / {hero.total.required}</strong>
+          <span>{hero.total.label}</span>
+        </span>
+        <span className="sr-only">{ko.way.top.grad}</span>
+      </button>
       {/* AE-3: 계획을 바꿔 졸업 시기가 움직이면 2초 동안 한 줄(자리를 차지하지 않게 띄운다). 화면 낭독기는 이 줄을 읽는다 */}
       <p role="status" className="pointer-events-none absolute left-4 top-1 sm:left-8 lg:left-12 lg:top-4" data-grad-shift>
         {drum.shift && (
@@ -364,7 +366,7 @@ function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHe
           </span>
         )}
       </p>
-      <ol className="relative space-y-5 xl:pr-[320px]">
+      <ol className="contest-home-answers relative space-y-4">
         <li data-answer="when">
           {/* 첫 문장은 화면 제목 크기로 크게(W-3) */}
           <h1 className="pr-10 font-display text-screen text-deep">
@@ -424,6 +426,9 @@ function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHe
       </div>
       {/* AC-2: 로드맵 요약(목표 · 목표 준비)은 따로 띠를 두지 않고 결론 카드의 한 줄로 */}
       <RoadmapBrief />
+      <button type="button" onClick={() => go('roadmap')} className="contest-roadmap-link hdh-press">
+        <Icon name="roadmap" size={20} />{ko.contestDesign.roadmap}<Icon name="chevron-right" size={16} />
+      </button>
     </section>
   );
 }
@@ -481,7 +486,7 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
               </section>
             ))}
             {/* AF-6: 다음 학기 과목으로 시간표 짜 보기 */}
-            <button type="button" onClick={() => router.push(`${pathOf('timetable')}?term=${first.key.slice(1)}`)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue" data-next-timetable>
+            <button type="button" onClick={() => router.push(`${pathOf('timetable')}?term=${first.key.slice(1)}`)} className="contest-action hdh-press" data-next-timetable>
               <Icon name="calendar" size={16} />
               {ko.timetable.entry}
             </button>
@@ -552,7 +557,7 @@ export function HomeHub() {
         {back.moment && !recruit && <MomentCard view={back.moment.view} />}
       </div>
       {/* AC-2: 홈은 네 구역 — ① 결론 카드(위) ② 지금 할 일 ③ 다음 학기 과목 ④ 바로 가기 4개. 휴대폰 1단, PC 2단 */}
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6" data-home-cards data-guide="home-cards">
+      <div className="contest-home-cards grid gap-4 lg:items-start lg:gap-6" data-home-cards data-guide="home-cards">
         <NowSection soon={hub.soon} todos={rest} cycle={hub.cycle} onOpen={onOpen} since={back.since} recruit={recruit} />
         {!nextInCard && <NextTerm plan={plan} />}
       </div>

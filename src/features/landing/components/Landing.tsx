@@ -74,20 +74,7 @@ function useFirstTouch(): boolean {
 
 /** ① 첫 장면: 두 톤 큰 문장 + 버튼, 오른쪽(PC)·아래(휴대폰)에 등각 로드맵 그림과 떠 있는 화면 카드 */
 /** 두 톤 제목의 뒷부분: 핵심 낱말 하나(accent)만 주색, 나머지는 기본 글자색 */
-export function PromiseStrong() {
-  const { strong, accent } = l.promiseTone;
-  const i = strong.indexOf(accent);
-  if (i < 0) return <span className="text-deep">{strong}</span>;
-  return (
-    <span className="text-deep">
-      {strong.slice(0, i)}
-      <span className="text-blue">{accent}</span>
-      {strong.slice(i + accent.length)}
-    </span>
-  );
-}
-
-function Hero({ stats }: { stats?: LandingStats }) {
+export function Hero({ stats }: { stats?: LandingStats }) {
   const { go, me, signIn } = useApp();
   // 교육과정 기준(갱신일 · 가장 이른 학번)은 빌드 때 센 값(AF-1: 첫 화면은 교육과정 자료를 받지 않는다)
   const basis = useSiteBasis();
@@ -95,7 +82,7 @@ function Hero({ stats }: { stats?: LandingStats }) {
   const fromYear = basis.fromYear;
   const touched = useFirstTouch();
   return (
-    <section aria-labelledby="landing-promise" data-landing-hero data-tour="landing-hero" className="hdh-bleed relative -mt-6 overflow-hidden bg-wash-to lg:-mt-8 lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center">
+    <section aria-labelledby="landing-promise" data-landing-hero data-contest-hero data-tour="landing-hero" className="hdh-bleed relative -mt-6 overflow-hidden bg-wash-to lg:-mt-8 lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center">
       <AuroraBackdrop />
       {/* AD-1: 노트북 첫 화면은 첫 장면 한 장(머리 72px을 뺀 높이)만. 아래 구역이 첫 화면에 걸치면 첫 화면 글자 수가 는다.
           그보다 긴 빈 높이(장면 고정 연출용)는 두지 않는다 */}
@@ -109,14 +96,14 @@ function Hero({ stats }: { stats?: LandingStats }) {
           </p>
           {/* 두 톤 제목(D-026): 핵심 낱말 하나만 주색, 나머지는 기본 글자색(이어 읽으면 약속 한 문장 그대로) */}
           <h1 id="landing-promise" className="font-display text-scene">
-            <span className="text-deep">{l.promiseTone.soft}</span> <PromiseStrong />
+            {ko.contestDesign.title} <span className="text-blue">HDH</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-read text-lead text-ink lg:mx-0">{l.sub}</p>
+          <p className="mx-auto mt-5 max-w-read text-lead text-ink lg:mx-0">{ko.contestDesign.intro}</p>
           <div className="mt-8 flex flex-col items-center gap-x-6 gap-y-2 sm:flex-row sm:justify-center lg:justify-start">
             {/* AE-3: 노트북에서 마우스를 올리면 포인터 쪽으로 2~3px 끌린다 */}
             <Magnet className="flex w-full sm:inline-flex sm:w-auto">
               <button type="button" onClick={() => go('login')} className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
-                {l.demo}
+                {ko.contestDesign.demo}
                 <Icon name="chevron-right" size={20} />
               </button>
             </Magnet>
@@ -145,9 +132,13 @@ function Hero({ stats }: { stats?: LandingStats }) {
           )}
         </div>
         <div className="relative mx-auto w-full max-w-[560px]" data-hero-art>
-          <Tilt>
+          <div className="contest-preview">
+            <div className="contest-preview-heading">
+              <Icon name="roadmap" size={24} />
+              <div><strong>{ko.contestDesign.preview}</strong><p>{ko.contestDesign.previewBody}</p></div>
+            </div>
             <RoadmapArt animate label={l.artLabel} />
-          </Tilt>
+          </div>
           {touched && <HeroCards />}
         </div>
       </div>
@@ -491,6 +482,15 @@ export function Landing({ stats }: { stats?: LandingStats }) {
   return (
     <div data-landing>
       <Hero stats={stats} />
+      <ul className="contest-feature-grid" aria-label={ko.contestDesign.preview}>
+        {ko.contestDesign.features.map((feature, i) => (
+          <li key={feature.title}>
+            <span className="contest-feature-icon"><Icon name={(['check', 'roadmap', 'calendar', 'compass'] as const)[i]} size={24} /></span>
+            <h2>{feature.title}</h2>
+            <p>{feature.body}</p>
+          </li>
+        ))}
+      </ul>
       <TrustChips />
       {rest ? (
         <>
