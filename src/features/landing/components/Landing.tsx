@@ -8,6 +8,7 @@
 // 화면 조각·첫 장면 카드·학기 복도(./Fragments.tsx)는 계산 모듈을 쓰므로 따로 불러온다(next/dynamic, node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md). 값은 ../viewModel.ts.
 import { useRailFocus } from '@/components/rail';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { startTransition, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ko } from '@/content/ko';
 import { Icon, type IconName } from '@/components/icons';
@@ -102,10 +103,10 @@ export function Hero({ stats }: { stats?: LandingStats }) {
           <div className="mt-8 flex flex-col items-center gap-x-6 gap-y-2 sm:flex-row sm:justify-center lg:justify-start">
             {/* AE-3: 노트북에서 마우스를 올리면 포인터 쪽으로 2~3px 끌린다 */}
             <Magnet className="flex w-full sm:inline-flex sm:w-auto">
-              <button type="button" onClick={() => go('login')} className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
+              <Link href="/?demo=1" className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
                 {ko.contestDesign.demo}
                 <Icon name="chevron-right" size={20} />
-              </button>
+              </Link>
             </Magnet>
             {/* AF-4: 체험해 보기 옆 "3분 둘러보기"(시연 투어 13단계, tests/tour.test.ts가 재생 시간 3분 안을 확인) */}
             <button type="button" onClick={startTour} data-tour-start className="hdh-press hdh-pill inline-flex min-h-[56px] w-full items-center justify-center gap-1 border border-line bg-card px-8 text-body font-bold text-deep sm:w-auto">
@@ -417,7 +418,6 @@ function Faq() {
 
 /** ⑦ 마지막 장면(D-026): 행동 유도 구역 하나. 짙은 남색 큰 카드 안에 한 문장 + 한 줄 + 알약 버튼 하나, 옆에 다 켜진 로드맵 그림. 그 아래가 바닥(마지막 장면) */
 function Final() {
-  const { go } = useApp();
   return (
     <section aria-labelledby="landing-final" className="hdh-bleed bg-page pb-6 md:pb-12" data-scene="final" data-cv="">
       <Reveal className="mx-auto w-full max-w-wide">
@@ -434,11 +434,7 @@ function Final() {
             // 링크(첫 장면의 같은 이름 버튼과 역할이 다르다): 자바스크립트 없이도 간다
             <PillButton
               tone="night"
-              href="/login"
-              onClick={(e) => {
-                e.preventDefault();
-                go('login');
-              }}
+              href="/?demo=1"
               data-final-cta=""
             >
               {l.demo}

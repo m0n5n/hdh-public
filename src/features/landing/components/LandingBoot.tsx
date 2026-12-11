@@ -26,7 +26,7 @@ export function LandingBoot() {
       </h1>
       <p className="mx-auto mt-5 max-w-read text-lead text-ink lg:mx-0">{ko.contestDesign.intro}</p>
       <div className="mt-8 flex flex-col items-center gap-x-6 gap-y-2 sm:flex-row sm:justify-center lg:justify-start">
-        <Link href="/login" className="hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
+        <Link href="/?demo=1" className="hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
           {ko.contestDesign.demo}
           <Icon name="chevron-right" size={20} />
         </Link>

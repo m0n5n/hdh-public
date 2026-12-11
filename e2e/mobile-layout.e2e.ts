@@ -79,7 +79,9 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   // 체험 시작
   await page.goto('/');
   await ready(page);
-  await page.locator('[data-landing-hero]').getByRole('button', { name: '체험 학생으로 시작하기' }).click();
+  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 시작하기' }).click();
+  await expect(page.locator('[data-guided-demo]')).toBeVisible();
+  await page.getByRole('link', { name: '다른 체험 학생 고르기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator('main').getByRole('button', { name: /송바름/ }).first().click();
   await expect(page).toHaveURL(/\/$/);

@@ -12,6 +12,8 @@ import { Icon } from '@/components/icons';
 import { LOGO, Tag } from '@/components/ui';
 import { ko } from '@/content/ko';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { SearchButton } from '@/features/search/components/Search';
 import { FOOTER_COLUMNS, GUEST_MENU, RELATED_SITES, UTILITY_LINKS } from '@/features/hub/siteMenu';
 import { TOP, TOP_IDS, moreGroups, tabsOf, topItems, topName, topOf, type WayTab } from '@/features/hub/wayfinding';
@@ -331,6 +333,7 @@ export function TopButton() {
 }
 
 export function SiteHeader() {
+  const guided = useSearchParams()?.get('demo') === '1';
   const { go, screen, signedIn, signOut, role } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -428,10 +431,10 @@ export function SiteHeader() {
                 <Tag tone="warn">{ko.menu.demo}</Tag>
               </span>
               {/* D-022: 로그인 전 오른쪽은 알약 버튼 "체험해 보기" 하나(링크라 본문의 같은 이름 버튼과 역할이 다르다). 체험 학생 고르기 화면에서는 숨긴다 */}
-              {screen !== 'login' && (
-                <a {...link('login')} className="hdh-press hdh-pill inline-flex min-h-[44px] items-center bg-deep px-5 text-caption font-bold text-on-blue" data-try-demo>
+              {screen !== 'login' && !guided && (
+                <Link href="/?demo=1" className="hdh-press hdh-pill inline-flex min-h-[44px] items-center bg-deep px-5 text-caption font-bold text-on-blue" data-try-demo>
                   {ko.site.tryDemo}
-                </a>
+                </Link>
               )}
             </>
           )}
