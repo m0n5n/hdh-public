@@ -698,6 +698,13 @@ export function RoadmapEditor() {
         onAdd={() => openAdd(inSession ? current + 1 : current)}
         onFit={links && links.missing > 0 ? openFit : undefined}
       />
+      {!check.combinationError && (
+        <div className="contest-roadmap-action">
+          <button type="button" className="contest-action hdh-press" onClick={() => router.push(`${pathOf('timetable')}?term=${inSession ? current + 1 : current}`)}>
+            <Icon name="calendar" size={20} />{ko.contestDesign.timetable}<Icon name="chevron-right" size={16} />
+          </button>
+        </div>
+      )}
       {/* 자동 배치는 "제안" 한 줄(펼치면 학기별 과목) */}
       <AutoPlanSection key={`${studentId}:${roadmap.id}`} roadmap={roadmap} outcome={panel.outcome} openSignal={autoOpen} pageBasis={panel.basis?.selected ?? 'current'} onPageBasis={setBasisPick} />
       {/* 한 장 지도: 화면의 중심 */}
@@ -746,6 +753,7 @@ export function RoadmapEditor() {
                 {...{ [DROP_ATTR]: t.term }}
                 className={`hdh-drop relative ${isNow ? 'border-t-2 border-blue' : 'border-t border-line'}`}
                 aria-label={label}
+                data-contest-term={past ? "past" : isNow ? "current" : "planned"}
               >
                 {landed?.term === t.term && <span key={landed.n} aria-hidden className="hdh-land pointer-events-none absolute inset-0 z-10 rounded-card" />}
                 {/* 학기 머리 한 줄(학기 · 상태 · 학점, 펼치기, 확인 N) */}

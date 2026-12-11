@@ -19,10 +19,10 @@ test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인
   await page.goto('/');
   await ready(page);
   const hero = page.locator('[data-landing-hero]');
-  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('졸업까지 뭘 들어야 하는지, 대신 계산해 드려요');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('나만의 졸업·진로 계획 HDH');
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('button', { name: '내 성적표로 시작' })).toBeInViewport({ ratio: 1 });
-  await expect(hero.getByRole('button', { name: '체험해 보기' })).toBeInViewport({ ratio: 1 });
+  await expect(hero.getByRole('button', { name: '체험 학생으로 시작하기' })).toBeInViewport({ ratio: 1 });
   // 시연 모드는 작은 글자 링크
   await expect(hero.getByRole('button', { name: '3분 둘러보기' })).toBeVisible();
   await noHorizontalScroll(page);
@@ -46,7 +46,7 @@ test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보
   await expect(page).toHaveURL(/\/input$/);
   await page.goto('/');
   await ready(page);
-  await page.getByRole('button', { name: '체험해 보기' }).click();
+  await page.getByRole('button', { name: '체험 학생으로 시작하기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/');
   await ready(page);
@@ -179,7 +179,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
   await page.route('**/_next/static/chunks/**/*.js', (route) => route.abort());
   await page.goto('/');
   const boot = page.locator('[data-boot-landing]');
-  await expect(boot.getByRole('heading', { level: 1 })).toHaveText('졸업까지 뭘 들어야 하는지, 대신 계산해 드려요');
+  await expect(boot.getByRole('heading', { level: 1 })).toHaveText('나만의 졸업·진로 계획 HDH');
   await expect(boot.getByRole('link', { name: /내 성적표로 시작/ })).toHaveAttribute('href', '/input');
   await expect(page.locator('[data-boot-loading]')).toBeHidden();
 
@@ -197,7 +197,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
 test('체험해 보기 → 체험 학생 고르기 → 홈까지', async ({ page }) => {
   await page.goto('/');
   await ready(page);
-  await page.locator('[data-landing-hero]').getByRole('button', { name: '체험해 보기' }).click();
+  await page.locator('[data-landing-hero]').getByRole('button', { name: '체험 학생으로 시작하기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator('main').getByRole('button', { name: /김상상/ }).first().click();
   await expect(page).toHaveURL(/\/$/);
