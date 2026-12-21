@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SearchButton } from '@/features/search/components/Search';
 import { FOOTER_COLUMNS, GUEST_MENU, RELATED_SITES, UTILITY_LINKS } from '@/features/hub/siteMenu';
-import { TOP, TOP_IDS, moreGroups, tabsOf, topItems, topName, topOf, type WayTab } from '@/features/hub/wayfinding';
+import { TOP, TOP_IDS, activeTabOf, moreGroups, tabsOf, topItems, topName, topOf, type WayTab } from '@/features/hub/wayfinding';
 import { openSearch } from '@/features/search/components/Search';
 import { pathOf, useApp, type Destination, type ScreenId } from './appContext';
 
@@ -114,7 +114,7 @@ export function BottomTabs() {
  * 그 아래 "더 보기" 묶음 셋(화면마다 한 줄 설명). Esc·닫기 단추·항목 고르기로 닫고, 닫으면 ☰로 포커스가 돌아간다. 열린 동안 Tab은 메뉴 안에서만 돈다
  */
 function AllMenu({ onClose, opener }: { onClose: () => void; opener: RefObject<HTMLButtonElement | null> }) {
-  const { screen, tab, student, signOut, go, isDept } = useApp();
+  const { screen, tab, student, signOut, go } = useApp();
   const basisView = useApp().basisView();
   const link = useGoLink();
   const on = topOf(screen);
@@ -205,7 +205,7 @@ function AllMenu({ onClose, opener }: { onClose: () => void; opener: RefObject<H
         <nav aria-label={ko.site.allMenu} className="px-4 pb-8 pt-2">
           <ul data-menu-top>{topItems().map((it) => row(it.to, it.name, it.desc, on === it.id, it.id))}</ul>
           <h2 className="mt-4 border-t border-line pt-4 text-caption font-bold text-muted">{ko.way.moreTitle}</h2>
-          {moreGroups(isDept).map((g) => (
+          {moreGroups().map((g) => (
             <section key={g.id} aria-label={g.label} className="mt-2" data-menu-group={g.id}>
               <h3 className="px-3 text-section text-deep">{g.label}</h3>
               <ul>{g.items.map((it) => row(it.to, it.name, it.desc, tab === it.to, `${g.id}-${it.to}`))}</ul>
@@ -304,7 +304,7 @@ export function UtilityBar() {
             {UTILITY_LINKS.map((l) => (
               <li key={l.key}>
                 <a {...link(l.screen)} className="inline-flex h-10 items-center px-3 font-semibold text-on-night underline-offset-4 hover:underline">
-                  {l.key === 'about' ? ko.site.guestMenu.about : l.key === 'sources' ? ko.site.guestMenu.sources : ko.site.footerLinks.changes}
+                  {ko.site.guestMenu[l.key]}
                 </a>
               </li>
             ))}
@@ -401,9 +401,9 @@ export function SiteHeader() {
             <>
               {student_ && <SearchButton />}
               {student_ && <Bell />}
-              {/* AC-2: "?" = 사용 가이드 */}
+              {/* AC-2 → AK-1: "?" = 사용법 한 장 */}
               {student_ && (
-                <a {...link('guide')} aria-label={ko.way.guide} title={ko.way.guide} className="hdh-press hidden h-11 w-11 items-center justify-center rounded-box text-ink sm:flex" data-guide-link>
+                <a {...link('how-to-use')} aria-label={ko.way.guide} title={ko.way.guide} className="hdh-press hidden h-11 w-11 items-center justify-center rounded-box text-ink sm:flex" data-guide-link>
                   <Icon name="question" size={24} />
                 </a>
               )}
@@ -463,7 +463,7 @@ function RoleLink({ screen, label, on }: { screen: ScreenId; label: string; on: 
  * 탭은 주소로 바뀐다(새 탭 열기 · 주소 복사 · 뒤로 가기 그대로). "더 보기" 안의 화면에 있으면 단추에 그 이름이 보인다
  */
 export function WayTabsRow() {
-  const { screen, tab, isDept, signedIn, role } = useApp();
+  const { screen, tab, signedIn, role } = useApp();
   const link = useGoLink();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -488,10 +488,11 @@ export function WayTabsRow() {
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
-  const tabs = signedIn && role === 'student' ? tabsOf(screen, isDept) : null;
+  const tabs = signedIn && role === 'student' ? tabsOf(screen) : null;
   if (!tabs) return null;
-  // 학과 소속의 전공 설계처럼 탭 표의 화면 id와 주소의 탭이 같으면 켠다
-  const isOn = (x: WayTab) => x.to === tab;
+  // AK-1: 카드 화면 안의 기능 · 옛 탭 주소에서는 새 자리의 탭이 켜진다(wayfinding.ts activeTabOf)
+  const active = activeTabOf(screen, tab);
+  const isOn = (x: WayTab) => x.to === active;
   const inMore = tabs.more.find(isOn);
   const face = (on: boolean) => `hdh-pill flex min-h-[44px] items-center whitespace-nowrap px-4 text-caption lg:px-5 ${on ? 'bg-deep font-bold text-on-blue' : 'bg-band font-semibold text-ink hover:bg-tint'}`;
   return (
@@ -586,7 +587,6 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
           {/* 링크 단: 서비스 · 기능 · 자료 · 팀과 공모전. 휴대폰은 접는 목록 */}
           <nav aria-label={ko.site.footerLabel} className={`grid gap-x-8 gap-y-0 ${night ? 'sm:grid-cols-4 sm:gap-y-8' : 'sm:grid-cols-2 sm:gap-y-2'}`}>
             {col(f.service.title, FOOTER_COLUMNS.service.map((x) => ({ screen: x.screen, label: f.service.links[x.key] })))}
-            {col(f.features.title, FOOTER_COLUMNS.features.map((x) => ({ screen: x.screen, label: f.features.links[x.key] })))}
             {col(f.data.title, FOOTER_COLUMNS.data.map((x) => ({ screen: x.screen, label: f.data.links[x.key] })))}
             <FooterColumn title={f.team.title} night={night}>
               <ul className={night ? 'space-y-2 py-2 sm:mt-2' : 'space-y-1 py-2 sm:flex sm:flex-wrap sm:gap-x-4 sm:space-y-0'}>

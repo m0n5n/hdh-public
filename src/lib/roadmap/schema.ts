@@ -15,7 +15,15 @@ export const PlanItemSchema = z.discriminatedUnion('kind', [
    * source: imagine-summer면 2학기 과목을 여름방학(상상더학기)에 듣는다. 학점·성적은 그 2학기로 인정하고 2학기 한도 안에서 센다.
    * 외부사이버(U121·U122)는 과목코드로 알아서 source를 적지 않는다.
    */
-  z.object({ kind: z.literal('course'), code: z.string(), area: AreaSchema, status, source: CreditSourceIdSchema.optional() }),
+  z.object({
+    kind: z.literal('course'),
+    code: z.string(),
+    area: AreaSchema,
+    status,
+    source: CreditSourceIdSchema.optional(),
+    /** 재수강(AK-3): 이미 C+ 이하로 들은 과목을 다시 듣는다. 이미 들은 과목이어도 경고하지 않고 학기당 · 재학 중 재수강 한도를 본다 */
+    retake: z.boolean().optional(),
+  }),
   /**
    * 직접 입력 과목(과목코드 없음): K-MOOC 강좌, 타대학 학점교류 과목, 내가그린학기 프로그램(산학협력교육·창업실습·진로탐색).
    * credits 0은 인정 학점 심의 전(K-MOOC는 이수 시간으로 어림하고 시간도 없으면 1학점, lib/roadmap/kmooc.ts. 다른 출처는 계산에 넣지 않음). season이 있으면 그 학기 뒤 계절학기(여름: 1학기 뒤, 겨울: 2학기 뒤)에 듣는다.

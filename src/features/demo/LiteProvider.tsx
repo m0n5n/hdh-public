@@ -15,7 +15,7 @@ import { useSiteBasis } from './siteBasis';
 export type Pending = (ctx: Ctx) => void;
 
 /** 가벼운 상태로 그릴 수 있는 주소(로그인 전 첫 화면 · 서비스 소개 · 사용 가이드. 가이드의 장면 무대는 재생할 때 체험 상태를 따로 받는다) */
-export const LITE_PATHS: readonly string[] = ['/', '/about', '/guide'];
+export const LITE_PATHS: readonly string[] = ['/', '/about', '/guide', '/how-to-use'];
 export const isLitePath = (pathname: string): boolean => LITE_PATHS.includes(pathname.replace(/\/+$/, '') || '/');
 
 /** 학생 값: 가벼운 상태에는 없다. 처음 방문자 화면이 이 값을 읽으면 개발 중에 바로 알 수 있게 멈춘다 */

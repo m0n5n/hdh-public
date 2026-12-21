@@ -235,3 +235,12 @@ D-024(2026-12-01, 문선 "글씨가 아직도 큰 것 같다")에서 한 단계�
 
 ## Exports
 `src/styles/tokens.css`(Tailwind v4 `@theme`)가 이 프로젝트의 tokens.css다. 원본은 `design/tokens.json`. Tailwind 클래스 이름: `bg-page` `bg-band` `text-deep` `text-ink` `text-muted` `border-line` `border-line-soft` `border-field` `bg-blue` `rounded-card` `rounded-box` `rounded-chip`.
+
+## D-033 구조 간소화 (2026-12-21, AK-1, 디자인 예외: 구조 간소화)
+
+이 절이 D-028 "길 안내는 두 겹"의 탭 규칙과 다르면 이 절을 따른다. 색 · 글자 단계 · 토큰은 그대로다.
+
+- 화면 안 탭은 위 메뉴마다 **둘**, "더 보기" 칸은 두지 않는다. 탭에서 뺀 기능은 카드 화면(비교하기 · 만약에)이나 더 보기 › 실험실의 카드 한 장(아이콘 · 이름 · 한 줄 설명).
+- 카드 화면 틀: 작은 제목 → 탭 한 줄 → 결론 한 줄 → 카드 격자(PC 2칸 · 휴대폰 1칸, `bg-band` · `rounded-card`).
+- 안내는 사용법 한 장(/how-to-use: Step 1~3 카드 + 실제 화면 그림 + 두 줄 + 해 보기 버튼, 아래 추가 기능 둘)과 홈 위 한 장(같은 3단계, 닫기 ×)뿐. 머리 "?"는 사용법.
+- 바닥 링크는 소개 · 사용법 · 용어 사전 · 설정. 로그인 전 가운데 메뉴는 소개 · 사용법.

@@ -17,6 +17,10 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# 토큰 권한은 읽기만(AK-4 공개 점검). 쓰기가 필요한 작업이 생기면 그 작업에만 따로 준다
+permissions:
+  contents: read
+
 jobs:
   changes:
     runs-on: ubuntu-latest

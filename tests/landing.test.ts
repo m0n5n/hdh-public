@@ -10,7 +10,7 @@ import { plannedChangeTodo } from '../src/features/calendar/viewModel';
 import { buildCardViewModel, defaultQuestions, questionText } from '../src/features/consult/viewModel';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { DESTINATIONS } from '../src/features/demo/screens';
-import { GUIDE_STEPS, guideMove, swipeAction } from '../src/features/home/viewModel';
+import { HOW_TO_STEPS } from '../src/features/howto/steps';
 import { HUB_GROUPS, SCREEN_GROUP, groupFeatures } from '../src/features/hub/groups';
 import { siteMenu } from '../src/features/hub/siteMenu';
 import { featureUses, filterUses, usesFeatureCount } from '../src/features/hub/uses';
@@ -237,25 +237,10 @@ describe('도움 › 기능 한눈에(이럴 때 써요)', () => {
   });
 });
 
-describe('처음이에요 안내(홈 위 3장)', () => {
-  it('세 장: 이 화면이 답이에요 / 과목은 여기서 바꿔요 / 궁금하면 검색', () => {
-    expect(ko.guide.cards.map((c) => c.title)).toEqual(['이 화면이 답이에요', '과목은 여기서 바꿔요', '궁금하면 검색']);
-    expect(GUIDE_STEPS.map((s) => s.action)).toEqual([null, 'roadmap', 'search']);
-  });
-
-  it('다음·이전·건너뛰기, 마지막에서 다음이면 닫힘', () => {
-    expect(guideMove(0, 'next')).toBe(1);
-    expect(guideMove(1, 'next')).toBe(2);
-    expect(guideMove(2, 'next')).toBeNull();
-    expect(guideMove(0, 'prev')).toBe(0);
-    expect(guideMove(2, 'prev')).toBe(1);
-    expect(guideMove(1, 'skip')).toBeNull();
-  });
-
-  it('손가락으로 왼쪽으로 밀면 다음, 오른쪽이면 이전, 짧게 밀면 그대로', () => {
-    expect(swipeAction(-80)).toBe('next');
-    expect(swipeAction(80)).toBe('prev');
-    expect(swipeAction(20)).toBeNull();
+describe('처음이에요 안내(AK-1: 홈 위 한 장 = 사용법 3단계)', () => {
+  it('세 단계: 목표 고르기 → 내 상태 넣기 → 로드맵에 과목 넣기', () => {
+    expect(HOW_TO_STEPS.map((s) => ko.howTo.steps[s.id].title)).toEqual(['목표 고르기', '내 상태 넣기', '로드맵에 과목 넣기']);
+    expect(HOW_TO_STEPS.map((s) => s.to)).toEqual(['career', 'input', 'roadmap']);
   });
 });
 

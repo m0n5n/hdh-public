@@ -12,9 +12,6 @@ import { Icon } from '@/components/icons';
 import { PageHeader, Section } from '@/components/page';
 import { useHub } from '@/features/home/useHub';
 import type { HubGroupId } from '../groups';
-import Link from 'next/link';
-import { playlistHref } from '@/features/guide/entry';
-import { playlistCards } from '@/features/guide/viewModel';
 
 const h = ko.hub;
 
@@ -39,21 +36,6 @@ export function GroupHub({ group }: { group: HubGroupId }) {
           <Icon name="search" size={24} className="flex-none text-deep" />
           {ko.search.findTitle}
         </button>
-      )}
-      {/* G-3: 도움 맨 위에 가이드 카드 3장(누르면 그 재생 목록을 바로 재생) */}
-      {group === 'help' && (
-        <Section title={ko.manual.helpCards} className="mb-8">
-          <ul className="grid gap-3 md:grid-cols-3" data-help-guides>
-            {playlistCards().map((c) => (
-              <li key={c.id}>
-                <Link href={playlistHref(c.id)} className="hdh-lift flex h-full min-h-[96px] flex-col justify-center rounded-card bg-band px-5 py-4 hover:bg-tint">
-                  <span className="text-small font-bold tabular-nums text-blue">{c.meta}</span>
-                  <span className="mt-1 text-section text-deep">{c.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
       )}
       <Section title={ko.site.hubList(card.name)}>
         {/* W-3: 줄 목록 대신 큰 카드 그리드(카드마다 아이콘·이름·한 줄 설명). PC 3칸 · 태블릿 2칸 · 휴대폰 1칸 */}

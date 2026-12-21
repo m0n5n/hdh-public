@@ -1,10 +1,10 @@
-// 길 안내는 두 겹(AC-2): 위 메뉴 다섯 · 화면 안 탭 한 줄(최대 3개 + 더 보기) · 전체 메뉴의 "더 보기" 묶음 셋.
+// 길 안내는 두 겹(AC-2 → AK-1): 위 메뉴 다섯 · 화면 안 탭 한 줄(위 메뉴마다 둘) · 전체 메뉴의 "더 보기" 묶음 둘 · 카드 화면(비교하기 · 만약에 · 실험실).
 // 기능을 지우지 않았는지(모든 화면에 길이 있는지), 옛 주소가 그대로인지, 홈 "지금 할 일" 한 구역의 순서를 본다.
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
 import { DESTINATIONS, MERGED, SCREEN_IDS, screenOfDestination, type Destination } from '../src/features/demo/screens';
 import { groupFeatures } from '../src/features/hub/groups';
-import { SCREEN_TOP, TOP, TOP_IDS, isDeep, moreGroups, sectionTabs, tabsOf, topItems, topName, whereOf } from '../src/features/hub/wayfinding';
+import { OLD_TAB_MOVES, SCREEN_TOP, TOP, TOP_IDS, activeTabOf, cardPage, isDeep, moreGroups, sectionTabs, tabsOf, topItems, topName, whereOf } from '../src/features/hub/wayfinding';
 import { nowRows, type CycleRow, type HomeTodo, type SoonRow } from '../src/features/home/viewModel';
 import { screenDocs } from '../src/features/search/viewModel';
 import { buildSearchIndex, searchDocs } from '../src/lib/search';
@@ -38,7 +38,7 @@ describe('화면 안 탭 한 줄', () => {
   for (const isDept of [false, true]) {
     it(`늘 보이는 탭은 3개까지 + 더 보기(${isDept ? '학과 소속' : '트랙제'})`, () => {
       for (const id of TOP_IDS) {
-        const tabs = sectionTabs(id, isDept);
+        const tabs = sectionTabs(id);
         if (!tabs) continue;
         expect(tabs.main.length).toBeLessThanOrEqual(3);
         for (const t of [...tabs.main, ...tabs.more]) {
@@ -51,30 +51,41 @@ describe('화면 안 탭 한 줄', () => {
     });
   }
 
-  it('로드맵: 내 로드맵 / 트랙 바꾸면? / 선배 로드맵 / 더 보기(질문 3개로 만들기 · 트랙 추천 · 비교함 · 로드맵 목록 · 목표)', () => {
-    const tabs = sectionTabs('roadmap', false)!;
-    expect(tabs.main.map((t) => t.label)).toEqual(['내 로드맵', '트랙 바꾸면?', '선배 로드맵']);
-    expect(tabs.more.map((t) => t.label)).toEqual(['질문 3개로 만들기', '트랙 추천', '비교함', '로드맵 목록', '목표']);
-    expect(sectionTabs('roadmap', true)!.more.map((t) => t.to)).toContain('design');
+  it('AK-1: 위 메뉴마다 탭 둘, 모두 8개. 더 보기 칸은 없다', () => {
+    const labels = TOP_IDS.flatMap((id) => sectionTabs(id)?.main.map((t) => t.label) ?? []);
+    expect(labels).toEqual(['내 로드맵', '비교하기', '졸업요건', '만약에', '비교과', '공지', '물어볼 곳', '상담 카드']);
+    for (const id of TOP_IDS) expect(sectionTabs(id)?.more ?? []).toEqual([]);
   });
 
-  it('졸업요건: 졸업요건 / 이수 현황 / 졸업 내비 / 더 보기', () => {
-    const tabs = sectionTabs('grad', false)!;
-    expect(tabs.main.map((t) => t.label)).toEqual(['졸업요건', '이수 현황', '졸업 내비']);
-    expect(tabs.more.map((t) => t.to)).toEqual(['liberal-bingo', 'timemachine', 'diploma-preview']);
+  it('비교하기 카드 4장 · 만약에 카드 · 실험실 7개(교양 빙고 · 졸업장 미리보기 · 커뮤니티 · 포트폴리오 · 해외 · 로드맵 목록 · 비교함)', () => {
+    expect(cardPage('roadmap-compare', false).map((c) => c.to)).toEqual(['change', 'shared', 'explore', 'plan-quick']);
+    expect(cardPage('roadmap-compare', true).map((c) => c.to)).toContain('design');
+    expect(cardPage('whatif', false).map((c) => c.to)).toEqual(['navigate', 'timemachine', 'retake']);
+    expect(cardPage('lab', false).map((c) => c.to)).toEqual(['liberal-bingo', 'diploma-preview', 'community', 'portfolio', 'overseas', 'roadmaps', 'compare']);
+  });
+
+  it('옛 탭 주소는 새 자리의 탭이 켜진다(리다이렉트 표)', () => {
+    expect(activeTabOf('status', 'status')).toBe('requirements');
+    expect(activeTabOf('consult', 'questions')).toBe('consult');
+    expect(activeTabOf('change', 'change')).toBe('roadmap-compare');
+    expect(activeTabOf('roadmap', 'shared')).toBe('roadmap-compare');
+    expect(activeTabOf('navigate', 'timemachine')).toBe('whatif');
+    expect(activeTabOf('navigate', 'diploma-preview')).toBeNull();
+    expect(activeTabOf('roadmap', 'roadmap')).toBe('roadmap');
+    for (const m of OLD_TAB_MOVES) if (m.tab) expect(DESTINATIONS).toContain(m.tab);
   });
 
   it('홈에는 탭이 없고, 할 일 화면만 세 탭. 깊은 화면에는 탭이 없다', () => {
-    expect(tabsOf('home', false)).toBeNull();
-    expect(tabsOf('todo', false)!.main.map((t) => t.to)).toEqual(['todo', 'calendar', 'wrapped']);
-    expect(tabsOf('sources', false)).toBeNull();
-    expect(tabsOf('compare', false)!.main[0].to).toBe('roadmap');
+    expect(tabsOf('home')).toBeNull();
+    expect(tabsOf('todo')!.main.map((t) => t.to)).toEqual(['todo', 'calendar', 'wrapped']);
+    expect(tabsOf('sources')).toBeNull();
+    expect(tabsOf('compare')!.main[0].to).toBe('roadmap');
   });
 });
 
 describe('전체 메뉴와 길', () => {
   it('"더 보기" 묶음은 3개 이하이고 화면마다 한 줄 설명이 있다', () => {
-    const groups = moreGroups(false);
+    const groups = moreGroups();
     expect(groups.length).toBeLessThanOrEqual(3);
     for (const g of groups) for (const it of g.items) expect(it.desc.length, it.name).toBeGreaterThan(0);
   });
@@ -89,10 +100,12 @@ describe('전체 메뉴와 길', () => {
     });
   }
 
-  it('위치 한 줄: 로드맵 > 더 보기, 전체 메뉴 > 도움·자료', () => {
+  it('위치 한 줄: 로드맵 > 비교하기, 더 보기 > 실험실, 전체 메뉴 > 도움·자료', () => {
     expect(whereOf('roadmap', false)).toBe('로드맵');
-    expect(whereOf('compare', false)).toBe('로드맵 > 더 보기');
-    expect(whereOf('liberal-bingo', false)).toBe('졸업요건 > 더 보기');
+    expect(whereOf('change', false)).toBe('로드맵 > 비교하기');
+    expect(whereOf('compare', false)).toBe('더 보기 > 실험실');
+    expect(whereOf('liberal-bingo', false)).toBe('더 보기 > 실험실');
+    expect(whereOf('timemachine', false)).toBe('졸업요건 > 만약에');
     expect(whereOf('glossary', false)).toBe('전체 메뉴 > 도움·자료');
     expect(whereOf('wrapped', false)).toBe('홈 > 할 일');
   });
@@ -125,7 +138,7 @@ describe('검색: 옛 이름·평소 말로 찾아지고 결과에 위치가 보
   });
 
   it('결과 한 줄 = 한 줄 설명 · 위치', () => {
-    expect(docs.find((d) => d.id === 'screen:compare')!.sub).toBe('바꾼 판끼리 비교 · 로드맵 > 더 보기');
+    expect(docs.find((d) => d.id === 'screen:compare')!.sub).toBe('바꾼 판끼리 비교 · 더 보기 > 실험실');
     expect(docs.find((d) => d.id === 'screen:glossary')!.sub).toBe('학사 용어 풀이 · 전체 메뉴 > 도움·자료');
   });
 });

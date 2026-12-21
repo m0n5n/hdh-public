@@ -15,7 +15,7 @@ import type { OperatedLog } from '@/lib/extracurricular/operated';
 import { MAX_ROADMAPS, RoadmapSchema, type Roadmap } from '@/lib/roadmap';
 import { referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
-import { JOB_OF, buildInitialRoadmap, cur, inSessionToday, roadmapFromCombination } from './data';
+import { JOB_OF, buildInitialRoadmap, cur, thisSemester, roadmapFromCombination } from './data';
 import { currentStudentKey } from './renamed';
 import { reconcileDemoRoadmaps, SEED_VERSION } from './seed';
 import { buildBasisView, type BasisView } from '@/features/status/basisViewModel';
@@ -317,7 +317,7 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
   // 기준 학기 표시는 부르는 화면이 있을 때만 센다(AF-1: 전에는 부르는 곳마다 useMemo로 셌다. 값은 같다)
   const basisView = useMemo(() => {
     let v: BasisView | null = null;
-    return () => (v ??= buildBasisView(student, representative, assessment.report, inSessionToday(), cur));
+    return () => (v ??= buildBasisView(student, representative, assessment.report, thisSemester(), cur));
   }, [student, representative, assessment]);
 
   const value: Ctx = {
@@ -356,7 +356,7 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
     },
     signOut: () => jumpTo('home', DEFAULT_SESSION),
     me,
-    saveMe: (info) => {
+    saveMe: (info, to = 'plan-quick') => {
       setMe(info);
       if (!scene) saveMine(info);
       setRoadmapsBy((all) => ({ ...all, me: [buildInitialRoadmap('me', info.student, info.enrolled)] }));
@@ -365,8 +365,8 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       setOperatedBy((all) => ({ ...all, me: undefined }));
       setWelcome({ courses: info.readCourses, screen: 'home', seen: false });
       log('onboarding_done', { courses: info.readCourses });
-      // 성적표 붙여넣기를 마치면 바로 질문 3개로 계획 만들기(T-1). 홈 알림은 홈에 들어갈 때 한 번
-      jumpTo('plan-quick', { studentId: 'me', signedIn: true, role: 'student' });
+      // 성적표 붙여넣기를 마치면 바로 질문 3개로 계획 만들기(T-1). 신입생 시작(AK-2)은 4년 초안이 바로 있는 홈으로. 홈 알림은 홈에 들어갈 때 한 번
+      jumpTo(to, { studentId: 'me', signedIn: true, role: 'student' });
     },
     clearMe: () => {
       setMe(null);

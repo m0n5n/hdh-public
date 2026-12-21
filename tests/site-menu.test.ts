@@ -43,8 +43,8 @@ describe('메뉴 구성 = groups.ts', () => {
     for (const l of FOOTER_LINKS) expect(SCREEN_IDS).toContain(l.screen);
   });
 
-  it('바닥 링크: 자료 신뢰 · 개인정보 · 업데이트 노트 · 용어 사전 · 설정(같은 화면 두 번 없음)', () => {
-    expect(FOOTER_LINKS.map((l) => ko.site.footerLinks[l.key])).toEqual(['자료 신뢰(출처·기준일)', '개인정보', '업데이트 노트', '용어 사전', '설정']);
+  it('바닥 링크(AK-1): 소개 · 사용법 · 용어 사전 · 설정(같은 화면 두 번 없음)', () => {
+    expect(FOOTER_LINKS.map((l) => ko.site.footerLinks[l.key])).toEqual(['소개', '사용법', '용어 사전', '설정']);
     expect(new Set(FOOTER_LINKS.map((l) => l.screen)).size).toBe(FOOTER_LINKS.length);
   });
 });
@@ -142,9 +142,9 @@ describe('홈 바로 가기(D-017 R-2)', () => {
 });
 
 describe('대학 사이트식 기본 구성(D-023)', () => {
-  it('맨 위 바로가기 줄: 서비스 소개·자료 신뢰·업데이트 노트', async () => {
+  it('맨 위 바로가기 줄(AK-1): 소개 · 사용법', async () => {
     const { UTILITY_LINKS } = await import('../src/features/hub/siteMenu');
-    expect(UTILITY_LINKS.map((l) => l.screen)).toEqual(['about', 'sources', 'changes']);
+    expect(UTILITY_LINKS.map((l) => l.screen)).toEqual(['about', 'how-to-use']);
   });
 
   it('관련 사이트 주소는 저장소의 출처 기록(확인한 학교 기준·자료 목록)에 있는 것만', async () => {

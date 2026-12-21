@@ -23,8 +23,8 @@ test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('button', { name: '내 성적표로 시작' })).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('link', { name: '체험 학생으로 시작하기' })).toBeInViewport({ ratio: 1 });
-  // 시연 모드는 작은 글자 링크
-  await expect(hero.getByRole('button', { name: '3분 둘러보기' })).toBeVisible();
+  // 시연 투어는 첫 화면 버튼이 아니라 시연 주소(/?tour=1)로만 연다(AK-1)
+  await expect(hero.getByRole('button', { name: '3분 둘러보기' })).toHaveCount(0);
   await noHorizontalScroll(page);
 });
 
@@ -39,7 +39,7 @@ test('첫 화면 무게: 화면 조각은 보일 때 불러온다', async ({ pag
   await expect(page.locator('[data-fragment="consult"]')).toContainText('상담 준비 카드');
 });
 
-test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보기 → 체험 학생 고르기, 시연 모드 → 투어', async ({ page }) => {
+test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보기 → 체험 학생 고르기, 시연 주소 → 투어', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   await page.getByRole('button', { name: '내 성적표로 시작' }).click();
@@ -50,9 +50,7 @@ test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보
   await expect(page.locator('[data-guided-demo]')).toBeVisible();
   await page.getByRole('link', { name: '다른 체험 학생 고르기' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await page.goto('/');
-  await ready(page);
-  await page.getByRole('button', { name: '3분 둘러보기' }).click();
+  await page.goto('/?tour=1');
   await expect(page.getByRole('dialog', { name: '시연 안내' })).toBeVisible({ timeout: 20_000 });
 });
 
@@ -129,51 +127,7 @@ test('axe: 첫 화면(조각 모두 불러온 뒤)·기능 한눈에', async ({ 
   }
 });
 
-test('처음이에요 안내: 첫 방문 한 번만 홈 위 3장, 건너뛰기, 도움에서 다시 보기', async ({ page }) => {
-  await page.goto('/#kim');
-  await ready(page);
-  const guide = page.locator('[data-first-guide]');
-  await expect(guide).toBeVisible();
-  await expect(guide.getByRole('heading', { name: '이 화면이 답이에요' })).toBeVisible();
-  // 홈의 답(3문장)은 그대로 아래에 있다
-  await expect(page.locator('[data-answer="when"]')).toBeVisible();
-  await guide.getByRole('button', { name: '다음' }).click();
-  await expect(guide.getByRole('heading', { name: '과목은 여기서 바꿔요' })).toBeVisible();
-  await guide.getByRole('button', { name: '건너뛰기' }).click();
-  await expect(guide).toHaveCount(0);
-  // 다시 들어와도 나오지 않는다
-  await page.reload();
-  await ready(page);
-  await expect(page.locator('[data-answer="when"]')).toBeVisible();
-  await expect(page.locator('[data-first-guide]')).toHaveCount(0);
-  // 도움 첫 화면 → 처음 안내 다시 보기 → 홈 위에 다시
-  await page.goto('/help');
-  await ready(page);
-  await page.getByRole('button', { name: '처음 안내 다시 보기' }).click();
-  await expect(page).toHaveURL(/\/$/);
-  const again = page.locator('[data-first-guide]');
-  await expect(again).toBeVisible();
-  await again.getByRole('button', { name: '다음' }).click();
-  await again.getByRole('button', { name: '다음' }).click();
-  await expect(again.getByRole('heading', { name: '궁금하면 검색' })).toBeVisible();
-  await again.getByRole('button', { name: '시작해요' }).click();
-  await expect(page.locator('[data-first-guide]')).toHaveCount(0);
-  await noHorizontalScroll(page);
-});
-
-test('도움 › 기능 한눈에: "휴학하면 졸업이 얼마나 밀릴까?" → 휴학 타임머신', async ({ page }) => {
-  await page.goto('/#kim/help');
-  await ready(page);
-  await openFooterLink(page, '기능 한눈에');
-  await expect(page).toHaveURL(/\/help\/features$/);
-  await page.getByLabel('기능 찾기').fill('휴학하면 졸업이 얼마나 밀릴까?');
-  const first = page.locator('[data-uses] [data-list-row]').first();
-  await expect(first).toContainText('휴학하면 졸업이 얼마나 밀릴까?');
-  await expect(first).toContainText('휴학 타임머신');
-  await first.getByRole('button').click();
-  await expect(page).toHaveURL(/\/navigate\?tab=timemachine$/);
-  await noHorizontalScroll(page);
-});
+// AK-1: 처음이에요 안내(한 장)와 사용법은 e2e/simplify-ia.e2e.ts. 기능 한눈에(/help/features)는 사용법으로 넘어간다
 
 // T-4 성능: 첫 화면 약속 한 문장은 자바스크립트가 돌기 전 서버 HTML에 이미 있다. 학생으로 들어가 있으면(저장한 세션·주소 끝 #학생) 그리기 전에 숨긴다.
 // 화면 묶음(js)을 막아 서버 HTML만 남긴 채로 본다.
@@ -243,7 +197,7 @@ test('서비스 소개(/about): 열리고, 위 메뉴·바닥에서 갈 수 있�
   // 바닥의 "서비스 소개" 링크
   await page.goto('/');
   await ready(page);
-  await openFooterLink(page, '서비스 소개');
+  await openFooterLink(page, '소개');
   await expect(page).toHaveURL(/\/about$/);
   const violations = await axe(page);
   expect(violations, violations.map((v) => `${v.id}: ${v.nodes.slice(0, 5).map((n) => n.target.join(' ')).join(' | ')}`).join('\n')).toEqual([]);

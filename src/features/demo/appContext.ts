@@ -15,7 +15,7 @@ import { MERGED, SCREEN_IDS, isMerged, type Destination, type ScreenId, type Tab
 export { SCREEN_IDS, type Destination, type ScreenId };
 
 /** 한 단계 아래 주소를 쓰는 화면(공유받은 카드 보기, 질문 3개로 계획 만들기, 기능 한눈에) */
-const NESTED: Partial<Record<ScreenId, string>> = { 'consult-view': '/consult/view', 'plan-quick': '/plan/quick', 'help-features': '/help/features' };
+const NESTED: Partial<Record<ScreenId, string>> = { 'consult-view': '/consult/view', 'plan-quick': '/plan/quick', 'help-features': '/help/features', 'roadmap-compare': '/roadmap/compare' };
 /**
  * 화면 → 주소. home만 "/"이고 나머지는 "/<화면>"이다(src/app/<화면>/page.tsx).
  * 합친 화면(V-2)은 품은 화면의 탭 주소(/status?tab=requirements)
@@ -110,7 +110,8 @@ export interface Ctx {
   /** 내 정보(없으면 null). 브라우저 저장소에 두고, 저장이 막혀도 이번 방문 동안은 메모리에서 쓴다 */
   me: MyInfo | null;
   /** 온보딩을 마치면: 내 정보를 저장하고 내 정보로 들어가 질문 3개로 계획 만들기(T-1) → 홈 허브에서 알림을 한 번 보인다(M-2) */
-  saveMe: (info: MyInfo) => void;
+  /** to: 저장한 뒤 갈 화면(기본 질문 3개로 계획, 신입생 시작은 홈) */
+  saveMe: (info: MyInfo, to?: 'plan-quick' | 'home') => void;
   /** 내 정보 다시 입력: 저장한 내 정보를 지우고 온보딩으로 간다 */
   clearMe: () => void;
   welcome: WelcomeNotice | null;

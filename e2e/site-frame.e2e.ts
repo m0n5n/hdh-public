@@ -52,19 +52,17 @@ test('깊은 화면에는 탭 대신 "돌아가기" 하나: 지나온 화면이 
   await expect(page.locator('main [data-back]')).toHaveCount(0);
 });
 
-test('화면 안 탭 한 줄: 졸업요건 / 이수 현황 / 졸업 내비 / 더 보기, 더 보기 안의 화면에 가면 그 이름이 단추에', async ({ page }) => {
+test('화면 안 탭 한 줄(AK-1): 졸업요건 / 만약에, 만약에 카드에서 졸업 내비, 실험실에서 교양 빙고', async ({ page }) => {
   await page.goto('/#kim/status');
   await ready(page);
   const nav = page.getByRole('navigation', { name: '이 화면의 탭' });
-  await expect(nav.locator('[data-way-tab]')).toHaveText(['졸업요건', '이수 현황', '졸업 내비']);
-  await expect(nav.getByRole('link', { name: '이수 현황', exact: true })).toHaveAttribute('aria-current', /page|true/);
-  await nav.getByRole('link', { name: '졸업 내비', exact: true }).click();
+  await expect(nav.locator('[data-way-tab]')).toHaveText(['졸업요건', '만약에']);
+  await expect(nav.getByRole('link', { name: '졸업요건', exact: true })).toHaveAttribute('aria-current', /page|true/);
+  await openTab(page, '졸업 내비');
   await expect(page).toHaveURL(/\/navigate$/);
-  const more = nav.locator('[data-way-more]');
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.getByRole('link', { name: '만약에', exact: true })).toHaveAttribute('aria-current', /page|true/);
   await openTab(page, '교양 빙고');
   await expect(page).toHaveURL(/liberal-bingo/);
-  await expect(page.getByRole('navigation', { name: '이 화면의 탭' }).locator('[data-way-more]')).toContainText('교양 빙고');
   await noHorizontalScroll(page);
 });
 
@@ -94,7 +92,7 @@ test.describe('PC 위 메뉴', () => {
     await ready(page);
     const banner = page.getByRole('banner');
     await banner.locator('[data-guide-link]').click();
-    await expect(page).toHaveURL(/\/guide$/);
+    await expect(page).toHaveURL(/\/how-to-use$/);
     const chip = banner.locator('[data-student-chip] button').first();
     await chip.click();
     await expect(chip).toHaveAttribute('aria-expanded', 'true');
@@ -146,10 +144,10 @@ test.describe('☰ 전체 메뉴', () => {
     await ready(page);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
     const dialog = page.getByRole('dialog', { name: '전체 메뉴' });
-    await dialog.locator('[data-menu-item]').filter({ hasText: '공지' }).first().click();
-    await expect(page).toHaveURL(/\/notices$/);
+    // AK-1: 전체 메뉴는 자주 쓰는 곳(사용법 · 시간표 · 할 일 · 학사일정 · 실험실)과 도움
+    await dialog.locator('[data-menu-item]').filter({ hasText: '실험실' }).first().click();
+    await expect(page).toHaveURL(/\/lab$/);
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: '이 화면의 탭' }).getByRole('link', { name: '공지', exact: true })).toHaveAttribute('aria-current', /page|true/);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
     await dialog.locator('[data-menu-search]').click();
     await expect(dialog).toHaveCount(0);
@@ -215,14 +213,14 @@ test('가이드 투어(?tour=1): 단계마다 밝힐 부분이 머리(64px) 아�
 
 // D-023 대학 사이트식 기본 구성 → AC-2: 맨 위 바로가기 줄은 로그인 전에만. 로그인 뒤에는 그 링크가 바닥과 전체 메뉴에 있다
 test.describe('바로가기 줄 · 관련 사이트 · 맨 위로', () => {
-  test('로그인 뒤: 바로가기 줄은 없고, 그 링크(서비스 소개 · 자료 신뢰 · 업데이트 노트)는 전체 메뉴와 바닥에', async ({ page }) => {
+  test('로그인 뒤: 바로가기 줄은 없고, 그 링크(소개 · 사용법)는 전체 메뉴와 바닥에', async ({ page }) => {
     await prepare(page);
     await page.goto('/#song');
     await ready(page);
     await expect(page.locator('[data-utility-bar]')).toHaveCount(0);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
     const dialog = page.getByRole('dialog', { name: '전체 메뉴' });
-    for (const name of ['서비스 소개', '자료 신뢰', '업데이트 노트']) await expect(dialog.locator('[data-menu-item]').filter({ hasText: name }).first()).toBeVisible();
+    for (const name of ['소개', '사용법']) await expect(dialog.locator('[data-menu-item]').filter({ hasText: name }).first()).toBeVisible();
     await page.keyboard.press('Escape');
     const related = page.locator('[data-related-sites] ul a');
     await expect(related).toHaveCount(3);

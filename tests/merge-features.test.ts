@@ -30,9 +30,9 @@ describe('메뉴 크기(V-2 목표)', () => {
     expect(SCREEN_IDS).toContain('admin');
   });
 
-  it('메뉴에서 내린 화면(설정·용어 사전·자료 신뢰·개인정보·업데이트 노트)은 바닥 링크에 있다', () => {
+  it('AK-1: 바닥은 소개 · 사용법 · 용어 사전 · 설정. 자료 신뢰 · 개인정보는 소개 안 구역, 업데이트 노트는 사용법 · 소개 안 링크', () => {
     const footer = FOOTER_LINKS.map((l) => l.screen);
-    for (const s of ['settings', 'glossary', 'sources', 'privacy', 'changes'] as const) expect(footer).toContain(s);
+    for (const s of ['settings', 'glossary', 'about', 'how-to-use'] as const) expect(footer).toContain(s);
   });
 });
 

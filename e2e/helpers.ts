@@ -73,13 +73,26 @@ export async function openTop(page: Page, name: '홈' | '로드맵' | '졸업요
   await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', /page|true/);
 }
 
-/** 화면 안 탭 한 줄(AC-2)에서 고른다. 늘 보이는 탭에 없으면 "더 보기" 안에서 찾는다 */
+/** AK-1: 탭에서 카드 화면으로 옮긴 기능(카드 이름 → 그 카드가 있는 탭). 실험실의 기능은 ☰ › 실험실에서 */
+const CARD_TAB: Record<string, string> = {
+  '트랙 바꾸면?': '비교하기',
+  '전공 바꾸면?': '비교하기',
+  '선배 로드맵': '비교하기',
+  '트랙 추천': '비교하기',
+  '전공 설계': '비교하기',
+  '질문 3개로 계획 만들기': '비교하기',
+  '졸업 내비': '만약에',
+  '휴학 타임머신': '만약에',
+};
+
+/** 화면 안 탭 한 줄(AC-2 → AK-1)에서 고른다. 탭에 없으면 카드 화면(비교하기 · 만약에)이나 실험실의 카드에서 찾는다 */
 export async function openTab(page: Page, name: string) {
   const nav = page.getByRole('navigation', { name: '이 화면의 탭' });
   const tab = nav.locator('[data-way-tab]').filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
   if ((await tab.count()) > 0) return tab.first().click();
-  await nav.locator('[data-way-more]').click();
-  await nav.locator('[data-way-more-list]').getByRole('link', { name, exact: true }).click();
+  if (CARD_TAB[name]) await nav.locator('[data-way-tab]').filter({ hasText: CARD_TAB[name] }).click();
+  else await openMenuItem(page, '실험실');
+  await page.locator('[data-card-item]').filter({ hasText: name }).first().click();
 }
 
 /** 전체 메뉴(☰)에서 간다: 위 메뉴 다섯과 "더 보기" 묶음의 화면 */
@@ -88,4 +101,17 @@ export async function openMenuItem(page: Page, item: string) {
   const dialog = page.getByRole('dialog', { name: '전체 메뉴' });
   await dialog.locator('[data-menu-item]').filter({ has: page.getByText(item, { exact: true }) }).first().click();
   await expect(dialog).toHaveCount(0);
+}
+
+/** 체험 시작(/login, AK-2)에서 가상 학생을 고른다: 카드 3장(1학년 · 재학생 · 복학생)에 없으면 "다른 학생 보기"를 펴고 고른다 */
+export async function pickStudent(page: Page, id: string) {
+  const target = page.locator(`main [data-guide="pick-${id}"]`);
+  if (!(await target.isVisible())) await page.locator('[data-trial-others] summary').click();
+  await target.click();
+}
+
+/** 체험 시작의 "다른 학생 보기"를 편다(운영자 · 상담 교수 체험이 그 안에 있다) */
+export async function openOtherStudents(page: Page) {
+  const others = page.locator('[data-trial-others]');
+  if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
 }

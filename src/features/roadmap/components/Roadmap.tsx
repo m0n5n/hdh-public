@@ -12,7 +12,7 @@ import type { Area } from '@/lib/curriculum/schema';
 import { applyChange, imagineLimits, termLabel, type Change } from '@/lib/engine';
 import { autoPlanActivities, checkRoadmap, courseOptions, criticalPath, draftPlan, earliestTermFor, isExtraTerm, roadmapProgress, seasonAfter, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
 import { courseLabel } from '@/features/names';
-import { JOB_OF, comboText, courseCredits, courseName, cur, directory, inSessionToday, passedCodes, todayIso, unitName } from '@/features/demo/data';
+import { JOB_OF, comboText, courseCredits, courseName, cur, directory, thisSemester, passedCodes, todayIso, unitName } from '@/features/demo/data';
 import { GraduationCheckNote, UnitPicker, UnsupportedUnits } from '@/features/units/components/UnitPicker';
 import { graduationCheckNote } from '@/features/units/viewModel';
 import { pathOf, useApp } from '@/features/demo/appContext';
@@ -39,7 +39,8 @@ import { AfterDraft } from './AfterDraft';
 import { TermCheck, TermRecord } from './TermCheck';
 import { buildTermCheck, termRecord } from '@/features/roadmap/termCheck';
 import { MapStrip } from './MapStrip';
-import { mapDiff, simpleMap } from '@/features/roadmap/map';
+import { afterRows, mapDiff, simpleMap } from '@/features/roadmap/map';
+import { RoadmapShareBar } from './ShareBar';
 import { requestOnePage } from '@/features/roadmap/onePageRequest';
 import { RoadmapMap, type MapActions } from './RoadmapMap';
 import { buildGoalHead } from '@/features/roadmap/goal';
@@ -315,7 +316,7 @@ export function RoadmapEditor() {
   const { studyStyle } = useStyleStore();
   // 졸업 점검판(M-0)과 트랙 기준 바꿔 보기. 기준을 고르지 않았으면 viewModel의 기본(바꾸려는 계획이 있으면 바꿀 트랙 기준)
   const [basisPick, setBasisPick] = useState<RoadmapBasis | undefined>(undefined);
-  const inSession = useMemo(() => inSessionToday(), []);
+  const inSession = useMemo(() => thisSemester(), []);
   const panel = useMemo(() => buildCheckPanel({ student, roadmap, cur, basis: basisPick, inSession }), [student, roadmap, basisPick, inSession]);
   const places = useMemo(() => itemPlaces(student, panel.roadmap, cur, panel.moved, panel.hues), [student, panel.roadmap, panel.moved, panel.hues]);
   const legendUnits = useMemo(() => panel.units.map((u) => ({ hue: u.hue, label: `${u.label} ${u.unitName}` })), [panel.units]);
@@ -592,11 +593,13 @@ export function RoadmapEditor() {
     const name =
       item.kind === 'course' ? courseLabel(cur, item.code) : item.kind === 'credits' ? (item.practicum ? ko.practicum.itemName(item.label ?? '', item.credits) : `${item.label ?? areaName(cur, roadmap, item.area)} ${item.credits}학점(과목 미정)`) : item.name;
     const imagine = item.kind === 'course' && item.source === 'imagine-summer';
+    // 재수강으로 넣은 과목(AK-3)
+    const retake = item.kind === 'course' && item.retake === true;
     // 과목이 실제로 세어지는 자리(점검판의 계산 기준을 따른다, M-0)
     const place = places[`${t.term}:${i}`];
     const sub =
       item.kind === 'course'
-        ? [sourceOfCode(item.code) === 'cyber' ? ko.sources.cyberTag : null, imagine ? ko.sources.imagineTitle : null].filter(Boolean).join(' · ') || null
+        ? [retake ? ko.retake.roadmapTag : null, sourceOfCode(item.code) === 'cyber' ? ko.sources.cyberTag : null, imagine ? ko.sources.imagineTitle : null].filter(Boolean).join(' · ') || null
         : item.kind === 'custom' && item.graduate
           ? ko.grad.roadmapSub(item.credits)
           : item.kind === 'custom' && item.source === 'kmooc' && !item.season
@@ -626,7 +629,7 @@ export function RoadmapEditor() {
           : null;
     // 트랙 바꾸면 자리가 달라지는 과목은 "→ 융합보안학과 전선"처럼 짧게
     const movedLine = place?.moved ? `→ ${place.place.replace(place.chip, shortKind(place.chip))}` : null;
-    const line2 = [movedLine, imagine ? ko.sources.imagineTitle : null, statusLine].filter(Boolean).join(' · ') || null;
+    const line2 = [retake ? ko.retake.roadmapTag : null, movedLine, imagine ? ko.sources.imagineTitle : null, statusLine].filter(Boolean).join(' · ') || null;
     // 전공 과목 칸의 왼쪽 띠: 그 트랙·학과의 색(이수 현황판과 같은 색)
     const hue = place ? (place.hue ?? null) : item.kind === 'course' || item.kind === 'credits' ? hues[item.area] : null;
     const kindKey = item.kind === 'credits' || item.kind === 'custom' ? 'course' : item.kind;
@@ -1103,6 +1106,7 @@ export function RoadmapEditor() {
           />
         )}
       </Sheet>
+      <RoadmapShareBar />
     </div>
   );
 }
@@ -1308,7 +1312,9 @@ const packageJobName = (id: string): string | null => loadJobs().find((j) => j.i
 /** 졸업 후 5년(시트 안): 1~5년 차를 한 줄씩 */
 function AfterGraduation({ roadmap }: { roadmap: Roadmap }) {
   const { updateRoadmap } = useApp();
-  const rows = [1, 2, 3, 4, 5].map((year) => ({ year, text: roadmap.afterGraduation.find((a) => a.year === year)?.text ?? '' }));
+  // AK-2: 빈 칸은 하나만 보이고 "더하기"로 다음 해를 연다
+  const [extra, setExtra] = useState(0);
+  const { rows, canAdd } = afterRows(roadmap.afterGraduation, extra);
   const set = (year: number, text: string) =>
     updateRoadmap(roadmap.id, (r) => ({ ...r, afterGraduation: [...r.afterGraduation.filter((a) => a.year !== year), ...(text ? [{ year, text }] : [])].sort((a, b) => a.year - b.year) }));
   return (
@@ -1320,6 +1326,11 @@ function AfterGraduation({ roadmap }: { roadmap: Roadmap }) {
           <textarea value={r.text} maxLength={500} onChange={(e) => set(r.year, e.target.value)} rows={2} className="mt-1 w-full rounded-box border border-field p-2 text-body text-ink" placeholder={r.year === 1 ? '예: 데이터 직무 신입으로 입사' : ''} />
         </label>
       ))}
+      {canAdd && (
+        <button type="button" onClick={() => setExtra((n) => n + 1)} data-after-add className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
+          <Icon name="plus" size={16} /> {ko.roadmapMap.afterAdd}
+        </button>
+      )}
     </div>
   );
 }

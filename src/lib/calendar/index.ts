@@ -75,4 +75,19 @@ export function sessionTermOf(cal: Calendar, today: string): { year: number; sem
   return calendarTermOfDateLocal(start.start);
 }
 
+/**
+ * 이번 학기(AK-2): 오늘까지 개강한 정규 학기 가운데 가장 최근 학기. 방학이면 막 끝난 학기(성적이 나오기 전까지 이번 학기로 본다).
+ * 홈 · 로드맵 · 시간표 · 졸업요건이 이 값 하나를 함께 쓴다. 학사일정이 다루지 않는 날짜면 1~2월은 앞 해 2학기, 3~8월은 1학기, 9~12월은 2학기.
+ */
+export function currentSemester(cal: Calendar, today: string): { year: number; semester: 1 | 2 } {
+  const started = cal.events.filter((e) => !e.kind && e.name.includes('개강') && e.start <= today).sort((a, b) => (a.start < b.start ? -1 : 1));
+  const last = started[started.length - 1];
+  const first = cal.events[0]?.start;
+  const end = cal.events.reduce((m, e) => (e.end > m ? e.end : m), first ?? '');
+  if (last && first && today >= first && today <= end) return calendarTermOfDateLocal(last.start);
+  const y = Number(today.slice(0, 4));
+  const m = Number(today.slice(5, 7));
+  return m <= 2 ? { year: y - 1, semester: 2 } : m <= 8 ? { year: y, semester: 1 } : { year: y, semester: 2 };
+}
+
 const calendarTermOfDateLocal = (date: string): { year: number; semester: 1 | 2 } => ({ year: Number(date.slice(0, 4)), semester: Number(date.slice(5, 7)) <= 6 ? 1 : 2 });

@@ -20,6 +20,9 @@ const song = STUDENTS.song;
 const songRoadmap = buildInitialRoadmap('song', song);
 const names = (codes: string[]) => codes.map((c) => courseName(cur, c));
 
+/** 여름방학 날짜: 체험 학생의 다음 학기(2026-2)가 아직 이번 학기가 아니다 */
+const SUMMER = '2026-07-15';
+
 describe('#song 졸업요건: 직전 학기까지 → 이번 학기 포함', () => {
   const now = basisAssessment(song, songRoadmap, cur, 'now');
   const current = basisAssessment(song, songRoadmap, cur, 'current');
@@ -29,10 +32,11 @@ describe('#song 졸업요건: 직전 학기까지 → 이번 학기 포함', () 
     expect(current.modes).toEqual(['now', 'current', 'plan']);
     expect(defaultBasisMode(['now', 'plan'])).toBe('now');
     const kim = STUDENTS.kim;
-    expect(basisAssessment(kim, buildInitialRoadmap('kim', kim), cur).mode).toBe('now');
+    // 여름방학(이번 학기 = 2026-1, 김상상의 다음 학기 2026-2는 아직 시작 전)이면 수강 중 표시가 없다(AK-2: 날짜는 인자로 고정)
+    expect(basisAssessment(kim, buildInitialRoadmap('kim', kim, undefined, SUMMER), cur).mode).toBe('now');
     // 수업 기간이면(오늘이 그 학기) 수강 중 표시가 없어도 이번 학기 포함이 기본이고, 숫자는 직전 학기와 같다
     const inSession = { year: 2026, semester: 2 as const };
-    const kimNow = basisAssessment(kim, buildInitialRoadmap('kim', kim), cur, null, inSession);
+    const kimNow = basisAssessment(kim, buildInitialRoadmap('kim', kim, undefined, SUMMER), cur, null, inSession);
     expect([kimNow.mode, kimNow.assessment.report.total.earned]).toEqual(['current', 85]);
   });
 
@@ -111,7 +115,7 @@ describe('K-MOOC 빠른 입력(K-1 규칙 그대로)', () => {
 
   it('#lee(교양이 남은 1학년): 1학점을 넣으면 남은 학점 113 → 112, 졸업은 2030년 2월 그대로', () => {
     const lee = STUDENTS.lee;
-    const roadmap = buildInitialRoadmap('lee', lee);
+    const roadmap = buildInitialRoadmap('lee', lee, undefined, SUMMER);
     // 손으로 센 값: 이수 17 / 130, 교양 11 / 31이라 자율교양 1학점이 그대로 남은 학점을 줄인다
     expect(basisAssessment(lee, roadmap, cur).assessment.report.remaining.credits).toBe(113);
     const one = quickKmoocResult(lee, roadmap, cur, { name: 'K-MOOC 강좌', hours: 15, term: 2, step: 'certified' }, { labels });

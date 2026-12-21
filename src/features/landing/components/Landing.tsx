@@ -18,7 +18,6 @@ import { useInViewOnce } from '@/components/motion';
 import { ArrowButton, AuroraBackdrop, CallToAction, Panel, PillButton, Reveal, Scene, StatBand } from '@/components/site';
 import { useApp } from '@/features/demo/appContext';
 import { useSiteBasis } from '@/features/demo/siteBasis';
-import { startTour } from '@/features/guide/coach/store';
 import { GuideLink } from '@/features/guide/components/GuideLink';
 import { chapterOfFeature } from '@/features/guide/features';
 import { CORE_FEATURES, moreFolded, type CoreId } from '../features';
@@ -108,11 +107,7 @@ export function Hero({ stats }: { stats?: LandingStats }) {
                 <Icon name="chevron-right" size={20} />
               </Link>
             </Magnet>
-            {/* AF-4: 체험해 보기 옆 "3분 둘러보기"(시연 투어 13단계, tests/tour.test.ts가 재생 시간 3분 안을 확인) */}
-            <button type="button" onClick={startTour} data-tour-start className="hdh-press hdh-pill inline-flex min-h-[56px] w-full items-center justify-center gap-1 border border-line bg-card px-8 text-body font-bold text-deep sm:w-auto">
-              <Icon name="compass" size={20} />
-              {l.tour}
-            </button>
+            {/* AK-1: "3분 둘러보기"는 첫 화면 버튼에서 뺐다. 시연용 주소 /?tour=1로만(README · docs/scenarios.md) */}
             <button type="button" onClick={() => (me ? signIn('me') : go('input'))} className="hdh-press inline-flex min-h-[48px] items-center gap-1 text-body font-bold text-deep underline-offset-4 hover:underline">
               {me ? l.resume : l.mine}
               <Icon name="arrow-right" size={20} />

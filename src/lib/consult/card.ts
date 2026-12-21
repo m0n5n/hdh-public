@@ -53,6 +53,8 @@ export interface ConsultCard {
     liberalAreas: [done: number, min: number] | null;
     /** 졸업 학기 순번(남은 학점·비교과로 어림) */
     graduationTerm: number;
+    /** 재수강 한도(AK-3): 남은 학점, 재학 중 한도. 평점은 넣지 않는다. 계산하지 않았으면 없음 */
+    retake?: [left: number, total: number];
   };
   extracurricular: { earned: number; target: number; remaining: number; perTermCap: number };
   /** 대표 로드맵의 남은 학기 요약. 로드맵이 없으면 null */

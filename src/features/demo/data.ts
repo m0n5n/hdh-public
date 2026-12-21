@@ -5,8 +5,8 @@ import { selectBundle } from '@/lib/curriculum/load';
 import { clientSchoolData, DEMO_ENROLLMENTS } from '@/lib/school';
 import type { Category, Student } from '@/lib/curriculum/schema';
 import { applyChange, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
-import { draftPlan, isAttending, kmoocDeadlineOn, kmoocTodos, regularTermsLeft, semesterOf, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
-import { loadCalendar, schoolDate, sessionTermOf } from '@/lib/calendar';
+import { calendarOf, draftPlan, isAttending, kmoocDeadlineOn, kmoocTodos, regularTermsLeft, semesterOf, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { currentSemester, loadCalendar, nextPeriod, schoolDate } from '@/lib/calendar';
 import { referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import type { TopicId } from '@/lib/consult';
@@ -188,10 +188,11 @@ function decorate(id: StudentId, terms: PlanTerm[], first: number): PlanTerm[] {
 }
 
 /** 지난 학기에 계획했지만 듣지 못한 과목(달성률 예시). 김상상은 3학년 1학기에 머신러닝 활용 경제분석을 계획했다가 수강신청에 실패했다. */
+/** 날짜와 상관없이 이번 학기 과목을 이미 수강신청한 학생(학기 중 모니터링 예시) */
+const ENROLLED_NOW: Partial<Record<StudentId, true>> = { han: true };
+
 const MISSED: Partial<Record<StudentId, { term: number; code: string; area: 'primary' | 'secondary' }>> = { kim: { term: 5, code: 'R010108', area: 'primary' } };
 
-/** 이번 학기 과목을 이미 수강신청한 학생(학기 중 모니터링 예시) */
-const ENROLLED_NOW: Partial<Record<StudentId, true>> = { han: true };
 
 /** 지금 실제로 듣고 있는 과목(성적 전). 학교 데이터 연결 자리의 demo 구현이 갖고 있다(src/lib/school/demo.ts DEMO_ENROLLMENTS) */
 export const IN_PROGRESS: Partial<Record<StudentId, InProgressCourse[]>> = DEMO_ENROLLMENTS;
@@ -204,8 +205,11 @@ export const IN_PROGRESS_CUSTOM: Partial<Record<StudentId, PlanItem[]>> = {
   song: [{ kind: 'custom', id: 'custom-kmooc-data-viz', name: '데이터 시각화 기초(K-MOOC)', credits: 0, source: 'kmooc', recognition: 'liberal', majorApproved: false, slot: 'primary', grade: 'P', status: 'enrolled' }],
 };
 
-/** 학생의 지금 조합으로 만든 첫 로드맵(대표, 자동 배치 결과로 채움). enrolled를 주면(내 정보 온보딩 3단계) 그 과목을 이번 학기 수강 중으로 넣는다 */
-export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProgressCourse[]): Roadmap {
+/**
+ * 학생의 지금 조합으로 만든 첫 로드맵(대표, 자동 배치 결과로 채움). enrolled를 주면(내 정보 온보딩 3단계) 그 과목을 이번 학기 수강 중으로 넣는다.
+ * 다음에 다닐 학기가 이번 학기(학사일정, thisSemester)면 그 학기 과목은 수강 중으로 둔다(AK-2: 계획 · 달성률 0%로 보이지 않게).
+ */
+export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProgressCourse[], today: string = todayIso()): Roadmap {
   const inProgress = enrolled && enrolled.length > 0 ? enrolled : IN_PROGRESS[id];
   // 지금 듣는 과목이 있으면 그 학기는 수강 중으로 두고, 다 마쳤다고 본 학생으로 다음 학기부터 초안을 채운다
   const draft = inProgress
@@ -216,7 +220,10 @@ export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProg
         ],
       }
     : draftPlan(s, cur);
-  if (ENROLLED_NOW[id]) {
+  const nowCal = calendarOf(s, s.completedTerms + 1);
+  const sem = thisSemester(today);
+  // 내 정보('me')는 온보딩 3단계에서 직접 넣은 과목만 수강 중이다(자동 초안을 수강 중으로 두지 않는다)
+  if (ENROLLED_NOW[id] || (id !== 'me' && !inProgress && nowCal.year === sem.year && nowCal.semester === sem.semester)) {
     const now = draft.terms.find((t) => t.term === s.completedTerms + 1);
     now?.items.forEach((item) => {
       if (item.kind === 'course') item.status = 'enrolled';
@@ -273,7 +280,10 @@ export function comboText(r: Pick<Roadmap, 'slots' | 'additions'>): string {
 // ---------- 지금 할 일 ----------
 const calendar = loadCalendar();
 /** 오늘이 수업 기간인 달력 학기(학사일정의 개강~종강). 방학이면 null. 기준 학기 표시(K-5)에 쓴다 */
-export const inSessionToday = () => sessionTermOf(calendar, todayIso());
+/** 이번 학기(AK-2): 오늘 날짜와 학사일정으로 정한다(lib/calendar currentSemester). 홈 · 로드맵 · 시간표 · 졸업요건이 함께 쓴다 */
+export const thisSemester = (today: string = todayIso()) => currentSemester(calendar, today);
+/** 다음(또는 지금) 트랙선택 신청 기간(신입생 홈, AK-2) */
+export const nextTrackSelect = (today: string = todayIso()) => nextPeriod(calendar, 'track-select', today);
 export interface Todo {
   id: string;
   title: string;

@@ -98,6 +98,8 @@ export interface Report {
   gpa: { value: number | null; min: number; ok: boolean | null };
   /** 반올림 전 평점. 화면 표시는 features/gpa.ts가 학교 화면처럼 소수 셋째 자리에서 버려 보여 준다 */
   gpaExact: number | null;
+  /** 평점에 넣은 학점(분모). 재수강 계산기(lib/retake)가 평점 변화를 셀 때 쓴다 */
+  gpaCredits: number;
   extracurricular: {
     earned: number;
     target: number;
@@ -446,6 +448,7 @@ export function evaluate(cur: Curriculum, bundle: Bundle, student: Student, adju
     liberalDetail,
     free,
     gpaExact: gpaCredits > 0 ? gpaSum / gpaCredits : null,
+    gpaCredits,
     gpa: { value: gpaValue, min: common.minGpa, ok: gpaValue === null ? null : gpaValue >= common.minGpa },
     extracurricular: {
       earned: exEarned,

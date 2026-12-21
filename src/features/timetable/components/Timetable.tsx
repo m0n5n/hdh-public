@@ -23,7 +23,7 @@ import { cur } from "@/features/demo/data";
 import { guessArea } from "@/features/entry/viewModel";
 import { goalCourseCodes } from "@/lib/career/goalCourses";
 import { loadCalendar } from "@/lib/calendar";
-import { calendarOf, checkRoadmap, criticalPath } from "@/lib/roadmap";
+import { calendarOf, checkRoadmap, criticalPath, isAttending } from "@/lib/roadmap";
 import {
   FIRST_START,
   LAST_END,
@@ -120,10 +120,11 @@ export function Timetable() {
       typeof window !== "undefined"
         ? Number(new URLSearchParams(window.location.search).get("term"))
         : NaN;
+    // 기본은 이번 학기의 다음 학기(AK-2): 이번 학기를 다니는 중이면 그다음, 아니면 다음에 다닐 학기
     return Number.isInteger(q) && q > student.completedTerms
       ? q
-      : student.completedTerms + 2;
-  }, [student.completedTerms]);
+      : student.completedTerms + (isAttending(student, representative) ? 2 : 1);
+  }, [student, representative]);
   // 계획하는 학기(예: 2027-1)의 시간은 지난해 같은 학기(2026-1) 시간표로 어림한다
   const cal = calendarOf(student, term);
   const data = useMemo(() => timetableData(cal.semester), [cal.semester]);

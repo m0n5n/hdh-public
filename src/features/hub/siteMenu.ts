@@ -55,31 +55,26 @@ export function currentItem(group: SiteMenuGroup, screen: ScreenId): number {
 }
 
 /**
- * 바닥 링크(모든 화면 공통): 자료 신뢰(기준·출처·자료 기준일이 한 화면, /sources), 개인정보, 업데이트 노트, 용어 사전, 설정.
- * "자료 기준일"은 자료 신뢰 화면의 확인일·다음 확인 줄이라 따로 두지 않는다(같은 화면 링크 두 번 금지).
- * 설정은 V-2에서 메뉴에서 내려 여기로 옮겼다(내 데이터는 설정 화면 안 링크)
+ * 바닥 링크(모든 화면 공통, AK-1 간소화): 소개(서비스 소개 · 자료 신뢰 · 개인정보를 한 페이지 /about), 사용법, 용어 사전, 설정.
+ * 업데이트 노트 · 기능 한눈에 · 도움은 바닥에서 뺐다(사용법 · 소개 안 링크로만). 자료 신뢰(/sources) · 개인정보(/privacy) 주소는 그대로 열린다
  */
-export const FOOTER_LINKS: readonly { key: 'sources' | 'privacy' | 'changes' | 'glossary' | 'settings'; screen: ScreenId }[] = [
-  { key: 'sources', screen: 'sources' },
-  { key: 'privacy', screen: 'privacy' },
-  { key: 'changes', screen: 'changes' },
+export const FOOTER_LINKS: readonly { key: 'about' | 'howTo' | 'glossary' | 'settings'; screen: ScreenId }[] = [
+  { key: 'about', screen: 'about' },
+  { key: 'howTo', screen: 'how-to-use' },
   { key: 'glossary', screen: 'glossary' },
   { key: 'settings', screen: 'settings' },
 ];
 
-/** 로그인 전 위 메뉴(D-022): 가운데 메뉴(서비스 소개·기능·자료 신뢰·도움) */
-export const GUEST_MENU: readonly { key: 'about' | 'features' | 'sources' | 'help'; screen: ScreenId }[] = [
+/** 로그인 전 위 메뉴(D-022 → AK-1): 소개 · 사용법 둘 */
+export const GUEST_MENU: readonly { key: 'about' | 'howTo'; screen: ScreenId }[] = [
   { key: 'about', screen: 'about' },
-  { key: 'features', screen: 'help-features' },
-  { key: 'sources', screen: 'sources' },
-  { key: 'help', screen: 'help' },
+  { key: 'howTo', screen: 'how-to-use' },
 ];
 
-/** 맨 위 얇은 바로가기 줄(D-023) */
-export const UTILITY_LINKS: readonly { key: 'about' | 'sources' | 'changes'; screen: ScreenId }[] = [
+/** 맨 위 얇은 바로가기 줄(D-023 → AK-1): 소개 · 사용법 */
+export const UTILITY_LINKS: readonly { key: 'about' | 'howTo'; screen: ScreenId }[] = [
   { key: 'about', screen: 'about' },
-  { key: 'sources', screen: 'sources' },
-  { key: 'changes', screen: 'changes' },
+  { key: 'howTo', screen: 'how-to-use' },
 ];
 
 /** 바닥 "관련 사이트"(D-023): 저장소의 출처 기록(docs/verified-facts.md, src/data/sources)에 있는 학교 주소만 */
@@ -89,22 +84,15 @@ export const RELATED_SITES: readonly { key: 'haksa' | 'timetable' | 'portal'; ur
   { key: 'portal', url: 'https://hsportal.hansung.ac.kr/ko/program/all' },
 ];
 
-/** 큰 바닥 4단(D-022)의 링크 세 단. FOOTER_LINKS의 화면은 모두 여기에 들어 있다 */
+/** 큰 바닥(D-022 → AK-1): 링크 두 단(서비스 · 자료). FOOTER_LINKS의 화면은 모두 여기에 들어 있다 */
 export const FOOTER_COLUMNS = {
   service: [
     { key: 'home', screen: 'home' },
     { key: 'about', screen: 'about' },
-    { key: 'changes', screen: 'changes' },
-  ],
-  features: [
-    { key: 'guide', screen: 'guide' },
-    { key: 'features', screen: 'help-features' },
-    { key: 'help', screen: 'help' },
-    { key: 'glossary', screen: 'glossary' },
+    { key: 'howTo', screen: 'how-to-use' },
   ],
   data: [
-    { key: 'sources', screen: 'sources' },
-    { key: 'privacy', screen: 'privacy' },
+    { key: 'glossary', screen: 'glossary' },
     { key: 'settings', screen: 'settings' },
   ],
 } as const satisfies Record<string, readonly { key: string; screen: ScreenId }[]>;

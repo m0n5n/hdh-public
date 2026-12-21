@@ -32,6 +32,8 @@ export interface ShareSnapshot {
     liberal: Pair;
     liberalAreas: Pair | null;
     graduationTerm: number;
+    /** 재수강 한도: 남은 학점, 한도(AK-3). 예전 링크에는 없다 */
+    retake?: Pair;
   };
   extracurricular?: { earned: number; target: number; remaining: number; perTermCap: number };
   roadmap?: { graduationTerm: number; terms: { term: number; courses: number; credits: number }[] } | null;
@@ -84,6 +86,7 @@ export function makeSnapshot(card: ConsultCard, o: ShareOptions): ShareSnapshot 
       liberal: c.liberal,
       liberalAreas: c.liberalAreas,
       graduationTerm: c.graduationTerm,
+      ...(c.retake ? { retake: c.retake } : {}),
     };
   }
   if (has('extracurricular')) snap.extracurricular = { ...card.extracurricular };
@@ -148,7 +151,7 @@ export function pack(s: ShareSnapshot): Packed {
     scopeBits,
     [s.basis.admissionYear, s.basis.programId, s.basis.rulesUpdatedAt],
     [s.student.affiliation, s.student.units.map((u) => [idx(ROLES, u.role), idx(UNIT_KINDS, u.unitKind), u.unitId]), s.student.additions.map((a) => [a.type === 'md' ? 1 : 0, a.unitId]), s.student.completedTerms],
-    c ? [c.total, c.remaining, c.remainingMajor, c.slots.map((x) => [idx(ROLES, x.role), idx(UNIT_KINDS, x.unitKind), x.unitId, x.byCategory, x.missingRequired]), c.liberal, c.liberalAreas, c.graduationTerm] : 0,
+    c ? [c.total, c.remaining, c.remainingMajor, c.slots.map((x) => [idx(ROLES, x.role), idx(UNIT_KINDS, x.unitKind), x.unitId, x.byCategory, x.missingRequired]), c.liberal, c.liberalAreas, c.graduationTerm, ...(c.retake ? [c.retake] : [])] : 0,
     s.extracurricular ? [s.extracurricular.earned, s.extracurricular.target, s.extracurricular.remaining, s.extracurricular.perTermCap] : 0,
     s.roadmap === undefined ? 0 : s.roadmap === null ? 1 : [s.roadmap.graduationTerm, s.roadmap.terms.map((t) => [t.term, t.courses, t.credits])],
     s.signals.map((sig) => [KINDS.indexOf(sig.kind), ...SIGNAL_FIELDS[sig.kind].map((f) => (sig as unknown as Record<string, unknown>)[f])]),
@@ -225,6 +228,7 @@ export function unpack(p: unknown): ShareSnapshot {
       liberal: pair(c[4]),
       liberalAreas: c[5] === null ? null : pair(c[5]),
       graduationTerm: num(c[6]),
+      ...(c[7] !== undefined ? { retake: pair(c[7]) } : {}),
     };
   }
   if (a[8] !== 0) {

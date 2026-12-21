@@ -26,8 +26,8 @@ test('새 버전: 띠를 누르지 않아도 다음 화면 이동 때 새로 열
   expect(await marked(page), '첫 이동은 화면을 새로 열지 않는다').toBe(true);
 
   // 다음 이동: 띠를 누르지 않았어도 새로 연다(예전 화면의 표시가 사라진다)
-  await openFooterLink(page, '기능 한눈에');
-  await expect(page).toHaveURL(/\/help\/features$/);
+  await openFooterLink(page, '용어 사전');
+  await expect(page).toHaveURL(/\/glossary$/);
   await expect.poll(() => marked(page), { timeout: 15_000 }).toBe(false);
   await ready(page);
 
@@ -36,8 +36,8 @@ test('새 버전: 띠를 누르지 않아도 다음 화면 이동 때 새로 열
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
   await expect(strip).toContainText('새 버전이 있어요');
-  await openFooterLink(page, '기능 한눈에');
-  await expect(page).toHaveURL(/\/help\/features$/);
+  await openFooterLink(page, '용어 사전');
+  await expect(page).toHaveURL(/\/glossary$/);
   await page.waitForTimeout(1500);
   expect(await marked(page)).toBe(true);
 });
@@ -49,8 +49,8 @@ test('지금 배포와 같은 버전이면 띠도 새로 열기도 없다', asyn
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
   await page.waitForTimeout(1500);
-  await openFooterLink(page, '기능 한눈에');
-  await expect(page).toHaveURL(/\/help\/features$/);
+  await openFooterLink(page, '용어 사전');
+  await expect(page).toHaveURL(/\/glossary$/);
   await page.waitForTimeout(1500);
   expect(await marked(page)).toBe(true);
   await expect(page.locator('[data-update-strip]')).toHaveCount(0);

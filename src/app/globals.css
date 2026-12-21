@@ -115,6 +115,15 @@ html {
     transform: none;
   }
 }
+/* AK-2: 처음부터 보이는 채로 조금 올라오기만(opacity는 그대로) */
+@keyframes hdh-lift {
+  from {
+    transform: translateY(var(--motion-enter));
+  }
+  to {
+    transform: none;
+  }
+}
 @keyframes hdh-fade-out-down {
   to {
     opacity: 0;
@@ -1028,8 +1037,8 @@ html[data-js] .hdh-reveal {
     transform var(--duration-reveal) var(--ease-standard);
   transition-delay: var(--reveal-delay, 0ms);
 }
+/* AK-2: 등장 전에도 보이게 둔다(opacity 0에서 시작하지 않는다). 올라오는 움직임(transform)만 남긴다 */
 html[data-js] .hdh-reveal:not([data-shown]) {
-  opacity: 0;
   transform: translateY(var(--motion-reveal));
 }
 /* 움직이는 바탕: 색 면 세 개가 아주 천천히 돈다(transform만).
@@ -1143,7 +1152,7 @@ html[data-motion='reduce'] .hdh-aurora > i {
 /* 첫 화면 아래쪽 구역(AA): 화면 밖에 있는 동안 배치·그리기를 건너뛴다. 자리 높이는 한 번 그린 뒤의 값을 기억한다 */
 [data-landing] [data-cv] {
   content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
+  contain-intrinsic-size: auto 480px; /* AK-2: 그린 뒤 높이(400~680px)에 가깝게. 처음 길이가 실제보다 길어 보이지 않게 */
 }
 @media print {
   [data-landing] [data-cv] {
@@ -1167,7 +1176,7 @@ html[data-motion='reduce'] .hdh-aurora > i {
   gap: 8px;
 }
 html[data-js] .hdh-hero-card {
-  animation: hdh-rise var(--duration-slow) var(--ease-standard) both;
+  animation: hdh-lift var(--duration-slow) var(--ease-standard) both;
   animation-delay: var(--card-delay, 0ms);
 }
 @media (min-width: 1024px) {
@@ -1289,25 +1298,7 @@ button.hdh-corridor-card[data-open] .hdh-corridor-detail {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-js]:not([data-motion='reduce']) .hdh-corridor:not([data-lit]) .hdh-corridor-item::after {
-    opacity: 0.7;
-  }
-  html[data-js]:not([data-motion='reduce']) .hdh-corridor[data-lit] .hdh-corridor-item::after {
-    animation: hdh-corridor-on var(--duration-slow) var(--ease-standard) both;
-    animation-delay: calc(var(--i) * 80ms);
-  }
-  html[data-js]:not([data-motion='reduce']) .hdh-corridor[data-lit] .hdh-corridor-item:last-child::after {
-    animation-duration: var(--duration-reveal);
-    animation-delay: calc(var(--i) * 80ms + 120ms);
-  }
-}
-@keyframes hdh-corridor-on {
-  from {
-    opacity: 0.7;
-  }
-  to {
-    opacity: 0;
-  }
+  /* AK-2: 복도 카드는 처음부터 보인다(흐리게 덮었다가 켜는 연출은 뺐다). 켜짐은 선 그리기와 졸업 문만 */
 }
 /* 꺼낸 카드는 과목 이름을 끝까지 */
 button.hdh-corridor-card:is(:focus-visible, [data-open]) .line-clamp-2 {
@@ -1695,7 +1686,6 @@ button.hdh-corridor-card:is(:focus-visible, [data-open]) .line-clamp-2 {
 }
 @keyframes hdh-ae-notice {
   from {
-    opacity: 0;
     transform: translateY(-6px);
   }
   to {

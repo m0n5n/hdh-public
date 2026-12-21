@@ -172,6 +172,7 @@ export function buildCardViewModel(cur: Curriculum, data: ConsultData, snap: Sha
               };
             }),
             { label: c.liberalRow, value: ko.progress(cr.liberal[0], cr.liberal[1]), sub: cr.liberalAreas ? c.liberalAreas(cr.liberalAreas[0], cr.liberalAreas[1]) : undefined },
+            ...(cr.retake ? [{ label: ko.retake.cardLabel, value: ko.retake.cardLine(cr.retake[0], cr.retake[1]) }] : []),
           ],
         }
       : null,

@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { ready } from './helpers';
 
-const SCREENS = ['/', '/roadmap', '/status', '/status?tab=requirements', '/navigate', '/change', '/activities', '/consult', '/todo', '/career', '/notices', '/compare', '/settings', '/help', '/guide'];
+const SCREENS = ['/', '/roadmap', '/status', '/status?tab=requirements', '/navigate', '/change', '/activities', '/consult', '/todo', '/career', '/notices', '/compare', '/settings', '/help', '/how-to-use', '/roadmap/compare', '/whatif', '/lab', '/retake'];
 
 test.beforeEach(async ({ page }) => {
   // 홈 화면에 추가 안내가 뜨는 조건(두 번째 방문)을 만들어 둔다: 예전에는 모든 화면 오른쪽 아래에 떠서 내용을 가렸다

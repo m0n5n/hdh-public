@@ -37,17 +37,20 @@ interface Screen {
   path: string;
   /** 로그인하지 않고 여는 화면 */
   guest?: boolean;
+  /** 다른 화면 안으로 합쳐진 화면은 그 구역만 센다(AK-1: 이수 현황 → 졸업요건 아래 펼침). 첫 화면 글자는 그대로 화면 전체 */
+  scope?: string;
 }
 export const SCREENS: readonly Screen[] = [
   { id: 'home', name: '홈', path: '/' },
   { id: 'roadmap', name: '로드맵', path: '/roadmap' },
   { id: 'requirements', name: '졸업요건', path: '/status?tab=requirements' },
-  { id: 'status', name: '이수 현황', path: '/status' },
+  { id: 'status', name: '이수 현황(졸업요건 아래 펼침)', path: '/status', scope: '[data-status-fold]' },
   { id: 'navigate', name: '졸업 내비', path: '/navigate' },
   { id: 'change', name: '트랙 바꾸면?', path: '/change' },
   { id: 'activities', name: '비교과', path: '/activities' },
   { id: 'consult', name: '상담', path: '/consult' },
-  { id: 'guide', name: '가이드 첫 화면', path: '/guide' },
+  // AK-1: 사용 가이드(/guide)는 사용법 한 장으로 넘어간다. 전·후 비교를 위해 id는 그대로 둔다
+  { id: 'guide', name: '사용법(옛 가이드 첫 화면)', path: '/how-to-use' },
   { id: 'landing', name: '로그인 전 첫 화면', path: '/', guest: true },
 ];
 const VIEWS = [
@@ -71,8 +74,8 @@ export interface Count {
 type Result = Record<string, Record<ViewId, Count>>;
 
 /** 화면 안에서 센다. 브라우저에서 돌므로 바깥 값을 쓰지 않는다 */
-async function measure(page: Page): Promise<Count> {
-  return page.evaluate(() => {
+async function measure(page: Page, scope?: string): Promise<Count> {
+  return page.evaluate((scope) => {
     const vh = window.innerHeight;
     const strip = (s: string) => s.replace(/\s+/g, '');
     const shown = (el: Element): boolean => {
@@ -91,7 +94,7 @@ async function measure(page: Page): Promise<Count> {
       while (e && getComputedStyle(e).display.startsWith('inline')) e = e.parentElement;
       return e ?? el;
     };
-    const main = document.querySelector('main') ?? document.body;
+    const main = (scope && document.querySelector(scope)) || document.querySelector('main') || document.body;
     let total = 0;
     let first = 0;
     const blocks = new Map<Element, string>();
@@ -129,7 +132,7 @@ async function measure(page: Page): Promise<Count> {
     let controls = 0;
     for (const el of main.querySelectorAll('a[href], button, [role="button"], [role="switch"], [role="tab"], summary')) if (shown(el) && el.getBoundingClientRect().width > 0) controls++;
     return { total, first, long: sentences.length, controls, longest: sentences.slice(0, 8) };
-  });
+  }, scope);
 }
 
 const up = async (): Promise<boolean> => {
@@ -171,7 +174,7 @@ async function run(): Promise<Result> {
           if ((await page.getByRole('dialog').count()) > 0) await page.keyboard.press('Escape');
           await page.evaluate(() => window.scrollTo(0, 0));
           await page.waitForTimeout(600);
-          (result[s.id] ??= {} as Record<ViewId, Count>)[view.id] = await measure(page);
+          (result[s.id] ??= {} as Record<ViewId, Count>)[view.id] = await measure(page, s.scope);
         }
         await context.close();
       }

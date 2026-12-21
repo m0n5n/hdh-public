@@ -27,7 +27,7 @@ describe('서비스 소개', () => {
   it('화면 id·묶음·로그인 전 위 메뉴·바닥·기능 목록에 연결돼 있다', () => {
     expect(SCREEN_IDS).toContain('about');
     expect(SCREEN_GROUP.about).toBe('help');
-    expect(GUEST_MENU.map((m) => ko.site.guestMenu[m.key])).toEqual(['서비스 소개', '기능', '자료 신뢰', '도움']);
+    expect(GUEST_MENU.map((m) => ko.site.guestMenu[m.key])).toEqual(['소개', '사용법']);
     expect(FOOTER_COLUMNS.service.map((x) => x.screen)).toContain('about');
     expect(groupFeatures(false).help.some((f) => f.key === 'about' && f.screen === 'about')).toBe(true);
   });

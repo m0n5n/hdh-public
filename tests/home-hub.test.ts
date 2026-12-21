@@ -250,6 +250,10 @@ describe('홈·허브 다시 배치(D-016 P-3)', () => {
       admin: '운영자 역할',
       advisor: '교수 역할',
       'consult-view': '공유 카드 보기(QR)',
+      'how-to-use': '머리 "?" · 바닥 · 전체 메뉴(AK-1)',
+      lab: '전체 메뉴 › 더 보기(AK-1)',
+      'roadmap-compare': '로드맵 탭(AK-1)',
+      whatif: '졸업요건 탭(AK-1)',
     };
     for (const s of SCREEN_IDS) {
       if (isHub(s)) continue;

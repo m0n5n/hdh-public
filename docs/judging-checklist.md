@@ -24,6 +24,35 @@ node --experimental-strip-types scripts/judging-table.mts  # 아래 표를 찍�
 | 죽은 링크 | 화면 안 같은 사이트 링크(`a[href]`)를 모아 주소마다 한 번 열기 | 400 이상 |
 | 서로 다른 숫자 | 체험 학생 8명마다 홈 "언제 졸업"(`[data-answer="when"]`) · 이수 현황(`… 졸업`) · 졸업 내비(`…에 졸업`)의 예상 졸업 시기 | 셋이 다르면 |
 
+## 심사 전 순서(AK-4, 2026-12-21)
+
+발표 전날과 배포 직후에 아래 순서로 본다. 시연 순서 자체는 `docs/scenarios.md` "심사 시연 3분".
+
+1. `npm test` · `npm run typecheck` · `npm run lint` · `npm run build`
+2. `npm run e2e` — 시연 흐름과 axe. 그중 심사 시연에 직접 쓰는 것: `e2e/judging-demo.e2e.ts`(시연 순서), `e2e/demo-timetable.e2e.ts`(홈 → 시간표 판 A/B → 겹침 → 다른 자리 → 로드맵 반영 → 새로고침), `e2e/retake.e2e.ts`(졸업요건 칩 → 재수강 → 로드맵 "재수강"), `e2e/core-flow.e2e.ts`
+3. `npm run judging` → 위 표 찍기
+4. `npm run perf-budget` · `npm run text-budget`
+5. 휴대폰 그림(`design/screens/AK-4/m-*.png`, 390×844)과 실제 화면을 눈으로 한 번 맞춰 본다
+6. 배포 주소에서 바깥 링크(학교 홈페이지 · 시행기관) 몇 개를 손으로 누른다
+
+### 기기별 결과(2026-12-21, AK-4 빌드, 세션 안 `next start`)
+
+| 흐름 | PC 1440 | 휴대폰 375(e2e) · 390(그림) |
+|---|---|---|
+| 첫 화면 → 체험 시작 카드 3장 | 통과 | 통과 · `m-1-login.png` 가로 넘침 0 |
+| 홈 → 시간표 판 A · 판 B 복사 · 겹침 → 다른 자리 → 로드맵 반영 → 새로고침해도 그대로 | 통과(`demo-timetable`) | 판 B 복사 · 새로고침 뒤 고른 판 그대로 통과 · `m-4-song-timetable.png` |
+| 졸업요건 칩 → 재수강 계산기 → 로드맵 "재수강" | 통과 | 통과 · `m-5-oh-retake.png` |
+| 1학년 홈 · 로드맵 | 통과(`flow-polish`) | 통과 · `m-2-lee-home.png` · `m-3-lee-roadmap.png` |
+| 모든 화면 깨짐 · 가로 스크롤 · 빈 값 · 잘림 · 죽은 링크(`npm run judging`) | 228곳 문제 0 · 죽은 링크 0 | 228곳 문제 0 · 죽은 링크 0 |
+| 예상 졸업 시기 홈 · 이수 현황 · 졸업 내비 | 8명 모두 같음 | 8명 모두 같음 |
+| e2e 전체 | 373 통과 · 71 건너뜀(크기 하나에만 해당하는 시험) · 실패 0(PC · 휴대폰 합) | ← |
+
+실제 휴대폰 기기(사파리 · 삼성 인터넷)에서는 이 세션에서 열어 보지 못했다. 발표 전에 팀원 휴대폰으로 위 첫 세 줄을 손으로 한 번 본다.
+
+## 결과(2026-12-21, AK-4 빌드)
+
+크기 두 개 × 묶음 다섯(none · kim · park · song · others) 모두 문제 있는 화면 0, 죽은 링크 0, 체험 학생 8명 × 두 크기 예상 졸업 시기 모두 같음(12 통과, 4.9분). 연 화면은 크기마다 228번(none 9 · kim · park · song 53씩 · others 60).
+
 ## 결과(2026-12-04, AF-4 빌드)
 
 크기 두 개 × 묶음 다섯(none · yoon · kim · park · others) 모두 문제 있는 화면 0, 죽은 링크 0, 체험 학생 8명 × 두 크기 예상 졸업 시기 모두 같음. 처음엔 첫 화면(none · home)에 "빈 제목"이 잡혔는데, 화면 밖 구역(`content-visibility: auto`)의 제목은 그리기를 미뤄 innerText가 비는 점검 쪽 오탐이라 제목 글자를 textContent로 보게 고쳤다.

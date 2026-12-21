@@ -129,6 +129,33 @@ export const ko = {
     'consult-card': '상담 준비 카드',
     questions: '질문으로 찾기',
   },
+  /** 사용법 한 페이지(AK-1, /how-to-use)와 홈 "처음이에요 안내" 한 장 */
+  howTo: {
+    title: '사용법',
+    desc: '목표 고르기 → 내 상태 넣기 → 로드맵에 과목 넣기',
+    lead: '세 단계로 졸업 계획을 세워요',
+    stepNo: (n: number) => `Step ${n}`,
+    steps: {
+      goal: { title: '목표 고르기', line1: '되고 싶은 직무를 골라요', line2: '직무에 맞는 과목·자격증·비교과를 골라 둬요', go: '목표 고르기', alt: '로드맵의 목표 화면: 직무를 고르는 목록' },
+      state: { title: '내 상태 넣기', line1: '성적표를 붙여 넣거나 학년·학부만 골라요', line2: '이름·학번은 버리고, 성적은 이 브라우저에만 둬요', go: '내 상태 넣기', alt: '성적표 붙여넣기 화면' },
+      roadmap: { title: '로드맵에 과목 넣기', line1: '학기 칸에 과목을 넣고 시간표를 짜 봐요', line2: '넣을 때마다 홈 맨 위 졸업 시기가 다시 계산돼요', go: '로드맵 열기', alt: '학기별 로드맵 화면' },
+    },
+    extrasTitle: '추가 기능',
+    extras: {
+      timetable: { title: '시간표 짜 보기', line: '다음 학기 과목을 주간 칸에 놓고 겹침을 봐요' },
+      share: { title: '로드맵 이미지 저장·공유', line: '이름·학번·평점 없이 그림과 주소로 나눠요' },
+    },
+    moreTitle: '더 알아보기',
+    more: { about: '소개', changes: '업데이트 노트', help: '도움', lab: '실험실' },
+    /** 홈 위 한 장(처음 한 번, 닫으면 다시 안 뜸) */
+    card: { label: '처음이에요', close: '닫기', open: '사용법 보기' },
+  },
+  /** 카드 화면(AK-1): 비교하기 · 만약에 · 실험실 */
+  cardPages: {
+    'roadmap-compare': { title: '비교하기', lead: '다른 길을 내 로드맵과 견줘 봐요' },
+    whatif: { title: '만약에', lead: '계획이 바뀌면 졸업이 어떻게 되는지 봐요' },
+    lab: { title: '실험실', lead: '메뉴에서 뺀 기능이에요. 주소는 그대로 열려요' },
+  },
   /** 길 안내는 두 겹(AC-2): 위 메뉴 다섯 · 화면 안 탭 한 줄 · 전체 메뉴의 "더 보기" 묶음 셋 */
   way: {
     top: { home: '홈', roadmap: '로드맵', grad: '졸업요건', activities: '비교과', consult: '상담' },
@@ -161,12 +188,15 @@ export const ko = {
       card: '상담 카드',
       questions: '질문 찾기',
       community: '커뮤니티',
+      compareHub: '비교하기',
+      whatif: '만약에',
+      lab: '실험실',
     },
-    groups: { plan: '계획·확인', act: '활동', help: '도움·자료' },
+    groups: { plan: '자주 쓰는 곳', act: '활동', help: '도움·자료' },
     moreTitle: '더 보기',
     where: (a: string, b: string) => `${a} > ${b}`,
     back: '돌아가기',
-    guide: '사용 가이드',
+    guide: '사용법',
     menuSearch: '화면·과목·용어 찾기',
     chipMenuSuffix: '메뉴',
     install: '홈 화면에 추가',
@@ -186,11 +216,11 @@ export const ko = {
     /** 바닥의 아주 큰 서비스 이름(장식, 화면 낭독기에는 숨김) */
     wordmark: 'Hansung Direction Helper',
     footerVersion: (build: string) => `버전 ${build}`,
-    footerLinks: { sources: '자료 신뢰(출처·기준일)', privacy: '개인정보', changes: '업데이트 노트', glossary: '용어 사전', settings: '설정' },
+    footerLinks: { about: '소개', howTo: '사용법', glossary: '용어 사전', settings: '설정' },
     footerContest: 'HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작',
     /** 로그인 전 위 메뉴(D-022): 가운데 메뉴와 오른쪽 알약 버튼 */
     guestNav: '둘러보기',
-    guestMenu: { about: '서비스 소개', features: '기능', sources: '자료 신뢰', help: '도움' },
+    guestMenu: { about: '소개', howTo: '사용법' },
     tryDemo: '체험해 보기',
     /** 대학 사이트식 기본 구성(D-023): 맨 위 얇은 바로가기 줄 · 사이트맵 · 관련 사이트 · 맨 위로 */
     utility: { label: '바로가기', about: '한성대 재학생용 진로 로드맵 도구', sitemap: '사이트맵', sitemapClose: '사이트맵 닫기' },
@@ -198,9 +228,8 @@ export const ko = {
     toTop: '맨 위로',
     /** 큰 바닥 4단(D-022) */
     footerCols: {
-      service: { title: '서비스', links: { home: '첫 화면', about: '서비스 소개', changes: '업데이트 노트' } },
-      features: { title: '기능', links: { guide: '사용 가이드', features: '기능 한눈에', help: '도움', glossary: '용어 사전' } },
-      data: { title: '자료', links: { sources: '자료 신뢰', privacy: '개인정보', settings: '설정' } },
+      service: { title: '서비스', links: { home: '첫 화면', about: '소개', howTo: '사용법' } },
+      data: { title: '자료', links: { glossary: '용어 사전', settings: '설정' } },
       team: { title: '팀과 공모전', lines: ['팀 HDH · 3명(기획·데이터 / 계산 모듈·서버 / 화면·사용성)', 'HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작'] },
     },
     /** 홈 "바로 가기" 구역 제목(D-017 R-2) */
@@ -497,7 +526,7 @@ export const ko = {
       fill: (date: string) => `자동으로 채우면 ${date}에 졸업할 수 있어요`,
       fillEarlier: (date: string) => `자동으로 채우면 ${date}까지 당길 수 있어요`,
       same: '자동으로 다시 짜도 졸업 시기는 같아요',
-      identical: '자동 배치와 같은 계획이에요',
+      identical: '자동 배치와 같아요',
       hard: '자동으로 다시 짜도 정규 학기 안에는 어려워요',
       diff: (n: number) => `차이 ${n}곳 보기`,
       open: '배치 보기',
@@ -511,6 +540,15 @@ export const ko = {
     prepTitle: '목표까지 준비',
     saved: (job: string) => `목표를 ${ro(job)} 정했어요`,
     cleared: '목표를 비웠어요',
+  },
+  /** 로드맵 아래 고정 버튼(AK-2): 이미지로 저장 · 주소로 공유 */
+  roadmapShare: {
+    image: '이미지 저장',
+    url: '주소 공유',
+    shareTitle: '내 진로 로드맵',
+    copied: '로드맵 주소를 복사했어요(7일 동안 열려요)',
+    copyFail: '복사하지 못했어요. 상담 카드의 공유 목록에서 주소를 볼 수 있어요',
+    privacy: '이름 · 학번 · 평점은 이미지와 주소에 넣지 않아요',
   },
   /** 한 장 지도(RM-1): 1-1부터 졸업, 졸업 후 5년, 목표까지 가로로 이어지는 길과 줄 4개 */
   roadmapMap: {
@@ -530,6 +568,7 @@ export const ko = {
     goalEmpty: '목표 고르기',
     after: '졸업 후 5년',
     afterYear: (n: number) => `${n}년 차`,
+    afterAdd: '더하기',
     afterEmpty: '아직 적지 않았어요',
     afterEdit: '졸업 후 5년 적기',
     afterHint: '첫 직장에서 목표 직무까지 가는 길을 한 줄씩. 자격증, 시험, 대학원, 이직 준비 등',
@@ -766,7 +805,7 @@ export const ko = {
     /** 학기 표 열 머리(D-017 R-2, PC만) */
     cols: { kind: '이수구분', name: '과목명', credits: '학점', reason: '이유' },
     item: {
-      openHint: '눌러서 상태·학기 옮기기·빼기',
+      openHint: '눌러서 바꾸기',
       menu: (name: string) => `${name} 메뉴`,
       enrolled: '수강 중',
       done: '이수함',
@@ -1105,10 +1144,24 @@ export const ko = {
   },
   /** 첫 화면(/) 문구(D-009) */
   home: {
+    /** 신입생 홈 위쪽(AK-2) */
+    freshman: {
+      label: '1학년 이번 학기',
+      title: '이번 학기 할 일',
+      none: '이번 학기에 급한 할 일은 없어요',
+      dday: (n: number) => (n === 0 ? '신청 기간' : `D-${n}`),
+      trackTitle: '트랙 고르기까지',
+      trackDays: (n: number, m: number, d: number) => `트랙선택 신청이 ${m}월 ${d}일에 시작해요(${n}일 남음)`,
+      trackOpen: (m: number, d: number) => `지금 트랙선택 신청 기간이에요(${m}월 ${d}일까지)`,
+      trackUnknown: '다음 트랙선택 신청 날짜는 학사일정이 나오면 알려 드려요(지난 해는 5월 · 11월)',
+      trackGo: '트랙 추천 보기',
+    },
     basis: (y: number, m: number, d: number) => `한성대 학번별 교육과정 기준 · 규칙 갱신 ${y}. ${m}. ${d}. · 참고용`,
   },
   /** 이수 현황 화면(/status) 문구. 숫자는 계산 결과를 받아 끼운다 */
   statusScreen: {
+    /** AK-1: 졸업요건 아래 펼침 제목 */
+    foldTitle: '이수 현황 자세히',
     title: (firstYear: boolean) => (firstYear ? '이수 현황 · 1학년' : '이수 현황'),
     /** 휴대폰 맨 위 요약 카드(K-5) */
     summary: { label: '내 이수 현황', total: '총 학점', urgent: '가장 먼저 할 일', unit: (required: number, sentence: string | null) => (sentence ? `/ ${required}학점 · ${sentence}` : `/ ${required}학점`) },
@@ -1207,7 +1260,7 @@ export const ko = {
     allRequiredDone: '전공기초·전공필수를 모두 채웠어요',
     /** AE-2: 두 자리를 모두 채워야 졸업(이수 과정 데이터의 자리별 최소 학점). same: 두 자리 학점이 같으면 그 값 */
     bothRequired: (track: boolean, a: number, b: number) =>
-      track ? `두 트랙을 모두 채워야 졸업해요(${a === b ? `트랙마다 ${a}학점` : `제1트랙 ${a} · 제2트랙 ${b}학점`})` : `학과 전공과 제2전공을 모두 채워야 졸업해요(${a === b ? `각 ${a}학점` : `${a} · ${b}학점`})`,
+      track ? `두 트랙 다 채워야 졸업해요(${a === b ? `트랙마다 ${a}학점` : `제1트랙 ${a} · 제2트랙 ${b}학점`})` : `학과 전공과 제2전공 다 채워야 졸업해요(${a === b ? `각 ${a}학점` : `${a} · ${b}학점`})`,
     showMore: (n: number) => `${n}개 더 보기`,
     md: '마이크로디그리',
     mdBar: '인정 과목',
@@ -1469,6 +1522,8 @@ export const ko = {
       'source-condition': (source: string, reasons: string[]) => `${source}: ${reasons.join(' · ')}`,
       'seasonal-ineligible': (name: string, limit: number) => `${name}: 본교 계절학기는 ${limit}학기 이내만 들을 수 있어 세지 않았어요`,
       'over-seasonal-cap': (credits: number, cap: number) => `계절학기 ${credits}학점 · 한 번에 ${cap}학점까지(학점교류 포함)`,
+      'retake-over-term': (credits: number, limit: number) => `재수강 ${credits}학점 · 한 학기 ${limit}학점까지(4학년은 제한 없음)`,
+      'retake-over-total': (credits: number, limit: number) => `재수강이 모두 ${credits}학점이 돼요 · 재학 중 ${limit}학점까지(F 재수강 빼고)`,
     },
     result: {
       complete: (label: string) => `이 계획대로면 ${label}에 졸업해요`,
@@ -2467,6 +2522,61 @@ export const ko = {
     termText: (label: string) => `${label.slice(0, 4)}-${label.slice(5)}학기`,
     basis: '과목표의 개설 학기·선수과목·학번별 졸업요건으로 셌어요(AI 아님) · 참고용, 최종은 학사 안내',
   },
+  /** 재수강 계산기(AK-3, /retake). 학교 기준은 src/data/rules/retake.json · common.json retake */
+  retake: {
+    title: '재수강 계산기',
+    lead: (n: number) => (n > 0 ? `다시 들을 수 있는 과목이 ${n}개 있어요` : 'C+ 이하로 받은 과목이 없어 재수강할 과목이 없어요'),
+    now: '지금 평점',
+    leftLabel: '남은 재수강 학점',
+    gradeTag: (grade: string, credits: number) => `${grade} · ${credits}학점`,
+    limit: (left: number, total: number) => `재수강 ${total}학점 중 ${left}학점 남았어요`,
+    limitNote: 'F 재수강과 계절학기 재수강은 이 한도에 세지 않아요',
+    listTitle: '다시 들을 수 있는 과목',
+    expectLabel: (name: string) => `${name} 재수강 예상 성적`,
+    gain: (text: string) => `평점 ${text}`,
+    fTag: '12학점 밖',
+    renamed: (name: string) => `${ro(name)} 신청해요`,
+    block: {
+      grade: 'C+보다 좋은 성적',
+      'f-before': '11학번 전 F는 재수강 불가',
+      retired: '폐지된 과목이라 재수강 불가',
+      'other-source': '학점교류·K-MOOC 과목은 재수강 불가',
+      'pass-fail': 'P·NP 과목',
+    },
+    blockedTitle: '재수강할 수 없는 과목',
+    next: (term: string) => `다음 개설 ${term}`,
+    nextNone: '앞으로 열리는 학기를 찾지 못했어요',
+    notInTimetable: '최근 시간표에 없어요',
+    pick: '이 과목 고르기',
+    selectionTitle: '고른 과목으로 계산',
+    selectionNone: '과목을 고르면 평점이 어떻게 바뀌는지 보여 드려요',
+    selection: (from: string, to: string) => `${from} → ${to}`,
+    selectionCredits: (credits: number, left: number) => `재수강 한도 ${credits}학점 사용 · 남은 ${left}학점`,
+    selectionOver: (credits: number, left: number) => `한도를 넘어요: ${credits}학점을 골랐는데 ${left}학점 남았어요`,
+    bestTitle: (total: number) => `${total}학점으로 가장 많이 올리기`,
+    bestLine: (names: string, from: string, to: string) => `${names} → ${from} → ${to}`,
+    bestNone: '평점을 올릴 수 있는 과목이 없어요',
+    bestPick: '이 조합 고르기',
+    targetTitle: '목표 평점',
+    targetLabel: '목표 평점(예: 3.5)',
+    targetReach: (names: string, credits: number, to: string) => `${names}(${credits}학점)만 다시 들으면 ${ieyo(to)}`,
+    targetAlready: (now: string) => `지금 평점 ${now}로 이미 넘었어요`,
+    targetMiss: (to: string) => `재수강만으로는 닿기 어려워요. 가장 많이 올리면 ${ieyo(to)}`,
+    assume: (grade: string) => `${grade}를 받았다고 가정한 계산이에요`,
+    assumeMixed: '과목마다 고른 예상 성적으로 계산했어요',
+    toRoadmap: '로드맵에 넣기',
+    toRoadmapAll: '고른 과목 모두 로드맵에 넣기',
+    inRoadmap: '로드맵에 있음',
+    added: (n: number) => `재수강 ${n}과목을 로드맵에 넣었어요`,
+    addedNone: '넣을 학기를 찾지 못했어요. 로드맵에서 직접 옮겨 주세요',
+    rulesTitle: '학교 기준',
+    rulesSource: (date: string) => `수강신청 안내(${date}) · 학업이수가이드 p.13 · 최고 성적 A0는 학교 확인`,
+    privacy: '평점은 이 화면에만 보여요. 공유 그림 · 상담 카드 공유 링크에는 넣지 않아요',
+    chip: (n: number) => `재수강 가능 ${n}과목`,
+    cardLabel: '재수강',
+    cardLine: (left: number, total: number) => `재수강 ${total}학점 중 ${left}학점 남음`,
+    roadmapTag: '재수강',
+  },
   /** 휴학·군휴학 타임머신(/timemachine) */
   timemachine: {
     tool: '휴학하면?',
@@ -3247,6 +3357,22 @@ export const ko = {
   },
   /** 성적표 붙여넣기와 처음 온 학생 시작 흐름(M-1). 숫자는 lib/entry 계산 결과를 받아 끼운다 */
   entry: {
+    /** 체험 시작(AK-2): 어떤 학생인가요? 카드 3장 */
+    trial: {
+      title: '어떤 학생인가요?',
+      lead: '비슷한 학생을 고르면 그 가상 학생으로 바로 홈을 열어요',
+      types: {
+        freshman: { name: '1학년', line: '성적표가 거의 없어요. 4년 계획부터 봐요' },
+        current: { name: '재학생', line: '트랙을 듣는 중이에요. 남은 것과 할 일을 봐요' },
+        returning: { name: '복학생', line: '휴학 뒤 돌아왔어요. 졸업 시기부터 봐요' },
+      },
+      who: (name: string, grade: string) => `가상 학생 ${name} · ${grade}`,
+      others: '다른 학생 보기',
+      othersSub: '다른 학부 · 운영자 · 상담 교수 체험',
+      sso: '한성대 통합 로그인',
+      ssoSoon: '준비 중',
+      ssoLine: '연결되면 이수 과목과 비교과 현황을 자동으로 불러와요',
+    },
     meName: '나',
     title: '내 성적표로 시작하기',
     progress: (step: number, total: number) => `${step} / ${total} 단계`,
@@ -3257,6 +3383,16 @@ export const ko = {
     finish: '다 했어요',
     privacy: '이름·학번은 저장 안 해요. 이 브라우저 안에서만 읽어요',
     storedHere: '이 브라우저에만 저장돼요',
+    /** 신입생 시작(AK-2): 성적표 없이 입학연도 · 학부 · 관심 진로 세 가지 */
+    freshman: {
+      toggle: '신입생이에요 · 성적표 없이 시작',
+      title: '세 가지만 넣어요',
+      sub: '입학연도 · 학부 · 관심 진로를 넣으면 4년 계획 초안을 만들어요',
+      primaryNote: (unit: string) => `제1트랙은 소속 학부 안에서 골라요. 초안은 ${ro(unit)} 두고, 트랙선택 신청 때 바꿀 수 있어요`,
+      job: '관심 진로',
+      finish: '4년 계획 만들기',
+      progress: '1 / 1 단계',
+    },
     basic: {
       title: '입학년도와 소속을 골라 주세요',
       sub: '이 값으로 적용할 교육과정과 졸업요건이 정해져요.',

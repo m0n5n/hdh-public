@@ -90,6 +90,10 @@ export function problemText(p: PlanProblem, cur: Curriculum, roadmap: Pick<Roadm
       return ko.plan.problem['not-recently-offered'](n(p.code), offeringNote(p.offering) ?? '');
     case 'seasonal-ineligible':
       return ko.plan.problem['seasonal-ineligible'](p.name, p.limit);
+    case 'retake-over-term':
+      return ko.plan.problem['retake-over-term'](p.credits, p.limit);
+    case 'retake-over-total':
+      return ko.plan.problem['retake-over-total'](p.credits, p.limit);
     case 'source-over-limit':
     case 'source-ineligible':
     case 'source-condition':

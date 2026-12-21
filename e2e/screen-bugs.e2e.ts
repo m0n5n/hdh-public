@@ -41,6 +41,8 @@ test('졸업요건 #song: 기본은 이번 학기 포함(101 / 130), 직전 학�
 });
 
 test('K-MOOC 빠른 입력 #lee: 시트 열기 → 이름·이수 시간 입력 → 결과 한 줄 → 넣기 → 지우기', async ({ page }) => {
+  // AK-2: 이번 학기는 오늘 날짜로 정한다. 손으로 센 값(113)은 2026-2가 아직 시작 전인 여름방학 기준(tests/current-term-kmooc.test.ts와 같은 날)
+  await page.clock.setFixedTime(new Date('2026-07-15T03:00:00Z'));
   await page.goto('/#lee/requirements');
   await page.waitForFunction(() => location.pathname === '/status' && location.search.includes('tab=requirements'));
   await page.getByRole('button', { name: 'K-MOOC·외부 강좌 넣기' }).click();

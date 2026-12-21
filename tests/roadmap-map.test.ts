@@ -137,7 +137,10 @@ describe('한 장 지도', () => {
       expect(map.terms.filter((t) => t.now).map((t) => t.term), id).toEqual([student.completedTerms + 1]);
       for (const t of map.terms) expect(Object.keys(t.cells)).toEqual([...LANES]);
       expect(map.years.flatMap((y) => y.terms), id).toEqual(map.terms.map((t) => t.term));
-      expect(map.after.map((a) => a.year)).toEqual([1, 2, 3, 4, 5]);
+      // AK-2: 졸업 후 5년은 적은 해 모두와 첫 빈 해 하나(다 적었으면 빈 칸 없음)
+      const filled = map.after.filter((a) => a.text.trim()).length;
+      expect(map.after.length - filled, id).toBe(filled === 5 ? 0 : 1);
+      expect(map.after.map((a) => a.year), id).toEqual([...map.after.map((a) => a.year)].sort((a, b) => a - b));
     }
   });
 

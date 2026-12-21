@@ -25,9 +25,11 @@ import { Reveal } from '@/components/site';
 import { Drum, motionMs, useEnterClass, useAfterFirstPaint } from '@/components/motion';
 import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
-import { HOME_SHORTCUTS, RECRUIT_ROW, compactCycleRows, gradPath, nowRows, swipeable, planShift, planShiftText, splitCycleRows, type GradPath, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
+import { HOME_SHORTCUTS, RECRUIT_ROW, compactCycleRows, freshmanTop, gradPath, nowRows, swipeable, planShift, planShiftText, splitCycleRows, type GradPath, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
 import { hubActions } from '../store';
 import { useHub } from '../useHub';
+import { nextTrackSelect, todayIso } from '@/features/demo/data';
+import type { Destination } from '@/features/demo/screens';
 import type { CycleView, HomeHero, HomeTodo, SoonRow } from '../viewModel';
 import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
@@ -529,6 +531,52 @@ function Shortcuts({ plan }: { plan: PlanSummary }) {
   );
 }
 
+/** 신입생 홈 위쪽(AK-2): 이번 학기 할 일 3개와 트랙 고르기까지 D-○. 1학년이 아니면 그리지 않는다 */
+function FreshmanCard({ todos }: { todos: readonly HomeTodo[] }) {
+  const { student, go } = useApp();
+  const link = (to: Destination) => ({
+    href: pathOf(to),
+    onClick: (e: React.MouseEvent) => {
+      e.preventDefault();
+      go(to);
+    },
+  });
+  const today = todayIso();
+  const v = freshmanTop({ completedTerms: student.completedTerms, todos, trackSelect: nextTrackSelect(today), today });
+  if (!v) return null;
+  const f = ko.home.freshman;
+  return (
+    <section aria-label={f.label} data-freshman-top className="grid gap-4 rounded-card border border-line bg-card p-4 sm:grid-cols-[1fr_auto] sm:p-6">
+      <div>
+        <h2 className="text-section font-bold text-deep">{f.title}</h2>
+        {v.todos.length === 0 ? (
+          <p className="mt-2 text-body text-ink">{f.none}</p>
+        ) : (
+          <ol className="mt-2 space-y-1">
+            {v.todos.map((x, i) => (
+              <li key={x.id}>
+                <a {...link(x.to)} className="hdh-press flex min-h-[44px] items-center gap-2 text-body text-ink hover:text-blue">
+                  <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-tint text-caption font-bold text-deep">{i + 1}</span>
+                  <span className="min-w-0 flex-1">{x.title}</span>
+                  <Icon name="chevron-right" size={16} />
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <div className="rounded-box bg-band p-4 sm:w-64" data-freshman-dday>
+        <p className="text-caption font-bold text-muted">{f.trackTitle}</p>
+        {v.dday !== null && <p className="text-display font-bold text-deep">{f.dday(v.dday)}</p>}
+        <p className="mt-1 text-caption text-ink">{v.line}</p>
+        <a {...link('explore')} className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
+          {f.trackGo} <Icon name="chevron-right" size={16} />
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function HomeHub() {
   const hub = useHub();
   const plan = usePlanSummary(hub.allTodos);
@@ -549,6 +597,7 @@ export function HomeHub() {
     <div className={SECTION_GAP}>
       <div className="-mt-6 space-y-4 lg:mt-0">
         {/* AE-2: 졸업 카드가 홈 맨 위(노트북·휴대폰 첫 화면 안). 처음 안내·시기별 카드는 그 아래 */}
+        <FreshmanCard todos={hub.allTodos} />
         <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} />
         <MiniBar when={plan.when} />
         {/* 처음이에요 안내(T-2): 첫 방문 한 번만 */}

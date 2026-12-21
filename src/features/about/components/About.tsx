@@ -10,6 +10,11 @@ import { useApp } from '@/features/demo/appContext';
 import { aboutTimeline } from '../viewModel';
 import { Illustration, type IllustrationName } from '@/components/illustrations/Isometric';
 import { RoadmapArt } from '@/features/landing/components/RoadmapArt';
+import dynamic from 'next/dynamic';
+
+// AK-1: 소개 = 서비스 소개 + 자료 신뢰(#sources) + 개인정보(#privacy). 아래 두 구역은 처음 그리기 뒤에 불러온다(첫 화면 성능, 결정 48)
+const Sources = dynamic(() => import('@/features/sources/components/Sources').then((m) => m.Sources), { ssr: false });
+const Privacy = dynamic(() => import('@/features/mydata/components/Privacy').then((m) => m.Privacy), { ssr: false });
 
 const a = ko.about;
 
@@ -120,6 +125,18 @@ export function About() {
         </ul>
         <p className="mt-6 text-caption text-muted">{a.team.contest}</p>
       </Scene>
+
+      {/* AK-1: 자료 신뢰 · 개인정보를 소개 한 페이지의 구역으로(바닥 링크 "소개" 하나). 옛 주소 /sources · /privacy도 그대로 열린다 */}
+      <div id="sources" className="scroll-mt-24" data-about-sources>
+        <Scene name={ko.trust.title} title={ko.trust.sub} tone="page" bleed headingId="about-sources" width="wide">
+          <Sources embedded />
+        </Scene>
+      </div>
+      <div id="privacy" className="scroll-mt-24" data-about-privacy>
+        <Scene name={ko.privacy.title} title={ko.privacy.sub} tone="page" bleed headingId="about-privacy" width="wide">
+          <Privacy embedded />
+        </Scene>
+      </div>
 
       {/* 행동 유도 구역(D-026): 한 화면에 하나. 그 아래가 바닥 */}
       {!signedIn && (
