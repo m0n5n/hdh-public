@@ -23,7 +23,6 @@ import { usePathname } from 'next/navigation';
 import { BOOT_SCRIPT, LandingBoot } from '@/features/landing/components/LandingBoot';
 import { featureOfScreen } from '@/features/guide/features';
 import { GuideLink } from '@/features/guide/components/GuideLink';
-import { WhereFirst } from '@/features/guide/components/WhereFirst';
 
 function Frame({ children }: { children: ReactNode }) {
   const { toast, screen, tab, admissionYear, go, role, signedIn } = useApp();
@@ -83,7 +82,6 @@ function Frame({ children }: { children: ReactNode }) {
       <TopButton />
       <Toast text={toast} />
       <Coach />
-      <WhereFirst />
       <FirstPaint />
     </div>
   );

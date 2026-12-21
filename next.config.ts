@@ -47,13 +47,17 @@ export const mergedRedirects = MERGED_IDS.map((id) => {
   return { source: MERGED[id].oldPath, destination: `/${host}?tab=${id}`, permanent: false };
 });
 
+// AK-1 안내 하나로: 사용 가이드 9장(/guide)과 기능 한눈에(/help/features)는 사용법 한 장(/how-to-use)으로 넘긴다.
+// 임시 이동(307): 되돌릴 때는 이 표만 지운다. 가이드 코드와 장면 자료(src/data/guide)는 그대로 둔다(시연 투어 /?tour=1이 쓴다)
+export const howToRedirects = ["/guide", "/help/features"].map((source) => ({ source, destination: "/how-to-use", permanent: false }));
+
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_HDH_BUILD: BUILD },
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return mergedRedirects;
+    return [...mergedRedirects, ...howToRedirects];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -67,9 +67,9 @@ export function earliestTermFor(student: Student, roadmap: Roadmap, code: string
   return { ok: false, reason: 'no-term' };
 }
 
-/** 과목을 그 학기에 '계획함'으로 넣은 새 로드맵(원본은 바꾸지 않는다) */
-export function withCourse(roadmap: Roadmap, term: number, code: string, area: Area): Roadmap {
-  const item: PlanItem = { kind: 'course', code, area, status: 'planned' };
+/** 과목을 그 학기에 '계획함'으로 넣은 새 로드맵(원본은 바꾸지 않는다). retake면 재수강으로 넣는다(AK-3) */
+export function withCourse(roadmap: Roadmap, term: number, code: string, area: Area, retake = false): Roadmap {
+  const item: PlanItem = { kind: 'course', code, area, status: 'planned', ...(retake ? { retake: true } : {}) };
   const terms = roadmap.terms.some((t) => t.term === term)
     ? roadmap.terms.map((t) => (t.term === term ? { ...t, items: [...t.items, item] } : t))
     : [...roadmap.terms, { term, items: [item] }].sort((a, b) => a.term - b.term);

@@ -57,16 +57,17 @@ test('과제 2 · 다음 학기 과목 넣기: 3번(로드맵 → 더하기 → 
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
 });
 
-test('과제 3 · 트랙 바꾸면 졸업 시기 보기: 2번(로드맵 → 트랙 바꾸면?)', async ({ page }) => {
+test('과제 3 · 트랙 바꾸면 졸업 시기 보기: 3번(로드맵 → 비교하기 → 트랙 바꾸면?)', async ({ page }) => {
   await home(page);
   const c = counter(page);
   await c.top('로드맵');
-  await c.tab('트랙 바꾸면?');
+  await c.tab('비교하기');
+  await c.press(page.locator('[data-card-item="change"]'));
   await expect(page).toHaveURL(/\/change$/);
   await ready(page);
   await expect(page.locator('main')).toContainText(/\d{4}년 \d{1,2}월/);
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
-  expect(c.count()).toBe(2);
+  expect(c.count()).toBe(3);
 });
 
 test('과제 4 · 비교과 남은 점수 보기: 1번', async ({ page }) => {
@@ -98,7 +99,7 @@ test('못 찾을 때: 검색 결과에 위치가 보이고, 옛 이름으로도 
   const box = sheet.getByRole('searchbox').or(sheet.getByRole('combobox')).or(sheet.getByRole('textbox')).first();
   await box.fill('빙고');
   await expect(sheet).toContainText('교양 빙고');
-  await expect(sheet).toContainText('졸업요건 > 더 보기');
+  await expect(sheet).toContainText('더 보기 > 실험실');
   await box.fill('학점');
   await expect(sheet).toContainText('이수 현황');
   await box.fill('zzqqxx');

@@ -7,6 +7,16 @@ import { checkChange, plannedRequest, type ChangeCheck, type ChangeRequest } fro
 import { buildCard, collectSignals, type ConsultCard } from '../../lib/consult';
 import { checkRoadmap, isAttending, withCombination, type Roadmap } from '../../lib/roadmap';
 import { basisAssessment } from '../status/basis';
+import { selectBundle } from '../../lib/curriculum/load';
+import { remainingRetakeCredits, usedRetakeCredits, type RetakeRule } from '../../lib/retake';
+
+const retakeRuleOf = (cur: Curriculum, student: Student): RetakeRule | null => {
+  try {
+    return selectBundle(cur, student).common.retake ?? null;
+  } catch {
+    return null;
+  }
+};
 
 /**
  * 상담 준비 카드. changeReq는 트랙 바꾸면? 화면에서 넘긴 바꾸기(없으면 바꾸려는 계획 plannedChange).
@@ -31,6 +41,11 @@ export function consultCardOf(input: { student: Student; assessment: Assessment;
   // 위험 신호(signals)는 그대로 성적이 나온 기록으로 센다(규칙을 바꾸지 않는다)
   const shown = basisAssessment(withCombination(student, representative), representative, cur).assessment;
   const card = buildCard({ student, assessment: shown, cur, roadmap: representative, roadmapCheck, signals });
-  if (!card.credits || roadmapCheck.combinationError) return card;
-  return { ...card, credits: { ...card.credits, graduationTerm: roadmapCheck.graduationTerm } };
+  if (!card.credits) return card;
+  // 재수강 한도(AK-3): 남은 학점만 적는다(평점은 재수강 계산기 화면에만)
+  const rule = retakeRuleOf(cur, student);
+  const retake: [number, number] | undefined = rule ? [remainingRetakeCredits(rule, usedRetakeCredits(cur, student.records)), rule.totalCredits] : undefined;
+  const credits = { ...card.credits, ...(retake ? { retake } : {}) };
+  if (roadmapCheck.combinationError) return { ...card, credits };
+  return { ...card, credits: { ...credits, graduationTerm: roadmapCheck.graduationTerm } };
 }

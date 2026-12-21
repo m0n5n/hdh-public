@@ -1,7 +1,7 @@
 // 시연 흐름 6가지(M-6). PC·휴대폰 두 크기에서 돌고, 화면마다 가로 스크롤이 없는지 본다.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { noHorizontalScroll, openTab, openTop, prepare, ready } from './helpers';
+import { noHorizontalScroll, openOtherStudents, openTab, openTop, pickStudent, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -9,7 +9,7 @@ test('1. 체험 학생 → 홈', async ({ page }) => {
   await page.goto('/login');
   await ready(page);
   await noHorizontalScroll(page);
-  await page.locator('main').getByRole('button', { name: /김상상/ }).first().click();
+  await pickStudent(page, 'kim');
   await expect(page).toHaveURL(/\/$/);
   // 인사말("김상상님")은 D-016 P-3에서 뺐다. 학생 이름은 상단 칩에만, 홈 맨 위는 내 졸업 계획 3문장(T-1: 언제 졸업하나부터)
   await expect(page.getByRole('banner').getByText(/김상상/).first()).toBeVisible();
@@ -192,7 +192,7 @@ test('0. 트랙 바꾸면 4학년에 뭐 듣지? → 자동 배치 → 이 계�
   const proposal = page.locator('[data-auto-proposal]');
   // AC-1: 화면과 제안은 지금 트랙 기준에서 시작한다(홈과 같은 답). 자동으로 짠 계획 그대로라 제안할 것이 없다
   await expect(page.locator('[data-roadmap-conclusion]')).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
-  await expect(proposal).toContainText('자동 배치와 같은 계획이에요');
+  await expect(proposal).toContainText('자동 배치와 같아요');
   await proposal.getByRole('button', { name: '배치 보기' }).click();
   // 기준 전환(P-4): 기준이 둘(지금 / 바꾸면)이라 스위치 하나. 꺼져 있으면 지금 트랙 기준, 켜면 바꾸면 기준
   const basisSwitch = page.getByRole('switch', { name: '융합보안학과로 바꾸면' });
@@ -417,7 +417,9 @@ test('홈 다시 배치(D-016 P-3): 할 일 제목 → 설명 시트(Esc·뒤로
 test('나머지 화면 정리(D-016 P-5): 이수 현황 숫자 하나·보기 전환·접힌 트랙 줄, 졸업 내비 과목 줄 펼침, 홈 할 일 시트의 상담', async ({ page }) => {
   await page.goto('/status#song/status');
   await ready(page);
-  const top = page.locator('[data-main-content]');
+  // AK-1: 이수 현황은 졸업요건 아래 펼침(예전 주소는 펼친 채로 연다)
+  const fold = page.locator('[data-status-fold]');
+  const top = fold.locator('[data-main-content]');
   // Y-1(2026-12-01): 기본 기준이 "이번 학기 포함"이라 수강 중 21학점까지 센 101(직전 학기까지는 80)
   await expect(top.locator('[data-summary-number]')).toContainText('101');
   // 기준 계획(T-1): 홈·졸업 내비와 같은 값
@@ -426,10 +428,10 @@ test('나머지 화면 정리(D-016 P-5): 이수 현황 숫자 하나·보기 �
   await expect(page.getByText('졸업까지 진행')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '지금 할 일' })).toHaveCount(0);
   // 트랙변경 신청 할 일은 한 번만
-  await expect(page.getByText(/트랙변경 신청하기/)).toHaveCount(1);
-  await page.getByRole('button', { name: '로드맵대로', exact: true }).click();
-  await expect(page.getByRole('button', { name: '로드맵대로', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  const track = page.getByRole('button', { name: /제1트랙/ }).first();
+  await expect(fold.getByText(/트랙변경 신청하기/)).toHaveCount(1);
+  await fold.getByRole('button', { name: '로드맵대로', exact: true }).click();
+  await expect(fold.getByRole('button', { name: '로드맵대로', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const track = fold.getByRole('button', { name: /제1트랙/ }).first();
   await expect(track).toHaveAttribute('aria-expanded', 'false');
   await track.click();
   await expect(track).toHaveAttribute('aria-expanded', 'true');
@@ -470,6 +472,7 @@ test('운영자 체험을 선택하지 않은 방문자와 학생은 로그인�
 test('운영자 → 더미 60명 기준 통계(S-2, 실제 기록과 따로)', async ({ page }) => {
   await page.goto('/login');
   await ready(page);
+  await openOtherStudents(page);
   await page.getByRole('button', { name: /센터 운영자/ }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByText('더미 60명 기준 통계 체험')).toBeVisible();

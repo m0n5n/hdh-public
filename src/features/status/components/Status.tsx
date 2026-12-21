@@ -7,10 +7,12 @@ import { barRatio, buildStatusViewModel, statusSummary, statusTable, type Status
 import { checkChange } from '@/lib/change';
 import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
-import { categoryDifferences, courseName, cur, eun, ieyo, inSessionToday, offeredText, requiredForNextTerm, requiredGaps, todosFor } from '@/features/demo/data';
+import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, offeredText, requiredForNextTerm, requiredGaps, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
-import { useApp } from '@/features/demo/appContext';
+import { pathOf, useApp } from '@/features/demo/appContext';
+import { selectBundle } from '@/lib/curriculum/load';
+import { retakeChip } from '@/features/retake/viewModel';
 import { SeasonalCard, SeasonalPullLine } from '@/features/creditSources/components/SeasonalCard';
 import { Bar, Button, SURFACE, Card, Cells, Chip, Details, EmptyState, FIELD, MobileFold, Note, PageTitle, Row, SectionTitle, Segmented, Stat, Tag, Dot } from '@/components/ui';
 import { Icon } from '@/components/icons';
@@ -52,7 +54,8 @@ function useStatus() {
   return { ...app, vm, todos };
 }
 
-export function Status() {
+/** embedded: 졸업요건 아래 펼침 안(AK-1). 화면 제목·기준 시트 줄을 그리지 않는다 */
+export function Status({ embedded = false }: { embedded?: boolean } = {}) {
   const { go, student, representative, studentId } = useStatus();
   // 가장 급한 것 한 줄 = 홈 "지금 할 일" 맨 앞과 같은 값(할 일 전체는 홈 한 곳)
   const { graduation, todos } = useHub();
@@ -93,7 +96,7 @@ export function Status() {
   };
   return (
     <div>
-      <PageHeader title={s.title(studentId === 'lee')} />
+      {!embedded && <PageHeader title={s.title(studentId === 'lee')} />}
       <PageGrid
         asideOnMobile
         asideLabel={s.links.label}
@@ -162,7 +165,7 @@ export function Status() {
         </div>
       </PageGrid>
       <BoardSource board={board} />
-      <Basis>{s.basisNote}</Basis>
+      {!embedded && <Basis>{s.basisNote}</Basis>}
     </div>
   );
 }
@@ -215,7 +218,7 @@ function KmoocSheet({ sheet, onAdded }: { sheet: ReturnType<typeof useSheetState
   const [hours, setHours] = useState('');
   const [credits, setCredits] = useState('');
   const [term, setTerm] = useState(now);
-  const inSession = useMemo(() => inSessionToday(), []);
+  const inSession = useMemo(() => thisSemester(), []);
   const terms = Array.from({ length: Math.max(1, 8 - now + 1) }, (_, i) => now + i);
   const hoursNumber = hours.trim() === '' ? undefined : Math.max(0, Number(hours));
   const ready = name.trim().length > 0 && (credits !== '' || (hoursNumber !== undefined && Number.isFinite(hoursNumber)));
@@ -306,7 +309,7 @@ export function Requirements() {
   const k = ko.quickKmooc;
   // 기준(Y-1): 기본은 "이번 학기 포함". 계산은 기준 학기(K-5)와 로드맵 점검 그대로(../basis.ts)
   const [picked, setPicked] = useState<BasisMode | null>(null);
-  const inSession = useMemo(() => inSessionToday(), []);
+  const inSession = useMemo(() => thisSemester(), []);
   const basis = useMemo(() => basisAssessment(student, representative, cur, picked, inSession), [student, representative, picked, inSession]);
   const vm = buildStatusViewModel(basis.assessment, cur, graduation);
   const r = basis.assessment.report;
@@ -317,6 +320,8 @@ export function Requirements() {
   const [added, setAdded] = useState<string | null>(null);
   const kmooc = kmoocItems(representative);
   const enrolledCredits = Math.max(0, r.total.earned - g.total.earned);
+  // 재수강 가능 칩(AK-3): C+ 이하 과목이 있으면 재수강 계산기로
+  const retake = useMemo(() => retakeChip(cur, selectBundle(cur, student), student), [student]);
   return (
     <div>
       <PageTitle title={q.title} right={<Tag>{r.programName}</Tag>} />
@@ -329,10 +334,25 @@ export function Requirements() {
             {rb.caption[basis.mode]}
           </p>
         </div>
-        <Button kind="secondary" onClick={sheet.show}>
-          <Icon name="plus" size={20} />
-          {k.open}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {retake && (
+            <a
+              href={pathOf('retake')}
+              onClick={(e) => {
+                e.preventDefault();
+                go('retake');
+              }}
+              className="hdh-press inline-flex min-h-11 items-center gap-1 rounded-chip bg-tint px-3 text-caption font-bold text-deep"
+              data-retake-chip
+            >
+              {retake}
+            </a>
+          )}
+          <Button kind="secondary" onClick={sheet.show}>
+            <Icon name="plus" size={20} />
+            {k.open}
+          </Button>
+        </div>
       </div>
       {added && (
         <p className="mb-4 flex items-start gap-2 rounded-card bg-tint px-4 py-3 text-body font-semibold text-deep" role="status" data-kmooc-added>
@@ -672,7 +692,8 @@ export function TodoDetail() {
   );
 }
 
-export function Questions() {
+/** embedded: 상담 › 물어볼 곳 안 검색(AK-1). 화면 제목·기준 시트 줄을 그리지 않는다 */
+export function Questions({ embedded = false }: { embedded?: boolean } = {}) {
   const { student, assessment, go, isDept, todos, studentId } = useStatus();
   const r = assessment.report;
   const trackChange = !isDept && r.slots[1] ? checkChange(student, { type: 'slot', role: 'secondary', unit: student.slots.secondary === 'track-bigdata' ? 'track-econ-fin' : 'track-bigdata' }, cur) : null;
@@ -696,7 +717,7 @@ export function Questions() {
   ];
   return (
     <div className="lg:max-w-[720px]">
-      <PageTitle title={ko.qa.title} sub={ko.qa.sub} />
+      {!embedded && <PageTitle title={ko.qa.title} sub={ko.qa.sub} />}
       <QaSearch answers={qs} />
       <SectionTitle className="mb-2">{ko.qa.listTitle}</SectionTitle>
       <div className="space-y-2">
@@ -704,7 +725,7 @@ export function Questions() {
           <Row key={x.q} title={x.q} sub={<span className="font-bold tabular-nums text-blue">{x.a}</span>} onClick={() => go(x.to)} />
         ))}
       </div>
-      <Basis />
+      {!embedded && <Basis />}
     </div>
   );
 }

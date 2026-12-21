@@ -1,9 +1,11 @@
 'use client';
 
-// 상담(/consult) = 물어볼 곳 · 상담 준비 카드(옛 /consult/card) · 질문으로 찾기(옛 /questions).
-// 합친 화면(V-2, docs/decisions.md D-020): 탭은 주소(?tab=)로 고른다. 첫 탭 밖의 화면은 그 탭을 열 때 불러온다.
+// 상담(/consult) = 물어볼 곳(+ 아래 질문 찾기 검색) · 상담 준비 카드(옛 /consult/card).
+// AK-1: 질문으로 찾기(옛 /questions · ?tab=questions)는 물어볼 곳 아래 검색으로 합쳤다. 예전 주소는 그 검색을 펼친 채로 연다.
 import dynamic from 'next/dynamic';
+import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
+import { Section } from '@/components/page';
 import { TabbedScreen } from '@/features/hub/components/ScreenTabs';
 import { TabLoading } from '@/features/hub/components/TabLoading';
 import { ConsultFinder } from './ConsultFinder';
@@ -13,9 +15,20 @@ const Questions = dynamic(() => import('@/features/status/components/Status').th
 
 export function ConsultScreen() {
   const { tab } = useApp();
+  if (tab === 'consult-card')
+    return (
+      <TabbedScreen host="consult">
+        <ConsultPrep />
+      </TabbedScreen>
+    );
   return (
     <TabbedScreen host="consult">
-      {tab === 'consult-card' ? <ConsultPrep /> : tab === 'questions' ? <Questions /> : <ConsultFinder />}
+      <ConsultFinder />
+      <div id="questions" className="mt-8 scroll-mt-24" data-questions-fold>
+        <Section collapsible defaultOpen={tab === 'questions'} title={ko.qa.title}>
+          <Questions embedded />
+        </Section>
+      </div>
     </TabbedScreen>
   );
 }

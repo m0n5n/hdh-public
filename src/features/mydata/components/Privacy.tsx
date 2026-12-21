@@ -6,11 +6,12 @@ import { ko } from '@/content/ko';
 import { Card, PageTitle, buttonClass } from '@/components/ui';
 import { Icon } from '@/components/icons';
 
-export function Privacy() {
+/** embedded: 소개(/about) 안 "개인정보" 구역(AK-1). 화면 제목을 그리지 않는다 */
+export function Privacy({ embedded = false }: { embedded?: boolean } = {}) {
   const t = ko.privacy;
   return (
     <div className="lg:max-w-[720px]">
-      <PageTitle title={t.title} sub={t.sub} />
+      {!embedded && <PageTitle title={t.title} sub={t.sub} />}
       <ul className="space-y-4">
         {t.items.map((it) => (
           <li key={it.title}>

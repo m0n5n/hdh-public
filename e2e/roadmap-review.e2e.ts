@@ -59,7 +59,9 @@ test('송바름: "7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 
 });
 
 test('목표에서 거꾸로 채우기: 놓아 본 안(졸업 시기 먼저) → 받아들이기 → 목표 준비가 늘고, 되돌리기로 돌아온다', async ({ page }) => {
-  await openRoadmap(page, 'kim');
+  // AK-2: 이번 학기(2026-2) 과목은 수강 중이라 놓을 자리는 2027-1부터다. 김상상의 남은 목표 준비(자격증)는 2027년 회차가 아직 공고 전이라
+  // 놓을 것이 없어, 놓을 것이 있는 한다온으로 본다
+  await openRoadmap(page, 'han');
   // 목표 준비 가운데 로드맵에 없는 수는 진단의 목표 연결 카드가 말한다(결론 한 문장은 "했어요" 수만 센다)
   const goalCard = page.locator('[data-review-item="goal"]');
   const before = (await goalCard.innerText()).match(/로드맵에 없는 목표 준비 \d+개/)![0];
@@ -80,7 +82,8 @@ test('졸업 후 5년 초안: 목표와 이어지는 선배 로드맵에서 온 
   const mini = page.locator('[data-roadmap-map]').getByRole('navigation', { name: '전체 지도' });
   const go = async () => {
     if ((await mini.count()) > 0) await mini.getByRole('button', { name: '목표' }).click();
-    const cell = page.locator('[data-map-after="2"]').first();
+    // AK-2: 지도에는 적은 해와 첫 빈 해 하나만 있다. 아무 칸이나 누르면 같은 시트
+    const cell = page.locator('[data-map-after]').first();
     await cell.scrollIntoViewIfNeeded();
     await cell.click();
   };

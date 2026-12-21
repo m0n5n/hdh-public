@@ -13,7 +13,7 @@ import type { CategoryHue } from '@/lib/curriculum/hues';
 import { Icon } from '@/components/icons';
 import { ko } from '@/content/ko';
 import { cur, useApp } from '@/features/demo/state';
-import { inSessionToday } from '@/features/demo/data';
+import { thisSemester } from '@/features/demo/data';
 import { termBasis, withCourse, type Roadmap } from '@/lib/roadmap';
 import { defaultBasisMode } from '../basis';
 import { buildCreditsBoard, type BoardCard, type BoardCourse, type BoardMode, type BoardNotice } from '../boardViewModel';
@@ -26,7 +26,7 @@ export function useCreditsBoard() {
   const { student, representative, updateRoadmap, showToast, log } = useApp();
   // 기본 기준(Y-1): 지금 다니는 학기가 있으면 "이번 학기 포함", 없으면 "직전 학기"(features/status/basis.ts defaultBasisMode). 고르면 그 기준
   const [picked, setMode] = useState<BoardMode | null>(null);
-  const inSession = useMemo(() => inSessionToday(), []);
+  const inSession = useMemo(() => thisSemester(), []);
   const mode = picked ?? defaultBasisMode(termBasis(student, representative, inSession).current ? ['now', 'current', 'plan'] : ['now', 'plan']);
   const board = useMemo(() => buildCreditsBoard(student, representative, cur, mode, undefined, inSession), [student, representative, mode, inSession]);
   const pick = (m: BoardMode) => {
@@ -358,7 +358,7 @@ function Notice({ notice, onChange }: { notice: BoardNotice; onChange: () => voi
 /** 진로 로드맵 위쪽의 작은 요약: 트랙별 막대 하나. 누르면 이수 현황으로 간다 */
 export function BoardMini({ roadmap }: { roadmap: Roadmap }) {
   const { student, go } = useApp();
-  const board = useMemo(() => buildCreditsBoard(student, roadmap, cur, 'now', undefined, inSessionToday()), [student, roadmap]);
+  const board = useMemo(() => buildCreditsBoard(student, roadmap, cur, 'now', undefined, thisSemester()), [student, roadmap]);
   return (
     <button type="button" onClick={() => go('status')} className="hdh-lift hdh-card mb-8 block w-full rounded-card border border-edge bg-raised p-4 text-left">
       <span className="flex items-center justify-between gap-2">

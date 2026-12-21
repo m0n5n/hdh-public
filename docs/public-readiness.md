@@ -181,3 +181,19 @@ gitleaks 8.30.1을 한 번만 내려받아 돌렸다(devDependency로 넣지 않
 5. Vercel 프로젝트 Settings → Git에서 새 저장소로 다시 연결(환경 변수 이름은 위 목록)
 6. 팀원 Collaborators 초대
 7. 옛 저장소는 비공개로 두고 "Template repository" 끄기
+
+## 6. 공개 전 다시 점검 (2026-12-21, AK-4)
+
+위치만 적는다(값은 적지 않음). 민감한 것이 나오면 "비공개로 처리"로 적기로 했으나 이번에는 나오지 않았다.
+
+| 점검 | 어떻게 | 결과 |
+|---|---|---|
+| 비밀값(git 기록 전체) | gitleaks 8.21.2를 세션 임시 폴더에 한 번만 내려받아 `gitleaks git . --redact`(devDependency로 넣지 않음) | 0건 |
+| 비밀값(작업 폴더) | `gitleaks dir . --redact` | Git에 올라가는 파일 0건. 9건은 모두 `.next/`(빌드 결과, `.gitignore`)의 빌드마다 새로 만드는 미리보기 키와 그 소스맵: `.next/cache/.previewinfo`, `.next/prerender-manifest.json`, `.next/server/preview-props.json`, `.next/server/chunks/ssr/*.js.map` |
+| 화면 번들 문자열 | 배포 빌드의 `.next/static`에서 `service_role` · `SUPABASE_SERVICE_ROLE` · `sk-ant` · `sk-proj` · `eyJhbGciOi`(JWT) · `BEGIN PRIVATE` · `SCHOOL_API_KEY` · `secret_` 찾기 | 모두 0건 |
+| GitHub Actions 권한 | `.github/workflows/*.yml`의 `permissions` | `ci.yml`에 워크플로 전체 기본값이 없어 `permissions: contents: read`를 더했다(쓰기가 필요한 작업 없음). `design-freeze.yml`은 `contents: read`, `certifications-watch.yml`은 이슈를 만들어 `contents: read` · `issues: write`(그대로) |
+| Supabase 파일 | `supabase/config.jsonc` · `supabase/migrations` · `supabase/drafts` · `supabase/tests`, `public/` | 키 칸은 모두 `env(...)` 참조(`config.jsonc` 66 · 117행 주석과 설정). `public/`에 Supabase 파일 없음. 브라우저 쪽 연결 주소는 `next.config.ts` CSP의 `*.supabase.co`뿐 |
+| 환경 변수 예시 | `.env.example` | 이름과 자리표시만(`<anon 또는 publishable 키>` 등) |
+
+- 실제 학생 정보: 이번 작업(AK-1~4)에서 더한 체험 자료 없음. 재수강 시연은 이미 C+ 이하가 있는 가상 학생 오누리(#oh) · 임가온(#lim)으로 한다.
+- 교직원 이름 · 연락처: 이번에 더한 문서 · 화면에 없음.

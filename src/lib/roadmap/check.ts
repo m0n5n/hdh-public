@@ -12,6 +12,7 @@ import { SEASONAL_ELIGIBLE_TERMS, seasonalEligible } from './seasonal-rules';
 import { layoutOverseas, overseasData, type OverseasData } from './overseas-data';
 import type { PlanTerm, Roadmap } from './schema';
 import { isOffered, recentOfferingOf, recommendedPrerequisiteSource, semesterOf, unmetPrerequisites } from './terms';
+import { retakeCandidates, retakeLimitProblems, usedRetakeCredits, type TermRetake } from '../retake';
 
 export type PlanProblem =
   /** 학기당 수강 한도를 넘김 */
@@ -66,7 +67,11 @@ export type PlanProblem =
   /** 계절학기 한 번의 최대 학점(타대학 학점교류 포함 6학점)을 넘김 */
   | { kind: 'over-seasonal-cap'; term: number; credits: number; cap: number }
   /** 본교 계절학기는 limit(8)학기 이내만(AF-5). 그 뒤 방학 칸의 학점은 세지 않는다 */
-  | { kind: 'seasonal-ineligible'; term: number; credits: number; limit: number; name: string };
+  | { kind: 'seasonal-ineligible'; term: number; credits: number; limit: number; name: string }
+  /** 재수강(AK-3): 한 학기 재수강 학점이 한도(3학점)를 넘음(4학년은 학기 제한 없음) */
+  | { kind: 'retake-over-term'; term: number; credits: number; limit: number }
+  /** 재수강(AK-3): 재학 중 재수강 학점(이미 쓴 것 + 계획, F 재수강 빼고)이 한도(12학점)를 넘는 학기 */
+  | { kind: 'retake-over-total'; term: number; credits: number; limit: number };
 
 /** 막지 않고 알리기만 하는 점검 결과(계획을 마쳐도 졸업 판정은 그대로) */
 export const ADVISORY_PROBLEMS: ReadonlySet<PlanProblem['kind']> = new Set<PlanProblem['kind']>([
@@ -263,6 +268,11 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
   const cyberLimit = sourceRule('cyber', rules).limits.perTerm ?? 6;
   const imagine = imagineLimits(rules);
 
+  // 재수강(AK-3): 재수강할 수 있는 과목(이름이 바뀐 같은 과목은 새 코드로도 찾는다)과 학기별 재수강 학점
+  const retakeRule = bundle.common.retake;
+  const retakeOk = new Map(retakeRule ? retakeCandidates(cur, retakeRule, s).filter((c) => c.eligible).flatMap((c) => [[c.code, c], [c.target, c]] as const) : []);
+  const retakeTerms: TermRetake[] = [];
+
   const plannedAnywhere = new Set(roadmap.terms.flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' && i.status !== 'dropped' ? [i.code] : []))));
   const plannedRecords: CourseRecord[] = [];
   const adjustments: CreditAdjustment[] = [];
@@ -298,6 +308,8 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
       let kmoocTerm = 0;
       let kmoocTermAsked = 0;
       let myCredits = 0;
+      let retakeCredits = 0;
+      let retakeLimitCredits = 0;
       const sources: Partial<Record<OtherSourceId, number>> = {};
       const addSource = (src: string | undefined, n: number) => {
         if (!src || src === 'regular' || n <= 0) return;
@@ -435,17 +447,23 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
           continue;
         }
         seen.add(code);
-        if (done) {
+        const retake = item.retake ? retakeOk.get(code) : undefined;
+        if (done && !retake) {
           problems.push({ kind: 'already-passed', term: pt.term, code });
           continue;
         }
         credits += course.credits;
+        if (retake) {
+          retakeCredits += course.credits;
+          if (!retake.isF) retakeLimitCredits += course.credits;
+        }
         const codeSource = sourceOfCode(code, rules);
         if (item.source === 'imagine-summer') imagineCredits += course.credits;
         if (codeSource === 'cyber') cyberCredits += course.credits;
         addSource(item.source === 'imagine-summer' ? 'imagine-summer' : codeSource, course.credits);
         plannedNow.push(code);
-        plannedRecords.push({ term: plannedTermKey(pt.term), code, grade: 'P', area: item.area, ...(item.source && item.source !== 'regular' ? { source: item.source } : {}) });
+        // 통과한 과목의 재수강은 이수 학점을 다시 세지 않는다(마지막 성적만 남고 학점은 한 번). 평점은 재수강 계산기에서 본다
+        if (!(retake && done)) plannedRecords.push({ term: plannedTermKey(pt.term), code, grade: 'P', area: item.area, ...(item.source && item.source !== 'regular' ? { source: item.source } : {}) });
         if (!isOffered(cur, code, semester)) problems.push({ kind: 'not-offered', term: pt.term, code, semester });
         for (const requires of unmetPrerequisites(cur, versions, code, passed, plannedEarlier)) problems.push({ kind: 'prerequisite', term: pt.term, code, requires });
         const recommendedSource = recommendedPrerequisiteSource(versions, code);
@@ -478,6 +496,7 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
           if (track && myCredits < track.perTerm.min) problems.push({ kind: 'source-over-limit', term: pt.term, source: 'my-semester', scope: 'term-min', credits: myCredits, limit: track.perTerm.min, name: track.name });
         }
         if (credits > creditLimit) problems.push({ kind: 'over-credit-cap', term: pt.term, credits, cap: creditLimit });
+        if (retakeCredits > 0) retakeTerms.push({ term: pt.term, credits: retakeCredits, limitCredits: retakeLimitCredits });
         const minCredits = bundle.common.registration?.minCredits ?? 0;
         if (credits > 0 && credits < minCredits && !abroad) problems.push({ kind: 'under-credit-min', term: pt.term, credits, min: minCredits });
         if (credits > 0 || outsideCapCredits > 0 || seasonalCredits > 0) lastStudyTerm = Math.max(lastStudyTerm, pt.term);
@@ -505,6 +524,11 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
         problems,
       };
     });
+
+  // 재수강 한도: 학기당(4학년 빼고)과 재학 중(이미 쓴 학점 + 계획)
+  if (retakeRule) {
+    for (const p of retakeLimitProblems(retakeRule, usedRetakeCredits(cur, s.records), retakeTerms)) terms.find((t) => t.term === p.term)?.problems.push(p);
+  }
 
   // K-MOOC 졸업예정학기 한도(졸업예정학기에 한해 최대 3학점)
   const finalTerm = terms.find((t) => t.term === lastStudyTerm);

@@ -9,6 +9,15 @@
 - 주소 끝에 `#song`·`#kim`·`#park`을 붙이면 그 체험 학생으로 바로 열리고, `/?tour=1`은 3분 시연 투어예요.
 - 3분 시연 흐름: [docs/scenarios.md "심사 시연 3분"](docs/scenarios.md) · 발표 한 쪽 요약: [docs/pitch.md](docs/pitch.md) · 심사 전 전체 점검표: [docs/judging-checklist.md](docs/judging-checklist.md)
 
+## 3단계 사용법
+
+화면은 실제 앱을 가상 체험 학생으로 찍은 것이다(`scripts/how-to-shots.mts`, 앱 안 사용법 `/how-to-use`와 같은 그림).
+
+| ① 목표(직무) 고르기 | ② 내 상태 넣기 | ③ 로드맵에 과목 넣기 · 시간표 |
+|---|---|---|
+| ![목표 고르기](public/how-to-use/step-1.jpg) | ![내 상태 넣기](public/how-to-use/step-2.jpg) | ![로드맵](public/how-to-use/step-3.jpg) |
+| 되고 싶은 직무를 고르면 맞는 과목 · 자격증 · 비교과를 골라 둬요 | 성적표를 붙여 넣거나(이름 · 학번은 버림) 1학년이면 학년 · 학부 · 관심 진로만 골라요 | 학기 칸에 과목을 넣으면 홈 맨 위 졸업 시기가 다시 계산되고, 다음 학기는 시간표로 짜 봐요 |
+
 ## 핵심 기능 5개
 
 화면은 모두 실제 앱에서 가상 체험 학생 송바름(#song)으로 찍었다(PC 1440, `design/screens/intro/`, 2026-12-04).
@@ -21,7 +30,7 @@
 | ④ 트랙 바꾸면? | 신청 조건, 일반선택으로 바뀌는 학점, 졸업 시기를 신청 전에 | ![트랙 바꾸면](design/screens/intro/intro-song-change-1440.png) |
 | ⑤ 놓치면 1년 밀리는 과목·상담 준비 카드 | 한 학기에만 열리는 과목과 마감을 미리 알리고, 교수님께 보여 줄 카드 한 장(QR·인쇄) | ![졸업 내비](design/screens/intro/intro-song-navigate-1440.png) ![상담 카드](design/screens/intro/intro-song-consult-card-1440.png) |
 
-로그인 전 첫 화면: [PC](design/screens/intro/intro-none-home-1440.png) · [휴대폰](design/screens/intro/intro-none-home-375.png), 휴대폰 홈: [#song](design/screens/intro/intro-song-home-375.png). 기능은 모두 38개다(`src/features/landing/features.ts` featureCount. 첫 화면 "더 있어요"는 묶음마다 대표 2개만 보이고 나머지는 펼침 버튼 뒤에 둔다). 메뉴에는 그 가운데 14개 화면만 두고(전체 메뉴에 보이는 화면 20개), 같은 질문에 답하던 화면은 탭으로 합쳤다(`docs/feature-audit.md`, V-2).
+로그인 전 첫 화면: [PC](design/screens/intro/intro-none-home-1440.png) · [휴대폰](design/screens/intro/intro-none-home-375.png), 휴대폰 홈: [#song](design/screens/intro/intro-song-home-375.png). 기능은 모두 39개다(`src/features/landing/features.ts` featureCount. 첫 화면 "더 있어요"는 묶음마다 대표 2개만 보이고 나머지는 펼침 버튼 뒤에 둔다). 메뉴에는 그 가운데 14개 화면만 두고(전체 메뉴에 보이는 화면 20개), 같은 질문에 답하던 화면은 탭으로 합쳤다(`docs/feature-audit.md`, V-2).
 
 ## 기술 요약
 

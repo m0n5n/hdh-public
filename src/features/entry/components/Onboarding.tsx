@@ -7,7 +7,7 @@ import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/buil
 import { inferGaps, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
 import type { Area } from '@/lib/curriculum/schema';
 import type { InProgressCourse } from '@/lib/roadmap';
-import { courseName, cur, directory, inSessionToday, todayIso } from '@/features/demo/data';
+import { courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
 import { loadJobs } from '@/lib/career';
 import { useApp, type MyInfo } from '@/features/demo/appContext';
 import {
@@ -43,9 +43,11 @@ const JOBS = loadJobs();
 export function Onboarding() {
   const { saveMe, me, clearMe } = useApp();
   const thisYear = Number(todayIso().slice(0, 4));
-  const nowTerm = inSessionToday();
+  const nowTerm = thisSemester();
   const affiliations = useMemo(() => affiliationOptions(directory, cur), []);
   const [step, setStep] = useState(0);
+  // 신입생 시작(AK-2): 성적표 없이 입학연도 · 학부 · 관심 진로만 받고 바로 4년 초안
+  const [freshman, setFreshman] = useState(false);
   // 1단계
   const [year, setYear] = useState(Math.min(thisYear, 2024));
   const [affiliation, setAffiliation] = useState(affiliations[0]?.id ?? '');
@@ -129,18 +131,33 @@ export function Onboarding() {
       goals: { jobId: jobId || undefined, jobText: jobId === 'own' ? jobText.trim() || undefined : undefined, targetTerm: target || undefined, interests },
       readCourses: student.records.length + student.customRecords.length,
     };
-    saveMe(info);
+    saveMe(info, freshman ? 'home' : undefined);
   };
-  const next = () => (step === 3 ? finish() : setStep(step + 1));
+  const next = () => (step === 3 || freshman ? finish() : setStep(step + 1));
+  const f = t.freshman;
+  const toggleFreshman = () => {
+    const on = !freshman;
+    setFreshman(on);
+    if (on) {
+      // 신입생은 올해 입학 · 첫 이수 과정(제1트랙만 있는 과정이 아니어도 제1트랙만 고른다)
+      setYear(Math.min(thisYear, Math.max(...admissionYears(cur, thisYear))));
+      setParse(null);
+    }
+  };
 
   return (
     <div>
       <div className="flex items-start justify-between gap-4">
-        <PageTitle title={t.title} sub={`${t.progress(step + 1, 4)} · ${t.steps[step]}`} />
+        <PageTitle title={t.title} sub={freshman ? `${f.progress} · ${f.title}` : `${t.progress(step + 1, 4)} · ${t.steps[step]}`} />
         {/* 온보딩 단계 머리의 일러스트 자리(D-014, 한 화면에 하나). 휴대폰에서는 자리를 아끼려고 숨긴다 */}
         <Illustration name={ILLUSTRATION_SLOT.onboarding} size={88} className="hidden flex-none md:block" />
       </div>
-      <div className="mb-4" data-tour="entry-steps" data-guide="entry-steps">
+      <div className="mb-3">
+        <Chip on={freshman} onClick={toggleFreshman}>
+          <span data-freshman-toggle>{f.toggle}</span>
+        </Chip>
+      </div>
+      <div className={`mb-4 ${freshman ? 'hidden' : ''}`} data-tour="entry-steps" data-guide="entry-steps">
         <div className="flex gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1} aria-label={t.progress(step + 1, 4)}>
           {t.steps.map((name, i) => (
             <div key={name} className="min-w-0 flex-1">
@@ -168,7 +185,49 @@ export function Onboarding() {
         </div>
       )}
 
-      {step === 0 && (
+      {freshman && (
+        <Card>
+          <div data-freshman-form>
+            <p className="text-section text-deep">{f.title}</p>
+            <p className="mb-4 text-caption text-muted">{f.sub}</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="text-caption text-muted">
+                {t.basic.year}
+                <Select label={t.basic.year} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 w-full">
+                  {admissionYears(cur, thisYear).map((y) => (
+                    <option key={y} value={y}>
+                      {t.basic.yearOption(y)}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className="text-caption text-muted">
+                {t.basic.affiliation}
+                <Select label={t.basic.affiliation} value={affiliation} onChange={pickAffiliation} className="mt-1 w-full">
+                  {affiliations.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            </div>
+            {units[0] && <p className="mt-2 text-caption text-muted">{f.primaryNote(units[0].label)}</p>}
+            {!units[0] && <p className="mt-2 text-caption text-muted">{t.basic.noUnits}</p>}
+            <p className="mt-4 text-body font-bold text-deep">{f.job}</p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {JOBS.map((j) => (
+                <Chip key={j.id} on={jobId === j.id} onClick={() => setJobId(jobId === j.id ? '' : j.id)}>
+                  {j.name}
+                </Chip>
+              ))}
+            </div>
+            <p className="mt-4 text-caption text-muted">{t.storedHere}</p>
+          </div>
+        </Card>
+      )}
+
+      {!freshman && step === 0 && (
         <Card>
           <p className="text-section text-deep">{t.basic.title}</p>
           <p className="mb-4 text-caption text-muted">{t.basic.sub}</p>
@@ -225,9 +284,9 @@ export function Onboarding() {
         </Card>
       )}
 
-      {step === 1 && <PasteStep text={text} setText={setText} read={read} parse={parse} yearAnswered={yearAnswered} acceptYear={acceptYear} rejectYear={() => { setYearAnswered(true); setStep(0); }} choices={choices} setChoices={setChoices} student={student} isDept={isDept} />}
+      {!freshman && step === 1 && <PasteStep text={text} setText={setText} read={read} parse={parse} yearAnswered={yearAnswered} acceptYear={acceptYear} rejectYear={() => { setYearAnswered(true); setStep(0); }} choices={choices} setChoices={setChoices} student={student} isDept={isDept} />}
 
-      {step === 2 && (
+      {!freshman && step === 2 && (
         <Card>
           <p className="text-section text-deep">{t.term.title}</p>
           <p className="mb-4 text-caption text-muted">{t.term.sub}</p>
@@ -288,7 +347,7 @@ export function Onboarding() {
         </Card>
       )}
 
-      {step === 3 && (
+      {!freshman && step === 3 && (
         <Card>
           <p className="text-section text-deep">{t.goal.title}</p>
           <p className="mb-4 text-caption text-muted">{t.goal.sub}</p>
@@ -332,17 +391,17 @@ export function Onboarding() {
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <Button kind="ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
+        <Button kind="ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0 || freshman}>
           <Icon name="chevron-left" size={16} /> {t.back}
         </Button>
         <div className="flex flex-wrap gap-2">
-          {step < 3 && (
+          {step < 3 && !freshman && (
             <Button kind="secondary" onClick={() => setStep(step + 1)}>
               {t.skip}
             </Button>
           )}
           <Button onClick={next} disabled={step === 0 && !slots.primary} guide="entry-next">
-            {step === 3 ? t.finish : t.next} {step < 3 && <Icon name="chevron-right" size={16} />}
+            {freshman ? f.finish : step === 3 ? t.finish : t.next} {step < 3 && !freshman && <Icon name="chevron-right" size={16} />}
           </Button>
         </div>
       </div>

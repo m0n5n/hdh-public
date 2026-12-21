@@ -4,7 +4,7 @@
 // 학생 이름은 코드에 적지 않고 시나리오 파일(src/data/scenarios)에서 읽는다.
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { noHorizontalScroll, openTab, openTop, prepare, ready } from './helpers';
+import { noHorizontalScroll, openTab, openTop, pickStudent, prepare, ready } from './helpers';
 
 /** 로그인 화면 순서(src/features/demo/state.tsx STUDENT_ORDER)와 시나리오 파일 */
 const STUDENTS = [
@@ -23,7 +23,8 @@ const STUDENTS = [
  * 자리 없던 전공선택 과목을 다른 전공선택으로 채우고 교과·비교과 판정을 나눠, 모든 학생의 결론에 졸업 연월이 나온다
  */
 // 오누리(#oh) · 임가온(#lim)은 휴학 뒤 남은 학기가 짧아, 학과 전공을 바꾸면 목표 학기 안에 다 넣을 수 없다(결론에 연월 없음)
-const KNOWN_NO_DEGREE: Partial<Record<string, string>> = { oh: '목표 학기엔 어려워요', lim: '목표 학기엔 어려워요' };
+// AK-2: 이번 학기 과목이 수강 중으로 고정되면서 최다미도 고른 대상으로는 목표 학기 안에 못 맞춘다(자동 배치가 2027-1부터 놓는다)
+const KNOWN_NO_DEGREE: Partial<Record<string, string>> = { oh: '목표 학기엔 어려워요', lim: '목표 학기엔 어려워요', choi: '목표 학기엔 어려워요' };
 
 interface Scenario {
   name: string;
@@ -33,7 +34,6 @@ interface Scenario {
 const scenario = (file: string): Scenario => JSON.parse(readFileSync(`src/data/scenarios/${file}.json`, 'utf8')) as Scenario;
 /** 교육과정 단위 이름(src/data/curriculum/units/<id>.json) */
 const unitName = (id: string): string => (JSON.parse(readFileSync(`src/data/curriculum/units/${id}.json`, 'utf8')) as { name: string }).name;
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** "2028년 8월" 같은 학위수여 연월 */
 const DEGREE = /(\d{4})년 (\d{1,2})월/;
 
@@ -46,7 +46,7 @@ async function degreeIn(page: Page, locator: ReturnType<Page['locator']>): Promi
 test.beforeEach(async ({ page }) => prepare(page));
 
 for (const s of STUDENTS) {
-  const { name, program, slots } = scenario(s.file);
+  const { program, slots } = scenario(s.file);
   // 학과 소속(심화전공) 학생은 제2트랙이 없어 "학과 전공 바꾸기"로 자리를 바꾼다
   const dept = program === 'deep';
 
@@ -58,7 +58,7 @@ for (const s of STUDENTS) {
     // 1. 체험 학생 선택
     await page.goto('/login');
     await ready(page);
-    await page.getByRole('button', { name: new RegExp(` · ${escape(name)} · `) }).click();
+    await pickStudent(page, s.id);
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('[data-answer="when"]')).toBeVisible();
 
@@ -78,8 +78,9 @@ for (const s of STUDENTS) {
 
     // 4. 트랙 바꾸면?: 제2트랙(학과 소속은 학과 전공) 자리를 기본 대상으로 바꿔 본다
     await openTop(page, '로드맵');
-    // 탭 이름은 소속에 따라 다르다(트랙 바꾸면? / 전공 바꾸면?)
-    await page.locator('[data-way-tab="change"]').click();
+    // AK-1: 로드맵 › 비교하기 카드에서(카드 이름은 소속에 따라 트랙 바꾸면? / 전공 바꾸면?)
+    await page.locator('[data-way-tab="roadmap-compare"]').click();
+    await page.locator('[data-card-item="change"]').click();
     await expect(page).toHaveURL(/\/change$/);
     await ready(page);
     await page.getByRole('button', { name: dept ? '학과 전공 바꾸기' : '제2트랙 바꾸기', exact: true }).click();

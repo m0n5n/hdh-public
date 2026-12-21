@@ -457,27 +457,7 @@ export function nowRows(soon: readonly SoonRow[], todos: readonly HomeTodo[], cy
   return { rows, total: all.length, more: Math.max(0, all.length - rows.length) };
 }
 
-// ---------- 처음이에요 안내(T-2) ----------
-
-/** 홈 위 3장 안내: 이 화면이 답이에요 → 과목은 여기서 바꿔요(진로 로드맵) → 궁금하면 검색. action은 카드 안 버튼이 여는 곳 */
-export const GUIDE_STEPS = [
-  { id: 'answer', action: null },
-  { id: 'roadmap', action: 'roadmap' },
-  { id: 'search', action: 'search' },
-] as const satisfies readonly { id: string; action: 'roadmap' | 'search' | null }[];
-
-/** 다음·이전·건너뛰기 → 다음 장 번호. 마지막에서 다음이나 건너뛰기면 null(닫힘). 이전은 처음에서 멈춘다. 넘기기(손가락)도 같은 동작 */
-export function guideMove(index: number, action: 'next' | 'prev' | 'skip', count: number = GUIDE_STEPS.length): number | null {
-  if (action === 'skip') return null;
-  if (action === 'prev') return Math.max(0, index - 1);
-  return index + 1 >= count ? null : index + 1;
-}
-
-/** 가로로 넘긴 거리(px) → 동작. 짧게 밀면(48px 미만) 아무것도 하지 않는다 */
-export function swipeAction(dx: number, threshold = 48): 'next' | 'prev' | null {
-  if (Math.abs(dx) < threshold) return null;
-  return dx < 0 ? 'next' : 'prev';
-}
+// 처음이에요 안내(T-2)는 AK-1에서 한 장이 됐다: 단계 표는 features/howto/steps.ts
 
 /**
  * 졸업 시기가 바뀐 만큼(AE-3): 지난번 본 늦는 학기 수(lateTerms)와 지금을 비교한다. 처음 보거나 같으면 null.
@@ -517,4 +497,31 @@ export const swipeable = (row: Pick<NowRow, 'kind'>): boolean => row.kind === 'c
 /** 왼쪽으로 민 거리(px, 음수) → 완료인지. 줄 폭의 35%(최소 72px) 넘게 밀어야 완료 */
 export function swipeDone(dx: number, width: number): boolean {
   return dx < 0 && -dx >= Math.max(72, width * 0.35);
+}
+
+/** 신입생 홈 위쪽(AK-2): 이번 학기 할 일 3개와 트랙 고르기까지 며칠 */
+export interface FreshmanTop {
+  todos: { id: string; title: string; to: Destination }[];
+  /** 다음 트랙선택 신청 시작까지 남은 날(신청 기간 중이면 0). 학사일정에 다음 기간이 없으면 null */
+  dday: number | null;
+  /** 신청 기간 중인지 */
+  open: boolean;
+  line: string;
+}
+
+/**
+ * 1학년(마친 학기 2개 미만)이면 홈 맨 위 카드. 그 밖의 학생은 null.
+ * trackSelect: 학사일정의 다음(또는 지금) 트랙선택 신청 기간(lib/calendar nextPeriod). 오늘 날짜는 인자로 받는다.
+ */
+export function freshmanTop(input: { completedTerms: number; todos: readonly { id: string; title: string; to: Destination }[]; trackSelect: { start: string; end: string; ongoing: boolean } | null; today: string }): FreshmanTop | null {
+  if (input.completedTerms >= 2) return null;
+  const t = ko.home.freshman;
+  const p = input.trackSelect;
+  const dday = p ? (p.ongoing ? 0 : dayGap(input.today, p.start)) : null;
+  return {
+    todos: input.todos.slice(0, 3).map(({ id, title, to }) => ({ id, title, to })),
+    dday,
+    open: !!p?.ongoing,
+    line: !p ? t.trackUnknown : p.ongoing ? t.trackOpen(Number(p.end.slice(5, 7)), Number(p.end.slice(8, 10))) : t.trackDays(dday!, Number(p.start.slice(5, 7)), Number(p.start.slice(8, 10))),
+  };
 }

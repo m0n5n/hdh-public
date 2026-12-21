@@ -110,7 +110,8 @@ test('옛 진로 목표 패키지 주소(/career)는 로드맵의 목표 시트�
 
 test('졸업 후 5년은 지도의 끝 구간: 누르면 적는 시트, 적으면 지도에 보인다', async ({ page }) => {
   await openRoadmap(page, 'oh');
-  const year2 = page.locator('[data-map-after="2"]').first();
+  // AK-2: 시트의 빈 칸은 첫 빈 해 하나(1년 차)만 보인다
+  const year2 = page.locator('[data-map-after="1"]').first();
   const mini = page.locator('[data-roadmap-map]').getByRole('navigation', { name: '전체 지도' });
   if ((await mini.count()) > 0) {
     await mini.getByRole('button', { name: '목표' }).click();
@@ -118,8 +119,8 @@ test('졸업 후 5년은 지도의 끝 구간: 누르면 적는 시트, 적으�
   } else await year2.scrollIntoViewIfNeeded();
   await year2.click();
   const sheet = page.getByRole('dialog', { name: '졸업 후 5년' });
-  await sheet.getByRole('textbox', { name: '2년 차' }).fill('데이터 분석 자격 준비');
+  await sheet.getByRole('textbox', { name: '1년 차' }).fill('데이터 분석 자격 준비');
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
-  await expect(page.locator('[data-map-after="2"]').first()).toContainText('데이터 분석 자격 준비');
+  await expect(page.locator('[data-map-after="1"]').first()).toContainText('데이터 분석 자격 준비');
 });

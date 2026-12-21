@@ -11,7 +11,8 @@ import { useCalendarToday } from '@/features/calendar/store';
 
 const t = ko.trust;
 
-export function Sources() {
+/** embedded: 소개(/about) 안 "자료 신뢰" 구역(AK-1). 화면 제목·기준 시트 줄을 그리지 않는다 */
+export function Sources({ embedded = false }: { embedded?: boolean } = {}) {
   const view = buildSourcesView(useCalendarToday());
   // 출처 배지에서 왔으면(#src-…) 그 자료로 내린다
   useEffect(() => {
@@ -20,7 +21,7 @@ export function Sources() {
   }, []);
   return (
     <div>
-      <PageTitle title={t.title} sub={t.sub} />
+      {!embedded && <PageTitle title={t.title} sub={t.sub} />}
       <p className="mb-4 text-body font-semibold text-ink">{view.summary}</p>
       <ul className="grid gap-4 lg:grid-cols-2">
         {view.rows.map((r) => (
@@ -60,7 +61,7 @@ export function Sources() {
         ))}
       </ul>
       <p className="mt-4 text-caption text-muted">{t.generated}</p>
-      <Basis />
+      {!embedded && <Basis />}
     </div>
   );
 }

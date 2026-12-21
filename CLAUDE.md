@@ -40,10 +40,11 @@ src/data/career/            직무 → 키워드 대응표(HDH 추천, 학교 �
 src/data/scenarios/         가상 학생(검증 시나리오의 입력)
 src/data/dummy/             더미 학생 60명(모두 가상, _dummy). npm run dummy:generate -- --write로만 만든다(docs/dummy-data.md). 운영자 통계 체험·성능 시험용, 체험 학생 목록에는 넣지 않음
 src/data/roadmaps/          공개 로드맵 예시(가상의 졸업 동문·학과 추천·재학생)
-src/data/rules/             학사제도 규칙(휴학·졸업장·현장실습·학점 출처 다섯 제도·상상더학기 여름 개설)
+src/data/rules/             학사제도 규칙(휴학·졸업장·현장실습·학점 출처 다섯 제도·상상더학기 여름 개설·재수강 조건 retake.json)
 src/data/consult/           상담 창구와 상담 프로그램(학교 원문과 대조한 것만, H-1)
 src/lib/curriculum/         데이터 형식(zod), 학번별 규칙 묶음 고르기, 대체 과목 찾기
 src/lib/engine/             졸업요건 판정, 졸업 시기 어림, 조합 비교
+src/lib/retake/             재수강 계산기(AK-3): 자격(C+ 이하·11학번부터 F·폐지 과목 불가), 쓴 한도, 재수강 뒤 평점, 12학점으로 가장 많이 올리는 조합, 목표 평점 조합, 학기 배치. lib/engine·lib/curriculum·data만 가져온다
 src/lib/extracurricular/    비교과 프로그램 목록 검사, 맞춤 추천 점수, 졸업 기준(800점)까지 학기별 계획
 src/lib/certifications/     자격증 데이터 검사, 학생 조합에 맞는 자격증, 기준 날짜(인자)로 다음 접수 찾기
 src/lib/roadmap/            로드맵 형식, 초안 만들기, 점검, 달성률, 학기별 과목 목록, 공개 로드맵 검색·가져오기, 해외 프로그램이 졸업에 주는 영향(overseas.ts)
@@ -87,7 +88,7 @@ docs/api/                   학교에 요청할 API 명세(OpenAPI)와 설명·�
 docs/db/oracle/             오라클로 옮길 때의 대응과 DDL 초안(실행 확인 전, S-3)
 ```
 
-가져오는 방향은 `app → features(components → viewModel) → lib/compare·lib/career → lib/change → lib/roadmap → lib/extracurricular → lib/engine → lib/curriculum → data` 한쪽뿐이다. `lib/entry`는 `lib/engine`(평점 표)과 `lib/curriculum`만 가져온다. `lib/certifications`는 `lib/curriculum`과 data만 가져온다. `lib/school`은 `lib/curriculum`과 data만 가져오고, 화면(features)은 체험 학생·교육과정을 `lib/school`을 거쳐 받는다. `lib/school/schoolApi.ts`는 `server.ts`로만 가져온다. `lib/notices`는 data만 가져온다(공지와 해외 프로그램을 잇는 일은 viewModel이 한다). `lib/calendar`·`lib/qa`·`lib/inbox`·`lib/backup`·`lib/history`·`lib/freshness`도 data와 타입만 가져온다(학생 → 학기 정보는 `features/calendar/viewModel.ts`가 만든다). `lib` 아래에서는 React, Next.js, Supabase, 화면 문구를 가져오지 않는다. 계산 결과에는 문장 대신 종류와 값(예: `{ kind: 'not-offered', code, semester }`)을 담고, 문장은 viewModel이 `content/ko.ts`로 만든다.
+가져오는 방향은 `app → features(components → viewModel) → lib/compare·lib/career → lib/change → lib/roadmap → lib/extracurricular → lib/engine → lib/curriculum → data` 한쪽뿐이다. `lib/retake`는 `lib/roadmap`(재수강 한도 점검)이 가져오고, 자신은 `lib/engine`·`lib/curriculum`·data만 가져온다. `lib/entry`는 `lib/engine`(평점 표)과 `lib/curriculum`만 가져온다. `lib/certifications`는 `lib/curriculum`과 data만 가져온다. `lib/school`은 `lib/curriculum`과 data만 가져오고, 화면(features)은 체험 학생·교육과정을 `lib/school`을 거쳐 받는다. `lib/school/schoolApi.ts`는 `server.ts`로만 가져온다. `lib/notices`는 data만 가져온다(공지와 해외 프로그램을 잇는 일은 viewModel이 한다). `lib/calendar`·`lib/qa`·`lib/inbox`·`lib/backup`·`lib/history`·`lib/freshness`도 data와 타입만 가져온다(학생 → 학기 정보는 `features/calendar/viewModel.ts`가 만든다). `lib` 아래에서는 React, Next.js, Supabase, 화면 문구를 가져오지 않는다. 계산 결과에는 문장 대신 종류와 값(예: `{ kind: 'not-offered', code, semester }`)을 담고, 문장은 viewModel이 `content/ko.ts`로 만든다.
 
 ## 프로토타입이 자주 바뀐다: 이렇게 대응한다
 

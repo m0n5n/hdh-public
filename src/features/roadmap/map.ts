@@ -292,7 +292,8 @@ export function buildRoadmapMap(input: MapInput): RoadmapMapView {
     if (found) found.terms.push(t.term);
     else years.push({ key, label: t.extra ? m.extraCard : m.yearCard(t.year), terms: [t.term] });
   }
-  const after = [1, 2, 3, 4, 5].map((year) => ({ year, label: m.afterYear(year), text: roadmap.afterGraduation.find((a) => a.year === year)?.text ?? '' }));
+  // AK-2: 지도에도 적은 해와 첫 빈 해 하나만(빈 칸을 다섯 개 늘어놓지 않는다)
+  const after = afterRows(roadmap.afterGraduation, 0).rows.map(({ year, text }) => ({ year, label: m.afterYear(year), text }));
   return { terms, years, after, afterFilled: after.filter((a) => a.text.trim()).length, goal: goal.name, current };
 }
 
@@ -345,4 +346,23 @@ export function importCell(mine: Roadmap, other: Pick<Roadmap, 'terms'>, term: n
   if (added.length === 0) return { roadmap: mine, added };
   const terms = mine.terms.some((t) => t.term === term) ? mine.terms.map((t) => (t.term === term ? { ...t, items: [...t.items, ...added] } : t)) : [...mine.terms, { term, items: added }].sort((a, b) => a.term - b.term);
   return { roadmap: { ...mine, terms }, added };
+}
+
+/**
+ * 졸업 후 5년 칸(AK-2): 적은 해는 모두 보이고, 빈 칸은 첫 빈 해 하나만(+ "더하기"로 연 만큼). 5년 차까지.
+ * extra: "더하기"를 누른 횟수
+ */
+export function afterRows(entries: readonly { year: number; text: string }[], extra: number): { rows: { year: number; text: string }[]; canAdd: boolean } {
+  const text = (y: number) => entries.find((a) => a.year === y)?.text ?? '';
+  const years = [1, 2, 3, 4, 5];
+  let empties = 1 + Math.max(0, extra);
+  const rows = years.flatMap((year) => {
+    if (text(year)) return [{ year, text: text(year) }];
+    if (empties > 0) {
+      empties--;
+      return [{ year, text: '' }];
+    }
+    return [];
+  });
+  return { rows, canAdd: rows.length < years.length };
 }
