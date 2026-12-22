@@ -10,9 +10,18 @@ import { miniBarOf, swipeDone } from '../viewModel';
 
 const h = ko.hub;
 
-/** 졸업 카드([data-plan-summary])가 머리 위로 지나가면 보이는 한 줄. 누르면 맨 위로 */
+/** 졸업 카드([data-plan-summary])가 머리 위로 지나가면 보이는 한 줄(바닥이 보이면 숨음). 누르면 맨 위로 */
 export function MiniBar({ when }: { when: { degree: string; lateTerms: number } }) {
   const [show, setShow] = useState(false);
+  const [atFooter, setAtFooter] = useState(false);
+  useEffect(() => {
+    const footer = document.querySelector('footer');
+    if (!footer || typeof IntersectionObserver === 'undefined') return;
+    // 바닥이 보이면 숨긴다: 더 내릴 수 없는 곳에서 홈의 마지막 버튼을 가리지 않게
+    const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting));
+    io.observe(footer);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     const band = document.querySelector('[data-plan-summary]');
     if (!band || typeof IntersectionObserver === 'undefined') return;
@@ -20,7 +29,7 @@ export function MiniBar({ when }: { when: { degree: string; lateTerms: number } 
     io.observe(band);
     return () => io.disconnect();
   }, []);
-  if (!show || typeof document === 'undefined') return null;
+  if (!show || atFooter || typeof document === 'undefined') return null;
   const v = miniBarOf(when);
   return createPortal(
     <div className="no-print fixed inset-x-0 top-[calc(var(--header-height)+1px)] z-20 border-b border-line bg-card/95 px-4 backdrop-blur md:hidden" data-mini-bar>
