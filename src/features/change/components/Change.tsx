@@ -3,12 +3,12 @@
 // 트랙 바꾸면 어떻게 돼? — 신청 조건, 학점 처리, 졸업 시기를 한 화면에
 // 계산은 lib/change의 checkChange, 문장은 features/change/viewModel이 만든다.
 import { useMemo, useState } from 'react';
-import { buildChangeViewModel, buildOutlookViewModel, buildReassignViewModel, conditionCounts, type OutlookViewModel } from '@/features/change/viewModel';
+import { buildChangeImpact, buildChangeViewModel, buildOutlookViewModel, buildReassignViewModel, conditionCounts, type ChangeImpactRow, type OutlookViewModel } from '@/features/change/viewModel';
 import { AddToCompare } from '@/features/compare/components/AddToCompare';
 import { changeTargets, checkChange, graduationOutlook, type ChangeRequest } from '@/lib/change';
 import { inProgressOf } from '@/lib/roadmap';
 import { suggestReassignment } from '@/lib/engine';
-import { cur, directory, IN_PROGRESS, todayIso, unitName } from '@/features/demo/data';
+import { cur, directory, todayIso, unitName } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { ko } from '@/content/ko';
 import { Button, Card, Chip, CondIcon, Details, Dot, Lead, Note, SURFACE, Tag } from '@/components/ui';
@@ -35,11 +35,11 @@ function requestOf(mode: Exclude<Mode, 'move'>, unit: string): ChangeRequest {
 }
 
 export function Change() {
-  const { student, isDept, createRoadmap, go, showToast, log, representative, studentId } = useApp();
+  const { student, isDept, createRoadmap, go, showToast, log, representative } = useApp();
   // 바꾸려는 계획(plannedChange)이 있으면 그 자리와 대상을 먼저 골라 둔다
   const plan = student.plannedChange;
-  // 이번 학기 수강 중인 과목(대표 로드맵의 지금 학기)을 마쳤다고 보고 학점과 졸업 시기를 센다
-  const inProgress = useMemo(() => (IN_PROGRESS[studentId] ? inProgressOf(student, representative) : []), [student, representative, studentId]);
+  // 이번 학기 수강 중인 과목(대표 로드맵의 지금 학기)을 마쳤다고 보고 학점과 졸업 시기를 센다(홈과 같은 기준, docs/decisions.md 42)
+  const inProgress = useMemo(() => inProgressOf(student, representative), [student, representative]);
   const reassign = useMemo(() => suggestReassignment(cur, student), [student]);
   const modes: { id: Mode; label: string }[] = isDept
     ? [
@@ -62,6 +62,7 @@ export function Change() {
 
   const check = useMemo(() => (unit && mode !== 'move' ? checkChange(student, requestOf(mode, unit), cur, { inProgress }) : null), [student, mode, unit, inProgress]);
   const vm = check ? buildChangeViewModel(check, cur, todayIso()) : null;
+  const impact = check ? buildChangeImpact(check, student) : null;
   // 졸업 가능 여부(남은 학기·학기당 한도·계절학기): 지금과 바꾸면(자리 바꾸기일 때만)
   const outlook = useMemo((): OutlookViewModel | null => {
     if (!check || check.error || check.request.type !== 'slot') return null;
@@ -147,6 +148,7 @@ export function Change() {
             </div>
           )}
           <div data-tour="change-verdict" data-guide="change-verdict">
+            {impact && <Impact rows={impact} />}
             <Lead tone={verdictTone} tag={`${vm.route} · ${vm.title}`} detail={vm.error ?? undefined}>
               {vm.verdict.text}
             </Lead>
@@ -161,8 +163,6 @@ export function Change() {
           {vm.numbers && (
             <ul className={`mb-4 rounded-card p-2 ${SURFACE[1]}`}>
               {[
-                ['남은 학점', `${vm.numbers.remainingBefore} → ${vm.numbers.remainingAfter}`, vm.numbers.remainingAfter > vm.numbers.remainingBefore],
-                ['졸업 시기', `${vm.numbers.graduationBefore} → ${vm.numbers.graduationAfter}`, vm.numbers.graduationAfter !== vm.numbers.graduationBefore],
                 ['인정되는 학점', `${check.credits?.recognizedCredits ?? 0}학점${check.credits?.pendingCredits ? ` + 변경 시 ${check.credits.pendingCredits}` : ''}`, false],
                 ['일반선택으로 바뀌는 학점', `${check.credits?.convertedCredits ?? 0}학점`, (check.credits?.convertedCredits ?? 0) > 0],
               ].map(([k, v, warn]) => (
@@ -318,6 +318,28 @@ export function Change() {
       </div>
       <Basis>조건은 학교 학사 안내 페이지 기준이에요 · 신청 전에 학사공지를 꼭 확인하세요</Basis>
     </div>
+  );
+}
+
+/** 맨 위 결론: 졸업 시기와 남은 학점을 지금 → 바꾸면으로 크게 */
+function Impact({ rows }: { rows: ChangeImpactRow[] }) {
+  const m = ko.change.impact;
+  return (
+    <dl aria-label={m.label} className="mb-4 grid gap-3 sm:grid-cols-2" data-change-impact>
+      {rows.map((r) => (
+        <div key={r.id} className="rounded-panel bg-tint p-5" data-impact={r.id}>
+          <dt className="text-caption font-bold text-muted">{r.label}</dt>
+          <dd className="mt-1">
+            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
+              <span className="text-body text-muted"><span className="sr-only">{m.now} </span>{r.before}</span>
+              <span aria-hidden className="text-muted">→</span>
+              <span className="font-display text-heading text-deep"><span className="sr-only">{m.after} </span>{r.after}</span>
+            </span>
+            <span className={`mt-1 block text-body font-bold ${r.tone === 'warn' ? 'text-warn' : r.tone === 'ok' ? 'text-blue' : 'text-ink'}`}>{r.delta}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

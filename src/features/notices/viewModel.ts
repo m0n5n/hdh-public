@@ -17,6 +17,8 @@ export interface NoticeItemViewModel {
   /** 마감 전이고 7일 안에 마감 */
   soon: boolean;
   closed: boolean;
+  /** 마감을 모르고 올라온 지 오래된 공지 */
+  stale: boolean;
   related: boolean;
   url: string;
 }
@@ -25,6 +27,8 @@ export interface NoticesViewModel {
   headline: string;
   chips: { id: NoticeFilter; label: string; count: number }[];
   items: NoticeItemViewModel[];
+  /** 오래된 공지 묶음의 머리(없으면 null) */
+  staleTitle: string | null;
   empty: string | null;
   relatedLabel: string;
   basis: string;
@@ -47,7 +51,7 @@ export function relatedTerms(student: Pick<Student, 'slots' | 'additions'>, cur:
 function deadlineText(v: NoticeView, refYear: number): string {
   const d = v.deadline;
   if (d.kind === 'until-filled') return ko.notices.untilFilled;
-  if (d.kind === 'none') return ko.notices.noDeadline;
+  if (d.kind === 'none') return v.state === 'stale' ? ko.notices.staleDeadline : ko.notices.noDeadline;
   const on = ko.notices.deadlineOn(d.date, refYear, d.fromTitle);
   return v.state === 'closed' ? `${on} · ${ko.notices.closed}` : `${on} · ${ko.notices.daysLeft(v.daysLeft!)}`;
 }
@@ -57,7 +61,8 @@ export function buildNoticesViewModel(
   opts: { today: string; terms: string[]; filter: NoticeFilter; includeClosed: boolean; isDept: boolean },
 ): NoticesViewModel {
   const refYear = Number(opts.today.slice(0, 4));
-  const open = arrangeNotices(data.notices, { today: opts.today, includeClosed: false });
+  // 마감 전 개수에는 지난 공지일 수 있는 것(stale)을 세지 않는다
+  const open = arrangeNotices(data.notices, { today: opts.today, includeClosed: false }).filter((v) => v.state !== 'stale');
   const count = (c: NoticeFilter) => open.filter((v) => c === 'all' || v.notice.category === c).length;
   const views = arrangeNotices(data.notices, {
     today: opts.today,
@@ -74,6 +79,7 @@ export function buildNoticesViewModel(
       deadlineText: deadlineText(v, refYear),
       soon: v.state === 'open' && v.daysLeft! < SOON_DAYS,
       closed: v.state === 'closed',
+      stale: v.state === 'stale',
       related: v.related,
       url: v.notice.url,
     }),
@@ -86,6 +92,7 @@ export function buildNoticesViewModel(
       ...NOTICE_CATEGORIES.map((c) => ({ id: c, label: ko.notices.categoryLabel[c] ?? c, count: count(c) })).filter((c) => c.id === '학사' || c.count > 0 || data.notices.some((n) => n.category === c.id)),
     ],
     items,
+    staleTitle: items.some((i) => i.stale) ? ko.notices.staleTitle(items.filter((i) => i.stale).length) : null,
     empty: items.length === 0 ? (opts.filter === '학사' ? ko.notices.emptyAcademic(data.asOf) : ko.notices.empty) : null,
     relatedLabel: ko.notices.related(opts.isDept),
     basis: ko.notices.basis(data.asOf),

@@ -72,6 +72,15 @@ for (const who of STUDENTS) {
     const cardMajor = card.match(/학점 남았어요\(전공 (\d+)학점\)/)?.[1];
     if (cardMajor !== undefined) expect(Number(cardMajor), '상담 카드 남은 전공').toBe(majorLeft);
 
+    // 트랙 바꾸면?의 "지금"(D-037): 졸업 연월과 남은 학점이 홈과 같다
+    await open(page, '/change');
+    const mode = page.getByRole('button', { name: /^(제2트랙|학과 전공) 바꾸기$/ });
+    if ((await page.locator('[data-change-impact]').count()) === 0) await mode.click();
+    seen.change = (await page.locator('[data-impact="graduation"]').innerText()).match(DATE)?.[0] ?? '';
+    const changeLeft = Number((await page.locator('[data-impact="remaining"]').innerText()).match(/(\d+)학점/)?.[1]);
+    const homeLeft = [...left.split('남았어요')[0].matchAll(/(\d+)학점/g)].reduce((n, m) => n + Number(m[1]), 0);
+    expect(changeLeft, `트랙 바꾸면? 남은 학점 / 홈: ${left}`).toBe(homeLeft);
+
     test.info().annotations.push({ type: 'graduation', description: JSON.stringify(seen) });
     for (const [screen, date] of Object.entries(seen)) expect(date, `${who} ${screen}`).toBe(EXPECTED[who]);
   });

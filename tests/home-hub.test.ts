@@ -265,3 +265,15 @@ describe('홈·허브 다시 배치(D-016 P-3)', () => {
     for (const list of Object.values(groupFeatures(false))) expect(new Set(list.map((f) => f.key)).size).toBe(list.length);
   });
 });
+
+describe('처음이에요 안내를 띄울지(D-037)', () => {
+  it('목표 · 이수 내역 · 앞으로 들을 과목이 모두 있으면 세 단계를 마친 것으로 본다', async () => {
+    const { firstStepsDone } = await import('../src/features/home/viewModel');
+    const student = { completedTerms: 5, records: [{}] } as unknown as Parameters<typeof firstStepsDone>[0];
+    const terms = [{ term: 7, items: [{ kind: 'course', code: 'V000001', status: 'planned' }] }] as unknown as Parameters<typeof firstStepsDone>[1]['terms'];
+    expect(firstStepsDone(student, { goalJobId: 'fin-data', terms })).toBe(true);
+    expect(firstStepsDone(student, { terms })).toBe(false);
+    expect(firstStepsDone({ ...student, records: [] }, { goalJobId: 'fin-data', terms })).toBe(false);
+    expect(firstStepsDone(student, { goalJobId: 'fin-data', terms: [] })).toBe(false);
+  });
+});

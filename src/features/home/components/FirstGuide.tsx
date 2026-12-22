@@ -9,18 +9,22 @@ import { useApp, pathOf } from '@/features/demo/appContext';
 import { useTourState } from '@/features/guide/coach/store';
 import { HOW_TO_STEPS } from '@/features/howto/steps';
 import { guideSeen, markGuideSeen } from '../guide';
+import { firstStepsDone } from '../viewModel';
 
 const h = ko.howTo;
 
 export function FirstGuide() {
-  const { go, inScene } = useApp();
+  const { go, inScene, student, representative } = useApp();
   const tour = useTourState();
   const [open, setOpen] = useState(() => !guideSeen());
+  // 목표 · 이수 내역 · 과목이 이미 있는 학생에게는 띄우지 않는다(본 것으로 적지도 않는다)
+  const done = firstStepsDone(student, representative);
+  const show = open && !done;
   const titleId = useId();
   useEffect(() => {
-    if (open) markGuideSeen();
-  }, [open]);
-  if (!open || tour.active || inScene) return null;
+    if (show) markGuideSeen();
+  }, [show]);
+  if (!show || tour.active || inScene) return null;
   return (
     <section aria-labelledby={titleId} data-first-guide className="mt-6 rounded-card border border-line bg-raised p-4 lg:mt-0 lg:p-6">
       <div className="flex items-center gap-2">

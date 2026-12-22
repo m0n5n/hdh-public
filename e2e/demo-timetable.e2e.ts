@@ -37,7 +37,7 @@ async function placeTue3(page: Page, code: string) {
   await expect(page.locator(`[data-tt-block="${code}"]`)).toHaveAttribute('aria-label', /화 3교시/);
 }
 
-const plan = (page: Page, id: 'A' | 'B') => page.getByRole('group', { name: '시간표 판' }).getByRole('button', { name: `판 ${id}`, exact: true });
+const plan = (page: Page, id: 'A' | 'B') => page.getByRole('group', { name: '시간표 판' }).getByRole('button', { name: new RegExp(`^판 ${id}`) });
 
 test('PC: 홈 → 판 A → 판 B 복사 · 겹침 → 다른 자리 → 로드맵 반영 → 새로고침해도 그대로', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'PC 키보드');

@@ -3,7 +3,7 @@
 import { ko } from '../../content/ko';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { CriticalPath, Roadmap, RoadmapCheck } from '../../lib/roadmap';
-import { comparePlans, conflictsWith, TIMETABLE_LOOKUP_URL, periodAt, summarize, timedShare, type Day, type Meeting, type PlanEntry, type TimetableCourse, type TimetableData, type TimetablePlan } from '../../lib/timetable';
+import { comparePlans, conflictsWith, fillPlan, TIMETABLE_LOOKUP_URL, periodAt, summarize, timedShare, type Day, type Meeting, type PlanEntry, type TimetableCourse, type TimetableData, type TimetablePlan } from '../../lib/timetable';
 
 const t = ko.timetable;
 
@@ -114,6 +114,23 @@ export function summaryView(entries: readonly PlanEntry[], limit: number): Summa
     ...(s.conflicts > 0 ? [{ id: 'conflicts', text: t.summary.conflicts(s.conflicts), warn: true }] : []),
   ];
   return { items };
+}
+
+/** 추천 시간표로 채우기: 시간 있는 카드만 놓는다. 놓을 것이 없으면 text만 알린다 */
+export function fillView(entries: readonly PlanEntry[], cards: readonly TimetableCard[], limit: number): { entries: PlanEntry[]; added: number; text: string } {
+  const open = cards.filter((c) => !c.outsideCap && c.placed === 0);
+  const timed = open.filter((c) => c.timed && c.course);
+  const next = fillPlan(entries, timed.map((c) => ({ code: c.code, credits: c.credits, must: c.badges.includes('required') || c.badges.includes('late'), sections: c.course!.sections })), limit);
+  const before = new Set(entries.map((e) => e.code));
+  const news = next.filter((e) => !before.has(e.code));
+  const left = timed.length - news.length;
+  const noTime = open.length - timed.length;
+  const text = [
+    news.length > 0 ? t.filled(news.length, news.reduce((n, e) => n + e.credits, 0)) : t.fillNone,
+    ...(news.length > 0 && left > 0 ? [t.fillLeft(left)] : []),
+    ...(noTime > 0 ? [t.fillNoTime(noTime)] : []),
+  ].join('. ');
+  return { entries: next, added: news.length, text };
 }
 
 /** 과목 code가 다른 과목과 겹치면 첫 겹침 문장: "운영체제와 화 3교시가 겹쳐요" */

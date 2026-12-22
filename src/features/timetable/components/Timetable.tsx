@@ -15,7 +15,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { ko } from "@/content/ko";
-import { Button, FIELD, Segmented, Tag } from "@/components/ui";
+import { Button, FIELD, Tag } from "@/components/ui";
 import { PageHeader, Section } from "@/components/page";
 import { Sheet } from "@/components/sheet";
 import { useApp } from "@/features/demo/appContext";
@@ -44,7 +44,6 @@ import {
   type GridBox,
   type Meeting,
   type PlanEntry,
-  type PlanId,
   type Section as TtSection,
   type Slot,
 } from "@/lib/timetable";
@@ -55,6 +54,7 @@ import {
   basisView,
   compareView,
   conflictText,
+  fillView,
   limitOf,
   registrationLines,
   summaryView,
@@ -602,6 +602,18 @@ export function Timetable() {
   };
   const plans = PLAN_IDS.map((id) => ({ id, entries: board.plans[id] }));
   const comparison = compareView(plans, limit, nameOf);
+  /** 추천으로 채우기 바로 전의 판(되돌리기)과 결과 한 줄. 그 뒤 손으로 고치면 사라진다 */
+  const [beforeFill, setBeforeFill] = useState<{ entries: PlanEntry[]; after: PlanEntry[]; text: string } | null>(null);
+  const justFilled = beforeFill?.after === entries ? beforeFill : null;
+  const canFill = cards.some((c) => c.timed && !c.outsideCap && c.placed === 0);
+  const fill = () => {
+    const r = fillView(entries, cards, limit);
+    setNotice(null);
+    if (r.added === 0) return showToast(r.text);
+    setBeforeFill({ entries, after: r.entries, text: r.text });
+    setEntries(() => r.entries);
+    log("timetable_fill", { added: r.added });
+  };
   const lines = registrationLines(entries, nameOf);
   const download = (name: string, blob: Blob) => {
     const a = document.createElement("a");
@@ -899,35 +911,75 @@ export function Timetable() {
         </div>
       )}
 
-      <div
-        className="mb-4 flex flex-wrap items-center gap-2"
-        data-guide="timetable-plans" data-contest-plans
-      >
-        <Segmented
-          value={board.active}
-          label={t.plans}
-          options={PLAN_IDS.map((id) => ({ id, label: t.planName(id) }))}
-          onChange={(id: PlanId) => {
-            boardActions.set(key, (b) => ({ ...b, active: id }));
-            setNotice(null);
-          }}
-        />
-        {PLAN_IDS.filter((id) => id !== board.active).map((id) => (
-          <Button
-            key={id}
-            kind="ghost"
-            size="sm"
-            onClick={() => {
-              boardActions.set(key, (b) => ({
-                ...b,
-                plans: { ...b.plans, [id]: b.plans[b.active] },
-              }));
-              showToast(t.copied(id));
-            }}
-          >
-            {t.copyTo(id)}
-          </Button>
-        ))}
+      {/* 판 고르기는 여기 한 곳(판마다 학점 · 공강). 비교 표와 로드맵 반영은 오른쪽(휴대폰은 격자 아래) */}
+      <div className="mb-4" data-guide="timetable-plans" data-contest-plans>
+        <div role="group" aria-label={t.plans} className="contest-plan-cards">
+          {comparison.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              aria-pressed={r.id === board.active}
+              onClick={() => {
+                boardActions.set(key, (b) => ({ ...b, active: r.id }));
+                setNotice(null);
+                setBeforeFill(null);
+              }}
+            >
+              <strong>{r.name}</strong>{" "}
+              <span className="grid">
+                {r.empty ? (
+                  <small>{t.planEmpty}</small>
+                ) : (
+                  <>
+                    <span>{r.credits}</span>{" "}
+                    <small>{t.planOff(r.daysOff)}</small>
+                  </>
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {canFill && (
+            <Button kind={entries.length === 0 ? "primary" : "secondary"} size="sm" onClick={fill} guide="timetable-fill">
+              {t.fill}
+            </Button>
+          )}
+          {justFilled && (
+            <Button
+              kind="secondary"
+              size="sm"
+              icon="undo"
+              onClick={() => {
+                setEntries(() => justFilled.entries);
+                setBeforeFill(null);
+                setNotice(null);
+              }}
+            >
+              {t.fillUndo}
+            </Button>
+          )}
+          {PLAN_IDS.filter((id) => id !== board.active).map((id) => (
+            <Button
+              key={id}
+              kind="ghost"
+              size="sm"
+              onClick={() => {
+                boardActions.set(key, (b) => ({
+                  ...b,
+                  plans: { ...b.plans, [id]: b.plans[b.active] },
+                }));
+                showToast(t.copied(id));
+              }}
+            >
+              {t.copyTo(id)}
+            </Button>
+          ))}
+        </div>
+        {canFill && <p className="mt-1 text-caption text-muted">{t.fillHint}</p>}
+        <p role="status" className="text-caption font-bold text-ink" data-tt-filled>
+          {justFilled?.text}
+        </p>
       </div>
 
       <div className="contest-timetable-layout">
@@ -1096,16 +1148,9 @@ export function Timetable() {
         </div>
         <div className="contest-timetable-review">
           <h2 className="text-section font-bold text-deep">{ko.contestDesign.plan}</h2>
-          <div role="group" aria-label={t.plans} className="contest-plan-cards">
-            {comparison.map((r) => (
-              <button key={r.id} type="button" aria-pressed={r.id === board.active} onClick={() => {
-                boardActions.set(key, (b) => ({ ...b, active: r.id }));
-                setNotice(null);
-              }}>
-                <strong>{r.name}</strong><span>{r.credits}</span><small>{r.daysOff}</small>
-              </button>
-            ))}
-          </div>
+          <p className="mb-2 text-body font-bold text-ink">
+            {t.planNow(board.active, comparison.find((r) => r.id === board.active)!.credits)}
+          </p>
           <Section
             title={t.compare}
             collapsible
