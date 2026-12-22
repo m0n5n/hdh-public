@@ -47,8 +47,6 @@ test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보
   await page.goto('/');
   await ready(page);
   await page.getByRole('link', { name: '체험 학생으로 시작하기' }).click();
-  await expect(page.locator('[data-guided-demo]')).toBeVisible();
-  await page.getByRole('link', { name: '다른 체험 학생 고르기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/?tour=1');
   await expect(page.getByRole('dialog', { name: '시연 안내' })).toBeVisible({ timeout: 20_000 });
@@ -154,8 +152,6 @@ test('체험해 보기 → 체험 학생 고르기 → 홈까지', async ({ page
   await page.goto('/');
   await ready(page);
   await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 시작하기' }).click();
-  await expect(page.locator('[data-guided-demo]')).toBeVisible();
-  await page.getByRole('link', { name: '다른 체험 학생 고르기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator('main').getByRole('button', { name: /김상상/ }).first().click();
   await expect(page).toHaveURL(/\/$/);
@@ -181,7 +177,7 @@ test('첫 화면 장면: 믿음 띠, 학기 복도(체험 학생의 학기 카�
   // 마지막 장면의 버튼은 링크(체험 학생 고르기로)
   const cta = page.locator('[data-final-cta]');
   await cta.scrollIntoViewIfNeeded();
-  await expect(cta).toHaveAttribute('href', '/?demo=1');
+  await expect(cta).toHaveAttribute('href', '/login');
   await noHorizontalScroll(page);
 });
 
@@ -244,22 +240,9 @@ test('학기 복도(AD-1): 노트북 화면(1366×768) 한 장 안, 카드를 �
   await noHorizontalScroll(page);
 });
 
-test('대표 학생 체험: 두 안의 반영 결과가 다르고 학교 로그인 안내를 거치지 않는다', async ({ page }) => {
-  await page.goto('/');
-  await ready(page);
-  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 시작하기' }).click();
-  await expect(page.locator('[data-guided-demo]')).toBeVisible();
-  await expect(page.locator('[data-guided-plan]')).toHaveCount(2);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: '선택한 안을 로드맵에 반영하기' }).click();
-  const result = page.locator('[data-guided-result]');
-  const remaining = result.getByRole('row', { name: /남은 총학점/ });
-  const full = await remaining.getByRole('cell').last().textContent();
-  await expect(result.getByRole('heading', { name: '로드맵에 반영했어요' })).toBeFocused();
-  await page.getByRole('button', { name: '다른 안도 반영해 보기' }).click();
-  await page.getByRole('button', { name: '안 B · 부담 줄여 듣기 이 안 선택' }).click();
-  await page.getByRole('button', { name: '선택한 안을 로드맵에 반영하기' }).click();
-  await expect(remaining.getByRole('cell').last()).not.toHaveText(full!);
-  await noHorizontalScroll(page);
-  expect(await axe(page)).toEqual([]);
+test('옛 체험 주소(/?demo=1)는 체험 학생 고르기로 넘어간다', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await expect(page).toHaveURL(/\/login(\?|$)/);
+  await expect(page.getByRole('heading', { name: '어떤 학생인가요?' })).toBeVisible();
+  await expect(page.locator('[data-trial-type]')).toHaveCount(3);
 });

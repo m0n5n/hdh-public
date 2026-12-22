@@ -102,7 +102,7 @@ export function Hero({ stats }: { stats?: LandingStats }) {
           <div className="mt-8 flex flex-col items-center gap-x-6 gap-y-2 sm:flex-row sm:justify-center lg:justify-start">
             {/* AE-3: 노트북에서 마우스를 올리면 포인터 쪽으로 2~3px 끌린다 */}
             <Magnet className="flex w-full sm:inline-flex sm:w-auto">
-              <Link href="/?demo=1" className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
+              <Link href="/login" className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
                 {ko.contestDesign.demo}
                 <Icon name="chevron-right" size={20} />
               </Link>
@@ -429,7 +429,7 @@ function Final() {
             // 링크(첫 장면의 같은 이름 버튼과 역할이 다르다): 자바스크립트 없이도 간다
             <PillButton
               tone="night"
-              href="/?demo=1"
+              href="/login"
               data-final-cta=""
             >
               {l.demo}

@@ -51,13 +51,16 @@ export const mergedRedirects = MERGED_IDS.map((id) => {
 // 임시 이동(307): 되돌릴 때는 이 표만 지운다. 가이드 코드와 장면 자료(src/data/guide)는 그대로 둔다(시연 투어 /?tour=1이 쓴다)
 export const howToRedirects = ["/guide", "/help/features"].map((source) => ({ source, destination: "/how-to-use", permanent: false }));
 
+// D-036: 없앤 "수강 계획 비교 체험"의 옛 주소(/?demo=1)는 체험 학생 고르기(/login)로 넘긴다. 홈(/)의 다른 주소(/?tour=1 등)는 그대로다
+export const demoRedirect = { source: "/", has: [{ type: "query" as const, key: "demo", value: "1" }], destination: "/login", permanent: false };
+
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_HDH_BUILD: BUILD },
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [...mergedRedirects, ...howToRedirects];
+    return [...mergedRedirects, ...howToRedirects, demoRedirect];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

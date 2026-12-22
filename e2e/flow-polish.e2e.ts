@@ -11,10 +11,8 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   test.setTimeout(120_000);
   await page.goto('/');
   await ready(page);
-  // 첫 화면 버튼은 수강 계획 비교 체험(/?demo=1, D-035), 거기서 "다른 체험 학생 고르기"로 체험 시작 카드에 간다
+  // 첫 화면 버튼은 바로 체험 시작 카드(/login)로 간다(D-036)
   await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 시작하기' }).click();
-  await expect(page).toHaveURL(/\?demo=1$/);
-  await page.locator('main').getByRole('link', { name: '다른 체험 학생 고르기' }).first().click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { name: '어떤 학생인가요?' })).toBeVisible();
   await expect(page.locator('[data-trial-type]')).toHaveCount(3);
