@@ -2,7 +2,6 @@
 // 교수가 적은 계획이라 분반마다 다르고 실제 수업과 다를 수 있다. 요건 계산에는 쓰지 않고, 과목을 고를 때 순서와 표시에만 쓴다.
 // 문장은 만들지 않는다(features/courseStyle/viewModel.ts가 만든다). data만 가져온다.
 import { z } from 'zod';
-import styleJson from '../../data/curriculum/course-style.json';
 
 /** 평가 항목(데이터 grading 배열의 순서) */
 export const GRADING_PARTS = ['attendance', 'midterm', 'final', 'assignment', 'presentation', 'attitude'] as const;
@@ -79,6 +78,12 @@ export interface CourseStyles {
   warnings: { code: string; sum: number }[];
 }
 
+/** 공부 스타일을 골랐는데 자료를 넘기지 않았으면 조용히 다른 순서를 내지 않고 멈춘다 */
+export function requireStyles(styles: CourseStyles | undefined): CourseStyles {
+  if (!styles) throw new Error('공부 스타일(studyStyle)을 쓰려면 수업 스타일 자료(styles)를 함께 넘겨야 한다.');
+  return styles;
+}
+
 export function parseCourseStyles(raw: unknown): CourseStyles {
   const r = CourseStyleFileSchema.safeParse(raw);
   if (!r.success) throw new Error(`수업 스타일 데이터 형식 오류: curriculum/course-style.json\n${z.prettifyError(r.error)}`);
@@ -110,12 +115,6 @@ export function parseCourseStyles(raw: unknown): CourseStyles {
     byCode,
     warnings: r.data.warnings,
   };
-}
-
-let cached: CourseStyles | null = null;
-export function loadCourseStyles(): CourseStyles {
-  cached ??= parseCourseStyles(styleJson);
-  return cached;
 }
 
 /** 평가 비율 평균의 합(비어 있는 칸은 0) */

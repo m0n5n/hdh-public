@@ -1,6 +1,7 @@
 // 수업 스타일 화면 값과 로드맵 연결: 과목 자세히 보기, 필터, 학기 균형, 공부 스타일 정렬(요건은 그대로), 교과 역량 지도.
 import { describe, expect, it } from 'vitest';
-import { loadCourseStyles, styleFit } from '../src/lib/curriculum/style';
+import { styleFit } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { checkRoadmap, courseCompetency, courseOptions, draftPlan } from '../src/lib/roadmap';
 import { competencyMapView, courseStyleView, filterByStyle, styleChips, termExamView } from '../src/features/courseStyle/viewModel';
 import { buildRoadmapViewModel } from '../src/features/roadmap/viewModel';
@@ -96,7 +97,7 @@ describe('내 공부 스타일(같은 요건 안에서만 위로)', () => {
   it('초안 자동 채우기: 공부 스타일은 정렬 점수로만 쓰여, 넣지 못한 과목 수·학기 수·요건 충족은 같다', () => {
     for (const s of [kim, park, han, choi]) {
       const a = draftPlan(s, cur);
-      const b = draftPlan(s, cur, { studyStyle: 'work' });
+      const b = draftPlan(s, cur, { studyStyle: 'work', styles });
       expect(b.unplaced.length).toBe(a.unplaced.length);
       expect(b.graduationTerm).toBe(a.graduationTerm);
       const credits = (d: typeof a) => d.terms.flatMap((t) => t.items).reduce((x, i) => x + (i.kind === 'course' ? cur.catalog.get(i.code)!.credits : i.kind === 'credits' ? i.credits : 0), 0);

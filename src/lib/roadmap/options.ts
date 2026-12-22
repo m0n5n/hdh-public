@@ -1,6 +1,6 @@
 // 로드맵의 한 학기에 넣을 수 있는 과목 목록. 그 학기에 열리지 않는 과목과 이미 들은 과목은 빼고 보여 준다.
 import { selectBundle, type Curriculum } from '../curriculum/load';
-import { loadCourseStyles, preferWithin, styleFit, type CourseStyles, type StudyStyle } from '../curriculum/style';
+import { preferWithin, requireStyles, styleFit, type CourseStyles, type StudyStyle } from '../curriculum/style';
 import type { Area, Category, RecentOffering, Student } from '../curriculum/schema';
 import { evaluate, hasPassed, passedCodes } from '../engine/evaluate';
 import { withCombination } from './check';
@@ -35,6 +35,7 @@ export interface CourseOptionGroup {
 export interface CourseOptionsOptions {
   /** 내 공부 스타일. 고르면 같은 요건을 채우는 선택지(전공선택, 같은 영역의 선택필수교양) 안에서 맞는 과목을 위로 올린다. 필수 과목 순서와 요건 계산은 그대로 */
   studyStyle?: StudyStyle | null;
+  /** 수업 스타일 자료. studyStyle을 고르면 꼭 넘긴다 */
   styles?: CourseStyles;
 }
 
@@ -78,7 +79,7 @@ export function courseOptions(student: Student, roadmap: Roadmap, term: number, 
   const free = others.filter((c) => !c.liberalArts).flatMap((c) => option(c.code, 'free'));
   const groups = [...majors, { area: 'liberal' as Area, title: '교양', options: liberal }, { area: 'free' as Area, title: '일반선택', options: free }].filter((g) => g.options.length > 0);
   if (!opts.studyStyle || opts.studyStyle === 'any') return groups;
-  const styles = opts.styles ?? loadCourseStyles();
+  const styles = requireStyles(opts.styles);
   const fit = (o: CourseOption) => styleFit(styles.byCode.get(o.code), opts.studyStyle);
   const bucket = (o: CourseOption) => (o.category === '전공선택' ? 'elective' : o.area === 'liberal' && o.liberalArea ? `area:${o.liberalArea}` : null);
   return groups.map((g) => ({ ...g, options: preferWithin(g.options, bucket, fit) }));

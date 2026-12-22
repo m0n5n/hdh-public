@@ -3,12 +3,11 @@
 // 로드맵 아래 고정 버튼 두 개(AK-2): 이미지로 저장 · 주소로 공유.
 // 새 기능을 만들지 않고 이미 있는 것을 쓴다: 그림은 로드맵 한 장(RM-3 onePage → savePng), 주소는 상담 카드 공유 링크(H-1, 로드맵 범위만 · 7일).
 // 그림과 주소에는 이름 · 학번 · 평점이 들어가지 않는다(onePage · makeSnapshot이 담지 않는다). 만든 링크는 상담 카드의 공유 목록에서 끌 수 있다.
-import { useMemo } from 'react';
 import { Icon } from '@/components/icons';
 import { ko } from '@/content/ko';
 import { JOB_OF, cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
-import { packageData } from '@/features/career/components/Career';
+import { loadPackageData } from '@/features/career/usePackageData';
 import { consultActions } from '@/features/consult/store';
 import { useConsultCard } from '@/features/consult/useConsult';
 import { nowMs, randomId } from '@/features/consult/time';
@@ -21,13 +20,17 @@ export function RoadmapShareBar() {
   const { student, studentId, representative, log, showToast, me } = useApp();
   const { card } = useConsultCard();
   const t = ko.roadmapShare;
-  const page = useMemo(
-    () => buildOnePage({ student, roadmap: representative, cur, certNames: loadCertCatalog().certifications.map((c) => c.name), data: packageData(), fallbackJobId: JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined) }),
-    [student, representative, studentId, me],
-  );
   const saveImage = async () => {
-    const { svg, width, height } = onePageSvg(page.map, page.text);
-    const ok = await savePng(svg, width, height, `${ko.roadmapSheet.fileName}.png`);
+    // 그림에 넣을 자료는 누를 때 받는다(로드맵을 열 때는 받지 않는다). 받지 못하면 저장 실패와 같은 안내
+    let ok = false;
+    try {
+      const data = await loadPackageData();
+      const page = buildOnePage({ student, roadmap: representative, cur, certNames: loadCertCatalog().certifications.map((c) => c.name), data, fallbackJobId: JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined) });
+      const { svg, width, height } = onePageSvg(page.map, page.text);
+      ok = await savePng(svg, width, height, `${ko.roadmapSheet.fileName}.png`);
+    } catch {
+      ok = false;
+    }
     log('roadmap_share_image');
     showToast(ok ? ko.roadmapSheet.imageDone : ko.roadmapSheet.imageFail);
   };

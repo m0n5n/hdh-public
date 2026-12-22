@@ -5,7 +5,8 @@ import { certificationsForUnits, loadCertCatalog, type CertCatalog } from '../..
 import { certPoints, loadOutsidePoints, type OutsidePoints } from '../../lib/certifications/points';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
-import { STYLE_COMPETENCIES, loadCourseStyles, type CourseStyles } from '../../lib/curriculum/style';
+import { STYLE_COMPETENCIES, type CourseStyles } from '../../lib/curriculum/style';
+import { loadCourseStyles } from '../../lib/curriculum/style-data';
 import { termLabel } from '../../lib/engine/graduation';
 import { calendarTermOf, loadExCatalog, loadSessions, type ExCatalog, type OptimizeGoal, type OptPick, type Period, type SessionData } from '../../lib/extracurricular';
 import { courseCompetency, optimizeRoadmapActivities, type ActivitySummary, type OptimizeRoadmapResult, type Roadmap } from '../../lib/roadmap';

@@ -1,6 +1,6 @@
 // AE-2 목표에 맞춘 자동 배치: 졸업에 꼭 필요한 과목 다음에 목표 과목을 먼저 넣고, 칸마다 이유(목표 준비)를 보인다.
 import { describe, expect, it } from 'vitest';
-import { packageData } from '../src/features/career/components/Career';
+import { packageData } from '../src/features/career/packageData';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { buildAutoPlan, reasonText } from '../src/features/roadmap/autoPlan';
 import { careerPackage, goalLinks, loadJobs } from '../src/lib/career';

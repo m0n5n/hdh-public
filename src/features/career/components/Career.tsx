@@ -7,13 +7,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ko } from '@/content/ko';
 import { loadCalendar } from '@/lib/calendar';
-import { NO_GOAL, careerPackage, fitGoal, goalLinks, loadJobs, type PackageData } from '@/lib/career';
+import { NO_GOAL, careerPackage, fitGoal, goalLinks, loadJobs } from '@/lib/career';
 import { graduationCalendar, withCombination } from '@/lib/roadmap';
-import { loadCertCatalog } from '@/lib/certifications';
-import { loadCourseStyles } from '@/lib/curriculum/style';
-import { loadExCatalog } from '@/lib/extracurricular';
-import { loadOperated } from '@/lib/extracurricular/operated-data';
-import { gradData } from '@/lib/grad';
 import type { Roadmap } from '@/lib/roadmap';
 import { cur, todayIso } from '@/features/demo/data';
 import { pathOf, useApp } from '@/features/demo/appContext';
@@ -24,16 +19,13 @@ import { useAddToCompare } from '@/features/compare/useCompare';
 import { GradLinks } from '@/features/grad/components/GradChip';
 import { Button, Card, Mark, Note, SectionTitle, Select, Tag } from '@/components/ui';
 import { Section } from '@/components/page';
+import { usePackageData } from '../usePackageData';
 import { buildCareerViewModel, buildPreview, type CareerItem } from '../viewModel';
 
 const c = ko.careerPack;
 const cal = loadCalendar();
 const jobs = loadJobs();
 const jobOf = (id: string) => jobs.find((j) => j.id === id) ?? jobs[0];
-let data: PackageData | null = null;
-/** 패키지를 고를 때 쓰는 학교 자료(과목표·자격증·비교과·수업 스타일·대학원). 로드맵 화면의 목표 머리도 같이 쓴다 */
-export const packageData = (): PackageData =>
-  (data ??= { cur, certs: loadCertCatalog(), ex: loadExCatalog(), operated: loadOperated(), styles: loadCourseStyles(), grad: gradData() });
 
 function ItemList({ title, sub, empty, items }: { title: string; sub: string; empty: string; items: CareerItem[] }) {
   return (
@@ -98,14 +90,15 @@ export function GoalPackage({
 }) {
   const { student, updateRoadmap, showToast, log } = useApp();
   const job = jobId ? jobOf(jobId) : null;
-  const pkg = useMemo(() => (job ? careerPackage(job, student, roadmap, packageData()) : null), [job, student, roadmap]);
+  const { data, failed } = usePackageData();
+  const pkg = useMemo(() => (job && data ? careerPackage(job, student, roadmap, data) : null), [job, student, roadmap, data]);
   const vm = useMemo(() => (pkg ? buildCareerViewModel(pkg) : null), [pkg]);
   const links = useMemo(() => (pkg ? goalLinks(pkg, roadmap) : null), [pkg, roadmap]);
   const [preview, setPreview] = useState(startFit);
   // 목표에 맞춰 놓아 본 안(RM-2): 놓는 규칙은 패키지 담기와 같고, 졸업 시기가 늦어지면 먼저 알린다
   const fit = useMemo(
-    () => (preview && pkg ? fitGoal(pkg, student, roadmap, packageData(), { cal, profile: calendarProfile(student, cur), today: todayIso() }, cur) : null),
-    [preview, pkg, student, roadmap],
+    () => (preview && pkg && data ? fitGoal(pkg, student, roadmap, data, { cal, profile: calendarProfile(student, cur), today: todayIso() }, cur) : null),
+    [preview, pkg, student, roadmap, data],
   );
   const plan = fit?.plan ?? null;
   const lines = plan ? buildPreview(plan, student, roadmap) : null;
@@ -150,6 +143,7 @@ export function GoalPackage({
       </div>
       <p className="text-caption text-muted">{c.badgeNote}</p>
       {!job && <p className="text-body text-ink">{g.emptyTitle}</p>}
+      {job && !data && (failed ? <Note>{g.prepFailed}</Note> : <p className="text-body text-muted">{g.prepLoading}</p>)}
       {job && pkg && vm && links && (
         <>
           <p className="measure text-section text-deep">{vm.lead}</p>

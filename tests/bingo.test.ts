@@ -1,7 +1,7 @@
 // 교양 빙고판: 학번별 판 모양, 학기에 따라 영역이 바뀐 과목, 빙고 판정이 교양 세부 요건(liberalDetailOf)과 늘 같은지, 채우는 과목 찾기.
 import { describe, expect, it } from 'vitest';
 import { assess, bingoSize, liberalBingo, liberalDetailOf, type LiberalDetail } from '../src/lib/engine';
-import { loadCourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { bingoPicks, buildBingoViewModel, shortTitle } from '../src/features/bingo/viewModel';
 import { choi, cur, han, kim, lee, park, roadmapFor, withStudent } from './fixtures';
 

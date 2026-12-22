@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import styleJson from '../src/data/curriculum/course-style.json';
 import { loadCurriculum } from '../src/lib/curriculum/load';
-import { byExamShare, competencyProfile, examBalance, examLevel, gradingSum, loadCourseStyles, matchesFilters, parseCourseStyles, preferWithin, styleFit, type CourseStyle } from '../src/lib/curriculum/style';
+import { byExamShare, competencyProfile, examBalance, examLevel, gradingSum, matchesFilters, parseCourseStyles, preferWithin, styleFit, type CourseStyle } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { buildStyles, compact, readStyleCsv, styleText, DEFAULT_CSV } from '../scripts/course-style.mjs';
 
 const HEAD =

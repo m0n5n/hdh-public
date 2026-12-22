@@ -42,9 +42,8 @@
 .contest-ring strong { font-size: 1.15rem; }
 .contest-ring span { font-size: var(--text-small); color: var(--color-muted); }
 
-.contest-action, .contest-roadmap-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 0.65rem; font-weight: 700; }
+.contest-action { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 0.65rem; font-weight: 700; }
 .contest-action { background: var(--contest-navy); color: var(--color-on-blue); }
-.contest-roadmap-link { margin-top: 0.6rem; border: 1px solid var(--contest-border); color: var(--contest-navy); }
 .contest-roadmap-action { display: flex; justify-content: end; margin-bottom: 1rem; }
 [data-roadmap-map] { padding: 0.75rem; border: 1px solid var(--contest-border); background: var(--contest-canvas); border-radius: 0.9rem; }
 

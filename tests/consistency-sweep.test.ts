@@ -17,7 +17,7 @@ import { assess, passedCodes } from '../src/lib/engine';
 import { consultCardOf } from '../src/features/consult/card';
 import { criticalPath } from '../src/lib/roadmap';
 import { demoStudents, DEMO_STUDENT_IDS, type DemoStudentId } from '../src/lib/school';
-import { packageData } from '../src/features/career/components/Career';
+import { packageData } from '../src/features/career/packageData';
 import { cur } from './fixtures';
 
 const STUDENTS = demoStudents();

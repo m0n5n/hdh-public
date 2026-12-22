@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
 import { loadCalendar } from '../src/lib/calendar';
-import { loadCourseStyles, type CourseStyle, type CourseStyles } from '../src/lib/curriculum/style';
+import type { CourseStyle, CourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { draftPlan, recordedTermNumbers, studentThrough, termWrapped, type Roadmap } from '../src/lib/roadmap';
 import { shareSvg, wrapText } from '../src/features/wrapped/share';
 import { buildWrappedViewModel, shareCards, wrappedSeason, type WrappedCardId } from '../src/features/wrapped/viewModel';

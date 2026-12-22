@@ -14,7 +14,7 @@ import { calendarProfile } from '../src/features/calendar/viewModel';
 import { afterDraft, careerPackage, fitGoal, goalLinks, loadJobs, roadmapGoal, type PackageData } from '../src/lib/career';
 import { loadCalendar } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
-import { loadCourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { loadExCatalog } from '../src/lib/extracurricular';
 import { loadOperated } from '../src/lib/extracurricular/operated-data';
 import { gradData } from '../src/lib/grad';

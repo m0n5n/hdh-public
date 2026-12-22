@@ -9,7 +9,7 @@
 export const BACKUP_SCHEMA = 2;
 
 /** 저장 항목 종류(화면이 이름·설명을 붙인다) */
-export const BACKUP_KINDS = ['me', 'demo', 'compare', 'hub', 'calendar', 'consult', 'courseStyle', 'feedback', 'search', 'tour', 'prefs', 'once', 'timetable'] as const;
+export const BACKUP_KINDS = ['me', 'demo', 'compare', 'hub', 'calendar', 'consult', 'courseStyle', 'feedback', 'search', 'tour', 'prefs', 'once', 'timetable', 'community'] as const;
 export type BackupKind = (typeof BACKUP_KINDS)[number];
 
 /** 저장소 키 → 종류. 키를 새로 만들면 여기에 한 줄을 더한다(tests/backup.test.ts가 코드 안의 키와 맞는지 본다) */
@@ -18,6 +18,7 @@ export const STORE_KEYS: Readonly<Record<string, BackupKind>> = {
   'hdh-demo-v1': 'demo',
   'hdh-compare-v1': 'compare',
   'hdh-timetable-v1': 'timetable',
+  'hdh-community-v1': 'community',
   'hdh-hub-v1': 'hub',
   'hdh-visits-v1': 'hub',
   'hdh-calendar-v1': 'calendar',
