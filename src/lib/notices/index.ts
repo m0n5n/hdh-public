@@ -75,7 +75,11 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((ms(b) - ms(a)) / 86_400_000);
 }
 
-export type NoticeState = 'open' | 'closed' | 'unknown';
+/** 마감을 모르는 공지를 "지난 공지일 수 있음"으로 보는 날 수(HDH가 정한 값, 학교 기준 아님) */
+export const STALE_DAYS = 45;
+
+/** open 마감 전 · unknown 마감을 모르는 최근 공지 · stale 마감을 모르고 올라온 지 오래된 공지 · closed 마감 지남 */
+export type NoticeState = 'open' | 'closed' | 'unknown' | 'stale';
 export interface NoticeView {
   notice: Notice;
   deadline: Deadline;
@@ -95,24 +99,27 @@ export function isRelated(n: Notice, terms: string[]): boolean {
 export function viewNotice(n: Notice, today: string, terms: string[] = []): NoticeView {
   const deadline = deadlineOf(n);
   const daysLeft = deadline.kind === 'date' ? daysBetween(today, deadline.date) : null;
-  const state: NoticeState = daysLeft === null ? 'unknown' : daysLeft >= 0 ? 'open' : 'closed';
+  const state: NoticeState = daysLeft === null ? (daysBetween(n.postedAt, today) > STALE_DAYS ? 'stale' : 'unknown') : daysLeft >= 0 ? 'open' : 'closed';
   return { notice: n, deadline, state, daysLeft, related: isRelated(n, terms) };
 }
 
 /**
- * 공지 늘어놓기: 내 트랙 관련 먼저, 그 안에서 마감 임박 순(마감 전 → 날짜 모름(최근 게시 순) → 마감 지남(최근 마감 순)).
+ * 공지 늘어놓기: 지금 볼 공지 → 지난 공지일 수 있는 것(stale) → 마감 지남. 묶음마다 내 트랙 관련 먼저,
+ * 그 안에서 마감 임박 순(마감 전 → 날짜 모름(최근 게시 순)). 관련 공지라도 오래됐거나 마감이 지났으면 위로 올리지 않는다.
  * categories를 주면 그 분류만, includeClosed가 false면 마감 지난 공지를 뺀다.
  */
 export function arrangeNotices(
   notices: Notice[],
   opts: { today: string; terms?: string[]; categories?: readonly NoticeCategory[]; includeClosed?: boolean },
 ): NoticeView[] {
-  const rank: Record<NoticeState, number> = { open: 0, unknown: 1, closed: 2 };
+  const rank: Record<NoticeState, number> = { open: 0, unknown: 1, stale: 2, closed: 3 };
+  const group = (s: NoticeState) => (s === 'open' || s === 'unknown' ? 0 : rank[s]);
   return notices
     .filter((n) => !opts.categories || opts.categories.includes(n.category))
     .map((n) => viewNotice(n, opts.today, opts.terms))
     .filter((v) => opts.includeClosed !== false || v.state !== 'closed')
     .sort((a, b) => {
+      if (group(a.state) !== group(b.state)) return group(a.state) - group(b.state);
       if (a.related !== b.related) return a.related ? -1 : 1;
       if (a.state !== b.state) return rank[a.state] - rank[b.state];
       if (a.state === 'open') return a.daysLeft! - b.daysLeft! || b.notice.postedAt.localeCompare(a.notice.postedAt);

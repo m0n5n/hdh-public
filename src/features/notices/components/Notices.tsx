@@ -3,7 +3,7 @@
 // 공지 모아 보기: 현장실습·IPP·추천채용·교환학생·해외연수. 본문은 옮기지 않고 제목·부서·날짜·원문 링크만 보여 준다.
 // 정렬과 문장은 features/notices/viewModel이 만든다.
 import { PageInfoPortal } from '@/components/pageInfo';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { loadNotices } from '@/lib/notices';
 import { buildNoticesViewModel, relatedTerms, type NoticeFilter } from '@/features/notices/viewModel';
 import { cur, todayIso } from '@/features/demo/data';
@@ -40,8 +40,14 @@ export function Notices() {
       </div>
       {vm.empty && <p className="text-caption text-muted">{vm.empty}</p>}
       <ul className="space-y-2">
-        {vm.items.map((it) => (
-          <li key={it.id}>
+        {vm.items.map((it, i) => (
+          <Fragment key={it.id}>
+          {it.stale && !vm.items[i - 1]?.stale && (
+            <li className="pt-6" data-notices-stale>
+              <h2 className="text-section text-deep">{vm.staleTitle}</h2>
+            </li>
+          )}
+          <li data-notice-stale={it.stale || undefined}>
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1 basis-48">
@@ -49,7 +55,7 @@ export function Notices() {
                     <Tag tone="gray">{it.category}</Tag>
                     {it.related && <Tag tone="strong">{vm.relatedLabel}</Tag>}
                   </p>
-                  <p className={`text-body font-bold ${it.closed ? 'text-muted' : 'text-ink'}`}>{it.title}</p>
+                  <p className={`text-body font-bold ${it.closed || it.stale ? 'text-muted' : 'text-ink'}`}>{it.title}</p>
                   <p className="text-caption text-muted">{it.meta}</p>
                   <p className={`flex items-center gap-1 text-caption ${it.soon ? 'font-bold text-warn' : 'text-muted'}`}>
                     {it.soon && <Icon name="alert" size={16} />}
@@ -63,6 +69,7 @@ export function Notices() {
               </div>
             </Card>
           </li>
+          </Fragment>
         ))}
       </ul>
       <PageInfoPortal><p>{vm.basis}</p></PageInfoPortal>

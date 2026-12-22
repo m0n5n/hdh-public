@@ -64,6 +64,22 @@ describe('트랙 변경 확인 화면 값', () => {
     expect(vm.credits!.convertedCourses).toEqual(['경제 금융투자 이해(거시경제기초)', '거시경제학', '금융통계학', '화폐금융론', '국제금융론']);
     expect(vm.numbers).toEqual({ remainingBefore: 45, remainingAfter: 54, graduationBefore: '4학년 2학기', graduationAfter: '4학년 2학기', ifDenied: null });
   });
+
+  it('맨 위 결론: 졸업 연월과 남은 학점을 지금 → 바꾸면으로, 늦어지면 몇 학기인지', async () => {
+    const { buildChangeImpact } = await import('../src/features/change/viewModel');
+    const { checkChange } = await import('../src/lib/change');
+    const { loadCurriculum } = await import('../src/lib/curriculum/load');
+    const cur = loadCurriculum();
+    // 위와 같은 값: 남은 45 → 54학점, 4학년 2학기(2028년 2월) 그대로
+    expect(buildChangeImpact(checkChange(kim, { type: 'slot', role: 'secondary', unit: 'track-bigdata' }, cur), kim)).toEqual([
+      { id: 'graduation', label: '졸업 시기', before: '2028년 2월', after: '2028년 2월', delta: '그대로예요', tone: 'same' },
+      { id: 'remaining', label: '남은 학점', before: '45학점', after: '54학점', delta: '9학점 더 들어요', tone: 'warn' },
+    ]);
+    // 부전공을 더하면 60학점, 한 학기 늦어짐(위 "졸업이 늦어지는 경우의 문장"과 같은 상황)
+    const minor = buildChangeImpact(checkChange(kim, { type: 'add', addition: 'minor', unit: 'track-bigdata' }, cur), kim)!;
+    expect(minor[0]).toMatchObject({ after: '2028년 8월', delta: '한 학기 늦어져요', tone: 'warn' });
+    expect(minor[1]).toMatchObject({ after: '60학점', delta: '15학점 더 들어요' });
+  });
 });
 
 describe('로드맵 화면 값', () => {

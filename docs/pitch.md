@@ -26,10 +26,10 @@
 | 학교 공개 자료 | 17종 | `src/data/sources/sources.json` 가운데 학교 출처 주소가 있는 자료(첫 화면 신뢰 숫자) |
 | 교육과정 규칙 | 107개 | 졸업요건·이수과정 규칙 판 + 교육과정 단위(같은 파일, 첫 화면 신뢰 숫자) |
 | 교과목 사전 | 2,155과목 | `src/data/curriculum/catalog.json` |
-| 계산·데이터·화면 값 테스트 | 1,950여 개(90개 파일, 2026-12-01) | `npm test`(vitest) 실행 결과. 빌드 때 실제로 돌려 통과한 수가 첫 화면 "자동 테스트"에 나온다 |
-| 끝-끝 테스트 | 144개(7개 파일, PC 1440·휴대폰 375) | `npx playwright test --list` |
+| 계산·데이터·화면 값 테스트 | 2,270개(113개 파일, 2026-12-22) | `npm test`(vitest) 실행 결과. 빌드 때 실제로 돌려 통과한 수가 첫 화면 "자동 테스트"에 나온다 |
+| 끝-끝 테스트 | 448개(28개 파일, PC 1440·휴대폰 375를 합한 수, 2026-12-22) | `npx playwright test --list` |
 | 전체 화면 자동 점검 | 화면·탭 45곳 × 체험 학생, 2크기 → 문제 0 | `npm run judging`(docs/judging-checklist.md) |
-| 체험 학생 | 8명(가상 5 + 팀원 본인 동의 기록 3) · 더미 60명 | `src/data/scenarios`, `src/data/dummy` |
+| 체험 학생 | 8명(모두 가상 인물) · 더미 60명 | `src/data/scenarios`, `src/data/dummy` |
 | 첫 화면 휴대폰 Lighthouse | 성능 50 → 75, LCP 7.9초 → 1.1초, 접근성 100 | `docs/measure/lighthouse-before-T4.json` → `lighthouse-after-T4.json`(3번 잰 가운데 값) |
 
 > 첫 화면의 "자동 테스트 n개"는 빌드 때 `npm test`를 실제로 돌려 통과한 수다(끝-끝 테스트는 넣지 않는다). 발표에서는 첫 화면에 나온 수를 그대로 쓴다. 예전에는 테스트 선언 수(1,418)를 보여 줘 실행 수와 달랐다(AA에서 고침).

@@ -241,6 +241,71 @@ export function lanes<K>(items: readonly { key: K; meeting: Meeting }[]): Map<K,
   return out;
 }
 
+// ── 추천 시간표로 채우기 ─────────────────────────────
+
+export interface FillCourse {
+  code: string;
+  credits: number;
+  /** 먼저 놓을 과목(전공필수 · 늦으면 졸업이 밀리는 과목) */
+  must: boolean;
+  sections: readonly Section[];
+}
+
+/** 살펴보는 경우의 수 한도. 넘으면 그때까지 찾은 가장 좋은 답을 쓴다(같은 입력이면 늘 같은 답) */
+const FILL_STEPS = 60_000;
+
+/**
+ * 놓은 과목(entries)은 그대로 두고 남은 과목을 겹치지 않는 분반으로 놓는다. 학점 한도를 넘기지 않는다.
+ * 고르는 순서: 먼저 놓을 과목(must) 학점이 많은 것 → 전체 학점이 많은 것 → 저녁 수업이 적은 것 → 공강이 많은 것 → 1교시가 적은 것 → 앞 분반.
+ */
+export function fillPlan(entries: readonly PlanEntry[], courses: readonly FillCourse[], limit: number): PlanEntry[] {
+  const placed = new Set(entries.map((e) => e.code));
+  const todo = courses
+    .filter((c) => !placed.has(c.code) && c.sections.length > 0)
+    .map((c) => {
+      // 시간이 똑같은 분반은 앞의 하나만 본다
+      const seen = new Set<string>();
+      const sections = c.sections.filter((s) => {
+        const k = s.meetings.map((m) => `${m.day}-${m.start}-${m.end}`).sort().join('|');
+        return seen.has(k) ? false : !!seen.add(k);
+      });
+      return { ...c, sections };
+    })
+    .sort((a, b) => Number(b.must) - Number(a.must));
+  const rest = (from: number, mustOnly: boolean) => todo.slice(from).reduce((n, c) => n + (mustOnly && !c.must ? 0 : c.credits), 0);
+  const mustRest = todo.map((_, i) => rest(i, true)).concat(0);
+  const allRest = todo.map((_, i) => rest(i, false)).concat(0);
+  const start = summarize(entries, limit).credits;
+  let best: { plan: readonly PlanEntry[]; score: number[] } = { plan: entries, score: [-1] };
+  const better = (a: readonly number[], b: readonly number[]) => {
+    for (let i = 0; i < a.length; i++) if (a[i] !== (b[i] ?? -Infinity)) return a[i] > (b[i] ?? -Infinity);
+    return false;
+  };
+  let steps = 0;
+  const visit = (i: number, plan: readonly PlanEntry[], must: number, credits: number) => {
+    if (++steps > FILL_STEPS) return;
+    if (i === todo.length) {
+      const s = summarize(plan, limit);
+      const score = [must, credits, -s.evening, s.daysOff.length, -s.firstPeriod];
+      if (better(score, best.score)) best = { plan, score };
+      return;
+    }
+    // 남은 과목을 다 놓아도 지금 답보다 못하면 그만 본다
+    const mostMust = must + mustRest[i];
+    if (mostMust < best.score[0] || (mostMust === best.score[0] && credits + allRest[i] < best.score[1])) return;
+    const c = todo[i];
+    if (start + credits + c.credits <= limit) {
+      for (const section of c.sections) {
+        if (conflictsWith(plan, c.code, section.meetings).length > 0) continue;
+        visit(i + 1, place(plan, c, { section }), must + (c.must ? c.credits : 0), credits + c.credits);
+      }
+    }
+    visit(i + 1, plan, must, credits);
+  };
+  visit(0, entries, 0, 0);
+  return [...best.plan];
+}
+
 // ── 요약 ─────────────────────────────────────────────
 
 export interface TimetableSummary {

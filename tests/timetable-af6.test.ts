@@ -11,6 +11,7 @@ import {
   comparePlans,
   conflictsOf,
   conflictsWith,
+  fillPlan,
   freeSlotNear,
   lanes,
   moveMeeting,
@@ -260,5 +261,44 @@ describe('캘린더 파일(.ics)', async () => {
     expect(ics).toContain('RRULE:FREQ=WEEKLY;UNTIL=20261219T145959Z');
     expect(ics).toContain('SUMMARY:가상 자료구조');
     expect(ics).toBe(timetableIcs(e, () => '가상 자료구조', { start: '2026-08-31', end: '2026-12-19' }, { name: '2026-2 시간표', stamp: '2026-12-04' }));
+  });
+});
+
+describe('추천 시간표로 채우기(D-037)', () => {
+  const A = { code: 'VA', credits: 3, must: false, sections: [{ id: '01', meetings: [M(0, '09:00', '10:15')] }] };
+  const B = { code: 'VB', credits: 3, must: true, sections: [{ id: '01', meetings: [M(0, '09:00', '10:15')] }] };
+  const C = { code: 'VC', credits: 3, must: false, sections: [{ id: 'N', meetings: [M(1, '18:00', '18:50')] }, { id: '01', meetings: [M(1, '11:00', '11:50')] }, { id: '02', meetings: [M(0, '10:30', '11:45')] }] };
+
+  it('겹치면 먼저 놓을 과목(전공필수)을 놓고, 저녁보다 낮 · 공강이 많은 분반을 고른다', () => {
+    // A와 B는 같은 시간이라 B만. C는 저녁(N) 대신 낮, 화요일(01) 대신 이미 수업 있는 월요일(02) → 공강 화~금
+    const r = fillPlan([], [A, B, C], 18);
+    expect(r.map((e) => [e.code, e.sectionId])).toEqual([['VB', '01'], ['VC', '02']]);
+    expect(conflictsOf(r)).toEqual([]);
+    expect(summarize(r, 18).daysOff).toEqual([1, 2, 3, 4]);
+  });
+
+  it('놓은 과목은 그대로 두고, 학점 한도를 넘기지 않으며, 원본을 바꾸지 않는다', () => {
+    const mine: PlanEntry[] = [{ code: 'VA', credits: 3, sectionId: '01', meetings: [M(0, '09:00', '10:15')] }];
+    expect(fillPlan(mine, [A, B, C], 18).map((e) => e.code)).toEqual(['VA', 'VC']);
+    expect(fillPlan(mine, [A, B, C], 5)).toEqual(mine);
+    expect(mine).toHaveLength(1);
+  });
+
+  it('앞 분반을 고르면 막히는 경우에도 둘 다 놓는 답을 찾는다', () => {
+    const wide = { code: 'VD', credits: 3, must: true, sections: [{ id: '01', meetings: [M(0, '09:00', '10:15')] }, { id: '02', meetings: [M(2, '09:00', '10:15')] }] };
+    expect(fillPlan([], [wide, B], 18).map((e) => e.sectionId)).toEqual(['02', '01']);
+  });
+
+  it('체험 학생의 다음 학기: 겹침 없이 한도 안에서 채우고, 늘 같은 답이다', () => {
+    const kim = demoStudents().kim;
+    const items = buildInitialRoadmap('kim', kim).terms.find((x) => x.term === 7)!.items;
+    const data = new Map(timetableData(1).courses.map((c) => [c.code, c]));
+    const courses = items.flatMap((i) => (i.kind === 'course' && data.get(i.code) ? [{ code: i.code, credits: data.get(i.code)!.credits, must: false, sections: data.get(i.code)!.sections }] : []));
+    const r = fillPlan([], courses, 18);
+    const s = summarize(r, 18);
+    expect(r.length).toBeGreaterThan(2);
+    expect(s.conflicts).toBe(0);
+    expect(s.over).toBe(0);
+    expect(fillPlan([], courses, 18)).toEqual(r);
   });
 });

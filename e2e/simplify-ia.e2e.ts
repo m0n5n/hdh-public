@@ -105,7 +105,14 @@ test('소개 한 페이지: 자료 신뢰(#sources) · 개인정보(#privacy) �
 });
 
 test('홈 처음이에요 안내는 3단계 한 장, 닫으면 다시 안 뜬다', async ({ page }) => {
-  await page.goto('/#song');
+  // 목표가 아직 없는 학생(오누리)에게만 뜬다. 세 단계를 마친 김상상에게는 뜨지 않는다(D-037)
+  await page.goto('/#kim');
+  await ready(page);
+  await expect(page.locator('[data-answer="when"]')).toBeVisible();
+  await expect(page.locator('[data-first-guide]')).toHaveCount(0);
+  // 주소의 # 뒤만 바뀌면 새로 열리지 않아 빈 화면을 거친다(한 번만 뜨는 안내라 다시 불러오기는 쓰지 않는다)
+  await page.goto('about:blank');
+  await page.goto('/#oh');
   await ready(page);
   const card = page.locator('[data-first-guide]');
   await expect(card).toBeVisible();

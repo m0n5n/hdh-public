@@ -5,7 +5,8 @@ import { ko } from '../../content/ko';
 import type { ChecklistEntry, CycleNow } from '../../lib/calendar';
 import type { Report } from '../../lib/engine';
 import { collectInbox, DEADLINE_KINDS, unreadCount, type InboxKind } from '../../lib/inbox';
-import type { CriticalPath, RegularTerms } from '../../lib/roadmap';
+import type { CriticalPath, RegularTerms, Roadmap } from '../../lib/roadmap';
+import type { Student } from '../../lib/curriculum/schema';
 import type { TopicId } from '../../lib/consult';
 import type { Destination } from '../demo/screens';
 import type { IconName } from '../../components/icons';
@@ -458,6 +459,11 @@ export function nowRows(soon: readonly SoonRow[], todos: readonly HomeTodo[], cy
 }
 
 // 처음이에요 안내(T-2)는 AK-1에서 한 장이 됐다: 단계 표는 features/howto/steps.ts
+/** 안내의 세 단계(목표 · 내 상태 · 로드맵 과목)를 이미 마쳤는지. 마친 학생의 홈에는 안내를 띄우지 않는다(D-037) */
+export function firstStepsDone(student: Pick<Student, 'completedTerms' | 'records'>, roadmap: Pick<Roadmap, 'terms'> & { goalJobId?: string }): boolean {
+  const planned = roadmap.terms.some((t) => t.term > student.completedTerms && t.items.some((i) => i.kind === 'course'));
+  return !!roadmap.goalJobId && student.records.length > 0 && planned;
+}
 
 /**
  * 졸업 시기가 바뀐 만큼(AE-3): 지난번 본 늦는 학기 수(lateTerms)와 지금을 비교한다. 처음 보거나 같으면 null.

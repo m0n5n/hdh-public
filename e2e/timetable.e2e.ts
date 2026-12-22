@@ -229,3 +229,22 @@ test('분반: 시간 있는 과목을 집으면 분반 자리가 보이고, 겹�
   await expect(page.locator('[data-tt-reglist]')).toContainText('R013012');
   expect(await axe(page).then((v) => v.map((x) => x.id))).toEqual([]);
 });
+
+test('추천 시간표로 채우기 → 겹침 없이 놓이고, 채우기 전으로 되돌린다(D-037)', async ({ page }) => {
+  await page.goto('/#kim');
+  await ready(page);
+  await page.goto('/timetable');
+  await ready(page);
+  await page.locator('[data-tt-grid]').waitFor({ timeout: 20_000 });
+  await expect(page.getByRole('group', { name: '시간표 판' })).toHaveCount(1);
+  await page.getByRole('button', { name: '추천 시간표로 채우기' }).click();
+  await expect(page.locator('[data-tt-filled]')).toContainText('학점을 놓았어요');
+  await expect(page.locator('[data-tt-block]').first()).toBeVisible();
+  await expect(page.locator('[data-conflict="true"]')).toHaveCount(0);
+  await expect(page.locator('[data-tt-sum="over"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '로드맵에 반영' })).toBeEnabled();
+  await noHorizontalScroll(page);
+  expect(await axe(page).then((v) => v.map((x) => x.id))).toEqual([]);
+  await page.getByRole('button', { name: '채우기 전으로' }).click();
+  await expect(page.locator('[data-tt-block]')).toHaveCount(0);
+});

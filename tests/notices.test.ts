@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { build, classifyNotice, decode, noticesText, type NoticeInput } from '../scripts/notices/import-csv.mjs';
-import { arrangeNotices, daysBetween, deadlineOf, loadNotices, recentNotices, type Notice } from '../src/lib/notices';
+import { arrangeNotices, daysBetween, deadlineOf, loadNotices, recentNotices, viewNotice, type Notice } from '../src/lib/notices';
 import { buildNoticeSummary, buildNoticesViewModel, relatedTerms } from '../src/features/notices/viewModel';
 import { ko } from '../src/content/ko';
 import { cur, kim, park } from './fixtures';
@@ -95,6 +95,20 @@ describe('마감 해석(lib/notices)', () => {
     const ids = arrangeNotices(list, { today: '2026-11-26', terms: ['빅데이터'] }).map((v) => v.notice.id);
     expect(ids).toEqual(['mine', 'abroad', 'soon', 'late', 'none-new', 'none-old', 'past']);
     expect(arrangeNotices(list, { today: '2026-11-26', includeClosed: false, categories: ['현장실습'] }).map((v) => v.notice.id)).toEqual(['soon', 'late', 'mine', 'none-new', 'none-old']);
+  });
+
+  it('마감을 모르는 공지는 45일이 지나면 "지난 공지일 수 있음": 내 트랙 관련이어도 아래로, 마감 전 개수에서 뺀다', () => {
+    const old = notice({ id: 'old-mine', title: '빅데이터 설명회', postedAt: '2026-04-15' });
+    // 2026-11-01 게시 → 45일째 12-16은 아직 최근, 46일째 12-17부터 오래된 공지
+    expect(viewNotice(list[3], '2026-12-16').state).toBe('unknown');
+    expect(viewNotice(list[3], '2026-12-17').state).toBe('stale');
+    const ids = arrangeNotices([old, ...list], { today: '2026-11-26', terms: ['빅데이터'] }).map((v) => v.notice.id);
+    expect(ids).toEqual(['mine', 'abroad', 'soon', 'late', 'none-new', 'none-old', 'old-mine', 'past']);
+    const vm = buildNoticesViewModel({ asOf: '2026-11-26', sources: [], notices: [old, list[4]] }, { today: '2026-11-26', terms: ['빅데이터'], filter: 'all', includeClosed: false, isDept: false });
+    expect(vm.headline).toBe('마감 전 공지 1건이에요');
+    expect(vm.items.map((i) => [i.id, i.stale])).toEqual([['none-new', false], ['old-mine', true]]);
+    expect(vm.staleTitle).toBe('올라온 지 오래된 공지 1건');
+    expect(vm.items[1].deadlineText).toBe('마감 표기 없음 · 지난 공지일 수 있어요');
   });
 
   it('최근 7일(오늘 포함) 새 공지: 마감이 지난 것과 다른 분류는 빼고 센다', () => {

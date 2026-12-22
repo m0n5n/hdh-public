@@ -113,6 +113,34 @@ export function buildChangeViewModel(check: ChangeCheck, cur: Curriculum, today?
   };
 }
 
+export interface ChangeImpactRow {
+  id: 'graduation' | 'remaining';
+  label: string;
+  before: string;
+  after: string;
+  /** "한 학기 늦어져요" · "9학점 더 들어요" · "그대로예요" */
+  delta: string;
+  tone: 'ok' | 'warn' | 'same';
+}
+
+/** 맨 위 결론(지금 → 바꾸면): 졸업 연월과 남은 학점. 숫자는 checkChange 그대로다. 계산하지 못했으면 null */
+export function buildChangeImpact(check: ChangeCheck, student: Student): ChangeImpactRow[] | null {
+  if (!check.before || !check.after || !check.graduation) return null;
+  const m = ko.change.impact;
+  const degree = (term: number) => {
+    const d = graduationCalendar(student, term).degree;
+    return ko.nav.degree(d.year, d.month);
+  };
+  const late = check.graduation.after - check.graduation.before;
+  const from = check.before.report.remaining.credits;
+  const to = check.after.report.remaining.credits;
+  const tone = (n: number): ChangeImpactRow['tone'] => (n > 0 ? 'warn' : n < 0 ? 'ok' : 'same');
+  return [
+    { id: 'graduation', label: m.graduation, before: degree(check.graduation.before), after: degree(check.graduation.after), delta: late > 0 ? m.later(late) : late < 0 ? m.earlier(-late) : m.same, tone: tone(late) },
+    { id: 'remaining', label: m.remaining, before: ko.change.outlook.remainingValue(from), after: ko.change.outlook.remainingValue(to), delta: to > from ? m.more(to - from) : to < from ? m.less(from - to) : m.same, tone: tone(to - from) },
+  ];
+}
+
 export interface ReassignViewModel {
   tone: Tone;
   headline: string;

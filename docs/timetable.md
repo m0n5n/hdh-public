@@ -23,6 +23,10 @@ classroom 칸("탐구관307 월5M~6M,수4~5")을 읽는 규칙과 새 학기 시
 - 화면: `src/features/timetable/components/Timetable.tsx`(Pointer Events 끌기, 키보드, 시트), `TimetableLazy.tsx`(따로 받기)
 - 테스트: `tests/timetable-af6.test.ts`, `tests/timetable-classroom.test.ts`(classroom 칸 읽기, 원자료 전체), `e2e/timetable.e2e.ts`, 휴대폰 360 · 412 점검은 `e2e/mobile-layout.e2e.ts`
 
+## 추천 시간표로 채우기(D-037)
+
+이미 놓은 과목은 두고 나머지를 겹치지 않는 분반으로 놓는다(`fillPlan`). 학점 한도 안에서 전공필수 · 늦으면 졸업이 밀리는 과목 학점 → 전체 학점 → 저녁 수업 적게 → 공강 많게 → 1교시 적게 순으로 고른다. 규칙 계산이라 같은 입력이면 같은 답이고, 시간 정보가 없는 과목은 놓지 않고 몇 과목인지 알린다. 판 고르기는 격자 위 한 곳이다.
+
 ## 키보드
 
 과목 카드나 놓은 블록에서 스페이스로 집는다 → 화살표 ←→ 요일, ↑↓ 시간 칸(분반이 있는 과목은 분반) → 스페이스(또는 Enter)로 놓는다. Esc는 취소, 블록에서 Delete는 빼기. 움직일 때마다 화면 낭독기가 자리를 읽는다.
