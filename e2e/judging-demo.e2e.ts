@@ -38,6 +38,15 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
     if (r.path === '/') await page.locator('[data-landing-hero]').waitFor();
     if (r.path === '/change') await main.locator('select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
     if (r.path === '/timetable') await main.getByRole('button', { name: '이대로 쓰기' }).click();
+    if (r.path === '/#lee/roadmap') {
+      // 로드맵 차례(AM-4): 고칠 점 한 줄 → 단추 한 번 → 못 고른 칸 하나 채우기 → 막대가 찬다. 표의 "할 일" 칸에 적은 전 값부터 본다
+      const text = async () => (await main.innerText()).replace(/\s+/g, ' ');
+      await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 12개(33학점)');
+      expect(await text()).toContain('교양 16/31');
+      await main.getByRole('button', { name: '첫 칸 고르기' }).click();
+      await page.locator('[data-pick-course]').first().click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    }
     // 화면에 보이는 글(innerText, 칸 사이 띄어쓰기 포함)로 본다
     for (const v of r.values) await expect.poll(async () => (await main.innerText()).replace(/\s+/g, ' '), { message: `${r.order}. ${r.path}: ${v}` }).toContain(v);
   }

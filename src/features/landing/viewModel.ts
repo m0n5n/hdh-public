@@ -120,12 +120,12 @@ export function corridorTerms(student: Student, roadmap: Pick<Roadmap, 'terms'>,
 }
 
 /** 첫 장면이 빌드 때 받아 그리는 값: 누구 · 졸업 시기 · 학기 줄 · 다음 학기 과목 */
-export type HeroRoadmap = Pick<LandingFragments, 'who' | 'hero'> & { terms: Pick<CorridorTerm, 'term' | 'short' | 'title' | 'state' | 'credits'>[] };
+export type HeroRoadmap = Pick<LandingFragments, 'who' | 'hero'> & { terms: Pick<CorridorTerm, 'term' | 'short' | 'title' | 'state' | 'credits' | 'courses'>[] };
 
 export const heroRoadmapOf = (v: LandingFragments): HeroRoadmap => ({
   who: v.who,
   hero: v.hero,
-  terms: v.corridor.terms.map(({ term, short, title, state, credits }) => ({ term, short, title, state, credits })),
+  terms: v.corridor.terms.map(({ term, short, title, state, credits, courses }) => ({ term, short, title, state, credits, courses })),
 });
 
 /** 학기 과목 목록을 조각 크기로(앞 3개 + "외 n과목") */
