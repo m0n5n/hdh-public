@@ -6,16 +6,15 @@ import { cur } from '@/features/demo/data';
 import { buildDummyStats, buildDummyView } from '@/features/admin/dummyStats';
 import { DUMMY_META, loadDummyRecords } from '@/lib/school/dummyData';
 import { ko } from '@/content/ko';
-import { Bar, Card, Tag } from '@/components/ui';
+import { Bar, Tag } from '@/components/ui';
 
 export function AdminDummy() {
   const v = useMemo(() => buildDummyView(buildDummyStats(cur, loadDummyRecords()), DUMMY_META), []);
   return (
-    <Card className="mt-4">
-      <p className="flex flex-wrap items-center gap-2 text-section text-deep">
-        {v.title} <Tag tone="warn">{ko.adminDummy.tag}</Tag>
+    <div>
+      <p className="flex flex-wrap items-center gap-2 text-body">
+        <Tag tone="warn">{ko.adminDummy.tag}</Tag> {v.lead}
       </p>
-      <p className="mt-1 text-body">{v.lead}</p>
       <p className="text-caption text-muted">{v.sub}</p>
       <div className="mt-3 grid gap-4 lg:grid-cols-3">
         <div>
@@ -52,6 +51,6 @@ export function AdminDummy() {
         </div>
       </div>
       <p className="mt-2 text-caption text-muted">{v.basis}</p>
-    </Card>
+    </div>
   );
 }

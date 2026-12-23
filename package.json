@@ -18,6 +18,7 @@
     "sources:index": "node --experimental-strip-types scripts/sources-index.mts --write",
     "qa:index": "node --experimental-strip-types scripts/qa-index.mts --write",
     "dummy:generate": "node --experimental-strip-types scripts/dummy-students.mts",
+    "dummy:demand": "node --experimental-strip-types scripts/dummy-demand.mts",
     "e2e": "playwright test --trace off",
     "text-budget": "node --experimental-strip-types scripts/text-budget.mts",
     "perf-budget": "node --experimental-strip-types scripts/perf-budget.mts",

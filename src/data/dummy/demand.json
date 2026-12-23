@@ -1,0 +1,575 @@
+{
+ "_dummy": true,
+ "_note": "가상 학생 60명의 로드맵에서 센 과목별 계획 인원. 실제 학생이 아니다. scripts/dummy-demand.mts가 만든다. 손으로 고치지 않는다.",
+ "count": 60,
+ "seed": 20261223,
+ "term": "2027-1",
+ "timetable": "2026-1",
+ "affiliations": [
+  "컴퓨터공학부",
+  "글로벌패션산업학부",
+  "융합보안학과"
+ ],
+ "groups": [
+  {
+   "affiliation": null,
+   "count": 60,
+   "result": {
+    "plans": 60,
+    "students": {
+     "value": 44,
+     "hidden": false
+    },
+    "courses": [
+     {
+      "code": "V020026",
+      "planned": 18,
+      "required": {
+       "value": 18,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 1,
+      "perSection": 18
+     },
+     {
+      "code": "V023004",
+      "planned": 13,
+      "required": {
+       "value": 13,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 4.3
+     },
+     {
+      "code": "V023009",
+      "planned": 12,
+      "required": {
+       "value": 12,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 4
+     },
+     {
+      "code": "Y040002",
+      "planned": 10,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 10
+     },
+     {
+      "code": "V022003",
+      "planned": 9,
+      "required": {
+       "value": 9,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 4,
+      "perSection": 2.3
+     },
+     {
+      "code": "Y040007",
+      "planned": 9,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 2,
+      "perSection": 4.5
+     },
+     {
+      "code": "V022005",
+      "planned": 8,
+      "required": {
+       "value": 8,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 3,
+      "perSection": 2.7
+     },
+     {
+      "code": "T012010",
+      "planned": 7,
+      "required": {
+       "value": 7,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 2.3
+     },
+     {
+      "code": "Y040018",
+      "planned": 7,
+      "required": {
+       "value": 7,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 1,
+      "perSection": 7
+     },
+     {
+      "code": "T012011",
+      "planned": 6,
+      "required": {
+       "value": 6,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 2
+     },
+     {
+      "code": "T013010",
+      "planned": 6,
+      "required": {
+       "value": 6,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 6
+     },
+     {
+      "code": "T013011",
+      "planned": 6,
+      "required": {
+       "value": 6,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 3,
+      "perSection": 2
+     },
+     {
+      "code": "V022008",
+      "planned": 6,
+      "required": {
+       "value": 6,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 4,
+      "perSection": 1.5
+     },
+     {
+      "code": "T011003",
+      "planned": 5,
+      "required": {
+       "value": null,
+       "hidden": true
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 1.7
+     },
+     {
+      "code": "T013012",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 2,
+      "perSection": 2.5
+     },
+     {
+      "code": "V021004",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 7,
+      "perSection": 0.7
+     },
+     {
+      "code": "V021005",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 6,
+      "perSection": 0.8
+     },
+     {
+      "code": "V023006",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 2,
+      "perSection": 2.5
+     },
+     {
+      "code": "Y040006",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 5
+     },
+     {
+      "code": "Y040009",
+      "planned": 5,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 5
+     },
+     {
+      "code": "Y040029",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 5
+     }
+    ],
+    "hiddenCourses": 31
+   }
+  },
+  {
+   "affiliation": "컴퓨터공학부",
+   "count": 30,
+   "result": {
+    "plans": 30,
+    "students": {
+     "value": 23,
+     "hidden": false
+    },
+    "courses": [
+     {
+      "code": "V023004",
+      "planned": 13,
+      "required": {
+       "value": 13,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 4.3
+     },
+     {
+      "code": "V023009",
+      "planned": 12,
+      "required": {
+       "value": 12,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 4
+     },
+     {
+      "code": "V022003",
+      "planned": 9,
+      "required": {
+       "value": 9,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 4,
+      "perSection": 2.3
+     },
+     {
+      "code": "V021004",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 7,
+      "perSection": 0.7
+     },
+     {
+      "code": "V021005",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 6,
+      "perSection": 0.8
+     },
+     {
+      "code": "V023006",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 2,
+      "perSection": 2.5
+     }
+    ],
+    "hiddenCourses": 26
+   }
+  },
+  {
+   "affiliation": "글로벌패션산업학부",
+   "count": 13,
+   "result": {
+    "plans": 13,
+    "students": {
+     "value": 8,
+     "hidden": false
+    },
+    "courses": [
+     {
+      "code": "T012010",
+      "planned": 7,
+      "required": {
+       "value": 7,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 2.3
+     },
+     {
+      "code": "T012011",
+      "planned": 6,
+      "required": {
+       "value": 6,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 3,
+      "perSection": 2
+     },
+     {
+      "code": "T013012",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 2,
+      "perSection": 2.5
+     }
+    ],
+    "hiddenCourses": 12
+   }
+  },
+  {
+   "affiliation": "융합보안학과",
+   "count": 17,
+   "result": {
+    "plans": 17,
+    "students": {
+     "value": 13,
+     "hidden": false
+    },
+    "courses": [
+     {
+      "code": "Y040002",
+      "planned": 10,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 10
+     },
+     {
+      "code": "Y040007",
+      "planned": 9,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 2,
+      "perSection": 4.5
+     },
+     {
+      "code": "Y040018",
+      "planned": 7,
+      "required": {
+       "value": 7,
+       "hidden": false
+      },
+      "delayed": {
+       "value": null,
+       "hidden": true
+      },
+      "sections": 1,
+      "perSection": 7
+     },
+     {
+      "code": "Y040006",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 5
+     },
+     {
+      "code": "Y040009",
+      "planned": 5,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 5
+     },
+     {
+      "code": "Y040029",
+      "planned": 5,
+      "required": {
+       "value": 5,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 5
+     }
+    ],
+    "hiddenCourses": 8
+   }
+  }
+ ]
+}

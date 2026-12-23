@@ -7,6 +7,8 @@
 - 연결 자리: `src/lib/school/dummyData.ts` → `createDummySource`(S-1의 dummy 구현)
 - 쓰는 곳: 운영자 화면(/admin) "더미 60명 기준 통계 체험", 성능 시험(`tests/perf-dummy.test.ts`, 1,000명). 체험 학생 목록(8명)에는 넣지 않는다
 
+- 과목별 계획 인원(AL-4)은 이 60명이 아니라 `src/lib/demand/sample.ts`가 세 학부(과)에 모아 만든 다른 60명을 센다. 저장본은 `src/data/dummy/demand.json`(`npm run dummy:demand -- --write`)
+
 ## 다시 만들기
 
 ```bash
