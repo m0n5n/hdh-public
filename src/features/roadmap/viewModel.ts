@@ -3,7 +3,7 @@ import { ko } from '../../content/ko';
 import type { Curriculum } from '../../lib/curriculum/load';
 import { unitHues, unitOrder, type CategoryHue } from '../../lib/curriculum/hues';
 import type { Area, Student } from '../../lib/curriculum/schema';
-import { hasPendingKmooc, type CourseOption, type PlanItem, type PlanProblem, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
+import { hasPendingKmooc, type CourseOption, type PlanProblem, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { areaName, courseName } from '../names';
 import { offeringNote } from '../courseNotes';
 import type { CourseStyles } from '../../lib/curriculum/style';
@@ -180,27 +180,4 @@ export function courseOptionHints(o: Pick<CourseOption, 'recentOffering' | 'reco
 /** 그 학기에 계획한 과목(접은 것 제외) */
 export function termCourseCodes(roadmap: Pick<Roadmap, 'terms'>, term: number): string[] {
   return (roadmap.terms.find((t) => t.term === term)?.items ?? []).flatMap((i) => (i.kind === 'course' && i.status !== 'dropped' ? [i.code] : []));
-}
-
-/** 로드맵 과목을 끌 때 학기 칸의 표시(D-013 L-2). ok 놓을 수 있음 · over 넣으면 학기 한도를 넘음(놓을 수는 있고 점검이 알려 준다) · past 지난 학기(놓을 수 없음) · same 지금 있는 칸 */
-export type DropHint = 'ok' | 'over' | 'past' | 'same';
-
-/** 학기 한도(수강신청 학점)에 들어가는 학점: 정규 학기 과목은 과목 학점, 과목 미정 학점은 그 학점. 여름(상상더학기)·교과 밖 항목·학점 출처 과목은 0 */
-export function capCreditsOf(item: PlanItem, cur: Curriculum): number {
-  if (item.kind === 'course') return item.source === 'imagine-summer' ? 0 : (cur.catalog.get(item.code)?.credits ?? 0);
-  if (item.kind === 'credits') return item.credits;
-  return 0;
-}
-
-/**
- * 끄는 과목(from 학기, capCredits학점)을 terms의 각 학기 칸에 놓을 때의 표시. 한도는 점검 결과(bar.inCap·bar.cap)를 그대로 쓴다.
- * 점검 결과에 없는 학기(아직 아무것도 없는 칸)는 ok.
- */
-export function dropHints(view: Pick<RoadmapViewModel, 'terms'>, terms: readonly number[], current: number, from: number, capCredits: number): Record<number, DropHint> {
-  const out: Record<number, DropHint> = {};
-  for (const term of terms) {
-    const bar = view.terms.find((t) => t.term === term)?.bar;
-    out[term] = term === from ? 'same' : term < current ? 'past' : capCredits > 0 && bar && bar.inCap + capCredits > bar.cap ? 'over' : 'ok';
-  }
-  return out;
 }

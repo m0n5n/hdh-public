@@ -10,20 +10,21 @@ export type RoadmapMenuAction =
   | { kind: 'prepare' }
   | { kind: 'representative' }
   | { kind: 'refill' }
-  | { kind: 'past' }
-  | { kind: 'legend' };
+  /** 이 화면의 시트 · 다른 자리 열기(AM-2) */
+  | { kind: 'open'; what: RoadmapMenuOpen };
+
+/** 과목 넣기 · 시간표 · 졸업 점검 · 비교하기 · 내보내기 · 한 장 지도와 졸업 후 5년 · 새로 만들기 · 기준과 출처 */
+export type RoadmapMenuOpen = 'add' | 'timetable' | 'check' | 'compare' | 'export' | 'after' | 'create' | 'basis';
 
 export interface RoadmapMenuItem {
   id: string;
   label: string;
   icon: IconName;
   action: RoadmapMenuAction;
-  /** 켜고 끄는 항목(지난 학기 보기·색 안내)의 지금 상태 */
-  pressed?: boolean;
 }
 
 export interface RoadmapMenuGroup {
-  id: 'try' | 'screens' | 'view';
+  id: 'tools' | 'try' | 'screens';
   title: string;
   items: RoadmapMenuItem[];
 }
@@ -31,22 +32,29 @@ export interface RoadmapMenuGroup {
 export interface RoadmapMenuInput {
   isDept: boolean;
   representative: boolean;
-  showPast: boolean;
-  pastCount: number;
-  legendOpen: boolean;
 }
-
-/** 항목 종류 고르기(보기 설정). 기본은 전체 */
-export const KIND_FILTERS = ['all', 'course', 'activity', 'program', 'external', 'overseas'] as const;
-export type KindFilter = (typeof KIND_FILTERS)[number];
-const KIND_NAME: Record<Exclude<KindFilter, 'all'>, string> = { course: '교과', activity: '비교과', program: '학사제도', external: '교외활동', overseas: '해외' };
-export const kindFilterLabel = (k: KindFilter): string => (k === 'all' ? ko.roadmapSimple.filterAll : ko.roadmapSimple.filterOnly(KIND_NAME[k]));
 
 export function roadmapMenu(input: RoadmapMenuInput): RoadmapMenuGroup[] {
   const q = ko.roadmapSimple;
   const t = ko.roadmapTools;
   const go = (screen: Destination): RoadmapMenuAction => ({ kind: 'go', screen });
+  const b = ko.roadmapBoard;
+  const open = (what: RoadmapMenuOpen, label: string, icon: IconName): RoadmapMenuItem => ({ id: what, label, icon, action: { kind: 'open', what } });
   return [
+    {
+      id: 'tools',
+      title: q.groups.tools,
+      items: [
+        open('compare', b.compare, 'swap'),
+        open('export', b.export, 'download'),
+        open('after', b.map, 'roadmap'),
+        open('create', b.create, 'plus'),
+        open('add', b.add, 'plus'),
+        open('timetable', b.timetable, 'calendar'),
+        open('check', b.check, 'check'),
+        open('basis', b.basis, 'info'),
+      ],
+    },
     {
       id: 'try',
       title: q.groups.try,
@@ -69,14 +77,6 @@ export function roadmapMenu(input: RoadmapMenuInput): RoadmapMenuGroup[] {
         { id: 'roadmaps', label: t.list, icon: 'list', action: go('roadmaps') },
         { id: 'explore', label: t.explore(input.isDept), icon: 'compass', action: go(input.isDept ? 'design' : 'explore') },
         { id: 'shared', label: t.shared, icon: 'download', action: go('shared') },
-      ],
-    },
-    {
-      id: 'view',
-      title: q.groups.view,
-      items: [
-        { id: 'past', label: input.showPast ? q.pastHide : q.pastShow(input.pastCount), icon: 'calendar', action: { kind: 'past' }, pressed: input.showPast },
-        { id: 'legend', label: q.legend, icon: 'info', action: { kind: 'legend' }, pressed: input.legendOpen },
       ],
     },
   ];

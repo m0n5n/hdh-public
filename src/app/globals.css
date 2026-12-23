@@ -547,7 +547,7 @@ html[data-dragging] .hdh-float,
 html[data-dragging] .hdh-item-in {
   animation-play-state: paused;
 }
-/* 학기 칸: 놓을 수 있는 칸은 안쪽이 옅게 빛나고, 한도를 넘거나 못 놓는 칸은 흐려진다. 손이 올라간 칸은 더 진하게 */
+/* 학기 칸: 놓을 수 있는 칸은 안쪽이 옅게 빛나고, 못 놓는 칸은 흐려진다. 손이 올라간 칸은 더 진하게 */
 .hdh-drop {
   position: relative;
 }
@@ -569,10 +569,27 @@ html[data-dragging] .hdh-item-in {
 .hdh-drop[data-drop='ok'][data-over]::before {
   opacity: 1;
 }
-.hdh-drop[data-drop='over'],
-.hdh-drop[data-drop='past'] {
-  opacity: 0.5;
-  transition: opacity var(--duration-fast) var(--ease-standard);
+.hdh-drop[data-drop='ok'] {
+  border-style: dashed;
+  border-color: var(--color-blue);
+}
+.hdh-drop[data-drop='no'] > * {
+  opacity: 0.4;
+}
+/* 놓을 수 없는 까닭 · 바꿀 상대: 칸 위에 겹쳐 적어 칸 높이가 바뀌지 않는다 */
+.hdh-drop[data-drop-note]::after {
+  content: attr(data-drop-note);
+  position: absolute;
+  inset: auto 6px 6px;
+  z-index: 11;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  background: var(--color-ink);
+  color: var(--color-on-blue);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  text-align: center;
+  pointer-events: none;
 }
 /* 놓은 칸: 테두리가 한 번 빛난다(hdh-glow) */
 .hdh-land::after {

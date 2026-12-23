@@ -11,12 +11,14 @@ test('목표가 없던 오누리이 목표(침해사고 대응 담당자)를 고
   await ready(page);
   await page.goto('/roadmap');
   await ready(page);
-  await page.locator('[data-guide="roadmap-goal-pick"]').first().click();
+  await page.locator('[data-goal-open]').click();
   const sheet = page.getByRole('dialog');
   await sheet.getByLabel('목표 직무').selectOption('sec');
-  await page.keyboard.press('Escape');
-  const head = page.locator('[data-goal-head]');
+  // AM-2: 이름은 머리에, 준비 숫자는 목표 시트 맨 위에
+  await expect(page.locator('[data-board-head]')).toContainText('침해사고 대응 담당자');
+  const head = page.getByRole('dialog');
   await expect(head).toContainText('침해사고 대응 담당자');
+  await expect(head.locator('[data-goal-prep]').first()).toContainText(/로드맵에 있음 \d+/);
   const m = (await head.innerText()).replace(/\s+/g, ' ').match(/로드맵에 있음 (\d+)/);
   expect(m, '목표 준비 숫자').not.toBeNull();
   expect(Number(m![1])).toBeGreaterThan(0);

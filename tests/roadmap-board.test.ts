@@ -1,0 +1,142 @@
+// 짜는 보드(AM-2): 막대 = 졸업요건 숫자, 숨은 칸 0, 옮길 수 있다고 한 학기는 정말 규칙을 지키고, 못 가는 학기에는 이유가 있고, 고르기가 학점을 지키는지.
+import { describe, expect, it } from 'vitest';
+import { STUDENTS, STUDENT_ORDER } from '../src/features/demo/state';
+import { buildInitialRoadmap } from '../src/features/demo/data';
+import { buildBoard, buildMove, buildNext, buildPick, needBars } from '../src/features/roadmap/board';
+import { buildCheckPanel, itemPlaces } from '../src/features/roadmap/checkPanel';
+import { buildReviewView, reviewOf } from '../src/features/roadmap/review';
+import { buildCreditsBoard } from '../src/features/status/boardViewModel';
+import { basisTarget, capCredits, checkRoadmap, fillSlot, moveItem, movePlan, type Roadmap } from '../src/lib/roadmap';
+import { cur } from './fixtures';
+
+const of = (id: (typeof STUDENT_ORDER)[number]) => {
+  const student = STUDENTS[id];
+  const roadmap = buildInitialRoadmap(id, student);
+  const panel = buildCheckPanel({ student, roadmap, cur, basis: undefined, inSession: null });
+  const places = itemPlaces(student, panel.roadmap, cur, panel.moved, panel.hues);
+  return { student, roadmap, panel, places, check: panel.check, current: student.completedTerms + 1 };
+};
+/** 옮기기 때문에 생기면 안 되는 문제 */
+const HARD = new Set(['not-offered', 'over-credit-cap', 'prerequisite']);
+const hard = (c: ReturnType<typeof checkRoadmap>) => c.problems.filter((p) => HARD.has(p.kind)).length;
+
+describe('남은 학점 막대', () => {
+  it('체험 학생 8명: 필요한 학점은 졸업요건 "로드맵대로"의 숫자와 같고, 막대 길이는 100을 넘지 않는다', () => {
+    for (const id of STUDENT_ORDER) {
+      const { student, panel, check } = of(id);
+      const bars = needBars(student, panel.roadmap, cur, check, panel.hues);
+      const board = buildCreditsBoard(student, panel.roadmap, cur, 'plan');
+      // 정한 학점 + 골라야 할 학점 / 필요 = 졸업요건의 학점 / 필요
+      const got = bars.map((b) => `${b.fixed + b.open}/${b.required}`);
+      const want = [
+        ...board.cards.map((c) => `${c.shownEarned}/${c.required}`),
+        ...(['liberal', 'free'] as const).flatMap((k) => {
+          const [e, r] = (board.summary.find((x) => x.id === k)?.text ?? '0/0').match(/\d+/g)!.map(Number);
+          return e > 0 || r > 0 ? [`${e}/${r}`] : [];
+        }),
+      ];
+      expect(got, id).toEqual(want);
+      for (const b of bars) expect(b.parts.reduce((a, n) => a + n, 0), `${id} ${b.name}`).toBeLessThanOrEqual(100.2);
+    }
+  });
+});
+
+describe('보드', () => {
+  it('8명 모두: 로드맵의 모든 항목이 칸이나 비교과 줄에 꼭 한 번 나온다(숨은 과목 0)', () => {
+    for (const id of STUDENT_ORDER) {
+      const { student, panel, places, check } = of(id);
+      const terms = buildBoard({ student, roadmap: panel.roadmap, cur, check, places }).flatMap((y) => y.terms);
+      for (const t of panel.roadmap.terms) {
+        const shown = terms.find((x) => x.term === t.term)!;
+        const seen = [...shown.cells.map((c) => c.index), ...(shown.etc?.items.map((i) => i.index) ?? [])].sort((a, b) => a - b);
+        expect(seen, `${id} ${t.term}학기`).toEqual(t.items.map((_, i) => i));
+      }
+    }
+  });
+});
+
+describe('옮기기', () => {
+  it('8명의 모든 남은 칸: 갈 수 있다고 한 학기로 옮기면 열리는 학기 · 한도 · 먼저 들을 과목 문제가 늘지 않고, 칸은 사라지지 않는다', () => {
+    let moves = 0;
+    for (const id of STUDENT_ORDER) {
+      const { student, roadmap, current } = of(id);
+      const check = checkRoadmap(student, roadmap, cur);
+      const count = roadmap.terms.reduce((n, t) => n + t.items.length, 0);
+      for (const t of roadmap.terms.filter((x) => x.term >= current))
+        t.items.forEach((_, index) => {
+          for (const o of movePlan({ student, roadmap, cur, check }, t.term, index).options) {
+            if (o.state !== 'ok' && o.state !== 'swap') continue;
+            const next = moveItem(roadmap, t.term, index, o.term, o.state === 'swap' ? o.index : null);
+            expect(next.terms.reduce((n, x) => n + x.items.length, 0)).toBe(count);
+            expect(hard(checkRoadmap(student, next, cur)), `${id} ${t.term}:${index} → ${o.term}`).toBeLessThanOrEqual(hard(check));
+            moves++;
+          }
+        });
+    }
+    expect(moves).toBeGreaterThan(50);
+  });
+
+  it('갈 수 없는 학기에는 이유가 있고, 아무 데도 갈 수 없으면 까닭과 할 일을 말한다', () => {
+    for (const id of STUDENT_ORDER) {
+      const { student, roadmap, check, current } = of(id);
+      for (const t of roadmap.terms.filter((x) => x.term >= current))
+        t.items.forEach((_, index) => {
+          const v = buildMove({ student, roadmap, cur, check }, t.term, index);
+          for (const c of v.choices) expect(c.note, `${id} ${t.term}:${index} → ${c.term}`).not.toBe('');
+          const none = v.choices.every((c) => c.state === 'same' || c.state === 'no');
+          expect(!!v.stuck, `${id} ${t.term}:${index}`).toBe(none);
+        });
+    }
+  });
+
+  it('같은 입력에는 같은 답이고, 입력 로드맵을 바꾸지 않는다', () => {
+    const { student, roadmap, check, current } = of('lee');
+    const before = JSON.stringify(roadmap);
+    const a = movePlan({ student, roadmap, cur, check }, current + 1, 0);
+    moveItem(roadmap, current + 1, 0, current + 3);
+    expect(movePlan({ student, roadmap, cur, check }, current + 1, 0)).toEqual(a);
+    expect(JSON.stringify(roadmap)).toBe(before);
+  });
+});
+
+describe('고칠 점', () => {
+  it('이새로이의 "첫 칸 고르기"는 수강신청이 끝난 이번 학기가 아니라 다음 학기부터의 빈칸을 연다(진단이 센 12칸과 같은 범위)', () => {
+    const { student, roadmap, check, current } = of('lee');
+    const review = reviewOf({ student, roadmap, cur, check, path: null, links: null });
+    const next = buildNext({ roadmap, cur, check, review, view: buildReviewView(review, cur, null), notices: [], current });
+    const run = next.issues.find((i) => i.id === 'open')!.action!.run;
+    expect(run.kind).toBe('open-item');
+    if (run.kind === 'open-item') {
+      expect(run.term).toBeGreaterThan(current);
+      expect(roadmap.terms.find((t) => t.term === run.term)!.items[run.index].kind).toBe('credits');
+    }
+  });
+});
+
+describe('빈칸 고르기', () => {
+  it('이새로이의 빈칸마다 고른 과목을 넣으면 그 학기 학점이 한도를 넘지 않고, 과목이 들어간다', () => {
+    const { student, roadmap, check, current } = of('lee');
+    let picked = 0;
+    for (const t of roadmap.terms.filter((x) => x.term >= current))
+      t.items.forEach((item, index) => {
+        if (item.kind !== 'credits') return;
+        const view = buildPick({ student, roadmap, cur, check }, t.term, index);
+        for (const c of view!.choices.slice(0, 3)) {
+          const next = fillSlot(roadmap, t.term, index, c.code, cur).terms.find((x) => x.term === t.term)!;
+          expect(next.items.some((i) => i.kind === 'course' && i.code === c.code)).toBe(true);
+          const cap = check.terms.find((x) => x.term === t.term)?.creditCap ?? 18;
+          expect(next.items.reduce((n, i) => n + capCredits(i, cur), 0), `${t.term}학기 ${c.name}`).toBeLessThanOrEqual(cap);
+          picked++;
+        }
+      });
+    expect(picked).toBeGreaterThan(10);
+  });
+});
+
+describe('바꾼 트랙으로 자동 배치를 받은 뒤', () => {
+  it('보드의 막대는 로드맵의 조합으로 센다(원래 트랙으로 되돌려 세지 않는다. 홈 · 졸업요건과 같은 조합)', () => {
+    const { student, roadmap } = of('choi');
+    const next: Roadmap = { ...roadmap, slots: { ...roadmap.slots, secondary: 'track-bigdata' } };
+    expect(basisTarget(student, next, cur)?.from ?? 'track-bigdata').toBe('track-bigdata');
+  });
+});

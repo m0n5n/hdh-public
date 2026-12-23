@@ -1,7 +1,7 @@
 // 길 안내는 두 겹(AC-2): 처음 온 학생이 자주 하는 과제 다섯 개를 홈에서 시작해 누른 횟수로 센다. 모두 3번 안에 닿아야 한다.
 // 예전 구조(묶음 펼침 메뉴)의 횟수는 docs/feature-audit.md의 표에 있다(PC 2 · 4 · 2 · 2 · 4번, 휴대폰 3 · 5 · 3 · 3 · 5번).
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { noHorizontalScroll, prepare, ready } from './helpers';
+import { boardCells, noHorizontalScroll, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -42,16 +42,17 @@ test('과제 1 · 졸업까지 남은 학점 보기: 1번(홈에서는 0번, 결
   await noHorizontalScroll(page);
 });
 
-test('과제 2 · 다음 학기 과목 넣기: 3번(로드맵 → 더하기 → 과목)', async ({ page }) => {
+test('과제 2 · 다음 학기 과목 넣기: 3번(로드맵 → 학기 ⋯ → 과목)', async ({ page }) => {
   await home(page);
   const c = counter(page);
   await c.top('로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  const picks = page.locator('[data-pick]');
-  await expect(picks.first()).toBeVisible();
+  const picks = boardCells(page);
+  await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const before = await picks.count();
-  await c.press(page.getByRole('button', { name: '더하기', exact: true }).first());
+  // AM-2: 학기 칸의 ⋯에 과목 넣기가 펼쳐져 있다. PC는 다음 학기(7번째), 휴대폰은 처음 보이는 이번 학년의 학기
+  await c.press(page.locator(`[data-term-menu="${page.viewportSize()!.width >= 1024 ? 7 : 6}"]`));
   await c.press(page.getByTestId('course-option').first());
   await expect(picks).toHaveCount(before + 1);
   expect(c.count()).toBeLessThanOrEqual(LIMIT);

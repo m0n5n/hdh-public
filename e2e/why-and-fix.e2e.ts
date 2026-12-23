@@ -1,6 +1,6 @@
 // "졸업까지 할 일"(AL-3): 송바름 졸업요건 → 과목 넣기 → 로드맵에 보임 → 되돌리기. 고르기 후보와 상담 질문 더하기.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+import { axe, boardCells, noHorizontalScroll, prepare, ready, showTerm } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -11,13 +11,13 @@ async function open(page: Page, who: string, path: string) {
   await ready(page);
 }
 const gaps = (page: Page) => page.locator('[data-gap-list]');
-const course = (page: Page) => page.locator('[data-pick]').filter({ hasText: '국제금융론' });
+const course = (page: Page) => boardCells(page).filter({ hasText: '국제금융론' });
 
 test('송바름: 로드맵에서 뺀 필수 과목을 졸업요건에서 넣으면 로드맵에 보이고, 되돌릴 수 있다', async ({ page }) => {
   await open(page, 'song', '/roadmap');
-  await page.locator('[data-roadmap-map] [data-map-term="7"]').first().click();
-  await course(page).getByRole('button').first().click();
-  await page.getByRole('dialog').getByRole('button', { name: / 빼기$/ }).click();
+  await showTerm(page, 7);
+  await course(page).click();
+  await page.getByRole('dialog').locator('[data-item-remove]').click();
   await expect(course(page)).toHaveCount(0);
 
   await page.goto('/status?tab=requirements');
@@ -32,7 +32,7 @@ test('송바름: 로드맵에서 뺀 필수 과목을 졸업요건에서 넣으�
 
   await page.goto('/roadmap');
   await ready(page);
-  await page.locator('[data-roadmap-map] [data-map-term="7"]').first().click();
+  await showTerm(page, 7);
   await expect(course(page)).toHaveCount(1);
 });
 

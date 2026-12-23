@@ -78,6 +78,7 @@ export function Sheet({
   full = false,
   initialFocus,
   wide = false,
+  dock = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -88,15 +89,21 @@ export function Sheet({
   full?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
   wide?: boolean;
+  /** PC에서도 아래에서 올라오는 시트(로드맵 보드의 과목 시트) */
+  dock?: boolean;
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
     (initialFocus?.current ?? closeRef.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // 시트 위에 시트가 있으면 맨 위의 것만 닫는다
+        const all = document.querySelectorAll('[data-sheet]');
+        if (all[all.length - 1] !== boxRef.current) return;
         e.stopPropagation();
         onClose();
       }
@@ -113,18 +120,22 @@ export function Sheet({
   if (!open) return null;
   const box = full
     ? 'inset-0 max-sm:rounded-none sm:inset-x-0 sm:top-[10vh] sm:bottom-auto sm:mx-auto sm:max-h-[80vh] sm:rounded-card'
-    : 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-card sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:max-h-[76vh] sm:rounded-card';
+    : dock
+      ? 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-card sm:mx-auto sm:max-h-[60vh]'
+      : 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-card sm:bottom-auto sm:top-[12vh] sm:mx-auto sm:max-h-[76vh] sm:rounded-card';
   // body 바로 아래에 그린다: 화면 본문(main)의 쌓임 맥락에 갇히면 휴대폰 아래 탭 막대가 시트 위를 덮는다
   return createPortal(
     <div className="no-print fixed inset-0 z-50" role="presentation">
       <button type="button" aria-label={closeLabel} tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-ink/40" />
       <section
+        ref={boxRef}
+        data-sheet
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         style={drag.dy > 0 ? { transform: `translateY(${drag.dy}px)` } : undefined}
         data-dragging={drag.dy > 0 || undefined}
-        className={`hdh-sheet safe-bottom absolute flex flex-col overflow-hidden bg-overlay shadow-e3 ${wide ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]'} sm:w-[calc(100%-32px)] ${box}`}>
+        className={`hdh-sheet safe-bottom absolute flex flex-col overflow-hidden bg-overlay shadow-e3 ${dock ? 'sm:max-w-[960px]' : wide ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]'} sm:w-[calc(100%-32px)] ${box}`}>
         <div {...drag.handlers} className="relative flex min-h-[56px] flex-none touch-none items-center justify-between gap-2 border-b border-line-soft bg-overlay px-4">
           {/* 끌어당기는 손잡이(휴대폰 아래 시트만). 끌어 닫기는 손가락으로만, 닫기 단추와 Esc는 그대로 */}
           {!full && <span aria-hidden className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-line sm:hidden" />}

@@ -1,7 +1,7 @@
 // 시연 흐름 6가지(M-6). PC·휴대폰 두 크기에서 돌고, 화면마다 가로 스크롤이 없는지 본다.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { noHorizontalScroll, openOtherStudents, openTop, pickStudent, prepare, ready } from './helpers';
+import { addFirstCourse, boardCells, noHorizontalScroll, openOtherStudents, openTop, pickStudent, prepare, ready, showTerm } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -62,13 +62,12 @@ test('3. 로드맵 과목 넣기 → 되돌리기', async ({ page }) => {
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
   await noHorizontalScroll(page);
-  // 과목 카드(D-015: 한 줄 카드, 누르면 과목 시트). 끌어 옮길 수 있는 칸(data-pick)을 센다
-  const remove = page.locator('[data-pick]');
+  // 보드의 칸(AM-2: 옮길 수 있는 과목 · 못 고른 칸)을 센다
+  const remove = boardCells(page);
   // 느린 기기(CI)에서는 main이 보인 뒤에도 학기 칸이 늦게 그려진다. 과목이 다 그려진 뒤에 센다
-  await expect(remove.first()).toBeVisible();
+  await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const before = await remove.count();
-  await page.getByRole('button', { name: '더하기', exact: true }).first().click();
-  await page.getByTestId('course-option').first().click();
+  await addFirstCourse(page);
   await expect(remove).toHaveCount(before + 1);
   const undo = page.getByRole('button', { name: '되돌리기' });
   await expect(undo).toBeEnabled();
@@ -77,7 +76,7 @@ test('3. 로드맵 과목 넣기 → 되돌리기', async ({ page }) => {
   await page.getByRole('button', { name: '다시하기' }).click();
   await expect(remove).toHaveCount(before + 1);
   // 단축키(입력칸 밖에서)
-  await page.locator('h1').first().click();
+  await page.locator('[data-roadmap-conclusion]').click();
   await page.keyboard.press('Control+z');
   await expect(remove).toHaveCount(before);
 });
@@ -86,12 +85,13 @@ test('3-1. 로드맵 과목 시트(상태·학기 옮기기·빼기)·뒤로 가
   await page.goto('/#kim/roadmap');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  const items = page.locator('[data-pick]');
+  const items = (await showTerm(page, 7)).locator('button[data-pick]');
   await expect(items.first()).toBeVisible();
   const before = await items.count();
   const sheet = page.getByRole('dialog');
   const openFirst = async () => {
-    await items.first().getByRole('button').first().click();
+    await showTerm(page, 7);
+    await items.first().click();
     await expect(sheet).toBeVisible();
   };
   // 상태 고르기 → Esc로 닫기 → 되돌리기
@@ -109,26 +109,39 @@ test('3-1. 로드맵 과목 시트(상태·학기 옮기기·빼기)·뒤로 가
   await page.goBack();
   await expect(sheet).toHaveCount(0);
   await expect(page).toHaveURL(/\/roadmap$/);
-  // 학기 옮기기: 다른 학기를 고르면 시트가 닫히고 과목 수는 그대로
-  await openFirst();
-  const move = sheet.getByRole('combobox', { name: / 옮기기$/ });
-  const options = await move.locator('option').allTextContents();
-  const now = await move.inputValue();
-  const values = await move.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-  await move.selectOption(values.find((v) => v !== now)!);
-  await expect(sheet).toHaveCount(0);
-  expect(options.length).toBeGreaterThan(1);
-  // RM-1: 학기 상세는 지도에서 고른 학기 하나만 보인다. 옮긴 과목은 이 학기에서 빠지고, 되돌리면 돌아온다
-  await expect(items).toHaveCount(before - 1);
-  await page.getByRole('button', { name: '되돌리기' }).click();
-  await expect(items).toHaveCount(before);
   // 빼기
   await openFirst();
-  await sheet.getByRole('button', { name: / 빼기$/ }).click();
+  await sheet.locator('[data-item-remove]').click();
   await expect(sheet).toHaveCount(0);
   await expect(items).toHaveCount(before - 1);
   await page.getByRole('button', { name: '되돌리기' }).click();
   await expect(items).toHaveCount(before);
+  // 학기 옮기기: 갈 수 있는 학기를 고르면 시트가 닫히고 그 과목이 이 학기에서 빠진다.
+  // 김한성의 4학년 1학기 과목은 모두 1학기에만 열려 갈 곳이 없다(AM-2: 옮기지 못하는 학기는 꺼진 단추). 그래서 옮기기는 이새로이(가상)의 2학년 1학기로 본다
+  await page.goto('/#lee');
+  await page.waitForFunction(() => location.hash === '');
+  await page.goto('/roadmap');
+  await ready(page);
+  const third = await showTerm(page, 3);
+  const cells = third.locator('button[data-pick]');
+  const to = sheet.locator('[data-move-state="ok"], [data-move-state="swap"]').first();
+  const names = await third.locator('[data-course-name]').allInnerTexts();
+  let at = 0;
+  await cells.nth(at).click();
+  await expect(sheet).toBeVisible();
+  while ((await to.count()) === 0) {
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    at += 1;
+    expect(at, '옮길 수 있는 과목이 하나는 있다').toBeLessThan(names.length);
+    await cells.nth(at).click();
+    await expect(sheet).toBeVisible();
+  }
+  await to.click();
+  await expect(sheet).toHaveCount(0);
+  await expect.poll(() => third.locator('[data-course-name]').allInnerTexts()).not.toContain(names[at]);
+  await page.getByRole('button', { name: '되돌리기' }).click();
+  await expect.poll(() => third.locator('[data-course-name]').allInnerTexts()).toEqual(names);
   await noHorizontalScroll(page);
 });
 
@@ -136,7 +149,7 @@ test('3-2. 로드맵 더보기: 항목마다 그 화면으로 가고, 뒤로 가
   await page.goto('/#kim/roadmap');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  await expect(page.locator('[data-pick]').first()).toBeVisible();
+  await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const more = page.getByRole('button', { name: '더보기', exact: true });
   const menu = page.getByRole('dialog', { name: '로드맵 더보기' });
   for (const name of ['트랙 바꾸면?', '휴학하면?', '해외 프로그램 비교', '졸업 내비', '졸업 미리보기', '포트폴리오로 보기', '상담 준비', '내 로드맵 목록', '트랙 추천', '선배 로드맵 가져오기']) {
@@ -151,25 +164,33 @@ test('3-2. 로드맵 더보기: 항목마다 그 화면으로 가고, 뒤로 가
     await expect(page).not.toHaveURL(/\/roadmap$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/roadmap$/);
-    await expect(page.locator('[data-pick]').first()).toBeVisible();
+    await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   }
-  // 보기 설정: 지난 학기 보기는 켜고 끄기(시트는 열린 채), 필터는 고르면 그 종류만
+  // AM-2: 보기 설정(지난 학기 · 종류 필터 · 색 안내)은 보드가 대신한다. 마친 학년은 펼치고(PC) 탭으로 보고(휴대폰), 막대를 누르면 그 칸만 진하다
+  if (page.viewportSize()!.width >= 1024) {
+    await page.locator('[data-year-fold="y2"]').click();
+    await expect(page.locator('[data-board-term="3"]')).toBeVisible();
+    await page.locator('[data-year-fold="y2"]').click();
+    await expect(page.locator('[data-board-term="3"]')).toBeHidden();
+  } else await showTerm(page, 3);
+  await page.locator('[data-need="primary"]').click();
+  await expect(page.locator('[data-need="primary"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-need="primary"]').click();
   await more.click();
-  await menu.getByRole('button', { name: /^지난 학기 \d+개 보기$/ }).click();
-  await expect(menu.getByRole('button', { name: '지난 학기 접기' })).toHaveAttribute('aria-pressed', 'true');
-  await menu.getByRole('radio', { name: '비교과만 보기' }).click();
-  await expect(menu.getByRole('radio', { name: '비교과만 보기' })).toHaveAttribute('aria-checked', 'true');
-  await menu.getByRole('radio', { name: '전체 보기' }).click();
   // 기준일 배지는 더보기에 없다(P-4: 화면 머리 ⓘ 기준·출처 시트로)
   await expect(menu.getByRole('button', { name: /학번 기준/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   const info = page.getByRole('dialog', { name: '기준·출처' });
-  await page.getByRole('button', { name: '기준·출처' }).first().click();
+  await more.click();
+  await menu.getByRole('button', { name: '기준과 출처' }).click();
   await expect(info).toContainText(/학번 기준/);
   await page.keyboard.press('Escape');
   await expect(info).toHaveCount(0);
-  // 학기 칸의 "다른 방법"은 접혀 있다가 누르면 K-MOOC·학점교류 넣기가 보인다(P-4)
+  // 학기 ⋯ 안의 "다른 방법"은 접혀 있다가 누르면 K-MOOC·학점교류 넣기가 보인다(P-4)
+  // 다른 방법은 앞으로의 학기에만 있다
+  await showTerm(page, 8);
+  await page.locator('[data-term-menu]:visible').last().click();
   const ways = page.getByRole('button', { name: '다른 방법' }).first();
   await expect(ways).toHaveAttribute('aria-expanded', 'false');
   await ways.click();
@@ -190,10 +211,11 @@ test('0. 트랙 바꾸면 4학년에 뭐 듣지? → 자동 배치 → 이 계�
   // RM-1: 로드맵의 결론은 목표 머리의 한 문장 하나, 자동 배치는 그 아래 "제안" 한 줄이다. 펼치면 기준 전환 · 학기별 과목이 나온다
   await expect(page.locator('[data-roadmap-conclusion]')).toContainText(/지금 (로드맵은|계획이면) \d{4}년 \d{1,2}월/);
   const proposal = page.locator('[data-auto-proposal]');
+  // AM-2: 자동 배치는 머리의 "다시 배치"를 누르면 시트로 열린다
   // AC-1: 화면과 제안은 지금 트랙 기준에서 시작한다(홈과 같은 답). 자동으로 짠 계획 그대로라 제안할 것이 없다
   await expect(page.locator('[data-roadmap-conclusion]')).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
+  await page.getByRole('button', { name: '다시 배치' }).click();
   await expect(proposal).toContainText('자동 배치와 같아요');
-  await proposal.getByRole('button', { name: '배치 보기' }).click();
   // 기준 전환(P-4): 기준이 둘(지금 / 바꾸면)이라 스위치 하나. 꺼져 있으면 지금 트랙 기준, 켜면 바꾸면 기준
   const basisSwitch = page.getByRole('switch', { name: '융합보안학과로 바꾸면' });
   await expect(basisSwitch).toHaveAttribute('aria-checked', 'false');
@@ -212,14 +234,19 @@ test('0. 트랙 바꾸면 4학년에 뭐 듣지? → 자동 배치 → 이 계�
   await noHorizontalScroll(page);
   // 과목을 누르면 바꿀 과목 시트
   await term.getByRole('button', { name: /재정학/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(2);
+  // 시트 위의 시트: Esc는 맨 위의 것만 닫는다
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
   // 이 계획을 내 로드맵으로 → 로드맵 조합이 바뀌고, 되돌리기로 돌아온다
   await page.getByRole('button', { name: '이 계획을 내 로드맵으로' }).click();
   await expect(page.getByText(/자동 배치를 내 로드맵으로 옮겼어요/)).toBeVisible();
-  await expect(page.getByText(/금융·데이터분석트랙 \+ 융합보안학과/).first()).toBeAttached();
+  await expect(page.locator('[data-need="secondary"]')).toContainText('융합보안학과');
+  const board = page.locator('[data-roadmap-board]');
+  await expect(board).toContainText('암호프로그래밍 기초');
   await page.getByRole('button', { name: '되돌리기' }).click();
-  await expect(page.getByText(/금융·데이터분석트랙 \+ 기업ㆍ경제분석트랙/).first()).toBeAttached();
+  await expect(page.locator('[data-need="secondary"]')).toContainText('기업ㆍ경제분석트랙');
+  await expect(board).not.toContainText('암호프로그래밍 기초');
 });
 
 test('4. 비교함 3판', async ({ page }) => {
@@ -285,13 +312,12 @@ test('저장소가 막힌 브라우저(사생활 보호 모드)에서도 이번 
   await page.goto('/#kim/roadmap');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  // 과목 카드(D-015: 한 줄 카드, 누르면 과목 시트). 끌어 옮길 수 있는 칸(data-pick)을 센다
-  const remove = page.locator('[data-pick]');
+  // 보드의 칸(AM-2: 옮길 수 있는 과목 · 못 고른 칸)을 센다
+  const remove = boardCells(page);
   // 느린 기기(CI)에서는 main이 보인 뒤에도 학기 칸이 늦게 그려진다. 과목이 다 그려진 뒤에 센다
-  await expect(remove.first()).toBeVisible();
+  await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const before = await remove.count();
-  await page.getByRole('button', { name: '더하기', exact: true }).first().click();
-  await page.getByTestId('course-option').first().click();
+  await addFirstCourse(page);
   await expect(remove).toHaveCount(before + 1);
   // 화면을 옮겨 다녀도(같은 방문) 남아 있다
   // 머리 메뉴(D-017): PC는 "계획" 펼침 메뉴, 휴대폰은 ☰ 전체 메뉴에서 고른다

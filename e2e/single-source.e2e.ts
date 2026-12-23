@@ -59,7 +59,9 @@ test('옛 체험 저장값(경제 트랙 + 없는 과목코드)은 지금 시드
   expect(r.when.home).toBe('2028년 2월');
   expect(r.when.roadmap).toBe('2028년 2월');
   expect(r.when.requirements).toBe('2028년 2월');
-  expect(r.tracks.roadmap).toContain('빅데이터트랙 + 웹공학트랙');
+  // AM-2: 조합은 남은 학점 막대의 이름 둘
+  expect(r.tracks.roadmap).toContain('빅데이터트랙');
+  expect(r.tracks.roadmap).toContain('웹공학트랙');
   expect(r.tracks.roadmap).not.toContain('기업ㆍ경제분석트랙');
   expect(r.tracks.roadmap).not.toContain('GE100');
   expect(r.tracks.requirements).toContain('제1트랙 빅데이터트랙');

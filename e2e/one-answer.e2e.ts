@@ -143,8 +143,8 @@ test('로드맵에서도 질문 3개로 계획 만들기로 들어간다', async
   await page.goto('/#kim/roadmap');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  // RM-1: 자동 배치는 목표 머리 아래 "제안" 한 줄로 접혀 있다. 펼치면 질문 3개로 계획 만들기가 보인다
-  await page.locator('[data-auto-proposal]').getByRole('button', { expanded: false }).click();
+  // AM-2: 자동 배치는 머리의 "다시 배치" 시트. 그 안에 질문 3개로 계획 만들기가 있다
+  await page.getByRole('button', { name: '다시 배치' }).click();
   await page.getByRole('button', { name: '질문 3개로 계획 만들기' }).first().click();
   await expect(page).toHaveURL(/\/plan\/quick$/);
   await expect(page.getByRole('radio', { name: '지금 그대로' })).toHaveAttribute('aria-checked', 'true');

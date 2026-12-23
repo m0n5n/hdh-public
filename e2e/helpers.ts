@@ -115,3 +115,23 @@ export async function openOtherStudents(page: Page) {
   const others = page.locator('[data-trial-others]');
   if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
 }
+
+/** 짜는 보드(AM-2)의 옮길 수 있는 칸. 휴대폰은 고른 학년만 보이지만 모든 학년의 칸이 문서에 있다 */
+export const boardCells = (page: Page) => page.locator('[data-roadmap-board] button[data-pick]');
+
+/** 휴대폰이면 그 학기가 있는 학년 탭을 고른다(PC는 한 판에 다 보인다) */
+export async function showTerm(page: Page, term: number) {
+  const box = page.locator(`[data-board-term="${term}"]`);
+  await expect(box).toBeAttached();
+  if (!(await box.isVisible())) await page.locator(`[data-year-tab="${await box.evaluate((el) => el.closest('[data-board-year]')!.getAttribute('data-board-year'))}"]`).click();
+  await expect(box).toBeVisible();
+  return box;
+}
+
+/** 로드맵 ⋯ › 과목 넣기 › 첫 과목. 넣으면 시트가 닫히고 보드의 칸이 하나 늘어난다 */
+export async function addFirstCourse(page: Page) {
+  await page.getByRole('button', { name: '더보기', exact: true }).click();
+  await page.locator('[data-menu="add"]').click();
+  await page.getByTestId('course-option').first().click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}

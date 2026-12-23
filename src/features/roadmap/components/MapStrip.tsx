@@ -102,7 +102,7 @@ export function MapStrip({
                 <dt className="font-bold text-muted">
                   {m.after} {a.label}
                 </dt>
-                <dd className="text-ink">{a.text}</dd>
+                <dd className="text-ink" data-map-after={a.year}>{a.text}</dd>
               </div>
             ))}
           <div className="contents">

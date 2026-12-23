@@ -13,7 +13,7 @@ export type SlotRole = 'primary' | 'secondary';
 /** 바꿔 볼 대상. planned-change: 학생이 마음먹은 바꾸기(Student.plannedChange), roadmap-courses: 로드맵에 다른 단위 과목이 많음 */
 export interface BasisTarget {
   slot: SlotRole;
-  /** 지금 그 자리의 단위(학생 기준) */
+  /** 지금 그 자리의 단위. 로드맵이 이미 다른 단위로 바뀌었으면(자동 배치를 받은 뒤) 로드맵의 단위: 홈·졸업요건과 같은 조합으로 센다 */
   from: string;
   /** 바꿀 단위 */
   to: string;
@@ -35,12 +35,12 @@ const futureCourses = (student: Pick<Student, 'completedTerms'>, roadmap: Pick<R
 export function basisTarget(student: Student, roadmap: Roadmap, cur: Curriculum): BasisTarget | null {
   const p = student.plannedChange;
   if (p) {
-    const from = student.slots[p.slot];
+    const from = student.slots[p.slot] && (roadmap.slots[p.slot] ?? student.slots[p.slot]);
     if (!from || from === p.to) return null;
     return { slot: p.slot, from, to: p.to, source: 'planned-change', courses: 0 };
   }
   const slot: SlotRole | null = roadmap.slots.secondary ? 'secondary' : null;
-  const from = slot ? student.slots[slot] : undefined;
+  const from = slot && student.slots[slot] ? roadmap.slots[slot] : undefined;
   if (!slot || !from) return null;
   const inCombo = new Set([roadmap.slots.primary, roadmap.slots.secondary, roadmap.slots.minor, ...roadmap.additions.map((a) => a.unit), from].filter(Boolean));
   // 지금 조합의 과목표에 있는 과목은 세지 않는다(두 트랙이 함께 쓰는 과목이 많아서)

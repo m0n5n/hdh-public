@@ -2,7 +2,7 @@
 // 졸업 연월과 남은 학점이 같은지 본다. 결과는 docs/demo-check.md 표와 같다(다르면 이 테스트가 실패한다).
 // PC는 8명 모두, 휴대폰은 2명(#song · #kim)만 돈다(같은 값을 그리는 화면이라 시간을 아낀다).
 import { test, expect, type Page } from '@playwright/test';
-import { prepare, ready } from './helpers';
+import { prepare, ready, showTerm } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -153,22 +153,28 @@ test('#song 로드맵: 바꿀 트랙 기준은 골랐을 때만, 고르면 화�
   await open(page, '/roadmap');
   await expect(page.locator('[data-roadmap-conclusion]')).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
   // 목표 자료(과목 · 자격증 · 비교과)는 화면을 그린 뒤에 온다. 온 다음에 읽는다
-  await expect(page.locator('[data-goal-head]')).toContainText(/목표 준비 \d+개/);
+  // AM-2: 목표 준비 숫자는 목표를 누르면 열리는 시트에 있다
+  await page.locator('[data-goal-open]').click();
+  const goal = page.locator('[data-goal-prep]').first();
+  await expect(goal).toContainText(/목표 준비 \d+개/);
   // 목표 준비는 세 숫자 하나의 셈법(전체 = 마침 + 로드맵에 있음 + 없음)
-  const prep = flat(await page.locator('[data-goal-head]').innerText()).match(/목표 준비 (\d+)개 · 마침 (\d+) · 로드맵에 있음 (\d+) · 없음 (\d+)/);
+  const prep = flat(await goal.innerText()).match(/목표 준비 (\d+)개 · 마침 (\d+) · 로드맵에 있음 (\d+) · 없음 (\d+)/);
   expect(prep).not.toBeNull();
   expect(Number(prep![2]) + Number(prep![3]) + Number(prep![4])).toBe(Number(prep![1]));
-  // 로드맵 학기 표(4학년 1학기)의 이수구분이 홈과 같다(지금 트랙 기준)
-  await page.locator('[data-roadmap-map] [data-map-term="7"]').click();
-  const detail = page.locator('[data-term-detail]');
-  await expect(detail).toContainText('재정학');
-  const row = detail.locator('tr, li').filter({ hasText: '재정학' }).first();
-  await expect(row).toContainText('전필');
-  await expect(row).not.toContainText('일선');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // 보드(4학년 1학기)의 이수구분이 홈과 같다(지금 트랙 기준): 칸은 "필수", 누르면 전공필수
+  const row = (await showTerm(page, 7)).locator('button').filter({ hasText: '재정학' });
+  await expect(row).toContainText('필수');
+  await row.click();
+  await expect(page.locator('[data-item-sheet]')).toContainText('전공필수');
+  await expect(page.locator('[data-item-sheet]')).not.toContainText('일반선택');
 });
 
 test('학기 중 점검: 달성률(%) 대신 상태 개수(지난 일정이 홈 체크에 남지 않는 것은 tests/consistency-sweep.test.ts가 날짜를 바꿔 가며 본다)', async ({ page }) => {
   await open(page, '/#song/roadmap');
+  // AM-2: 이번 학기 점검은 이번 학기 칸의 ⋯
+  await page.locator('[data-term-menu="6"]').click();
   const check = page.locator('[data-term-check]');
   await expect(check).toBeVisible();
   await expect(check).not.toContainText('달성률');

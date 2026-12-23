@@ -1,10 +1,10 @@
 'use client';
 
-// 한 장 지도의 "내보내기"(AL-2): 이미지 · 주소 · 포트폴리오 PDF 셋. 예전에는 화면 아래 고정 버튼 둘(AK-2)과 지도 위 내보내기가 따로 있었다.
+// 로드맵 ⋯의 "내보내기"(AL-2, 여는 단추는 AM-2부터 ⋯ 메뉴): 이미지 · 주소 · 포트폴리오 PDF 셋. 예전에는 화면 아래 고정 버튼 둘(AK-2)과 지도 위 내보내기가 따로 있었다.
 // 새 기능을 만들지 않고 이미 있는 것을 쓴다: 그림은 로드맵 한 장(RM-3 onePage → savePng), 주소는 상담 카드 공유 링크(H-1, 로드맵 범위만 · 7일).
 // 그림과 주소에는 이름 · 학번 · 평점이 들어가지 않는다(onePage · makeSnapshot이 담지 않는다). 만든 링크는 상담 카드의 공유 목록에서 끌 수 있다.
 import { Icon, type IconName } from '@/components/icons';
-import { Sheet, useSheetState } from '@/components/sheet';
+import { Sheet, type useSheetState } from '@/components/sheet';
 import { ko } from '@/content/ko';
 import { JOB_OF, cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
@@ -18,9 +18,8 @@ import { encodeShare, makeSnapshot } from '@/lib/consult';
 import { buildOnePage, onePageSvg } from '../onePage';
 import { requestOnePage } from '../onePageRequest';
 
-export function RoadmapExport() {
+export function RoadmapExport({ sheet }: { sheet: ReturnType<typeof useSheetState> }) {
   const { student, studentId, representative, log, showToast, me, go } = useApp();
-  const sheet = useSheetState();
   const { card } = useConsultCard();
   const t = ko.roadmapShare;
   const saveImage = async () => {
@@ -67,11 +66,6 @@ export function RoadmapExport() {
     </li>
   );
   return (
-    <>
-      <button type="button" data-map-export aria-haspopup="dialog" aria-expanded={sheet.open} onClick={sheet.show} className="hdh-press no-print ml-auto inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-        <Icon name="download" size={16} />
-        {t.title}
-      </button>
       <Sheet open={sheet.open} onClose={sheet.close} title={t.title} closeLabel={ko.roadmapSimple.close}>
         <div className="p-4">
           <ul>
@@ -88,6 +82,5 @@ export function RoadmapExport() {
           <p className="mt-3 px-2 text-caption text-muted">{t.privacy}</p>
         </div>
       </Sheet>
-    </>
   );
 }

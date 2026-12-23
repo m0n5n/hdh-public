@@ -1,0 +1,494 @@
+// 짜는 보드(AM-2, D-045) 화면 값: 남은 학점 막대 · 고칠 점 한 줄 · 학년 × 학기 보드 · 옮길 학기 단추 · 과목 고르기 목록.
+// 판정은 계산 모듈(checkRoadmap · reviewRoadmap · movePlan · courseOptions)이 하고 여기서는 자리와 문장만 만든다. 컴포넌트는 이 값만 그린다.
+import { ko } from '../../content/ko';
+import type { Curriculum } from '../../lib/curriculum/load';
+import { courseYearOf } from '../../lib/curriculum/course-year';
+import type { CategoryHue } from '../../lib/curriculum/hues';
+import type { Area, Student } from '../../lib/curriculum/schema';
+import { hasPassed, passedCodes } from '../../lib/engine/evaluate';
+import { termLabel } from '../../lib/engine/graduation';
+import { ADVISORY_PROBLEMS, calendarOf, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { courseLabel, courseName, areaName } from '../names';
+import { buildCreditsBoard } from '../status/boardViewModel';
+import type { ItemPlace } from './checkPanel';
+import type { ReviewCard, ReviewView } from './review';
+import { problemText } from './viewModel';
+
+const b = ko.roadmapBoard;
+
+/** 칸 색: 트랙 · 학과는 이수 현황과 같은 색(hues), 교양 · 일반선택은 정해진 색 */
+export type BoardTone = CategoryHue | 'free';
+/** 교양 색. 전공 색에 이미 초록이 있으면(부전공) 청록 */
+const liberalTone = (hues: readonly (CategoryHue | null)[]): CategoryHue => (hues.includes('green') ? 'teal' : 'green');
+
+// ---------- 남은 학점 막대 ----------
+export interface NeedBar {
+  /** primary · secondary · minor … (막대를 누르면 이 자리의 과목만 진하게) */
+  id: string;
+  tone: BoardTone;
+  name: string;
+  /** "정한 학점/필요한 학점" */
+  text: string;
+  note: string;
+  done: number;
+  fixed: number;
+  open: number;
+  required: number;
+  /** 막대 길이(%): 마침 · 정한 과목(마침 빼고) · 못 고른 칸 */
+  parts: [number, number, number];
+  aria: string;
+}
+
+const isSlot = (i: PlanItem) => i.kind === 'credits' && !i.practicum;
+/** 과목을 고르지 않은 칸을 뺀 로드맵 */
+const withoutSlots = (r: Roadmap): Roadmap => ({ ...r, terms: r.terms.map((t) => ({ ...t, items: t.items.filter((i) => !isSlot(i)) })) });
+
+/**
+ * 막대 값은 졸업요건 화면의 "로드맵대로"와 같은 함수(buildCreditsBoard 'plan')로 센다.
+ * 정한 학점은 못 고른 칸을 뺀 로드맵으로 한 번 더 센 값이고, 둘의 차이가 "골라야 할 학점"이다(정한 + 고를 = 졸업요건의 숫자).
+ */
+export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, check: RoadmapCheck, hues: Record<string, CategoryHue>): NeedBar[] {
+  if (check.combinationError || !check.projected) return [];
+  const all = buildCreditsBoard(student, roadmap, cur, 'plan');
+  const fixed = buildCreditsBoard(student, withoutSlots(roadmap), cur, 'plan');
+  const pairOf = (board: typeof all, id: 'liberal' | 'free') => {
+    const [earned, required] = (board.summary.find((x) => x.id === id)?.text ?? '0/0').match(/\d+/g)!.map(Number);
+    return { earned, required };
+  };
+  const now = buildCreditsBoard(student, roadmap, cur, 'now');
+  const bar = (id: string, tone: BoardTone, name: string, total: number, sure: number, done: number, required: number): NeedBar => {
+    const open = Math.max(0, total - sure);
+    const max = Math.max(required, total, 1);
+    const pct = (n: number) => Math.round((n / max) * 1000) / 10;
+    const mark = Math.min(done, sure);
+    const short = Math.max(0, required - total);
+    const text = b.need.pair(sure, required);
+    const note = open > 0 ? b.need.left(open) : short > 0 ? b.need.short(short) : b.need.done;
+    return {
+      id,
+      tone,
+      name,
+      text,
+      note,
+      done: mark,
+      fixed: sure,
+      open,
+      required,
+      parts: [pct(mark), pct(sure - mark), pct(open)],
+      aria: b.need.aria(name, text, note, mark),
+    };
+  };
+  const units = all.cards.map((c, i) => {
+    const at = c.id.indexOf(':');
+    const unitId = c.id.slice(at + 1);
+    return bar(c.id.slice(0, at), hues[unitId] ?? c.hue, c.unitName, c.shownEarned, fixed.cards[i]?.shownEarned ?? 0, now.cards.find((x) => x.id === c.id)?.shownEarned ?? 0, c.required);
+  });
+  const tone = liberalTone(units.map((u) => (u.tone === 'free' ? null : u.tone)));
+  const rest = (id: 'liberal' | 'free') => {
+    const p = pairOf(all, id);
+    return bar(id, id === 'liberal' ? tone : 'free', b.need[id], p.earned, pairOf(fixed, id).earned, pairOf(now, id).earned, p.required);
+  };
+  return [...units, rest('liberal'), rest('free')].filter((x) => x.required > 0 || x.fixed > 0 || x.open > 0);
+}
+
+// ---------- 보드 ----------
+export type CellState = 'done' | 'missed' | 'enrolled' | 'planned' | 'dropped';
+
+export interface BoardCell {
+  term: number;
+  index: number;
+  name: string;
+  /** 이름 옆 글자: "필수", 못 고른 칸은 비움 */
+  tag: string | null;
+  tone: BoardTone;
+  /** 막대를 눌렀을 때 진하게 볼 자리 */
+  need: string;
+  state: CellState;
+  slot: boolean;
+  /** 누르면 시트가 열리는지(지난 학기는 학기 ⋯에서 본다) */
+  open: boolean;
+  aria: string;
+}
+
+export interface BoardEtc {
+  text: string;
+  aria: string;
+  items: { index: number; name: string; note: string | null }[];
+}
+
+export interface BoardTerm {
+  term: number;
+  /** "3학년 1학기" */
+  label: string;
+  /** "1학기" */
+  short: string;
+  now: boolean;
+  past: boolean;
+  state: string;
+  credits: string;
+  over: boolean;
+  /** 학점 옆에 붙는 다른 제도: "+ K-MOOC 1" */
+  plus: string[];
+  cells: BoardCell[];
+  etc: BoardEtc | null;
+  /** 확인할 것 수(학기 ⋯ 단추) */
+  checks: number;
+  menuAria: string;
+  /** 이 학기 앞에 쉬는 학기("휴학 4학기"). 없으면 null */
+  leave: string | null;
+}
+
+export interface BoardYear {
+  key: string;
+  label: string;
+  terms: BoardTerm[];
+  /** 다 마친 학년: 좁은 열로 접는다 */
+  finished: { text: string; aria: string } | null;
+  /** 지금 학기가 있는 학년(휴대폰에서 처음 보이는 탭) */
+  now: boolean;
+}
+
+export interface BoardInput {
+  student: Student;
+  roadmap: Roadmap;
+  cur: Curriculum;
+  check: RoadmapCheck;
+  places: Record<string, ItemPlace>;
+}
+
+/** 칸 이름: 과목 이름, 못 고른 칸은 "교양 고르기 3학점", 교과 밖은 적은 이름 */
+export function itemName(item: PlanItem, roadmap: Roadmap, cur: Curriculum, past = false): string {
+  if (item.kind === 'course') return courseLabel(cur, item.code);
+  if (item.kind !== 'credits') return item.name;
+  if (item.practicum) return ko.practicum.itemName(item.label ?? '', item.credits);
+  const area = slotArea(item, roadmap, cur);
+  return past ? `${area} ${b.credits(item.credits)}` : b.slot(area, item.credits);
+}
+
+const slotArea = (item: Extract<PlanItem, { kind: 'credits' }>, roadmap: Roadmap, cur: Curriculum): string => item.label ?? areaName(cur, roadmap, item.area);
+
+const isStudy = (i: PlanItem): i is Extract<PlanItem, { kind: 'course' | 'credits' | 'custom' | 'overseas' }> => i.kind === 'course' || i.kind === 'credits' || i.kind === 'custom' || i.kind === 'overseas';
+
+export function buildBoard({ student, roadmap, cur, check, places }: BoardInput): BoardYear[] {
+  const s = withCombination(student, roadmap);
+  const passed = passedCodes(cur, student);
+  const current = student.completedTerms + 1;
+  const last = Math.max(8, ...roadmap.terms.map((t) => t.term));
+  const tone = liberalTone(Object.values(places).map((p) => p.hue ?? null));
+  const years: BoardYear[] = [];
+  for (let term = 1; term <= last; term++) {
+    const items = roadmap.terms.find((t) => t.term === term)?.items ?? [];
+    const sum = check.terms.find((t) => t.term === term);
+    const past = term < current;
+    const now = term === current;
+    const label = termLabel(term);
+    const cells = items.flatMap((item, index): BoardCell[] => {
+      if (!isStudy(item)) return [];
+      const place = places[`${term}:${index}`];
+      const slot = isSlot(item);
+      const area: Area | null = item.kind === 'course' || item.kind === 'credits' ? item.area : null;
+      const kind = !place || place.key === 'free' || place.key === 'source' ? 'free' : place.key.startsWith('liberal') ? 'liberal' : 'unit';
+      const state: CellState =
+        item.kind === 'course' && past
+          ? hasPassed(cur, passed, item.code)
+            ? 'done'
+            : 'missed'
+          : item.kind === 'credits'
+            ? past
+              ? 'done'
+              : 'planned'
+            : item.status === 'enrolled' || item.status === 'done' || item.status === 'dropped'
+              ? item.status
+              : past
+                ? 'done'
+                : 'planned';
+      const name = itemName(item, roadmap, cur, past);
+      const credits = item.kind === 'course' ? (cur.catalog.get(item.code)?.credits ?? 0) : item.kind === 'overseas' ? item.terms.reduce((n, t) => n + t.credits.reduce((m, c) => m + c.credits, 0), 0) : item.credits;
+      const retake = item.kind === 'course' && !past && item.retake === true;
+      const tag = state === 'missed' ? b.missed : state === 'dropped' ? b.dropped : retake ? ko.retake.roadmapTag : place?.chip === '전공필수' && !slot ? b.required : null;
+      const stateText = { done: b.state.done, missed: b.missed, enrolled: b.state.enrolled, planned: '', dropped: b.dropped }[state];
+      return [
+        {
+          term,
+          index,
+          name,
+          tag,
+          tone: kind === 'free' ? 'free' : kind === 'liberal' ? tone : (place?.hue ?? 'free'),
+          need: kind === 'unit' && area ? area : kind,
+          state,
+          slot: slot && !past,
+          open: !past,
+          aria: slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
+        },
+      ];
+    });
+    const rest = items.flatMap((item, index) => (isStudy(item) ? [] : [{ item, index }]));
+    const points = rest.reduce((n, { item }) => n + (item.kind === 'activity' && item.status !== 'dropped' ? item.points : 0), 0);
+    const others = rest.filter(({ item }) => item.kind !== 'activity').length;
+    const etcText = [points > 0 || others === 0 ? b.points(points) : null, others > 0 ? b.others(others) : null].filter(Boolean).join(' · ');
+    const pastCredits = items.reduce((n, i) => n + (i.kind === 'course' && hasPassed(cur, passed, i.code) ? (cur.catalog.get(i.code)?.credits ?? 0) : 0), 0);
+    const credits = past ? pastCredits : (sum?.credits ?? 0);
+    const cap = sum?.creditCap ?? 0;
+    const over = !past && cap > 0 && credits > cap;
+    const plus = past || !sum
+      ? []
+      : [
+          ...Object.entries(sum.sources).flatMap(([id, n]) => (n && id !== 'cyber' ? [id === 'kmooc' ? b.plus(ko.sources.name[id] ?? id, n) : b.within(ko.sources.name[id] ?? id, n)] : [])),
+          ...(sum.seasonalCredits > 0 ? [b.plus(b.seasonal, sum.seasonalCredits)] : []),
+        ];
+    const checks = past ? 0 : (sum?.problems ?? []).filter((p) => !ADVISORY_PROBLEMS.has(p.kind)).length;
+    const gap = term > 1 ? Math.max(0, semestersBetween(calendarOf(s, term - 1), calendarOf(s, term)) - 1) : 0;
+    const view: BoardTerm = {
+      term,
+      label,
+      short: b.semester(term % 2 === 1 ? 1 : 2),
+      now,
+      past,
+      state: past ? b.state.done : now ? (cells.some((c) => c.state === 'enrolled') ? b.state.enrolled : b.state.now) : '',
+      credits: over ? b.overCredits(credits, cap) : b.credits(credits),
+      over,
+      plus,
+      cells,
+      etc: rest.length > 0 ? { text: etcText, aria: b.etcAria(etcText, label), items: rest.map(({ item, index }) => ({ index, name: itemName(item, roadmap, cur), note: item.kind === 'activity' ? `${item.points}점` : null })) } : null,
+      checks,
+      menuAria: b.termMenu(label, checks),
+      leave: gap > 0 ? b.leave(gap) : null,
+    };
+    const extra = isExtraTerm(term);
+    const key = extra ? 'extra' : `y${Math.ceil(term / 2)}`;
+    const found = years.find((y) => y.key === key);
+    if (found) found.terms.push(view);
+    else years.push({ key, label: extra ? b.extraYear : b.year(Math.ceil(term / 2)), terms: [view], finished: null, now: false });
+  }
+  for (const y of years) {
+    y.now = y.terms.some((t) => t.now);
+    if (!y.terms.every((t) => t.past)) continue;
+    const credits = roadmap.terms.filter((t) => y.terms.some((x) => x.term === t.term)).reduce((n, t) => n + t.items.reduce((m, i) => m + (i.kind === 'course' && hasPassed(cur, passed, i.code) ? (cur.catalog.get(i.code)?.credits ?? 0) : 0), 0), 0);
+    y.finished = { text: b.credits(credits), aria: b.yearOpen(y.label, credits, y.terms.slice(1).flatMap((t) => (t.leave ? [t.leave] : []))) };
+  }
+  return years;
+}
+
+// ---------- 고칠 점 ----------
+export type NextRun =
+  | ReviewAction
+  | { kind: 'calendar' }
+  /** 과목(못 고른 칸) 시트를 바로 연다 */
+  | { kind: 'open-item'; term: number; index: number };
+
+export interface NextIssue {
+  id: string;
+  text: string;
+  detail: string | null;
+  action: { label: string; run: NextRun; toast?: string } | null;
+}
+
+export interface NextView {
+  /** 급한 순서. 첫 번째 하나만 처음부터 보인다 */
+  issues: NextIssue[];
+  /** 좋아요인 항목 */
+  good: { name: string; text: string }[];
+}
+
+const REVIEW_BEFORE = ['graduation', 'critical'] as const;
+const REVIEW_AFTER = ['load', 'early', 'points', 'open', 'goal', 'after'] as const;
+
+export interface NextInput {
+  roadmap: Roadmap;
+  cur: Curriculum;
+  check: RoadmapCheck;
+  review: RoadmapReview;
+  view: ReviewView;
+  /** 곧 마감인 신청(학사일정) */
+  notices: readonly { title: string; period: string; soon: boolean }[];
+  current: number;
+}
+
+/** 고칠 점: 졸업이 늦어짐 → 신청 마감 → 계획 오류 → 몰림 · 학년 → 과목 못 고른 칸 → 그 밖 */
+export function buildNext({ roadmap, cur, check, review, view, notices, current }: NextInput): NextView {
+  const indexOf = (term: number, test: (i: PlanItem) => boolean): number => (roadmap.terms.find((t) => t.term === term)?.items ?? []).findIndex(test);
+  const lastIndexOf = (term: number, codes: (code: string) => boolean): number => (roadmap.terms.find((t) => t.term === term)?.items ?? []).findLastIndex((i) => i.kind === 'course' && i.status === 'planned' && codes(i.code));
+  const openCourse = (term: number, code: string) => {
+    const index = indexOf(term, (i) => i.kind === 'course' && i.code === code);
+    return index >= 0 ? { kind: 'open-item' as const, term, index } : null;
+  };
+  /** 학기만 여는 동작은 옮길 과목 · 고를 칸을 바로 여는 동작으로 바꾼다 */
+  const actionOf = (c: ReviewCard): NextIssue['action'] => {
+    const raw = review.items.find((i) => i.id === c.id);
+    if (raw?.id === 'open' && raw.slots > 0) {
+      // 진단이 센 칸과 같게: 수강신청이 끝난 이번 학기의 칸은 건너뛴다
+      const from = inSession({ completedTerms: current - 1 }, roadmap) ? current + 1 : current;
+      for (const t of roadmap.terms) {
+        if (t.term < from) continue;
+        const index = t.items.findIndex(isSlot);
+        if (index >= 0) return { label: b.next.pickSlot, run: { kind: 'open-item', term: t.term, index } };
+      }
+    }
+    if (raw?.id === 'early' && raw.courses[0]) {
+      const run = openCourse(raw.courses[0].term, raw.courses[0].code);
+      if (run) return { label: b.next.moveIt, run };
+    }
+    if (raw?.id === 'load' && raw.overCap.length === 0 && !raw.uneven && raw.requiredHeavy) {
+      const { term } = raw.requiredHeavy;
+      const index = lastIndexOf(term, () => true);
+      if (index >= 0) return { label: b.next.moveIt, run: { kind: 'open-item', term, index } };
+    }
+    if (raw?.id === 'critical' && raw.late[0]) {
+      const run = openCourse(raw.late[0].planned, raw.late[0].code);
+      if (run) return { label: b.next.moveIt, run };
+    }
+    return c.action;
+  };
+  const cardIssue = (id: string): NextIssue[] => {
+    const c = view.cards.find((x) => x.id === id);
+    return c && c.status !== 'good' ? [{ id: c.id, text: c.text, detail: c.detail, action: actionOf(c) }] : [];
+  };
+  const load = review.items.find((i) => i.id === 'load');
+  const listed = load?.id === 'load' ? new Set(load.overCap) : new Set<number>();
+  const problems = check.problems.filter((p: PlanProblem) => p.term >= current && !ADVISORY_PROBLEMS.has(p.kind) && !(p.kind === 'over-credit-cap' && listed.has(p.term)));
+  const issues: NextIssue[] = [
+    ...REVIEW_BEFORE.flatMap(cardIssue),
+    ...notices.filter((n) => n.soon).slice(0, 1).map((n) => ({ id: 'deadline', text: b.next.deadline(n.title, n.period), detail: null, action: { label: b.next.calendar, run: { kind: 'calendar' as const } } })),
+    ...cardIssue('timing'),
+    ...problems.slice(0, 3).map((p, i) => {
+      const run = 'code' in p ? openCourse(p.term, p.code) : null;
+      return {
+        id: `problem-${i}`,
+        text: `${termLabel(p.term)}: ${problemText(p, cur, roadmap, check.creditRules)}`,
+        detail: null,
+        action: run ? { label: b.next.moveIt, run } : { label: b.next.openTerm, run: { kind: 'open-term' as const, term: p.term } },
+      };
+    }),
+    ...REVIEW_AFTER.flatMap(cardIssue),
+  ];
+  return { issues, good: view.cards.filter((c) => c.status === 'good').map((c) => ({ name: c.name, text: c.text })) };
+}
+
+// ---------- 옮기기 ----------
+export interface MoveChoice {
+  term: number;
+  label: string;
+  note: string;
+  /** ok 옮기기 · swap 자리 바꾸기 · same 지금 자리 · no 갈 수 없음 */
+  state: 'ok' | 'swap' | 'same' | 'no';
+  swapIndex: number | null;
+}
+
+export interface MoveView {
+  choices: MoveChoice[];
+  /** 갈 수 있는 학기가 하나도 없을 때의 안내와 할 수 있는 일 */
+  stuck: { text: string; extra: { term: number; label: string } | null } | null;
+}
+
+export function blockText(r: MoveBlock, cur: Curriculum): string {
+  const t = b.sheet.block;
+  switch (r.kind) {
+    case 'past':
+      return t.past;
+    case 'in-session':
+      return t.session;
+    case 'semester':
+      return t.semester(r.semester);
+    case 'cap':
+      return t.cap(r.credits, r.cap);
+    case 'prerequisite':
+      return t.prerequisite(courseName(cur, r.code));
+    case 'dependent':
+      return t.dependent(courseName(cur, r.code));
+    case 'abroad':
+      return t.abroad;
+  }
+}
+
+/** 바꿀 상대의 이름: 과목 이름 또는 "교양 빈칸" */
+export function partnerName(item: PlanItem, roadmap: Roadmap, cur: Curriculum): string {
+  return item.kind === 'credits' && !item.practicum ? b.sheet.slotName(slotArea(item, roadmap, cur)) : itemName(item, roadmap, cur);
+}
+
+export function buildMove(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck }, term: number, index: number): MoveView {
+  const { roadmap, cur } = input;
+  const plan = movePlan(input, term, index);
+  const choices = plan.options.map((o): MoveChoice => {
+    const base = { term: o.term, label: isExtraTerm(o.term) ? `${b.extraYear} ${o.term - 8}` : termLabel(o.term), swapIndex: null };
+    if (o.state === 'same') return { ...base, state: 'same', note: b.sheet.here };
+    if (o.state === 'ok') return { ...base, state: 'ok', note: b.sheet.go };
+    if (o.state === 'swap') return { ...base, state: 'swap', swapIndex: o.index, note: b.sheet.swap(partnerName(roadmap.terms.find((t) => t.term === o.term)!.items[o.index], roadmap, cur)) };
+    return { ...base, state: 'no', note: blockText(o.reason, cur) };
+  });
+  const stuck = choices.length > 0 && !choices.some((c) => c.state === 'ok' || c.state === 'swap');
+  return {
+    choices,
+    stuck: stuck ? { text: [b.sheet.stuck, plan.options.some((o) => o.state === 'blocked' && o.reason.kind === 'cap') ? b.sheet.stuckSeasonal : null].filter(Boolean).join(' '), extra: plan.extraTerm ? { term: plan.extraTerm, label: b.sheet.stuckExtra(termLabel(plan.extraTerm)) } : null } : null,
+  };
+}
+
+// ---------- 과목 고르기 ----------
+export interface PickChoice {
+  code: string;
+  name: string;
+  credits: number;
+  area: Area;
+  liberalArea: string | null;
+  category: string | null;
+  /** 왜 이 과목인지 한마디(없으면 빈 글자) */
+  reason: string;
+}
+
+export interface PickView {
+  title: string;
+  lead: string;
+  choices: PickChoice[];
+}
+
+/**
+ * 칸(term의 index번째)에 넣을 수 있는 과목. 못 고른 칸이면 채울 과목, 과목 칸이면 바꿀 과목이다.
+ * 같은 자리(전공 · 교양 · 일반선택)의 그 학기에 열리는 과목 가운데 선수과목이 끝났고 학기 한도를 넘지 않는 것만.
+ * 순서는 졸업에 꼭 필요한 것 → 목표 직무와 맞는 것 → 안 채운 영역 → 그 밖(같으면 계산 모듈의 순서).
+ */
+export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string> }, term: number, index: number): PickView | null {
+  const { student, roadmap, cur, check, goalCodes = new Set() } = input;
+  const items = roadmap.terms.find((t) => t.term === term)?.items ?? [];
+  const item = items[index];
+  if (!item || (item.kind !== 'credits' && item.kind !== 'course')) return null;
+  const sum = check.terms.find((t) => t.term === term);
+  const room = (sum?.creditCap ?? 18) - (sum?.credits ?? 0);
+  const category = item.kind === 'credits' ? (item.category ?? null) : (check.combinationError ? null : (courseOptions(student, { ...roadmap, terms: roadmap.terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)) }, term, cur).find((g) => g.area === item.area)?.options.find((o) => o.code === item.code)?.category ?? null));
+  let groups;
+  try {
+    groups = courseOptions(student, roadmap, term, cur);
+  } catch {
+    return null;
+  }
+  const minorUnits = groups.filter((g) => g.area === item.area);
+  const after = (code: string): number => {
+    if (item.kind === 'course') return (cur.catalog.get(code)?.credits ?? 0) - capCredits(item, cur);
+    const next = fillSlot(roadmap, term, index, code, cur).terms.find((t) => t.term === term)?.items ?? [];
+    return next.reduce((n, i) => n + capCredits(i, cur), 0) - items.reduce((n, i) => n + capCredits(i, cur), 0);
+  };
+  const need = category === '전공기초' || category === '전공필수' ? category : null;
+  const area = item.kind === 'credits' ? slotArea(item, roadmap, cur) : areaName(cur, roadmap, item.area);
+  const rank = (c: { must: boolean; goal: boolean; open: boolean; same: boolean }) => (c.must ? 0 : c.goal ? 1 : c.open ? (c.same ? 2 : 3) : 4);
+  const choices = minorUnits
+    .flatMap((g) => g.options)
+    .filter((o) => o.blockedBy.length === 0 && (need === null || o.category === need) && after(o.code) <= Math.max(0, room))
+    .map((o, i) => ({ o, i, must: o.category === '전공필수' || o.category === '전공기초', goal: goalCodes.has(o.code), open: !!o.fillsOpenArea, same: item.kind === 'credits' && !!item.liberalArea && o.liberalArea === item.liberalArea }))
+    .sort((x, y) => rank(x) - rank(y) || x.i - y.i)
+    .map(({ o, must, goal, open }): PickChoice => ({
+      code: o.code,
+      name: o.name,
+      credits: o.credits,
+      area: o.area,
+      liberalArea: o.liberalArea ?? null,
+      category: o.category ?? null,
+      reason: must ? b.pick.reason.required : goal ? b.pick.reason.goal : open && o.liberalArea ? b.pick.reason.area(o.liberalArea) : b.pick.reason.plain,
+    }));
+  return { title: item.kind === 'credits' ? b.pick.title(area, item.credits) : b.sheet.replace, lead: b.pick.lead(termLabel(term)), choices };
+}
+
+/** 과목 시트의 한 줄: "역사문화큐레이션 전공필수 · 3학점 · 2026년 시간표의 이수 학년 3학년 · 1학기에만 열려요" */
+export function courseFacts(item: PlanItem, place: ItemPlace | undefined, cur: Curriculum): string {
+  if (item.kind !== 'course') return [place?.place, 'credits' in item ? b.credits(item.credits as number) : null].filter(Boolean).join(' · ');
+  const c = cur.catalog.get(item.code);
+  const year = courseYearOf(item.code);
+  return [place?.place, c ? b.credits(c.credits) : null, year ? b.sheet.year(year) : null, c && c.offered.length === 1 ? b.sheet.only(c.offered[0]) : null].filter(Boolean).join(' · ');
+}

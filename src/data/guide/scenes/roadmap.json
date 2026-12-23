@@ -2,7 +2,7 @@
   "_note": "사용 가이드 장면(G-1). 단계 = 자막 한 문장 + 보여 줄 화면 + 동작 목록. target은 화면의 data-guide 이름. 형식은 src/features/guide/schema.ts, 고치는 법은 docs/guide.md.",
   "id": "roadmap",
   "title": "진로 로드맵",
-  "lead": "목표에서 졸업 후까지 한 장으로 봐요",
+  "lead": "1학년부터 졸업까지 한 판에서 옮기며 짜요",
   "student": "song",
   "steps": [
     {
@@ -24,7 +24,7 @@
     {
       "id": "map",
       "screen": "roadmap",
-      "caption": "1학년부터 졸업 후 5년까지 한 장 지도로 이어져요.",
+      "caption": "학년이 옆으로, 학기가 위아래로 한 판에 다 보여요.",
       "actions": [
         {
           "type": "scroll",
@@ -43,7 +43,7 @@
     {
       "id": "term",
       "screen": "roadmap",
-      "caption": "학기를 누르면 그 학기 과목이 아래에 열려요.",
+      "caption": "파란 테두리가 지금 다니는 학기예요.",
       "actions": [
         {
           "type": "scroll",
@@ -62,7 +62,7 @@
     {
       "id": "review",
       "screen": "roadmap",
-      "caption": "잘 짰는지 항목별로 알려 주고 바로 고쳐요.",
+      "caption": "고칠 점은 한 줄, 단추를 누르면 바로 고쳐요.",
       "actions": [
         {
           "type": "scroll",
@@ -79,33 +79,33 @@
       ]
     },
     {
-      "id": "add",
+      "id": "move",
       "screen": "roadmap",
-      "caption": "과목 넣기를 누르면 학기에 과목을 더해요.",
+      "caption": "과목을 누르면 옮길 수 있는 학기와 이유가 나와요.",
       "actions": [
         {
           "type": "scroll",
-          "target": "roadmap-goal"
+          "target": "roadmap-cell"
         },
         {
           "type": "move",
-          "target": "roadmap-add"
+          "target": "roadmap-cell"
         },
         {
-          "type": "click",
-          "target": "roadmap-add"
+          "type": "highlight",
+          "target": "roadmap-cell"
         },
         {
           "type": "bubble",
-          "target": "roadmap-add",
-          "text": "과목·비교과 넣기"
+          "target": "roadmap-cell",
+          "text": "눌러서 옮기기 · 바꾸기"
         }
       ]
     }
   ],
   "learned": [
-    "로드맵의 맨 위는 목표와 결론 한 문장",
-    "한 장 지도에서 학기를 눌러 고쳐요",
-    "진단이 잘 짰는지 알려 줘요"
+    "로드맵의 맨 위는 목표와 졸업 시기 한 문장",
+    "과목을 누르거나 끌어서 학기를 옮겨요",
+    "고칠 점은 한 줄로 알려 줘요"
   ]
 }
