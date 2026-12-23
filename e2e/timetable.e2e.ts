@@ -230,14 +230,27 @@ test('분반: 시간 있는 과목을 집으면 분반 자리가 보이고, 겹�
   expect(await axe(page).then((v) => v.map((x) => x.id))).toEqual([]);
 });
 
-test('추천 시간표로 채우기 → 겹침 없이 놓이고, 채우기 전으로 되돌린다(D-037)', async ({ page }) => {
+test('처음 열면 추천 시간표 미리보기 → 이대로 쓰기 → 겹침 없이 놓이고, 채우기 전으로 되돌린다(D-037, AL-5)', async ({ page }) => {
   await page.goto('/#kim');
   await ready(page);
   await page.goto('/timetable');
   await ready(page);
   await page.locator('[data-tt-grid]').waitFor({ timeout: 20_000 });
   await expect(page.getByRole('group', { name: '시간표 판' })).toHaveCount(1);
-  await page.getByRole('button', { name: '추천 시간표로 채우기' }).click();
+  // AL-5: 빈 시간표에는 추천이 연한 미리보기로만 보인다. 저절로 저장하지 않고(새로고침해도 빈 판), 공강 요일을 적지 않는다
+  await expect(page.locator('[data-tt-preview]').first()).toBeVisible();
+  await expect(page.locator('[data-tt-block]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('공강');
+  await expect(page.getByRole('button', { name: '로드맵에 반영' })).toBeDisabled();
+  await page.reload();
+  await expect(page.locator('[data-tt-preview]').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-tt-block]')).toHaveCount(0);
+  // 직접 짜기를 누르면 미리보기가 사라지고, 채우기 버튼은 남는다
+  await page.getByRole('button', { name: '직접 짜기' }).click();
+  await expect(page.locator('[data-tt-preview]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '추천 시간표로 채우기' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: '이대로 쓰기' }).click({ timeout: 20_000 });
   await expect(page.locator('[data-tt-filled]')).toContainText('학점을 놓았어요');
   await expect(page.locator('[data-tt-block]').first()).toBeVisible();
   await expect(page.locator('[data-conflict="true"]')).toHaveCount(0);

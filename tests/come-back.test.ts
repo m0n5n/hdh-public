@@ -51,6 +51,8 @@ describe('시기별 할 일 카드 문장과 근거', () => {
     expect(v.lines).toEqual(['마감까지 3일']);
     expect(v.warn ?? null).toBeNull();
     expect(v.action).toEqual({ label: '트랙 바꾸면? 보기', to: 'change' });
+    // AL-5: 맨 위 "지금 할 일" 카드에 합쳐 보일 때의 한 줄(날짜는 할 일 제목에 있어 되풀이하지 않는다)
+    expect(v.merged).toBe('융합보안학과로 바꾸는 신청 · 마감까지 3일');
   });
   it('김상상은 같은 날 트랙변경 카드가 아니다(계획 없음)', () => {
     expect(card(kim, '2027-01-19')?.view.kind).not.toBe('track-change');

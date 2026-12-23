@@ -35,10 +35,12 @@ import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
 import { usePlanSummary } from '@/features/summary/usePlanSummary';
 import { COME_BACK_EVENTS } from '../comeBack';
+import type { MomentCardView } from '../moment';
 import { useComeBack } from '../useComeBack';
 import { MomentCard, SinceLine } from './Moment';
 import { MiniBar, SwipeRow } from './MobileHome';
-import { nextHeadline, type CourseKind, type PlanSummary } from '@/features/summary/viewModel';
+import { COURSE_KIND_CHIP } from '@/components/palette';
+import { nextHeadline, type PlanSummary } from '@/features/summary/viewModel';
 
 const h = ko.hub;
 const m = ko.summary;
@@ -260,7 +262,7 @@ function GradPathArt({ path }: { path: GradPath }) {
   );
 }
 
-function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
+function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 같은 시기별 안내(트랙변경 신청): 아래 카드 대신 여기에 한 줄(AL-5) */ moment: MomentCardView | null; plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
   const { go, studentId, student } = useApp();
   const why = useExplain();
   const [open, setOpen] = useState(false);
@@ -311,9 +313,19 @@ function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHe
         </li>
         <li data-answer="now" className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {top ? (
-            <button type="button" aria-haspopup="dialog" onClick={() => onOpen(top)} className="hdh-press min-h-[44px] min-w-0 flex-1 text-left text-section font-bold text-ink underline decoration-field underline-offset-4 lg:text-title">
+            <button type="button" aria-haspopup="dialog" onClick={() => onOpen(top)} className="hdh-press min-h-[44px] min-w-0 flex-1 text-left text-section font-bold text-ink lg:text-title">
               {/* 문장 길이의 "지금 할 일"(버튼 이름이 아니라 답 문장): 좁은 폭에서 두 줄이 되는 게 맞다(docs/hallmark/decisions.md) */}
-              <span className="block">{plan.now.text}</span>
+              <span className="block underline decoration-field underline-offset-4">{plan.now.text}</span>
+              {moment?.merged && (
+                <span className="mt-1 block text-caption font-semibold tabular-nums text-muted" data-moment={moment.kind} data-tour="home-moment">
+                  <span data-moment-title>{moment.merged}</span>
+                  {moment.warn && (
+                    <span className="block font-bold text-warn" data-moment-warn>
+                      {moment.warn}
+                    </span>
+                  )}
+                </span>
+              )}
             </button>
           ) : (
             <p className="min-w-0 flex-1 text-section font-bold text-ink lg:text-title">{plan.now.text}</p>
@@ -344,6 +356,7 @@ function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHe
         {/* AC-1: 위 "남았어요" 문장과 같은 판정으로 센 학점 한 줄(전공 a / b의 b − a = 남은 전공 학점) */}
         <p className="w-full text-caption tabular-nums text-muted" data-total-line>{plan.creditLine ?? plan.totalLine ?? ko.site.totalLine(hero.total.sub)}</p>
         {plan.totalLine && plan.totalLine.includes('·') && <p className="w-full text-small text-muted">{plan.totalLine.slice(plan.totalLine.indexOf('·') + 2)}</p>}
+        {moment && <p className="w-full text-small text-muted" data-moment-basis>{moment.basis}</p>}
         <Why view={why.remaining} />
         <Why view={why.extracurricular} />
         {warn && <span className="text-small text-muted">{hero.line.text}</span>}
@@ -353,14 +366,6 @@ function PlanBand({ plan, hero, top, onOpen }: { plan: PlanSummary; hero: HomeHe
     </section>
   );
 }
-
-const KIND_CHIP: Record<CourseKind, string> = {
-  basic: 'bg-ck-major-basic-bg text-ck-major-basic',
-  required: 'bg-ck-major-required-bg text-ck-major-required',
-  elective: 'bg-ck-major-elective-bg text-ck-major-elective',
-  liberal: 'bg-ck-liberal-required-bg text-ck-liberal-required',
-  free: 'bg-ck-free-bg text-ck-free',
-};
 
 /**
  * 다음 학기에 들을 과목(W-3): 맨 위 답 "다음 학기 6과목 · 18학점", 과목마다 이수구분 색 칩(전필·전선·교양)과 학점.
@@ -392,7 +397,7 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
                 <ul className="mt-2 space-y-2">
                   {(all ? t.courses : t.courses.slice(0, 3)).map((c, i) => (
                     <li key={`${c.name}-${i}`} className="flex min-h-[48px] items-center gap-3 rounded-card bg-card px-4 py-2">
-                      <span className={`w-[44px] flex-none rounded-chip py-0.5 text-center text-small font-bold ${KIND_CHIP[c.kind]}`} title={m.kindName[c.kind]}>
+                      <span className={`w-[44px] flex-none rounded-chip py-0.5 text-center text-small font-bold ${COURSE_KIND_CHIP[c.kind]}`} title={m.kindName[c.kind]}>
                         <span aria-hidden>{c.kindLabel}</span>
                         <span className="sr-only">{m.kindName[c.kind]}</span>
                       </span>
@@ -407,7 +412,7 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
               </section>
             ))}
             {/* AF-6: 다음 학기 과목으로 시간표 짜 보기 */}
-            <button type="button" onClick={() => router.push(`${pathOf('timetable')}?term=${first.key.slice(1)}`)} className="contest-action hdh-press" data-next-timetable>
+            <button type="button" onClick={() => router.push(`${pathOf('timetable')}?term=${first.key.slice(1)}`)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 rounded-box border border-line bg-card px-4 text-caption font-bold text-ink hover:bg-tint2" data-next-timetable>
               <Icon name="calendar" size={16} />
               {ko.timetable.entry}
             </button>
@@ -512,17 +517,19 @@ export function HomeHub() {
   // AE-2: 내게 맞는 비교과 모집은 따로 카드로 두지 않고 "지금 할 일"의 마감 한 줄로
   const m = back.moment?.moment;
   const recruit: NowRecruit | null = m?.kind === 'recruit' ? { name: m.basis.name, daysLeft: m.daysToEnd } : null;
+  // AL-5: 맨 위 "지금 할 일"이 트랙변경 신청이면 같은 말을 하는 시기별 카드는 그리지 않고 그 안에 합친다
+  const merged = back.moment?.view.merged && top?.id.includes('planned-change') ? back.moment.view : null;
   return (
     <div className={SECTION_GAP}>
       <div className="-mt-6 space-y-4 lg:mt-0">
         {/* AE-2: 졸업 카드가 홈 맨 위(노트북·휴대폰 첫 화면 안). 처음 안내·시기별 카드는 그 아래 */}
         <FreshmanCard todos={hub.allTodos} />
-        <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} />
+        <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} moment={merged} />
         <MiniBar when={plan.when} />
         {/* 처음이에요 안내(T-2): 첫 방문 한 번만 */}
         <FirstGuide />
         <WelcomeNotice />
-        {back.moment && !recruit && <MomentCard view={back.moment.view} />}
+        {back.moment && !recruit && !merged && <MomentCard view={back.moment.view} />}
       </div>
       {/* AC-2: 홈은 네 구역 — ① 결론 카드(위) ② 지금 할 일 ③ 다음 학기 과목 ④ 바로 가기 4개. 휴대폰 1단, PC 2단 */}
       <div className="contest-home-cards grid gap-4 lg:items-start lg:gap-6" data-home-cards data-guide="home-cards">

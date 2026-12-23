@@ -75,7 +75,8 @@ test('과제 4 · 비교과 남은 점수 보기: 1번', async ({ page }) => {
   const c = counter(page);
   await c.top('비교과');
   await expect(page).toHaveURL(/\/activities$/);
-  await expect(page.locator('main')).toContainText(/남은 비교과\s*\d+점/);
+  // AL-5: 다 채운 학생(815점)에게는 남은 점수 대신 "800점을 다 채웠어요 · 815점"이 답이다
+  await expect(page.locator('main')).toContainText(/남은 비교과\s*\d+점|\d+점을 다 채웠어요 · \d+점/);
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
   expect(c.count()).toBe(1);
 });

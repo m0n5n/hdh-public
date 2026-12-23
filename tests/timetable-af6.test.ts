@@ -3,6 +3,7 @@
 // 분반 시간은 학교 자료에 없어 아래 가상 분반(V로 시작하는 가상 과목)으로만 시험한다.
 import { describe, expect, it } from 'vitest';
 import { buildInitialRoadmap } from '../src/features/demo/data';
+import { fillView, previewView, summaryView, type TimetableCard } from '../src/features/timetable/viewModel';
 import { demoStudents } from '../src/lib/school';
 import {
   EVENING_FROM,
@@ -28,6 +29,7 @@ import {
   timetableData,
   type Meeting,
   type PlanEntry,
+  type TimetablePlan,
   type TimetableCourse,
 } from '../src/lib/timetable';
 import { reflectPlan } from '../src/lib/timetable/reflect';
@@ -261,6 +263,38 @@ describe('캘린더 파일(.ics)', async () => {
     expect(ics).toContain('RRULE:FREQ=WEEKLY;UNTIL=20261219T145959Z');
     expect(ics).toContain('SUMMARY:가상 자료구조');
     expect(ics).toBe(timetableIcs(e, () => '가상 자료구조', { start: '2026-08-31', end: '2026-12-19' }, { name: '2026-2 시간표', stamp: '2026-12-04' }));
+  });
+});
+
+describe('처음 여는 시간표(AL-5)', () => {
+  const kim = demoStudents().kim;
+  const student = { ...kim };
+  const roadmap = buildInitialRoadmap('kim', student);
+  const items = roadmap.terms.find((x) => x.term === 7)!.items;
+  const data = new Map(timetableData(1).courses.map((c) => [c.code, c]));
+  const cards = items.flatMap((i): TimetableCard[] => {
+    const course = i.kind === 'course' ? data.get(i.code) : undefined;
+    return course ? [{ code: course.code, credits: course.credits, badges: [], outsideCap: false, placed: 0, timed: true, course } as unknown as TimetableCard] : [];
+  });
+  const empty = [{ id: 'A', entries: [] }] as unknown as TimetablePlan[];
+
+  it('빈 판이면 추천을 미리보기로만 돌려준다: 채우기와 같은 답이고 판은 그대로 비어 있다', () => {
+    const p = previewView(empty, cards, 18)!;
+    expect(p.entries).toEqual(fillView([], cards, 18).entries);
+    expect(p.text).toBe(`추천 시간표 미리보기 · ${p.entries.length}과목 ${p.entries.reduce((n, e) => n + e.credits, 0)}학점`);
+    expect(empty[0].entries).toEqual([]);
+  });
+
+  it('판 하나라도 놓은 과목이 있거나 놓을 과목이 없으면 미리보기가 없다', () => {
+    const mine: PlanEntry = { code: 'VA', credits: 3, sectionId: null, meetings: [M(0, '09:00', '10:15')] };
+    expect(previewView([...empty, { id: 'B', entries: [mine] } as unknown as TimetablePlan], cards, 18)).toBeNull();
+    expect(previewView(empty, [], 18)).toBeNull();
+  });
+
+  it('빈 시간표에는 공강 요일을 적지 않고, 하나라도 놓으면 적는다', () => {
+    const mine: PlanEntry = { code: 'VA', credits: 3, sectionId: null, meetings: [M(0, '09:00', '10:15')] };
+    expect(JSON.stringify(summaryView([], 18))).not.toContain('공강');
+    expect(JSON.stringify(summaryView([mine], 18))).toContain('공강');
   });
 });
 

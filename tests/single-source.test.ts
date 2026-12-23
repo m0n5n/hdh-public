@@ -67,7 +67,6 @@ describe('남은 날은 오늘 날짜로(원인 3)', () => {
       '3학년',
     );
     expect(v.miss.deadline?.dday).toBe('시작까지 46일');
-    expect(v.hero.deadline).toContain('시작까지 46일');
   });
 });
 

@@ -3,6 +3,7 @@
 // 체험 모드 상태의 가벼운 자리(AF-1 휴대폰 성능): 주소 ↔ 화면 이름, 상태의 모양(Ctx), useApp.
 // 교육과정·계산 모듈을 가져오지 않는다(타입만). 처음 방문자 화면(로그인 전 첫 화면 · 서비스 소개)은 이것만으로 그리고,
 // 전체 상태(./state.tsx, 교육과정 자료와 계산)는 체험을 시작하거나 다른 화면으로 갈 때 불러온다(./Shell.tsx).
+import { GRADE_LABEL } from './gradeLabel';
 import { createContext, useContext } from 'react';
 import type { Student } from '@/lib/curriculum/schema';
 import type { DemoStudentId } from '@/lib/school/demo';
@@ -44,7 +45,7 @@ export type StudentId = DemoStudentId | 'me';
 export { DEFAULT_STUDENT } from './defaults';
 /** 가상 학생 고르기 화면의 순서(학년순). 학부가 겹치지 않게 다섯 명을 두고, 여섯째부터 시연 상황 학생(송바름 #song, 오누리 #oh, 임가온 #lim)을 둔다. 모두 가상 학생 */
 export const STUDENT_ORDER: readonly DemoStudentId[] = ['lee', 'park', 'kim', 'han', 'choi', 'song', 'oh', 'lim'];
-export const GRADE_LABEL: Record<DemoStudentId, string> = { kim: '3학년', park: '2학년', lee: '1학년', han: '3학년', choi: '3학년', song: '3학년', oh: '3학년', lim: '3학년' };
+export { GRADE_LABEL };
 /** 학년 표시. 체험 학생은 GRADE_LABEL, 내 정보는 다닌 학기 수로 어림한다(다음 학기 기준, 4학년까지) */
 export const gradeLabelOf = (id: StudentId, s: Student): string => (id === 'me' ? `${Math.min(4, Math.floor(s.completedTerms / 2) + 1)}학년` : GRADE_LABEL[id]);
 

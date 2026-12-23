@@ -148,3 +148,12 @@ export const SECTION: Record<SectionId, SectionClasses> = {
   act: { text: 'text-sec-act', bg: 'bg-sec-act-bg', border: 'border-sec-act-line', solid: 'bg-sec-act-solid', ringFrom: 'var(--color-sec-act-ring-from)', ringTo: 'var(--color-sec-act-ring-to)', wash: 'from-sec-act-bg', band: 'from-sec-act-solid' },
   help: { text: 'text-sec-help', bg: 'bg-sec-help-bg', border: 'border-sec-help-line', solid: 'bg-sec-help-solid', ringFrom: 'var(--color-sec-help-ring-from)', ringTo: 'var(--color-sec-help-ring-to)', wash: 'from-sec-help-bg', band: 'from-sec-help-solid' },
 };
+
+/** 과목 이수구분 칩(홈 "다음 학기 과목" · 첫 화면 로드맵). 이름을 늘 함께 적는다 */
+export const COURSE_KIND_CHIP: Record<'basic' | 'required' | 'elective' | 'liberal' | 'free', string> = {
+  basic: 'bg-ck-major-basic-bg text-ck-major-basic',
+  required: 'bg-ck-major-required-bg text-ck-major-required',
+  elective: 'bg-ck-major-elective-bg text-ck-major-elective',
+  liberal: 'bg-ck-liberal-required-bg text-ck-liberal-required',
+  free: 'bg-ck-free-bg text-ck-free',
+};

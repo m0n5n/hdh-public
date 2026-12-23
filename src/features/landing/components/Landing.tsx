@@ -1,10 +1,10 @@
 'use client';
 
 // 로그인 전 첫 화면(/, T-2 → W-2 웹사이트형 D-022). 처음 온 사람이 30초 안에 "무엇을 대신 해 주는지" 알게 한다.
-// 장면 순서(AD-1에서 줄임): ① 첫 장면(두 톤 큰 문장 + 알약 버튼 + 등각 로드맵 그림과 떠 있는 화면 카드, 움직이는 바탕) → 믿음 띠(글자 칩)
+// 장면 순서(AD-1, AL-5에서 줄임): ① 첫 장면(두 톤 큰 문장 + 알약 버튼 + 체험 학생의 실제 로드맵, 움직이는 바탕)
 // → ② 학기 복도(한 화면 안의 한 줄: 세 단계 1 넣기 → 2 배치 → 3 졸업 시기, 체험 학생의 학기 카드와 졸업 문) → ③ 핵심 기능 5개(한 구역 안 격자, 실제 화면 조각)
-// → ④ 믿을 수 있는 이유(숫자 띠와 합침, 짙은 남색 면) → ⑤ 다른 점 세 가지 → 더 있어요(크기가 다른 카드 묶음)
-// → ⑥ 자주 묻는 질문 → ⑦ 마지막 장면. 큰 바닥은 전체 틀(SiteFooter). 기준(학번·갱신일)은 바닥 맨 아래 한 줄에 한 번만.
+// → ④ 믿을 수 있는 이유(숫자 띠 · 자료 칩과 합침, 짙은 남색 면) → ⑤ 더 있어요(다른 점 세 줄 + 기능 묶음)
+// → ⑥ 자주 묻는 질문과 마지막 장면(PC는 나란히). 큰 바닥은 전체 틀(SiteFooter). 기준(학번·갱신일)은 바닥 맨 아래 한 줄에 한 번만.
 // 화면 조각·첫 장면 카드·학기 복도(./Fragments.tsx)는 계산 모듈을 쓰므로 따로 불러온다(next/dynamic, node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md). 값은 ../viewModel.ts.
 import { useRailFocus } from '@/components/rail';
 import dynamic from 'next/dynamic';
@@ -13,7 +13,7 @@ import { startTransition, useEffect, useRef, useState, type CSSProperties } from
 import { ko } from '@/content/ko';
 import { Icon, type IconName } from '@/components/icons';
 import { Collapse, Skeleton } from '@/components/ui';
-import { Magnet, Tilt } from '@/components/depth';
+import { Magnet } from '@/components/depth';
 import { useInViewOnce } from '@/components/motion';
 import { ArrowButton, AuroraBackdrop, CallToAction, Panel, PillButton, Reveal, Scene, StatBand } from '@/components/site';
 import { useApp } from '@/features/demo/appContext';
@@ -22,8 +22,8 @@ import { GuideLink } from '@/features/guide/components/GuideLink';
 import { chapterOfFeature } from '@/features/guide/features';
 import { CORE_FEATURES, moreFolded, type CoreId } from '../features';
 import type { LandingStats } from '../stats';
-import { RoadmapArt } from './RoadmapArt';
-import { Illustration, type IllustrationName } from '@/components/illustrations/Isometric';
+import type { HeroRoadmap as HeroRoadmapView } from '../viewModel';
+import { HeroRoadmap } from './HeroRoadmap';
 
 const l = ko.landing;
 
@@ -43,7 +43,6 @@ function FragmentSkeleton() {
 }
 
 const Fragment = dynamic(() => import('./Fragments'), { ssr: false, loading: () => <FragmentSkeleton /> });
-const HeroCards = dynamic(() => import('./Fragments').then((m) => m.HeroCards), { ssr: false });
 const Corridor = dynamic(() => import('./Fragments').then((m) => m.Corridor), { ssr: false, loading: () => <div className="min-h-[60vh]" role="status" aria-label={l.corridor.loading} /> });
 
 /** 화면에 들어온 뒤에만 조각을 불러온다(첫 화면 무게) */
@@ -57,30 +56,14 @@ function FragmentSlot({ id }: { id: CoreId }) {
   );
 }
 
-/** 처음 건드릴 때(마우스·터치·스크롤·키)까지 기다린다: 첫 장면 카드의 값 계산이 첫 그리기를 막지 않게 */
-function useFirstTouch(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (on) return;
-    const go = () => setOn(true);
-    const events = ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'keydown'] as const;
-    for (const e of events) window.addEventListener(e, go, { once: true, passive: true });
-    return () => {
-      for (const e of events) window.removeEventListener(e, go);
-    };
-  }, [on]);
-  return on;
-}
-
-/** ① 첫 장면: 두 톤 큰 문장 + 버튼, 오른쪽(PC)·아래(휴대폰)에 등각 로드맵 그림과 떠 있는 화면 카드 */
+/** ① 첫 장면: 두 톤 큰 문장 + 버튼, 오른쪽(PC)·아래(휴대폰)에 체험 학생의 실제 로드맵(AL-5: 일러스트와 떠 있는 카드 대신) */
 /** 두 톤 제목의 뒷부분: 핵심 낱말 하나(accent)만 주색, 나머지는 기본 글자색 */
-export function Hero({ stats }: { stats?: LandingStats }) {
+export function Hero({ stats, hero }: { stats?: LandingStats; hero?: HeroRoadmapView }) {
   const { go, me, signIn } = useApp();
   // 교육과정 기준(갱신일 · 가장 이른 학번)은 빌드 때 센 값(AF-1: 첫 화면은 교육과정 자료를 받지 않는다)
   const basis = useSiteBasis();
   const [, bm, bd] = basis.updatedAt.split('-').map(Number);
   const fromYear = basis.fromYear;
-  const touched = useFirstTouch();
   return (
     <section aria-labelledby="landing-promise" data-landing-hero data-contest-hero data-tour="landing-hero" className="hdh-bleed relative -mt-6 overflow-hidden bg-wash-to lg:-mt-8 lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center">
       <AuroraBackdrop />
@@ -128,32 +111,9 @@ export function Hero({ stats }: { stats?: LandingStats }) {
           )}
         </div>
         <div className="relative mx-auto w-full max-w-[560px]" data-hero-art>
-          <div className="contest-preview">
-            <div className="contest-preview-heading">
-              <Icon name="roadmap" size={24} />
-              <div><strong>{ko.contestDesign.preview}</strong><p>{ko.contestDesign.previewBody}</p></div>
-            </div>
-            <RoadmapArt animate label={l.artLabel} />
-          </div>
-          {touched && <HeroCards />}
+          {hero && <HeroRoadmap view={hero} />}
         </div>
       </div>
-    </section>
-  );
-}
-
-/** 믿음 띠: 로고 줄 대신 글자 칩 한 줄(학교 로고는 쓰지 않는다) */
-function TrustChips() {
-  const rail = useRailFocus();
-  return (
-    <section aria-label={l.trustChips.label} className="hdh-bleed bg-page py-4 md:py-6" data-trust-chips>
-      <ul {...rail} className="hdh-m-chips mx-auto flex max-w-wide flex-wrap items-center justify-center gap-2">
-        {l.trustChips.items.map((t) => (
-          <li key={t} className="rounded-pill bg-band px-4 py-2 text-caption font-semibold text-ink">
-            {t}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -221,7 +181,7 @@ function Core() {
                     <GuideLink chapter={chapterOfFeature(c.feature)} label={ko.manual.watchShort} />
                   </p>
                   {/* 실제 화면 조각(누르면 그 화면 체험으로). 옅은 면 위 카드 하나 */}
-                  <div className={`mt-2 flex-1 rounded-panel p-2 sm:p-3 ${i % 2 === 1 ? 'bg-tint' : 'hdh-wash'}`}>
+                  <div className={`mt-2 flex-1 rounded-panel p-2 ${i % 2 === 1 ? 'bg-tint' : 'hdh-wash'}`}>
                     <FragmentSlot id={c.id} />
                   </div>
                 </Reveal>
@@ -261,7 +221,15 @@ function Trust({ stats }: { stats?: LandingStats }) {
           </Reveal>
         ))}
       </ul>
-      <p className="mt-6 flex items-start gap-2 text-body font-semibold text-on-night" data-privacy>
+      {/* 계산에 쓰는 자료(AL-5: 첫 장면 아래 띠에서 옮김): 로고 줄 대신 글자 칩. 학교 로고는 쓰지 않는다 */}
+      <ul aria-label={l.trustChips.label} className="mt-6 flex flex-wrap gap-2" data-trust-chips>
+        {l.trustChips.items.map((t) => (
+          <li key={t} className="rounded-pill bg-on-night/10 px-4 py-1 text-caption font-semibold text-on-night">
+            {t}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 flex items-start gap-2 text-body font-semibold text-on-night" data-privacy>
         <Icon name="check" size={20} className="mt-0.5 flex-none text-needle" />
         {l.privacy}
       </p>
@@ -281,32 +249,25 @@ function Trust({ stats }: { stats?: LandingStats }) {
   );
 }
 
-/** ⑤ 다른 곳과 다른 점 세 가지: 큰 둥근 카드 3장 */
+/** 다른 점 세 가지(AL-5: 따로 있던 구역을 "더 있어요" 맨 위 세 줄로 합쳤다) */
 function Differ() {
-  const rail = useRailFocus();
   return (
-    <Scene name={l.differName} title={l.differTitle} tone="page" bleed split={false} headingId="landing-differ" data-cv="" width="wide">
-      <ul className="hdh-m-rail grid gap-6 lg:grid-cols-3" {...rail} data-m-rail="differ">
-        {l.differ.map((d, i) => (
-          <Reveal as="li" key={d.title} delay={i * 100}>
-            <Tilt className="h-full">
-              <Panel tone={i === 1 ? 'tint' : 'band'} className="h-full">
-                {/* 아이콘은 제목과 한 줄(아이콘 타일 위 제목 세 칸 반복을 피한다) */}
-                {/* 그림 하나(직접 그린 등각 일러스트) + 제목 + 한 줄 */}
-                <div className="mb-4 flex justify-center rounded-card bg-card py-1">
-                  <Illustration name={d.art as IllustrationName} size={80} />
-                </div>
-                <h3 className="flex items-center gap-3 font-display text-section text-deep">
-                  <Icon name={d.icon as IconName} size={24} className="flex-none text-blue" />
-                  {d.title}
-                </h3>
-                <p className="mt-3 text-lead text-ink">{d.line}</p>
-              </Panel>
-            </Tilt>
-          </Reveal>
+    <div>
+      <h3 id="landing-differ" className="text-body font-bold text-muted">
+        {l.differTitle}
+      </h3>
+      <ul className="mt-2 grid gap-x-6 gap-y-2 lg:grid-cols-3" data-differ>
+        {l.differ.map((d) => (
+          <li key={d.title} className="flex items-start gap-3 border-t border-line py-3">
+            <Icon name={d.icon as IconName} size={24} className="mt-0.5 flex-none text-blue" />
+            <span className="min-w-0">
+              <span className="block text-body font-bold text-deep">{d.title}</span>
+              <span className="block text-caption text-ink">{d.line}</span>
+            </span>
+          </li>
         ))}
       </ul>
-    </Scene>
+    </div>
   );
 }
 
@@ -341,9 +302,9 @@ function More() {
   const rail = useRailFocus();
   const [open, setOpen] = useState(false);
   return (
-    // AD-1: 앞 구역(다른 점)과 같은 흰 면이라 위 여백을 겹쳐 두지 않는다(구역 사이 112px 한 번). PC는 묶음 넷을 한 줄로
-    <Scene name={l.moreName} title={l.moreTitle} tone="page" bleed split={false} headingId="landing-more" data-cv="" width="wide" className="hdh-scene-join">
-      <div className="hdh-m-rail grid gap-6 sm:grid-cols-2 lg:grid-cols-4" id="landing-more-groups" {...rail} data-m-rail="more">
+    <Scene name={l.moreName} title={l.moreTitle} tone="page" bleed split={false} headingId="landing-more" data-cv="" width="wide">
+      <Differ />
+      <div className="hdh-m-rail mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="landing-more-groups" {...rail} data-m-rail="more">
         {groups.map((g, i) => (
           <Reveal key={g.id} delay={i * 80}>
             <Panel as="section" tone={i % 3 === 0 ? 'band' : 'tint'} className="h-full" aria-labelledby={`more-${g.id}`}>
@@ -391,8 +352,11 @@ function Faq() {
   // AD-1: 처음에는 모두 닫아 둔다(첫 화면 길이). 질문 다섯 줄이 한눈에 보인다
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <Scene name={l.faqName} title={l.faqTitle} tone="page" bleed headingId="landing-faq" data-cv="" width="wide" className="hdh-scene-join">
-      <ul className="divide-y divide-line" data-faq>
+    <section aria-labelledby="landing-faq" data-scene="faq">
+      <h2 id="landing-faq" className="font-display text-heading text-deep">
+        {l.faqTitle}
+      </h2>
+      <ul className="mt-4 divide-y divide-line" data-faq>
         {l.faq.map((f, i) => (
           <li key={f.q}>
             <h3>
@@ -407,16 +371,17 @@ function Faq() {
           </li>
         ))}
       </ul>
-    </Scene>
+    </section>
   );
 }
 
-/** ⑦ 마지막 장면(D-026): 행동 유도 구역 하나. 짙은 남색 큰 카드 안에 한 문장 + 한 줄 + 알약 버튼 하나, 옆에 다 켜진 로드맵 그림. 그 아래가 바닥(마지막 장면) */
+/** ⑦ 마지막 장면(D-026): 행동 유도 구역 하나. 짙은 남색 큰 카드 안에 한 문장 + 한 줄 + 알약 버튼 하나. 그 아래가 바닥 */
 function Final() {
   return (
-    <section aria-labelledby="landing-final" className="hdh-bleed bg-page pb-6 md:pb-12" data-scene="final" data-cv="">
-      <Reveal className="mx-auto w-full max-w-wide">
+    <section aria-labelledby="landing-final" className="flex" data-scene="final">
+      <Reveal className="flex w-full">
         <CallToAction
+          className="flex w-full items-center"
           tone="night"
           headingId="landing-final"
           title={
@@ -434,11 +399,6 @@ function Final() {
             >
               {l.demo}
             </PillButton>
-          }
-          aside={
-            <div aria-hidden className="pointer-events-none mx-auto hidden w-full max-w-[300px] opacity-80 md:block">
-              <RoadmapArt />
-            </div>
           }
         />
       </Reveal>
@@ -468,30 +428,24 @@ function useWhenIdle(): boolean {
   return on;
 }
 
-export function Landing({ stats }: { stats?: LandingStats }) {
+export function Landing({ stats, hero }: { stats?: LandingStats; hero?: HeroRoadmapView }) {
   const rest = useWhenIdle();
   return (
     <div data-landing>
-      <Hero stats={stats} />
-      <ul className="contest-feature-grid" aria-label={ko.contestDesign.preview}>
-        {ko.contestDesign.features.map((feature, i) => (
-          <li key={feature.title}>
-            <span className="contest-feature-icon"><Icon name={(['check', 'roadmap', 'calendar', 'compass'] as const)[i]} size={24} /></span>
-            <h2>{feature.title}</h2>
-            <p>{feature.body}</p>
-          </li>
-        ))}
-      </ul>
-      <TrustChips />
+      <Hero stats={stats} hero={hero} />
       {rest ? (
         <>
           <CorridorScene />
           <Core />
           <Trust stats={stats} />
-          <Differ />
           <More />
-          <Faq />
-          <Final />
+          {/* AL-5: 자주 묻는 질문과 마지막 장면은 PC에서 나란히 */}
+          <div className="hdh-bleed hdh-scene hdh-scene-join bg-page">
+            <div className="mx-auto grid max-w-wide gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12">
+              <Faq />
+              <Final />
+            </div>
+          </div>
         </>
       ) : (
         // 아래 구역이 그려질 자리(바닥이 첫 장면 바로 아래에 비쳤다가 밀려나지 않게)

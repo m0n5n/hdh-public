@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { Tag } from '@/components/ui';
-import { Drum } from '@/components/motion';
 import { useApp } from '@/features/demo/appContext';
 import { SignalList } from '@/features/consult/components/CardView';
 import { CORE_FEATURES, LANDING_STUDENT, type CoreId } from '../features';
@@ -140,7 +139,7 @@ export default function Fragment({ id, fallback }: { id: CoreId; /** 값을 세�
   const body =
     id === 'plan' ? <PlanPeek v={view.plan} /> : id === 'left' ? <LeftPeek v={view.left} /> : id === 'change' ? <ChangePeek v={view.change} /> : id === 'miss' ? <MissPeek v={view.miss} /> : <ConsultPeek v={view.consult} />;
   return (
-    <div data-fragment={id} className="group relative rounded-card border border-line bg-raised p-4 transition-colors hover:border-blue lg:p-6">
+    <div data-fragment={id} className="group relative rounded-card border border-line bg-raised p-4 transition-colors hover:border-blue lg:px-5">
       {/* AD-2: "체험 학생 … 값으로 계산했어요"는 첫 조각에만(다섯 번 되풀이하지 않게) */}
       {id === CORE_FEATURES[0].id && <p className="mb-2 text-small font-semibold text-muted">{view.who}</p>}
       {body}
@@ -153,46 +152,6 @@ export default function Fragment({ id, fallback }: { id: CoreId; /** 값을 세�
         <Icon name="chevron-right" size={16} />
       </button>
     </div>
-  );
-}
-
-/** 미리보기 카드의 작은 선 그래프(AE-3, 장식): 학기마다 쌓인 학점이 졸업 학점 선(점선)까지 그려진다. 값은 viewModel heroCurve */
-function CurveArt({ curve }: { curve: { points: number[]; goal: number } }) {
-  const n = curve.points.length;
-  if (n < 2) return null;
-  const top = Math.max(curve.goal, curve.points[n - 1]);
-  const W = 72;
-  const H = 28;
-  const y = (v: number) => (H - 2 - (v / top) * (H - 4)).toFixed(1);
-  const d = curve.points.map((v, i) => `${i === 0 ? 'M' : 'L'}${((i / (n - 1)) * W).toFixed(1)} ${y(v)}`).join(' ');
-  return (
-    <svg aria-hidden focusable="false" viewBox={`0 0 ${W} ${H}`} className="ml-auto h-7 w-[72px] flex-none overflow-visible" data-hero-curve>
-      <line x1="0" x2={W} y1={y(curve.goal)} y2={y(curve.goal)} className="stroke-line" strokeWidth="1" strokeDasharray="3 3" />
-      <path d={d} pathLength={1} className="hdh-ae-curve stroke-blue" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** 첫 장면 그림 위에 떠 있는 작은 화면 카드(W-2): 체험 학생의 실제 값 세 가지. 장식이 아니라 값이라 목록으로 읽힌다 */
-export function HeroCards() {
-  const v = useLandingView()?.hero;
-  if (!v) return null;
-  const cards = [
-    { key: 'when', icon: 'target' as const, text: v.when },
-    ...(v.next ? [{ key: 'next', icon: 'roadmap' as const, text: v.next }] : []),
-    ...(v.deadline ? [{ key: 'deadline', icon: 'calendar' as const, text: v.deadline }] : []),
-  ];
-  return (
-    <ul aria-label={ko.landing.heroCard.label} className="hdh-hero-cards" data-hero-cards>
-      {cards.map((c, i) => (
-        <li key={c.key} data-hero-card={c.key} style={{ '--card-delay': `${900 + i * 100}ms` } as CSSProperties} className="hdh-hero-card flex items-center gap-2 rounded-card bg-card px-4 py-3 text-caption font-bold text-deep shadow-e2">
-          <Icon name={c.icon} size={20} className="flex-none text-blue" />
-          {/* AE-3: 졸업 시기 숫자는 카드가 올라온 뒤 한 번 넘겨진다 */}
-          <span className="min-w-0">{c.key === 'when' ? <Drum text={c.text} play={c.text} /> : c.text}</span>
-          {c.key === 'when' && <CurveArt curve={v.curve} />}
-        </li>
-      ))}
-    </ul>
   );
 }
 

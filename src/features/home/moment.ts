@@ -59,6 +59,8 @@ export interface MomentCardView {
   gradesTerm: number | null;
   /** 카드 아래 작게: 근거 데이터와 날짜 */
   basis: string;
+  /** 맨 위 "지금 할 일"이 같은 일을 말할 때 카드 대신 그 안에 보일 한 줄(AL-5). 합칠 수 없는 카드는 null */
+  merged: string | null;
 }
 
 export interface MomentInput {
@@ -79,7 +81,7 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
   if (!moment) return null;
   const b = moment.basis;
   const basis = b.source === 'calendar' ? m.basisCalendar(cal.years.from, cal.years.to, b.name, period(b.start, b.end)) : m.basisRecruit(dotted(catalog.recruiting.asOf), period(b.start, b.end));
-  const base = { kind: moment.kind, warn: null, courses: [], copyText: null, secondary: null, gradesTerm: null, basis } satisfies Partial<MomentCardView>;
+  const base = { kind: moment.kind, warn: null, courses: [], copyText: null, secondary: null, gradesTerm: null, basis, merged: null } satisfies Partial<MomentCardView>;
   switch (moment.kind) {
     case 'registration': {
       const when = m.registrationWhen(b.name, dotted(b.start), moment.daysToStart);
@@ -109,7 +111,7 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
       const p = period(b.start, b.end);
       return {
         moment,
-        view: { ...base, title: to ? m.change(to, p, dept) : m.changeAny(p, dept), lines: [m.changeLeft(moment.daysToStart, moment.daysToEnd)], warn: moment.lastChance ? m.lastChance() : null, action: { label: m.toChange(dept), to: 'change' } },
+        view: { ...base, title: to ? m.change(to, p, dept) : m.changeAny(p, dept), lines: [m.changeLeft(moment.daysToStart, moment.daysToEnd)], warn: moment.lastChance ? m.lastChance() : null, action: { label: m.toChange(dept), to: 'change' }, merged: to ? m.changeMerged(to, m.changeLeft(moment.daysToStart, moment.daysToEnd)) : null },
       };
     }
     case 'term-end':

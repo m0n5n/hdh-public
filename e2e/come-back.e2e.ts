@@ -62,7 +62,10 @@ test.describe('날짜별 시기 카드(PC)', () => {
 
     await home(page, 'song');
     await expect(card(page)).toHaveAttribute('data-moment', 'track-change');
-    await expect(card(page).locator('[data-moment-title]')).toHaveText('융합보안학과로 바꾸려면 2027.1.18~1.22에 트랙변경 신청을 해요');
+    // AL-5: 트랙변경 안내는 맨 위 "지금 할 일" 카드 하나로 합쳤다. 날짜는 그 할 일 제목에, 무엇으로 바꾸는 신청인지와 남은 날은 아래 줄에 있다
+    await expect(card(page)).toHaveCount(1);
+    await expect(page.locator('[data-answer="now"]')).toContainText('2027.1.18~1.22');
+    await expect(card(page).locator('[data-moment-title]')).toContainText('융합보안학과로 바꾸는 신청');
     // AE-1: 6학기 뒤 1월 신청은 마지막 기회가 아니다(마지막은 4-1 끝난 7월, 전공트랙제도 6213 + 학사 담당 부서 답변)
     await expect(card(page).locator('[data-moment-warn]')).toHaveCount(0);
   });

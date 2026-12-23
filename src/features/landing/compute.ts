@@ -14,7 +14,7 @@ export function computeLandingView(today: string, gradeLabel: string): LandingFr
   const calendar = loadCalendar();
   const isDept = assess(student, cur).report.slots[0]?.unitKind === 'department';
   return buildLandingFragments(
-    { student, stored: buildInitialRoadmap(LANDING_STUDENT, student), cur, isDept, today, calendar, consultData: loadConsultData(), inSession: sessionTermOf(calendar, today) },
+    { student, stored: buildInitialRoadmap(LANDING_STUDENT, student, undefined, today), cur, isDept, today, calendar, consultData: loadConsultData(), inSession: sessionTermOf(calendar, today) },
     gradeLabel,
   );
 }

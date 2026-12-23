@@ -325,7 +325,7 @@ export function TopButton() {
   }, []);
   if (!show) return null;
   return (
-    <button type="button" aria-label={ko.site.toTop} title={ko.site.toTop} onClick={() => window.scrollTo({ top: 0, behavior: motionMs('base') === 0 ? 'auto' : 'smooth' })} className="no-print hdh-press fixed bottom-24 right-4 z-20 flex h-12 w-12 items-center justify-center rounded-pill bg-deep text-on-blue shadow-e2 lg:right-8" data-top-button>
+    <button type="button" aria-label={ko.site.toTop} title={ko.site.toTop} onClick={() => window.scrollTo({ top: 0, behavior: motionMs('base') === 0 ? 'auto' : 'smooth' })} className="no-print hdh-press fixed bottom-24 right-4 z-20 flex h-12 w-12 items-center justify-center rounded-pill border border-field bg-card text-ink shadow-e2 lg:right-8" data-top-button>
       <Icon name="chevron-up" size={24} />
     </button>
   );
@@ -430,7 +430,7 @@ export function SiteHeader() {
               </span>
               {/* D-022: 로그인 전 오른쪽은 알약 버튼 "체험해 보기" 하나(링크라 본문의 같은 이름 버튼과 역할이 다르다). 체험 학생 고르기 화면에서는 숨긴다 */}
               {screen !== 'login' && (
-                <a {...link('login')} className="hdh-press hdh-pill inline-flex min-h-[44px] items-center bg-deep px-5 text-caption font-bold text-on-blue" data-try-demo>
+                <a {...link('login')} className="hdh-press hdh-pill inline-flex min-h-[44px] items-center border border-line bg-card px-5 text-caption font-bold text-ink hover:bg-tint2" data-try-demo>
                   {ko.site.tryDemo}
                 </a>
               )}

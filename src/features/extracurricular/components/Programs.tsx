@@ -72,7 +72,7 @@ export function Recommendations({ vm }: { vm: ActivitiesViewModel }) {
   const recs = allRecs ? vm.recommendations : vm.recommendations.slice(0, 3);
   const restRecs = vm.recommendations.length - recs.length;
   return (
-    <Section title={x.recommendTitle} guide="act-recommend">
+    <Section title={vm.recommendTitle} guide="act-recommend">
       <ol>
         {recs.map((r, i) => (
           <li key={r.id} className="border-b border-line-soft py-2 last:border-b-0">

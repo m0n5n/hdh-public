@@ -1170,38 +1170,23 @@ html[data-motion='reduce'] .hdh-aurora > i {
   animation: hdh-fade-in var(--duration-base) var(--ease-standard) both;
   animation-delay: var(--sign-delay, 0ms);
 }
-/* 첫 장면 그림 위에 떠 있는 카드 */
-.hdh-hero-cards {
-  display: grid;
-  gap: 8px;
-}
+/* 첫 장면의 실제 로드맵(AL-5): 졸업 시기 → 학기 줄 → 다음 학기 과목 차례로 올라온다 */
 html[data-js] .hdh-hero-card {
   animation: hdh-lift var(--duration-slow) var(--ease-standard) both;
   animation-delay: var(--card-delay, 0ms);
 }
-@media (min-width: 1024px) {
-  .hdh-hero-cards {
-    position: absolute;
-    inset: 0;
-    display: block;
-    pointer-events: none;
-  }
-  .hdh-hero-card {
-    position: absolute;
-    max-width: 280px;
-  }
-  .hdh-hero-card:nth-child(1) {
-    left: 2%;
-    top: 12%;
-  }
-  .hdh-hero-card:nth-child(2) {
-    right: 0;
-    top: 46%;
-  }
-  .hdh-hero-card:nth-child(3) {
-    left: 16%;
-    bottom: 4%;
-  }
+.hdh-hero-terms {
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+/* 학기 점을 잇는 선(첫 점 가운데 ~ 마지막 점 가운데) */
+.hdh-hero-terms::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  height: 2px;
+  background: var(--color-line);
 }
 /* 학기 복도(AD-1). 스크롤을 붙잡지 않는다: 한 화면 안의 한 줄.
    기본(1280px 미만): 옆으로 넘기는 한 줄(가로 스크롤 스냅). 1280px 이상: 카드 9장이 원근감 있는 한 줄(perspective + 줄 전체 rotateY, 3D는 이것뿐).
@@ -1527,13 +1512,6 @@ button.hdh-corridor-card:is(:focus-visible, [data-open]) .line-clamp-2 {
   }
   to {
     transform: translateY(0);
-  }
-}
-
-/* 첫 장면 카드: 휴대폰은 한 장(졸업 시기)만 */
-@media (max-width: 639px) {
-  .hdh-hero-card:nth-child(n + 2) {
-    display: none;
   }
 }
 

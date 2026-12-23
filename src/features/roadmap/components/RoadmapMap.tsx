@@ -405,10 +405,10 @@ function PhoneMap({ view, selected, highlight, actions, onWarn }: { view: Roadma
               <span aria-hidden className={`absolute -left-[25px] top-4 h-4 w-4 rounded-full border-2 ${t.now ? 'border-blue bg-blue ring-4 ring-tint' : t.past ? 'border-muted bg-muted' : 'border-field bg-card'}`} />
               <div className={`rounded-card ${wide ? 'border border-blue bg-card p-2' : highlight.has(t.term) ? 'bg-warn-bg' : 'bg-band'}`}>
                 <div className="flex items-center gap-2">
-                  <button type="button" aria-pressed={wide} data-map-term={t.term} onClick={() => actions.onSelect(t.term)} className="hdh-press flex min-h-[48px] min-w-0 flex-1 items-center gap-2 px-2 text-left">
-                    <span className={`text-body font-bold tabular-nums ${t.now || wide ? 'text-blue' : 'text-deep'}`}>{t.short}</span>
-                    <span className="text-small tabular-nums text-muted">{t.calendar}</span>
-                    {t.now && <span className={`${CHIP_FACE} min-h-0 bg-blue py-0 text-small text-on-blue`}>{m.now}</span>}
+                  <button type="button" aria-pressed={wide} data-map-term={t.term} onClick={() => actions.onSelect(t.term)} className="hdh-press flex min-h-[48px] min-w-0 flex-1 flex-wrap items-center gap-x-2 px-2 text-left">
+                    <span className={`whitespace-nowrap text-body font-bold tabular-nums ${t.now || wide ? 'text-blue' : 'text-deep'}`}>{t.short}</span>
+                    <span className="whitespace-nowrap text-small tabular-nums text-muted">{t.calendar}</span>
+                    {t.now && <span className={`${CHIP_FACE} min-h-0 whitespace-nowrap bg-blue py-0 text-small text-on-blue`}>{m.now}</span>}
                     <span className="ml-auto flex items-center gap-1 text-small font-bold tabular-nums text-muted">
                       <StateMark state={course.state} />
                       {course.summary ?? m.state[course.state]}
@@ -499,7 +499,7 @@ function PhoneMap({ view, selected, highlight, actions, onWarn }: { view: Roadma
 
 const NONE: ReadonlySet<number> = new Set();
 
-export function RoadmapMap({ view, selected, actions, highlight = NONE, exportMenu }: { view: RoadmapMapView; selected: number; actions: MapActions; /** 진단 카드가 가리키는 학기들(강조) */ highlight?: ReadonlySet<number>; /** 내보내기(AL-2): 이미지 · 주소 · 포트폴리오 PDF */ exportMenu?: ReactNode }) {
+export function RoadmapMap({ view, selected, actions, highlight = NONE, exportMenu, noteSlot, below }: { /** 머리의 작은 글자 자리(자동 배치와 같을 때, AL-5) */ noteSlot?: (el: HTMLElement | null) => void; /** 머리와 지도 사이(자동 배치 제안) */ below?: ReactNode; view: RoadmapMapView; selected: number; actions: MapActions; /** 진단 카드가 가리키는 학기들(강조) */ highlight?: ReadonlySet<number>; /** 내보내기(AL-2): 이미지 · 주소 · 포트폴리오 PDF */ exportMenu?: ReactNode }) {
   const pc = useMedia('(min-width: 1024px)');
   const phone = useMedia('(max-width: 767.98px)');
   const [table, setTable] = useState(false);
@@ -515,15 +515,18 @@ export function RoadmapMap({ view, selected, actions, highlight = NONE, exportMe
         <h2 id="roadmap-map-h" className="text-heading text-deep">
           {m.title}
         </h2>
-        <span className="hidden min-w-0 flex-1 lg:block">
+        <span className="hidden min-w-0 lg:block">
           <Legend />
         </span>
+        <span ref={noteSlot} className="contents" data-map-note />
+        <span aria-hidden className="flex-1" />
         {exportMenu}
-        <button type="button" aria-pressed={table} onClick={() => setTable((x) => !x)} className={`hdh-press no-print inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue ${exportMenu ? '' : 'ml-auto'}`}>
+        <button type="button" aria-pressed={table} onClick={() => setTable((x) => !x)} className={`hdh-press no-print inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue `}>
           <Icon name="list" size={16} />
           {table ? m.asMap : m.asTable}
         </button>
       </div>
+      {below}
       {table ? <MapTable view={view} /> : pc ? <WideMap view={view} selected={selected} highlight={highlight} actions={actions} onWarn={onWarn} /> : phone ? <PhoneMap view={view} selected={selected} highlight={highlight} actions={actions} onWarn={onWarn} /> : <NarrowMap view={view} selected={selected} highlight={highlight} actions={actions} onWarn={onWarn} />}
       {!table && !pc && (
         <div className="mt-2">
