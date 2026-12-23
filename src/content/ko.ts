@@ -154,15 +154,25 @@ export const ko = {
       share: { title: '로드맵 이미지 저장·공유', line: '이름·학번·평점 없이 그림과 주소로 나눠요' },
     },
     moreTitle: '더 알아보기',
-    more: { about: '소개', changes: '업데이트 노트', help: '도움', lab: '실험실' },
+    more: { about: '소개', changes: '업데이트 노트', help: '도움', lab: '더 보기' },
     /** 홈 위 한 장(처음 한 번, 닫으면 다시 안 뜸) */
     card: { label: '처음이에요', close: '닫기', open: '사용법 보기' },
   },
-  /** 카드 화면(AK-1): 비교하기 · 만약에 · 실험실 */
+  /** 카드 화면(AK-1): 비교하기 · 만약에 · 더 보기 */
   cardPages: {
     'roadmap-compare': { title: '비교하기', lead: '다른 길을 내 로드맵과 견줘 봐요' },
     whatif: { title: '만약에', lead: '계획이 바뀌면 졸업이 어떻게 되는지 봐요' },
-    lab: { title: '실험실', lead: '메뉴에서 뺀 기능이에요. 주소는 그대로 열려요' },
+    lab: { title: '더 보기', lead: '교양 빙고 · 졸업장 미리보기 · 해외 · 비교함' },
+    /** AL-2: 카드의 내 결과 한 줄. 값은 그 기능 화면과 같은 함수가 계산한다(features/hub/cardResults.ts) */
+    result: {
+      label: '내 결과',
+      waiting: '계산하는 중이에요',
+      none: '아직 비교할 기록이 없어요',
+      change: (unit: string, from: string, to: string) => `${ro(unit)} 바꾸면 남은 학점 ${from} → ${to}`,
+      navigate: (n: number) => (n > 0 ? `놓치면 1년 밀리는 과목 ${n}개` : '놓치면 1년 밀리는 과목은 없어요'),
+      retake: (from: string, to: string) => `평점 ${from} → ${to}(모두 A0면)`,
+      retakeNone: '평점을 올릴 재수강 과목이 없어요',
+    },
   },
   /** 길 안내는 두 겹(AC-2): 위 메뉴 다섯 · 화면 안 탭 한 줄 · 전체 메뉴의 "더 보기" 묶음 셋 */
   way: {
@@ -198,7 +208,7 @@ export const ko = {
       community: '커뮤니티',
       compareHub: '비교하기',
       whatif: '만약에',
-      lab: '실험실',
+      lab: '더 보기',
     },
     groups: { plan: '자주 쓰는 곳', act: '활동', help: '도움·자료' },
     moreTitle: '더 보기',
@@ -300,7 +310,9 @@ export const ko = {
     change: (isDept: boolean) => `이 로드맵으로 ${isDept ? '전공' : '트랙'} 바꾸면?`,
     changeCrumb: (isDept: boolean) => `${isDept ? '전공' : '트랙'} 바꾸면?`,
     shared: '선배 로드맵 가져오기',
-    sharedSub: '선배·학과 추천 로드맵을 내 기준으로 가져와요',
+    sharedSub: '예시 로드맵이에요. 내 기준으로 바꿔 가져와요',
+    /** 저장소에 든 공개 로드맵은 모두 가상 예시(실제 동문 자료가 아니다) */
+    sampleTag: (origin: string) => `예시 · ${origin}`,
     listSub: '조합마다 만들고 하나를 대표로',
     listDetail: '대표 로드맵이 이수 현황·포트폴리오에 쓰여요. 나머지는 언제든 대표로 바꿀 수 있어요',
   },
@@ -553,7 +565,36 @@ export const ko = {
     cleared: '목표를 비웠어요',
   },
   /** 로드맵 아래 고정 버튼(AK-2): 이미지로 저장 · 주소로 공유 */
+  /** 로드맵 고르기(AL-2): 제목 옆 지금 로드맵 이름을 누르면 열린다 */
+  roadmapPicker: {
+    open: (title: string) => `지금 로드맵: ${title}. 다른 로드맵 고르기`,
+    title: '내 로드맵',
+    count: (n: number, max: number) => `${n} / ${max}개`,
+    opened: '보는 중',
+    create: '새로 만들기',
+    copy: '이 로드맵 복사',
+    copyTitle: (title: string) => `${title} 사본`,
+    copied: '사본을 만들었어요',
+    representative: '이 로드맵을 대표로',
+    representativeDone: (title: string) => `${title}: 대표 로드맵으로 정했어요`,
+    manage: '전체 관리',
+    /** 관리 화면(내 로드맵 목록) */
+    rename: '이름 바꾸기',
+    renameLabel: '로드맵 이름',
+    save: '저장',
+    cancel: '취소',
+    renamed: '이름을 바꿨어요',
+    remove: '지우기',
+    removed: (title: string) => `「${title}」 로드맵을 지웠어요`,
+    undo: '되돌리기',
+    copyShort: '복사',
+  },
   roadmapShare: {
+    title: '내보내기',
+    pdf: '포트폴리오 PDF',
+    pdfSub: '상담용 · 졸업용 · 로드맵 한 장을 인쇄하거나 PDF로',
+    imageSub: '한 장 지도를 그림 파일로',
+    urlSub: '7일 동안 열리는 읽기 전용 주소',
     image: '이미지 저장',
     url: '주소 공유',
     shareTitle: '내 진로 로드맵',
@@ -1121,6 +1162,7 @@ export const ko = {
       label: '1학년 이번 학기',
       title: '이번 학기 할 일',
       none: '이번 학기에 급한 할 일은 없어요',
+      shared: '선배 로드맵 둘러보기(예시)',
       trackTitle: '트랙 고르기까지',
       trackDays: (m: number, d: number) => `트랙선택 신청이 ${m}월 ${d}일에 시작해요`,
       trackOpen: (m: number, d: number) => `지금 트랙선택 신청 기간이에요(${m}월 ${d}일까지)`,
@@ -1165,8 +1207,8 @@ export const ko = {
     comboReason: '11월 트랙 선택 전에 졸업 시기와 조건을 미리 봐요',
     cond: '트랙 선택 일정과 조건 확인하기',
     condReason: (next: string) => `크리에이티브인문학부 트랙은 2학년에 정식으로 골라요. ${next}`,
-    alumni: '선배 로드맵 둘러보기',
-    alumniReason: '같은 조합으로 졸업한 선배의 4년을 가져올 수 있어요',
+    alumni: '선배 로드맵 둘러보기(예시)',
+    alumniReason: '예시 로드맵이에요. 내 학번 기준으로 가져올 수 있어요',
     liberal: '선택필수교양 한 영역 더 듣기',
     liberalReasonHan: (need: number, done: number) => `교양 학점과 별개로 ${need}개 영역이 필요해요(지금 ${done}개)`,
     fill: '계절학기로 학점 채우는 방법 보기',
@@ -1862,6 +1904,9 @@ export const ko = {
   },
   /** 조합별 커뮤니티(/community). 체험판이라는 것과 글이 남는 곳을 숨기지 않는다 */
   community: {
+    /** AL-2: 상담 › 물어볼 곳의 카드 */
+    askTitle: '같은 조합 학생에게 묻기',
+    askSub: '체험판이라 예시 글은 가상이에요',
     title: '조합별 커뮤니티',
     sub: (combo: string) => `${combo} 학생들의 게시판`,
     sampleTag: '가상 예시',

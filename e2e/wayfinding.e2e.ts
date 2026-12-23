@@ -99,7 +99,7 @@ test('못 찾을 때: 검색 결과에 위치가 보이고, 옛 이름으로도 
   const box = sheet.getByRole('searchbox').or(sheet.getByRole('combobox')).or(sheet.getByRole('textbox')).first();
   await box.fill('빙고');
   await expect(sheet).toContainText('교양 빙고');
-  await expect(sheet).toContainText('더 보기 > 실험실');
+  await expect(sheet).toContainText('전체 메뉴 > 더 보기');
   await box.fill('학점');
   await expect(sheet).toContainText('이수 현황');
   await box.fill('zzqqxx');

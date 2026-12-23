@@ -26,3 +26,4 @@ export * from './rebase';
 export * from './regular';
 export * from './auto-plan';
 export * from './review';
+export * from './manage';

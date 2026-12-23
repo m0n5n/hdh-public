@@ -29,6 +29,7 @@ export function Shared() {
   const mineShared: SharedRoadmap[] = roadmaps
     .filter((r) => r.visibility === 'anonymous')
     .map((r) => ({ ...r, origin: { type: 'student', label: '재학생 · 익명(내가 공개)' }, stats: { views: 0, imports: 0, mentoring: false }, keywords: [] }));
+  const isMine = (id: string | undefined) => mineShared.some((m) => m.id === id);
   const list = useMemo(() => searchShared([...all, ...mineShared], { text, origin: origin || undefined, unit: unit || undefined }, cur), [text, origin, unit, roadmaps]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = list.find((r) => r.id === openId) ?? list[0] ?? null;
   const units = [...cur.units.values()].filter((u) => u.kind !== 'md');
@@ -136,7 +137,7 @@ export function Shared() {
               className={`hdh-lift hdh-card w-full rounded-card border bg-raised px-4 py-4 text-left ${open?.id === r.id ? 'border-blue' : 'border-edge'}`}
             >
               <span className="flex flex-wrap items-center gap-2">
-                <Tag tone={r.origin.type === 'alumni' ? 'strong' : r.origin.type === 'recommended' ? 'blue' : 'gray'}>{ORIGIN_TEXT[r.origin.type]}</Tag>
+                <Tag tone={r.origin.type === 'alumni' ? 'strong' : r.origin.type === 'recommended' ? 'blue' : 'gray'}>{isMine(r.id) ? ORIGIN_TEXT[r.origin.type] : ko.roadmapTools.sampleTag(ORIGIN_TEXT[r.origin.type])}</Tag>
                 {r.stats.mentoring && <Tag tone="warn">멘토링 가능</Tag>}
               </span>
               <span className="mt-1 block text-section text-deep">{r.title}</span>
@@ -157,7 +158,7 @@ export function Shared() {
             <Card strong>
               <p className="text-section text-deep">{open.title}</p>
               <p className="text-caption text-muted">
-                {open.origin.label} · {comboText(open)}
+                {isMine(open.id) ? open.origin.label : ko.roadmapTools.sampleTag(open.origin.label ?? ORIGIN_TEXT[open.origin.type])} · {comboText(open)}
               </p>
               <div className="mt-4 space-y-2">
                 {[...open.terms]

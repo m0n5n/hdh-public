@@ -38,7 +38,7 @@ const TOPIC_ICON: Record<TopicId, IconName> = {
 };
 
 export function ConsultFinder() {
-  const { log, role } = useApp();
+  const { log, role, go } = useApp();
   const { focusTopic } = useConsultStore();
   const topic: TopicId | null = focusTopic;
   const today = todayIso();
@@ -164,6 +164,16 @@ export function ConsultFinder() {
             )}
           </div>
         </div>
+      )}
+      {role === 'student' && (
+        <button type="button" data-ask-community onClick={() => go('community')} className={`hdh-press mt-4 flex min-h-[64px] w-full items-center gap-3 rounded-card p-4 text-left ${SURFACE[1]}`}>
+          <IconBadge icon="community" size="sm" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-bold text-ink">{ko.community.askTitle}</span>
+            <span className="block text-caption text-muted">{ko.community.askSub}</span>
+          </span>
+          <Icon name="chevron-right" size={16} className="flex-none text-muted" />
+        </button>
       )}
       <p className="mt-6 flex flex-wrap items-center gap-2 text-caption text-muted">
         <SourceBadge kind="school" date={consultData.checkedAt} href={datasetHref('consult')} />

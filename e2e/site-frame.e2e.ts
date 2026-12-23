@@ -52,7 +52,7 @@ test('깊은 화면에는 탭 대신 "돌아가기" 하나: 지나온 화면이 
   await expect(page.locator('main [data-back]')).toHaveCount(0);
 });
 
-test('화면 안 탭 한 줄(AK-1): 졸업요건 / 만약에, 만약에 카드에서 졸업 내비, 실험실에서 교양 빙고', async ({ page }) => {
+test('화면 안 탭 한 줄(AK-1): 졸업요건 / 만약에, 만약에 카드에서 졸업 내비, 더 보기에서 교양 빙고', async ({ page }) => {
   await page.goto('/#kim/status');
   await ready(page);
   const nav = page.getByRole('navigation', { name: '이 화면의 탭' });
@@ -144,8 +144,8 @@ test.describe('☰ 전체 메뉴', () => {
     await ready(page);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
     const dialog = page.getByRole('dialog', { name: '전체 메뉴' });
-    // AK-1: 전체 메뉴는 자주 쓰는 곳(사용법 · 시간표 · 할 일 · 학사일정 · 실험실)과 도움
-    await dialog.locator('[data-menu-item]').filter({ hasText: '실험실' }).first().click();
+    // AK-1: 전체 메뉴는 자주 쓰는 곳(사용법 · 시간표 · 할 일 · 학사일정 · 더 보기)과 도움
+    await dialog.locator('[data-menu-item]').filter({ hasText: '더 보기' }).first().click();
     await expect(page).toHaveURL(/\/lab$/);
     await expect(dialog).toHaveCount(0);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();

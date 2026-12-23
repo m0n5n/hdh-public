@@ -12,8 +12,6 @@ const g = ko.roadmapGoal;
 
 export function GoalHead({
   view,
-  roadmapTitle,
-  representative,
   onGoal,
   onUnsure,
   onCheck,
@@ -21,8 +19,6 @@ export function GoalHead({
   onFit,
 }: {
   view: GoalHeadView;
-  roadmapTitle: string;
-  representative: boolean;
   /** 목표 시트(목표 고르기·목표 준비 보기) */
   onGoal: () => void;
   /** 아직 모르겠어요: 트랙 추천·질문으로 찾기 */
@@ -36,16 +32,7 @@ export function GoalHead({
 }) {
   return (
     <section aria-label={g.label} data-goal-head data-guide="roadmap-goal" className="hdh-wash mb-4 rounded-panel px-5 py-5 lg:px-8 lg:py-6">
-      <p className="flex items-center gap-1 text-caption text-muted">
-        {representative && (
-          <span className="inline-flex flex-none items-center gap-1 font-bold text-blue">
-            <Icon name="star" size={16} />
-            {ko.roadmapSimple.representativeTag}
-          </span>
-        )}
-        <span className="truncate">{roadmapTitle}</span>
-      </p>
-      <h2 className={`mt-1 font-display text-deep [text-wrap:balance] [word-break:keep-all] ${view.hasGoal ? 'text-screen' : 'text-heading'}`}>{view.title}</h2>
+      <h2 className={`font-display text-deep [text-wrap:balance] [word-break:keep-all] ${view.hasGoal ? 'text-screen' : 'text-heading'}`}>{view.title}</h2>
       <p role="status" aria-live="polite" data-roadmap-conclusion className="mt-2 flex items-start gap-2 text-lead font-semibold text-ink">
         <Icon name={view.tone === 'ok' ? 'check' : 'alert'} size={20} className={`mt-0.5 flex-none ${view.tone === 'ok' ? 'text-success' : 'text-warn'}`} />
         <span className="min-w-0">{view.conclusion}</span>

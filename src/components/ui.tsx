@@ -77,7 +77,7 @@ export const LOGO = (
  * 경로(홈 › 묶음 › 화면)·구역 이름 점·머리 그림은 뺐다(위 메뉴의 밑줄이 어디인지 알려 준다). 전체 메뉴에서만 들어가는 깊은 화면에만 "← 돌아가기".
  * 학번 기준·갱신일·각주·출처는 ⓘ 시트와 바닥(SiteFooter)에 있다. 새 화면은 PageHeader(./page)를 쓴다.
  */
-export function PageTitle({ title, sub, right, subClass = 'hidden md:block', noBasis = false }: { title: string; sub?: string; right?: ReactNode; /** 위치 표시에 쓸 짧은 이름. 없으면 제목 */ crumb?: string; /** 부제 줄에 더할 클래스(예: 휴대폰에서 숨기기 "hidden md:block") */ subClass?: string; /** ⓘ를 이 화면의 다른 자리에 두면 true */ noBasis?: boolean }) {
+export function PageTitle({ title, beside, sub, right, subClass = 'hidden md:block', noBasis = false }: { title: string; /** 제목 바로 옆에 두는 것 */ beside?: ReactNode; sub?: string; right?: ReactNode; /** 위치 표시에 쓸 짧은 이름. 없으면 제목 */ crumb?: string; /** 부제 줄에 더할 클래스(예: 휴대폰에서 숨기기 "hidden md:block") */ subClass?: string; /** ⓘ를 이 화면의 다른 자리에 두면 true */ noBasis?: boolean }) {
   const { canGoBack, back } = useNav();
   const subNav = useSubNav();
   const tabs = usePageTabs();
@@ -93,7 +93,14 @@ export function PageTitle({ title, sub, right, subClass = 'hidden md:block', noB
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="text-section text-deep">{title}</h1>
+              {beside ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h1 className="flex-none text-section text-deep">{title}</h1>
+                  {beside}
+                </div>
+              ) : (
+                <h1 className="text-section text-deep">{title}</h1>
+              )}
               {sub && <p className={`max-w-read text-caption text-muted ${subClass}`}>{sub}</p>}
             </div>
             {/* 휴대폰: ⓘ는 제목 줄 오른쪽 끝. PC는 주요 버튼 옆 */}

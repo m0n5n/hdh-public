@@ -1,4 +1,4 @@
-// AK-1 간소화: 탭 8개 · 카드 화면(비교하기 · 만약에 · 실험실) · 사용법 한 장 · 소개 한 페이지 · 옛 주소가 새 자리로 열리는지.
+// AK-1 간소화: 탭 8개 · 카드 화면(비교하기 · 만약에 · 더 보기) · 사용법 한 장 · 소개 한 페이지 · 옛 주소가 새 자리로 열리는지.
 // 리다이렉트 표는 src/features/hub/wayfinding.ts OLD_TAB_MOVES(문서 docs/measure/ia-before-after.md)
 import { expect, test } from '@playwright/test';
 import { OLD_TAB_MOVES } from '../src/features/hub/wayfinding';
@@ -56,7 +56,7 @@ test('이수 현황은 졸업요건 아래 펼침, 질문 찾기는 물어볼 �
   await expect(page.locator('[data-questions-fold] button[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('비교하기 카드 4장을 누르면 그 기능, 실험실에서 교양 빙고', async ({ page }) => {
+test('비교하기 카드 4장을 누르면 그 기능, 더 보기에서 교양 빙고', async ({ page }) => {
   await asSong(page);
   await page.goto('/roadmap');
   await ready(page);
@@ -68,7 +68,7 @@ test('비교하기 카드 4장을 누르면 그 기능, 실험실에서 교양 �
   await expect(page.locator('[data-way-tab="roadmap-compare"]')).toHaveAttribute('aria-current', 'page');
   await page.goto('/lab');
   await ready(page);
-  await expect(page.locator('[data-card-item]')).toHaveCount(7);
+  await expect(page.locator('[data-card-item]')).toHaveCount(4);
   await page.locator('[data-card-item="liberal-bingo"]').click();
   await expect(page).toHaveURL(/tab=liberal-bingo/);
 });

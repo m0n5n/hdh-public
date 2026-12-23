@@ -519,6 +519,13 @@ export interface FreshmanTop {
   line: string;
 }
 
+/** 할 일 3개. 선배 로드맵(예시)으로 가는 줄이 늘 하나 있다(AL-2): 앞 3개에 없으면 마지막 줄로 */
+function withShared(todos: FreshmanTop['todos']): FreshmanTop['todos'] {
+  const top = todos.slice(0, 3);
+  if (top.some((x) => x.to === 'shared')) return top;
+  return [...top.slice(0, 2), { id: 'alumni', title: ko.home.freshman.shared, to: 'shared' }];
+}
+
 /**
  * 1학년(마친 학기 2개 미만)이면 홈 맨 위 카드. 그 밖의 학생은 null.
  * trackSelect: 학사일정의 다음(또는 지금) 트랙선택 신청 기간(lib/calendar nextPeriod). 오늘 날짜는 인자로 받는다.
@@ -529,7 +536,7 @@ export function freshmanTop(input: { completedTerms: number; todos: readonly { i
   const p = input.trackSelect;
   const dday = p ? (p.ongoing ? 0 : dayGap(input.today, p.start)) : null;
   return {
-    todos: input.todos.slice(0, 3).map(({ id, title, to }) => ({ id, title, to })),
+    todos: withShared(input.todos.map(({ id, title, to }) => ({ id, title, to }))),
     dday,
     open: !!p?.ongoing,
     left: p ? untilText(dday, dayGap(input.today, p.end)) : null,

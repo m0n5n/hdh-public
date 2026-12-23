@@ -55,7 +55,7 @@ export interface RetakeViewModel {
   rows: RetakeRow[];
   blocked: RetakeBlockedRow[];
   selection: { text: string | null; credits: string | null; over: boolean };
-  best: { title: string; line: string | null; codes: string[] };
+  best: { title: string; line: string | null; codes: string[]; /** 이 조합으로 재수강한 평점(올릴 것이 없으면 null) */ after: string | null };
   target: string | null;
   assume: string;
 }
@@ -170,7 +170,7 @@ export function buildRetakeViewModel(input: RetakeInput): RetakeViewModel | null
     rows,
     blocked,
     selection,
-    best: { title: t.bestTitle(rule.totalCredits), line: bestUseful ? t.bestLine(bestNames, now, gpaText(best.gpa)) : null, codes: bestUseful ? best.codes : [] },
+    best: { title: t.bestTitle(rule.totalCredits), line: bestUseful ? t.bestLine(bestNames, now, gpaText(best.gpa)) : null, codes: bestUseful ? best.codes : [], after: bestUseful ? gpaText(best.gpa) : null },
     target,
     assume: grades.size > 1 ? t.assumeMixed : t.assume([...grades][0] ?? 'A0'),
   };

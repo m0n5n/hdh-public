@@ -104,20 +104,19 @@ test('첫 화면: 1440×900에서 7장 이하, 아래 구역은 들어오기 전
   expect(h).toBeLessThanOrEqual(900 * 7);
 });
 
-test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 아래 고정 버튼 두 개(이미지로 저장 · 주소로 공유)', async ({ page, context }) => {
+test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 내보내기 안에 이미지 저장 · 주소 공유(AL-2: 화면 아래 고정 버튼을 내보내기로 모음)', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await page.goto('/#lee');
   await ready(page);
   await page.goto('/roadmap');
   await ready(page);
-  const bar = page.locator('[data-roadmap-share]');
-  await expect(bar.locator('[data-share-image]')).toBeVisible();
-  await expect(bar.locator('[data-share-url]')).toBeVisible();
-  await expect(bar.locator('[data-share-url]')).toBeInViewport();
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('[data-roadmap-share]')).toHaveCount(0);
+  await page.locator('[data-map-export]').click();
+  await expect(page.locator('[data-export="url"]')).toBeVisible();
   const dl = page.waitForEvent('download');
-  await bar.locator('[data-share-image]').click();
+  await page.locator('[data-export="image"]').click();
   expect((await dl).suggestedFilename()).toMatch(/\.png$/);
+  await expect(page.getByRole('dialog', { name: '내보내기' })).toHaveCount(0);
   const mini = page.locator('[data-roadmap-map]').getByRole('navigation', { name: '전체 지도' });
   if ((await mini.count()) > 0) await mini.getByRole('button', { name: '목표' }).click();
   const cell = page.locator('[data-map-after="1"]').first();

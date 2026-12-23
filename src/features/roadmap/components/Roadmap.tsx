@@ -10,7 +10,7 @@ import { areaName } from '@/features/names';
 import { BundleError, selectBundle } from '@/lib/curriculum/load';
 import type { Area } from '@/lib/curriculum/schema';
 import { applyChange, imagineLimits, termLabel, type Change } from '@/lib/engine';
-import { autoPlanActivities, checkRoadmap, courseOptions, criticalPath, draftPlan, earliestTermFor, isExtraTerm, roadmapProgress, seasonAfter, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { MAX_ROADMAPS, autoPlanActivities, checkRoadmap, cleanTitle, courseOptions, criticalPath, draftPlan, earliestTermFor, isExtraTerm, pickerOrder, roadmapProgress, seasonAfter, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
 import { courseLabel } from '@/features/names';
 import { JOB_OF, comboText, courseCredits, courseName, cur, directory, thisSemester, passedCodes, todayIso, unitName } from '@/features/demo/data';
 import { GraduationCheckNote, UnitPicker, UnsupportedUnits } from '@/features/units/components/UnitPicker';
@@ -40,8 +40,9 @@ import { TermCheck, TermRecord } from './TermCheck';
 import { buildTermCheck, termRecord } from '@/features/roadmap/termCheck';
 import { MapStrip } from './MapStrip';
 import { afterRows, mapDiff, simpleMap } from '@/features/roadmap/map';
-import { RoadmapShareBar } from './ShareBar';
-import { requestOnePage } from '@/features/roadmap/onePageRequest';
+import { RoadmapExport } from './ShareBar';
+import { RoadmapPicker } from './RoadmapPicker';
+import { takeNewRoadmapRequest } from '@/features/roadmap/onePageRequest';
 import { RoadmapMap, type MapActions } from './RoadmapMap';
 import { buildGoalHead } from '@/features/roadmap/goal';
 import { buildRoadmapMap, type LaneId, type MapFix, type MapNotice } from '@/features/roadmap/map';
@@ -101,70 +102,146 @@ function itemLink(item: PlanItem): string | null {
 
 // ---------- 로드맵 목록 ----------
 export function Roadmaps() {
-  const { roadmaps, student, go, openRoadmap, setRepresentative, createRoadmap, showToast, log } = useApp();
-  const summaries = useMemo(() => roadmaps.map((r) => ({ r, check: checkRoadmap(student, r, cur) })), [roadmaps, student]);
+  const { roadmaps, student, go, openRoadmap, setRepresentative, createRoadmap, copyRoadmap, deleteRoadmap, updateRoadmap, undo, canUndo, showToast, log } = useApp();
+  const p = ko.roadmapPicker;
+  const summaries = useMemo(() => pickerOrder(roadmaps).map((r) => ({ r, check: checkRoadmap(student, r, cur) })), [roadmaps, student]);
   const rep = roadmaps.find((r) => r.representative);
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const [removed, setRemoved] = useState<string | null>(null);
+  const full = roadmaps.length >= MAX_ROADMAPS;
+  // 고르기의 "새로 만들기"로 왔으면 새 로드맵 만들기 칸부터
+  useEffect(() => {
+    if (takeNewRoadmapRequest()) document.getElementById('new-roadmap')?.scrollIntoView({ block: 'start' });
+  }, []);
+  const saveTitle = () => {
+    const title = editing ? cleanTitle(editing.text) : null;
+    if (!editing || !title) return;
+    updateRoadmap(editing.id, (r) => ({ ...r, title }));
+    setEditing(null);
+    showToast(p.renamed);
+  };
   return (
     <div>
-      <PageTitle title="내 진로 로드맵" sub={ko.roadmapTools.listSub} right={<Tag>{`${roadmaps.length} / 10개`}</Tag>} />
-      <RoadmapTools here="roadmaps" />
+      <PageTitle title="내 진로 로드맵" sub={ko.roadmapTools.listSub} right={<Tag>{p.count(roadmaps.length, MAX_ROADMAPS)}</Tag>} />
       <Lead detail={ko.roadmapTools.listDetail}>
         대표 로드맵은 <Em>{rep?.title ?? '-'}</Em>이에요
       </Lead>
+      {removed && canUndo && (
+        <p role="status" data-roadmap-removed className="mb-4 flex min-h-[44px] flex-wrap items-center gap-x-4 rounded-box bg-tint2 px-4 text-body text-ink">
+          <span className="min-w-0 flex-1">{p.removed(removed)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              undo();
+              setRemoved(null);
+              showToast(ko.undo.undone);
+            }}
+            className="hdh-press inline-flex min-h-[44px] items-center gap-1 font-bold text-blue"
+          >
+            <Icon name="undo" size={16} /> {p.undo}
+          </button>
+        </p>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         {summaries.map(({ r, check }) => (
           <Card key={r.id} strong={r.representative}>
-            <div className="flex flex-wrap items-center gap-2">
-              {r.representative && <Tag tone="strong" icon="star">대표</Tag>}
-              {r.origin.importedFrom && <Tag tone="gray">가져옴</Tag>}
-              <span className="text-section text-deep">{r.title}</span>
-            </div>
-            <p className="mt-1 text-caption text-muted">{comboText(r)}</p>
-            <p className="mt-2 text-body">
-              {check.combinationError ? (
-                <Mark tone="warn" icon="alert">{check.combinationError}</Mark>
+            <div data-roadmap-card={r.id}>
+              {editing?.id === r.id ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    saveTitle();
+                  }}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <input autoFocus aria-label={p.renameLabel} value={editing.text} maxLength={60} onChange={(e) => setEditing({ id: r.id, text: e.target.value })} className={`min-w-0 flex-1 ${FIELD}`} />
+                  <Button size="sm" disabled={!cleanTitle(editing.text)} onClick={saveTitle}>
+                    {p.save}
+                  </Button>
+                  <Button size="sm" kind="ghost" onClick={() => setEditing(null)}>
+                    {p.cancel}
+                  </Button>
+                </form>
               ) : (
-                <>
-                  졸업 <b className="text-deep">{check.graduationLabel}</b>
-                  <span className="ml-2 inline-flex align-middle">{check.complete ? <Mark tone="success" icon="check">요건 충족</Mark> : <Mark tone="warn" icon="alert">확인할 곳 {Math.max(1, check.problems.filter((p) => p.kind !== 'missed').length)}</Mark>}</span>
-                </>
+                <div className="flex flex-wrap items-center gap-2">
+                  {r.representative && <Tag tone="strong" icon="star">대표</Tag>}
+                  {r.origin.importedFrom && <Tag tone="gray">가져옴</Tag>}
+                  <span className="text-section text-deep">{r.title}</span>
+                </div>
               )}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button
-                onClick={() => {
-                  openRoadmap(r.id);
-                  go('roadmap');
-                }}
-              >
-                열기
-              </Button>
-              {!r.representative && (
+              <p className="mt-1 text-caption text-muted">{comboText(r)}</p>
+              <p className="mt-2 text-body">
+                {check.combinationError ? (
+                  <Mark tone="warn" icon="alert">{check.combinationError}</Mark>
+                ) : (
+                  <>
+                    졸업 <b className="text-deep">{check.graduationLabel}</b>
+                    <span className="ml-2 inline-flex align-middle">{check.complete ? <Mark tone="success" icon="check">요건 충족</Mark> : <Mark tone="warn" icon="alert">확인할 곳 {Math.max(1, check.problems.filter((x) => x.kind !== 'missed').length)}</Mark>}</span>
+                  </>
+                )}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
                 <Button
-                  kind="secondary"
                   onClick={() => {
-                    setRepresentative(r.id);
-                    showToast(`${r.title}을 대표 로드맵으로 정했어요`);
+                    openRoadmap(r.id);
+                    go('roadmap');
                   }}
                 >
-                  대표로 정하기
+                  열기
                 </Button>
-              )}
+                {!r.representative && (
+                  <Button
+                    kind="secondary"
+                    onClick={() => {
+                      setRepresentative(r.id);
+                      showToast(p.representativeDone(r.title));
+                    }}
+                  >
+                    대표로 정하기
+                  </Button>
+                )}
+                <Button kind="ghost" onClick={() => setEditing({ id: r.id, text: r.title })}>
+                  {p.rename}
+                </Button>
+                <Button
+                  kind="ghost"
+                  disabled={full}
+                  onClick={() => {
+                    if (copyRoadmap(r.id)) showToast(p.copied);
+                  }}
+                >
+                  {p.copyShort}
+                </Button>
+                {roadmaps.length > 1 && (
+                  <Button
+                    kind="ghost"
+                    onClick={() => {
+                      deleteRoadmap(r.id);
+                      setRemoved(r.title);
+                    }}
+                  >
+                    {p.remove}
+                  </Button>
+                )}
+              </div>
             </div>
           </Card>
         ))}
       </div>
       {roadmaps.length > 1 && <MineSideBySide />}
-      <NewRoadmap
-        onCreate={(combo, title) => {
-          const r = createRoadmap(combo, title);
-          if (r) {
-            log('draft_create', { primary: r.slots.primary });
-            showToast('규칙에 맞춘 초안으로 새 로드맵을 만들었어요');
-            go('roadmap');
-          }
-        }}
-      />
+      <div id="new-roadmap" className="scroll-mt-24">
+        <NewRoadmap
+          onCreate={(combo, title) => {
+            const r = createRoadmap(combo, title);
+            if (r) {
+              log('draft_create', { primary: r.slots.primary });
+              showToast('규칙에 맞춘 초안으로 새 로드맵을 만들었어요');
+              go('roadmap');
+            }
+          }}
+        />
+      </div>
+      <RoadmapTools here="roadmaps" />
       <Basis />
     </div>
   );
@@ -293,7 +370,7 @@ function NewRoadmap({ onCreate }: { onCreate: (combo: Change, title: string) => 
 // 도구·보기 설정은 더보기 시트(../menu.ts), 점검판·로드맵 이름·진행률은 점검판 시트, 과목 상태·옮기기·빼기는 과목 시트(D-015 그대로).
 export function RoadmapEditor() {
   const app = useApp();
-  const { student, studentId, roadmaps, openRoadmapId, updateRoadmap, setRepresentative, deleteRoadmap, showToast, go, log, isDept, me } = app;
+  const { student, studentId, roadmaps, openRoadmapId, updateRoadmap, setRepresentative, showToast, go, log, isDept, me } = app;
   const router = useRouter();
   const roadmap = roadmaps.find((r) => r.id === openRoadmapId) ?? roadmaps[0];
   const q = ko.roadmapSimple;
@@ -675,6 +752,7 @@ export function RoadmapEditor() {
       {/* 머리(P-4): 공통 PageHeader. 오른쪽은 되돌리기·다시하기(할 것이 있을 때만) · ⋯ 더보기 · ⓘ(기준·출처 시트) */}
       <PageHeader
         title={q.title}
+        beside={<RoadmapPicker roadmap={roadmap} />}
         sub={comboText(roadmap)}
         primary={
           <div className="flex items-center gap-1">
@@ -696,8 +774,6 @@ export function RoadmapEditor() {
       {/* 목표 머리(RM-1): 목표 + 결론 한 문장 + 주요 버튼 하나. 졸업 시기를 말하는 곳은 여기 하나 */}
       <GoalHead
         view={head}
-        roadmapTitle={roadmap.title}
-        representative={roadmap.representative}
         onGoal={goalSheet.show}
         onUnsure={() => go(isDept ? 'design' : 'explore')}
         onCheck={checkSheet.show}
@@ -720,10 +796,7 @@ export function RoadmapEditor() {
           selected={selected}
           highlight={focusTerms}
           actions={mapActions}
-          onExport={() => {
-            requestOnePage();
-            go('portfolio');
-          }}
+          exportMenu={<RoadmapExport />}
         />
       )}
       {/* 학기 상세(왼쪽) + 졸업 점검판(PC 오른쪽 sticky, 휴대폰 아래): 지도에서 고른 학기의 과목 표 */}
@@ -953,21 +1026,6 @@ export function RoadmapEditor() {
 
       <OverseasPanel roadmap={roadmap} />
 
-      {/* "선배 로드맵과 비교하기"(같은 화면으로 가는 단추)는 더보기 › 다른 화면 › 선배 로드맵 가져오기 하나로 합쳤다(P-4) */}
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        {roadmaps.length > 1 && (
-          <Button
-            kind="ghost"
-            onClick={() => {
-              deleteRoadmap(roadmap.id);
-              showToast('로드맵을 지웠어요');
-              go('roadmaps');
-            }}
-          >
-            이 로드맵 지우기
-          </Button>
-        )}
-      </div>
       <Basis>{q.basisNote}</Basis>
 
       {/* 과목 넣기 시트: 학기를 고르고 과목·비교과·학사제도를 넣는다 */}
@@ -1044,10 +1102,6 @@ export function RoadmapEditor() {
           {roadmap.representative && <RiskPanel prepare={false} />}
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="text-caption text-muted">
-              로드맵 이름
-              <input value={roadmap.title} maxLength={60} onChange={(e) => updateRoadmap(roadmap.id, (r) => ({ ...r, title: e.target.value || '이름 없는 로드맵' }))} className={`mt-1 w-full ${FIELD}`} />
-            </label>
-            <label className="text-caption text-muted">
               희망 진로
               <input value={roadmap.targetJob ?? ''} maxLength={60} onChange={(e) => updateRoadmap(roadmap.id, (r) => ({ ...r, targetJob: e.target.value || undefined }))} placeholder="예: 금융 데이터 분석가" className={`mt-1 w-full ${FIELD}`} />
             </label>
@@ -1109,7 +1163,6 @@ export function RoadmapEditor() {
           />
         )}
       </Sheet>
-      <RoadmapShareBar />
     </div>
   );
 }

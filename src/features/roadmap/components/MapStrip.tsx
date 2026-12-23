@@ -36,7 +36,7 @@ export function MapStrip({
   return (
     <div data-map-strip className="min-w-0">
       {/* relative: 표 안의 화면 낭독기용 글자(sr-only, absolute)가 스크롤 칸 밖으로 새어 문서에 가로 스크롤을 만들지 않게 가둔다 */}
-      <div className="relative overflow-x-auto">
+      <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
         <table className="w-full min-w-[560px] table-fixed border-separate border-spacing-0.5 text-left text-small">
           <caption className="mb-1 text-left text-caption font-bold text-deep">{caption}</caption>
           <thead>

@@ -73,7 +73,7 @@ export async function openTop(page: Page, name: '홈' | '로드맵' | '졸업요
   await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', /page|true/);
 }
 
-/** AK-1: 탭에서 카드 화면으로 옮긴 기능(카드 이름 → 그 카드가 있는 탭). 실험실의 기능은 ☰ › 실험실에서 */
+/** AK-1: 탭에서 카드 화면으로 옮긴 기능(카드 이름 → 그 카드가 있는 탭). 더 보기의 기능은 ☰ › 더 보기에서 */
 const CARD_TAB: Record<string, string> = {
   '트랙 바꾸면?': '비교하기',
   '전공 바꾸면?': '비교하기',
@@ -85,13 +85,13 @@ const CARD_TAB: Record<string, string> = {
   '휴학 타임머신': '만약에',
 };
 
-/** 화면 안 탭 한 줄(AC-2 → AK-1)에서 고른다. 탭에 없으면 카드 화면(비교하기 · 만약에)이나 실험실의 카드에서 찾는다 */
+/** 화면 안 탭 한 줄(AC-2 → AK-1)에서 고른다. 탭에 없으면 카드 화면(비교하기 · 만약에)나 더 보기의 카드에서 찾는다 */
 export async function openTab(page: Page, name: string) {
   const nav = page.getByRole('navigation', { name: '이 화면의 탭' });
   const tab = nav.locator('[data-way-tab]').filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
   if ((await tab.count()) > 0) return tab.first().click();
   if (CARD_TAB[name]) await nav.locator('[data-way-tab]').filter({ hasText: CARD_TAB[name] }).click();
-  else await openMenuItem(page, '실험실');
+  else await openMenuItem(page, '더 보기');
   await page.locator('[data-card-item]').filter({ hasText: name }).first().click();
 }
 

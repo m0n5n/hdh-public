@@ -1,7 +1,7 @@
 // 시연 흐름 6가지(M-6). PC·휴대폰 두 크기에서 돌고, 화면마다 가로 스크롤이 없는지 본다.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { noHorizontalScroll, openOtherStudents, openTab, openTop, pickStudent, prepare, ready } from './helpers';
+import { noHorizontalScroll, openOtherStudents, openTop, pickStudent, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -295,8 +295,9 @@ test('저장소가 막힌 브라우저(사생활 보호 모드)에서도 이번 
   await expect(remove).toHaveCount(before + 1);
   // 화면을 옮겨 다녀도(같은 방문) 남아 있다
   // 머리 메뉴(D-017): PC는 "계획" 펼침 메뉴, 휴대폰은 ☰ 전체 메뉴에서 고른다
-  // 로드맵 목록은 진로 로드맵의 탭(V-2)
-  await openTab(page, '로드맵 목록');
+  // 로드맵 목록은 제목 옆 로드맵 고르기의 전체 관리(AL-2, 전에는 더 보기의 카드)
+  await page.locator('[data-roadmap-picker]').click();
+  await page.locator('[data-picker="manage"]').click();
   await expect(page).toHaveURL(/\/roadmap\?tab=roadmaps$/);
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);

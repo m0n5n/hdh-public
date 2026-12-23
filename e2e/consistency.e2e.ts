@@ -153,7 +153,7 @@ test('#song 로드맵: 바꿀 트랙 기준은 골랐을 때만, 고르면 화�
   await open(page, '/roadmap');
   await expect(page.locator('[data-roadmap-conclusion]')).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
   // 목표 자료(과목 · 자격증 · 비교과)는 화면을 그린 뒤에 온다. 온 다음에 읽는다
-  await expect(page.locator('[data-goal-head]')).toContainText('목표 준비');
+  await expect(page.locator('[data-goal-head]')).toContainText(/목표 준비 \d+개/);
   // 목표 준비는 세 숫자 하나의 셈법(전체 = 마침 + 로드맵에 있음 + 없음)
   const prep = flat(await page.locator('[data-goal-head]').innerText()).match(/목표 준비 (\d+)개 · 마침 (\d+) · 로드맵에 있음 (\d+) · 없음 (\d+)/);
   expect(prep).not.toBeNull();
