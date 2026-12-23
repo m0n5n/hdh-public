@@ -26,7 +26,7 @@ node --experimental-strip-types scripts/judging-table.mts  # 아래 표를 찍�
 
 ## 심사 전 순서(AK-4, 2026-12-21)
 
-발표 전날과 배포 직후에 아래 순서로 본다. 시연 순서 자체는 `docs/scenarios.md` "심사 시연 3분".
+발표 전날과 배포 직후에 아래 순서로 본다. 시연 순서 자체는 `docs/scenarios.md` "심사 시연 순서" 표 하나.
 
 1. `npm test` · `npm run typecheck` · `npm run lint` · `npm run build`
 2. `npm run e2e` — 시연 흐름과 axe. 그중 심사 시연에 직접 쓰는 것: `e2e/judging-demo.e2e.ts`(시연 순서), `e2e/demo-timetable.e2e.ts`(홈 → 시간표 판 A/B → 겹침 → 다른 자리 → 로드맵 반영 → 새로고침), `e2e/retake.e2e.ts`(졸업요건 칩 → 재수강 → 로드맵 "재수강"), `e2e/core-flow.e2e.ts`

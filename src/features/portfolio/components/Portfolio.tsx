@@ -14,7 +14,7 @@ import { loadCertCatalog } from '@/lib/certifications';
 import { MapStrip } from '@/features/roadmap/components/MapStrip';
 import { buildOnePage, onePageSvg } from '@/features/roadmap/onePage';
 import { takeOnePageRequest } from '@/features/roadmap/onePageRequest';
-import { packageData } from '@/features/career/components/Career';
+import { packageData } from '@/features/career/packageData';
 import { savePng } from '@/features/wrapped/components/Wrapped';
 import { ko } from '@/content/ko';
 import { FIELD } from '@/components/ui';
@@ -40,7 +40,7 @@ export function Portfolio() {
   const [memo, setMemo] = useState('');
   const r = assessment.report;
   const check = useMemo(() => checkRoadmap(student, representative, cur), [student, representative]);
-  const vm = useMemo(() => buildRoadmapViewModel(check, representative, cur), [check, representative]);
+  const vm = useMemo(() => buildRoadmapViewModel(check, representative, cur, packageData().styles), [check, representative]);
   const progress = useMemo(() => roadmapProgress(student, representative, cur), [student, representative]);
   const comps = useMemo(() => competencyRows(student), [student]);
   const talent = useMemo(() => buildTalentViewModel(student), [student]);

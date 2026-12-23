@@ -408,29 +408,6 @@ export const REC_BY: Partial<Record<StudentId, typeof REC_TRACKS>> = {
 /** 체험 학생의 희망 직무(jobs.json의 id). 로드맵에 목표가 없을 때의 처음 값 */
 export const JOB_OF: Partial<Record<StudentId, string>> = { kim: 'fin-data', park: 'sec', lee: 'museum', han: 'fds', choi: 'ux', song: 'fds' };
 
-// ---------- 가상 값: 조합별 커뮤니티 ----------
-export interface Post {
-  id: string;
-  body: string;
-  ago: string;
-  replies: string[];
-  mine?: boolean;
-}
-export const COMMUNITY: Record<string, Post[]> = {
-  'track-biz-econ+track-econ-fin': [
-    { id: 'p1', body: '계량경제학이랑 금융투자실무 같은 학기에 들어도 괜찮을까요? 둘 다 과제가 많다고 들어서요.', ago: '2시간 전', replies: ['작년에 같이 들었는데 중간고사 주간만 겹치고 할 만했어요.', '투자론은 엑셀 과제가 많아요. 계량은 R 써요.'] },
-    { id: 'p2', body: '거시경제학이 우리 조합에서는 제2트랙 필수인데 제1트랙 선택으로도 인정돼요. 수강신청 때 트랙 꼭 확인하세요!', ago: '어제', replies: ['이거 몰라서 이수구분 변경 신청했어요 ㅠ'] },
-    { id: 'p3', body: '이 조합으로 은행 데이터팀 간 선배 로드맵 올라왔던데 보신 분?', ago: '3일 전', replies: [] },
-  ],
-  'track-biz-econ+track-bigdata': [
-    { id: 'p4', body: '빅데이터트랙 트랙기초 성취 기준이 어느 정도인지 아시는 분 있나요?', ago: '5시간 전', replies: ['작년 기준으로는 트랙기초 과목 B0 이상이었다고 들었어요(공지 확인 필요).'] },
-    { id: 'p5', body: '경제수학이랑 자료구조 같이 들으면 1학년 2학기 버틸 만한가요?', ago: '2일 전', replies: [] },
-  ],
-  'dept-convergence-security': [
-    { id: 'p6', body: '정보보안기사 필기 2학년 겨울에 준비하신 분 계세요?', ago: '1일 전', replies: ['네트워크보안 듣고 나서 보니까 훨씬 수월했어요.'] },
-  ],
-};
-
 // ---------- 가상 값: 관리자 통계(지난 14일) ----------
 export const ADMIN_FEATURES = [
   { key: 'roadmap_edit', label: '로드맵 편집' },

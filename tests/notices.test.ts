@@ -97,6 +97,16 @@ describe('마감 해석(lib/notices)', () => {
     expect(arrangeNotices(list, { today: '2026-11-26', includeClosed: false, categories: ['현장실습'] }).map((v) => v.notice.id)).toEqual(['soon', 'late', 'mine', 'none-new', 'none-old']);
   });
 
+  it('오래된 공지는 처음에 3건만, 나머지는 단추로 편다. 마감 전 공지가 없으면 학교 게시판으로 안내한다', () => {
+    const old = Array.from({ length: 5 }, (_, i) => notice({ id: `old-${i}`, title: `지난 안내 ${i}`, postedAt: '2026-09-01' }));
+    const opts = { today: '2027-01-11', terms: [], filter: 'all' as const, includeClosed: false, isDept: false };
+    const shut = buildNoticesViewModel({ asOf: '2026-11-26', sources: [], notices: old }, opts);
+    expect(shut.items).toHaveLength(3);
+    expect([shut.staleTitle, shut.staleMore]).toEqual(['올라온 지 오래된 공지 5건', '2건 더 보기']);
+    expect(shut.askBoard).toBe('새 공지는 학교 게시판에서 바로 확인해요');
+    const all = buildNoticesViewModel({ asOf: '2026-11-26', sources: [], notices: old }, { ...opts, staleAll: true });
+    expect([all.items.length, all.staleMore]).toEqual([5, null]);
+  });
   it('마감을 모르는 공지는 45일이 지나면 "지난 공지일 수 있음": 내 트랙 관련이어도 아래로, 마감 전 개수에서 뺀다', () => {
     const old = notice({ id: 'old-mine', title: '빅데이터 설명회', postedAt: '2026-04-15' });
     // 2026-11-01 게시 → 45일째 12-16은 아직 최근, 46일째 12-17부터 오래된 공지
@@ -108,7 +118,7 @@ describe('마감 해석(lib/notices)', () => {
     expect(vm.headline).toBe('마감 전 공지 1건이에요');
     expect(vm.items.map((i) => [i.id, i.stale])).toEqual([['none-new', false], ['old-mine', true]]);
     expect(vm.staleTitle).toBe('올라온 지 오래된 공지 1건');
-    expect(vm.items[1].deadlineText).toBe('마감 표기 없음 · 지난 공지일 수 있어요');
+    expect(vm.items[1].deadlineText).toBe('마감 표기 없음');
   });
 
   it('최근 7일(오늘 포함) 새 공지: 마감이 지난 것과 다른 분류는 빼고 센다', () => {

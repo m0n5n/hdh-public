@@ -19,8 +19,19 @@ export function Notices() {
   const { student, isDept } = useApp();
   const [filter, setFilter] = useState<NoticeFilter>('all');
   const [includeClosed, setIncludeClosed] = useState(false);
+  const [staleAll, setStaleAll] = useState(false);
   const terms = useMemo(() => relatedTerms(student, cur), [student]);
-  const vm = buildNoticesViewModel(data, { today: todayIso(), terms, filter, includeClosed, isDept });
+  const vm = buildNoticesViewModel(data, { today: todayIso(), terms, filter, includeClosed, isDept, staleAll });
+  const boards = (
+    <p className="mt-1 flex flex-wrap gap-x-4 text-caption">
+      <span className="text-muted">{vm.askBoard ?? ko.notices.sourcesTitle}</span>
+      {vm.sources.map((s) => (
+        <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="text-blue underline">
+          {s.label}
+        </a>
+      ))}
+    </p>
+  );
   return (
     <div>
       <PageTitle title={ko.notices.title} sub={ko.notices.sub} />
@@ -28,6 +39,7 @@ export function Notices() {
         <FreshBadge kind="notice" />
       </div>
       <Lead>{vm.headline}</Lead>
+      {vm.askBoard && <div className="mb-4" data-notices-board>{boards}</div>}
       <div className="mb-4 flex flex-wrap gap-2">
         {vm.chips.map((c) => (
           <Chip key={c.id} on={filter === c.id} onClick={() => setFilter(c.id)}>
@@ -45,6 +57,7 @@ export function Notices() {
           {it.stale && !vm.items[i - 1]?.stale && (
             <li className="pt-6" data-notices-stale>
               <h2 className="text-section text-deep">{vm.staleTitle}</h2>
+              <p className="text-caption text-muted">{vm.staleSub}</p>
             </li>
           )}
           <li data-notice-stale={it.stale || undefined}>
@@ -69,18 +82,19 @@ export function Notices() {
               </div>
             </Card>
           </li>
+          {vm.staleMore && it.stale && !vm.items[i + 1]?.stale && (
+            <li>
+              <button type="button" onClick={() => setStaleAll(true)} data-notices-more className="hdh-press inline-flex min-h-[44px] items-center gap-1 px-2 text-caption font-bold text-ink">
+                {vm.staleMore}
+                <Icon name="chevron-down" size={16} />
+              </button>
+            </li>
+          )}
           </Fragment>
         ))}
       </ul>
       <PageInfoPortal><p>{vm.basis}</p></PageInfoPortal>
-      <p className="mt-1 flex flex-wrap gap-x-4 text-caption">
-        <span className="text-muted">{ko.notices.sourcesTitle}</span>
-        {vm.sources.map((s) => (
-          <a key={s.url} href={s.url} target="_blank" rel="noreferrer" className="text-blue underline">
-            {s.label}
-          </a>
-        ))}
-      </p>
+      {!vm.askBoard && boards}
     </div>
   );
 }

@@ -70,6 +70,7 @@ src/features/hub/groups.ts  내비게이션 다섯 묶음(홈·계획·현황·�
 src/features/home/          홈 "오늘 할 일" 허브·알림함·학기 사이클 화면 값
 src/features/mydata/        내 데이터(/my-data)·개인정보(/privacy) 화면(M-6)
 src/features/changes/       업데이트 노트(/changes). 데이터는 src/data/changes/changes.json, PR마다 한 줄(docs/data-refresh.md)
+src/features/community/      조합별 커뮤니티: 가상 예시 글(examples.ts, 과목 이름은 과목표와 대조하는 테스트가 있음)과 이 브라우저에만 남는 글(store.ts)
 src/features/app/           앱처럼 쓰기: 서비스 워커(public/sw.js) 등록·새 버전 알림·오프라인 배너·홈 화면에 추가 안내(M-6)
 src/data/guide/             사용 가이드: 기능 목록(features.json, 기능 설명의 원본 하나)과 장면(scenes/*.json). 고치는 법은 docs/guide.md
 src/features/guide/         사용 가이드(/guide, G-1~G-3): 장면 재생기(player), 직접 해 보기·시연 투어 코치(coach), 들어오는 길(entry). 영상이 아니라 실제 화면 부품을 그려 움직인다

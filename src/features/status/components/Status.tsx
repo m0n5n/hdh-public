@@ -35,7 +35,7 @@ import { OptimizeCard } from '@/features/extracurricular/components/Optimize';
 import { OperatedLogCard, PointSummaryCard } from '@/features/extracurricular/components/OperatedLog';
 import { CertScheduleCard } from '@/features/calendar/components/CertSchedule';
 import type { MyAnswer } from '@/features/questions/viewModel';
-import { CycleChecklist } from '@/features/home/components/HomeHub';
+import { CycleChecklist } from '@/features/home/components/CycleChecklist';
 import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
 import { Term, TermsLine } from '@/features/glossary/components/Term';

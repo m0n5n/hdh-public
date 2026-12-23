@@ -7,7 +7,7 @@ import { evaluate, hasPassed, passedCodes, remainingMajor, type Report } from '.
 import { NORMAL_TERMS } from '../engine/graduation';
 import { offeringSemester } from '../engine/liberal';
 import { collegeOf } from '../curriculum/directory';
-import { loadCourseStyles, styleFit, type StudyStyle } from '../curriculum/style';
+import { requireStyles, styleFit, type CourseStyles, type StudyStyle } from '../curriculum/style';
 import { consecutiveTerms, contextOf, gradeOf, loadExCatalog, planPoints, rankPrograms, recognizePoints, termCap, type ExCatalog, type FutureTerm, type TermRecognition } from '../extracurricular';
 import type { PlanItem, PlanTerm } from './schema';
 import { isOffered, recentOfferingOf, semesterOf, unmetPrerequisites } from './terms';
@@ -23,6 +23,8 @@ export interface DraftOptions {
   programs?: ExCatalog;
   /** 내 공부 스타일. 전공선택을 고를 때 정렬 점수로만 쓴다(필수 과목과 요건 계산은 그대로) */
   studyStyle?: StudyStyle | null;
+  /** 수업 스타일 자료. studyStyle을 고르면 꼭 넘긴다 */
+  styles?: CourseStyles;
 }
 
 export interface Draft {
@@ -78,7 +80,7 @@ export function draftPlan(student: Student, cur: Curriculum, opts: DraftOptions 
    * 그 때문에 졸업이 늦어지면(한 학기에만 열리는 과목이 몰리는 경우) 미루지 않은 안을 쓴다.
    */
   const attempt = (avoidStale: boolean) => {
-    const tasks = collectTasks(cur, bundle, report, passed, prefer, capacity, requiredLiberalSemester(s, bundle, first), avoidStale, opts.studyStyle ?? null);
+    const tasks = collectTasks(cur, bundle, report, passed, prefer, capacity, requiredLiberalSemester(s, bundle, first), avoidStale, opts.studyStyle ?? null, opts.styles);
     // 계획에 넣은 과목의 선수과목이 빠져 있으면 함께 넣는다.
     for (let i = 0; i < tasks.length; i++) {
       const t = tasks[i];
@@ -200,6 +202,7 @@ function collectTasks(
   liberalSemester: (code: string) => 1 | 2 | undefined,
   avoidStale: boolean,
   studyStyle: StudyStyle | null,
+  givenStyles: CourseStyles | undefined,
 ): Task[] {
   const { liberal, free, total } = report;
   const tasks: Task[] = [];
@@ -209,7 +212,7 @@ function collectTasks(
   /** 최근 학교 시간표에 열리지 않은 과목(recentOffering)이면 1. 고를 여지가 있으면 뒤로 미룬다 */
   const stale = (code: string) => (avoidStale && recentOfferingOf(cur, code) ? 1 : 0);
   /** 공부 스타일에 맞는 정도(0~1). 고르지 않았으면 0이라 순서가 바뀌지 않는다 */
-  const styles = studyStyle && studyStyle !== 'any' ? loadCourseStyles() : null;
+  const styles = studyStyle && studyStyle !== 'any' ? requireStyles(givenStyles) : null;
   const fit = (code: string) => (styles ? styleFit(styles.byCode.get(code), studyStyle) : 0);
   /** 한 학기에만 열리는 과목으로 이미 고른 학점 */
   const load: Record<1 | 2, number> = { 1: 0, 2: 0 };

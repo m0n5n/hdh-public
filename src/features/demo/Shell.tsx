@@ -21,6 +21,7 @@ import { PageInfoHost } from '@/components/pageInfo';
 import { store } from '@/components/storage';
 import { usePathname } from 'next/navigation';
 import { BOOT_SCRIPT, LandingBoot } from '@/features/landing/components/LandingBoot';
+import { loadHomeHub } from '@/features/home/loadHomeHub';
 import { featureOfScreen } from '@/features/guide/features';
 import { GuideLink } from '@/features/guide/components/GuideLink';
 
@@ -281,8 +282,11 @@ function Root({ children }: { children: ReactNode }) {
   });
   const needFull = !lite || !isLitePath(pathname);
   useEffect(() => {
-    if (needFull && !Full && !failed) upgradeRef.current();
-  }, [needFull, Full, failed]);
+    if (!needFull || Full || failed) return;
+    upgradeRef.current();
+    // 홈은 체험 상태와 함께 받는다. 차례로 받으면 휴대폰에서 홈이 그만큼 늦게 보인다. 실패하면 HomePage가 다시 받으며 알린다
+    if (pathname === '/') void loadHomeHub().catch(() => undefined);
+  }, [needFull, Full, failed, pathname]);
   // 가벼운 화면에서 주소 끝에 바로가기(#song · #admin 등)를 붙이면 문서가 그대로라 다시 그리지 않는다 → 전체 상태를 불러와 그 바로가기로 연다
   useEffect(() => {
     if (!lite) return;

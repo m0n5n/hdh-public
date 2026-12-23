@@ -10,7 +10,7 @@ import { STUDENTS, STUDENT_ORDER } from '../src/features/demo/state';
 import { JOB_OF, buildInitialRoadmap } from '../src/features/demo/data';
 import { NO_GOAL, careerPackage, goalItemOf, goalLinks, loadJobs, roadmapGoal, type PackageData } from '../src/lib/career';
 import { loadCertCatalog } from '../src/lib/certifications';
-import { loadCourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { loadExCatalog } from '../src/lib/extracurricular';
 import { loadOperated } from '../src/lib/extracurricular/operated-data';
 import { gradData } from '../src/lib/grad';

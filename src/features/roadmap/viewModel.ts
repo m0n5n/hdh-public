@@ -6,7 +6,7 @@ import type { Area, Student } from '../../lib/curriculum/schema';
 import type { CourseOption, PlanItem, PlanProblem, Roadmap, RoadmapCheck } from '../../lib/roadmap';
 import { areaName, courseName } from '../names';
 import { offeringNote } from '../courseNotes';
-import { loadCourseStyles, type CourseStyles } from '../../lib/curriculum/style';
+import type { CourseStyles } from '../../lib/curriculum/style';
 import { termExamView } from '../courseStyle/viewModel';
 import { sourceName, sourceProblemText } from '../creditSources/viewModel';
 import { sourceRule } from '../../lib/curriculum/credit-sources';
@@ -102,7 +102,8 @@ export function problemText(p: PlanProblem, cur: Curriculum, roadmap: Pick<Roadm
   }
 }
 
-export function buildRoadmapViewModel(check: RoadmapCheck, roadmap: Roadmap, cur: Curriculum, styles: CourseStyles = loadCourseStyles()): RoadmapViewModel {
+/** styles(수업 스타일 자료)를 넘기면 학기마다 시험 몰림 줄이 붙는다. 자료가 커서 이 파일은 직접 읽지 않는다(홈도 이 파일을 쓴다) */
+export function buildRoadmapViewModel(check: RoadmapCheck, roadmap: Roadmap, cur: Curriculum, styles?: CourseStyles): RoadmapViewModel {
   if (check.combinationError) {
     return { lead: { tone: 'warn', tag: '확인할 것', text: check.combinationError, detail: null }, terms: [], shortfall: [] };
   }
@@ -133,7 +134,7 @@ export function buildRoadmapViewModel(check: RoadmapCheck, roadmap: Roadmap, cur
       detail: shortfall.length > 0 ? shortfall.join(' · ') : null,
     },
     terms: check.terms.map((t) => {
-      const exam = termExamView(termCourseCodes(roadmap, t.term), styles);
+      const exam = styles ? termExamView(termCourseCodes(roadmap, t.term), styles) : null;
       return {
       term: t.term,
       label: t.label,

@@ -11,7 +11,7 @@ import { reviewSummary } from '../src/features/roadmap/review';
 import { buildTermCheck, itemState, termRecord } from '../src/features/roadmap/termCheck';
 import { careerPackage, goalLinks, roadmapGoal, type PackageData } from '../src/lib/career';
 import { loadCertCatalog } from '../src/lib/certifications';
-import { loadCourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { passedCodes } from '../src/lib/engine';
 import { loadExCatalog } from '../src/lib/extracurricular';
 import { loadOperated } from '../src/lib/extracurricular/operated-data';

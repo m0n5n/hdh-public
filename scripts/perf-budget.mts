@@ -14,11 +14,11 @@ const REPORT = process.argv.includes('--report');
 /**
  * 예산(KB, gzip). 목표는 처음 방문자 화면 170KB · 그 밖 250KB지만(docs/measure/mobile-perf-after.md) 아직 못 닿았다
  * (react-dom · 화면 문구 ko.ts · 데이터 검사 zod가 남은 큰 덩어리). 그래서 지금 예산은 "더 무거워지지 않게" 막는 값이다:
- * AF-1 뒤 값(처음 방문자 화면 약 330KB, 가장 무거운 화면 약 800KB)에 여유 몇 %. 덩어리를 덜어 내면 이 값을 함께 낮춘다.
+ * AF-1 뒤 값(처음 방문자 화면 약 330KB, 가장 무거운 화면은 D-038 뒤 742KB)에 여유 몇 %. 덩어리를 덜어 내면 이 값을 함께 낮춘다.
  */
 export const TARGET_KB = { lite: 170, other: 250 } as const;
 export const BUDGET_KB: Record<string, number> = { '/': 350, '/about': 350, '/guide': 350 };
-const DEFAULT_BUDGET_KB = 830;
+const DEFAULT_BUDGET_KB = 770;
 
 function pages(dir: string, prefix = ''): { route: string; file: string }[] {
   const out: { route: string; file: string }[] = [];

@@ -46,7 +46,8 @@ import { RoadmapMap, type MapActions } from './RoadmapMap';
 import { buildGoalHead } from '@/features/roadmap/goal';
 import { buildRoadmapMap, type LaneId, type MapFix, type MapNotice } from '@/features/roadmap/map';
 import { takeGoalSheetRequest } from '@/features/roadmap/goalRequest';
-import { GoalPackage, packageData } from '@/features/career/components/Career';
+import { GoalPackage } from '@/features/career/components/Career';
+import { usePackageData } from '@/features/career/usePackageData';
 import { NO_GOAL, careerPackage, goalLinks, loadJobs, roadmapGoal } from '@/lib/career';
 import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
 import { alertName, calendarProfile } from '@/features/calendar/viewModel';
@@ -302,7 +303,7 @@ export function RoadmapEditor() {
   const [legendOpen, setLegendOpen] = useState(false);
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const check = useMemo(() => checkRoadmap(student, roadmap, cur), [student, roadmap]);
-  const vm = useMemo(() => buildRoadmapViewModel(check, roadmap, cur), [check, roadmap]);
+  const vm = useMemo(() => buildRoadmapViewModel(check, roadmap, cur, courseStyles), [check, roadmap]);
   const progress = useMemo(() => (check.combinationError ? null : roadmapProgress(student, roadmap, cur)), [student, roadmap, check.combinationError]);
   const passed = useMemo(() => passedCodes(student), [student]);
   const hues = useMemo(() => areaHues(student, roadmap), [student, roadmap]);
@@ -434,7 +435,7 @@ export function RoadmapEditor() {
     const combo: Change = { program: roadmap.program, slots: roadmap.slots, additions: roadmap.additions };
     const keep = roadmap.terms.filter((t) => t.term < current);
     const extras = roadmap.terms.filter((t) => t.term >= current).map((t) => ({ term: t.term, goal: t.goal, items: t.items.filter((i) => i.kind === 'program' || i.kind === 'external') }));
-    const draft = draftPlan(student, cur, { combination: combo, studyStyle });
+    const draft = draftPlan(student, cur, { combination: combo, studyStyle, styles: courseStyles });
     const merged = draft.terms.map((t) => {
       const ex = extras.find((x) => x.term === t.term);
       return ex ? { ...t, goal: ex.goal, items: [...t.items, ...ex.items] } : t;
@@ -479,9 +480,11 @@ export function RoadmapEditor() {
 
   // ----- 목표 머리와 한 장 지도(RM-1) -----
   const goal = useMemo(() => roadmapGoal(roadmap, JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined)), [roadmap, studentId, me]);
-  const pkg = useMemo(() => (goal.kind === 'job' ? careerPackage(goal.job, student, roadmap, packageData()) : null), [goal, student, roadmap]);
+  // 목표 준비 자료는 화면을 그린 뒤에 받는다. 그동안 목표 머리는 졸업 시기를 먼저 보이고 준비 줄만 기다린다
+  const { data: packData, failed: packFailed } = usePackageData();
+  const pkg = useMemo(() => (goal.kind === 'job' && packData ? careerPackage(goal.job, student, roadmap, packData) : null), [goal, student, roadmap, packData]);
   const links = useMemo(() => (pkg ? goalLinks(pkg, roadmap) : null), [pkg, roadmap]);
-  const head = useMemo(() => buildGoalHead({ goal, links, panel }), [goal, links, panel]);
+  const head = useMemo(() => buildGoalHead({ goal, links, panel, waiting: packData ? null : packFailed ? 'failed' : 'loading' }), [goal, links, panel, packData, packFailed]);
   // 지도의 경고와 진단은 목표 머리의 결론과 같은 기준(바꾸려는 계획이 있으면 바꿀 트랙 기준, 점검판의 계산 기준)으로 센다. 학기·항목 순번은 원래 로드맵과 같다
   const path = useMemo(() => (panel.check.combinationError ? null : criticalPath(student, panel.roadmap, cur, { check: panel.check })), [student, panel]);
   const today = useMemo(() => todayIso(), []);

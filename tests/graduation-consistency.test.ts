@@ -15,7 +15,7 @@ import type { Student } from '../src/lib/curriculum/schema';
 import { assess } from '../src/lib/engine';
 import { demoStudents, DEMO_STUDENT_IDS, type DemoStudentId } from '../src/lib/school';
 import { checkRoadmap, graduationCalendar, inProgressOf, regularTerms, studentThrough, withCombination, type Roadmap } from '../src/lib/roadmap';
-import { loadCourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { termWrapped } from '../src/lib/roadmap/wrapped';
 import { cur, kim, roadmapFor, withStudent } from './fixtures';
 

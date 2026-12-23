@@ -33,7 +33,7 @@ export function graduationSentence(outcome: CheckPanelView['outcome'], fallback:
 /** 목표 준비 한 줄: "목표 준비 13개 · 마침 0 · 로드맵에 있음 7 · 없음 6". 머리·진단·홈이 함께 쓴다 */
 export const prepLine = (p: { total: number; done: number; planned: number; missing: number }): string => g.prep(p.total, p.done, p.planned, p.missing);
 
-export function buildGoalHead(input: { goal: RoadmapGoal; links: GoalLinks | null; panel: Pick<CheckPanelView, 'outcome' | 'headline' | 'verdict'> }): GoalHeadView {
+export function buildGoalHead(input: { goal: RoadmapGoal; links: GoalLinks | null; panel: Pick<CheckPanelView, 'outcome' | 'headline' | 'verdict'>; /** 목표 준비 자료를 아직 받지 못했을 때(다 받았으면 null) */ waiting?: 'loading' | 'failed' | null }): GoalHeadView {
   const { goal, links, panel } = input;
   const base = graduationSentence(panel.outcome, panel.headline);
   const tone = panel.verdict.tone;
@@ -48,7 +48,7 @@ export function buildGoalHead(input: { goal: RoadmapGoal; links: GoalLinks | nul
     conclusion: base,
     tone,
     prep,
-    note: prep ? prepLine(prep) : g.prepNone,
+    note: input.waiting ? (input.waiting === 'loading' ? g.prepLoading : g.prepFailed) : prep ? prepLine(prep) : g.prepNone,
   };
 }
 

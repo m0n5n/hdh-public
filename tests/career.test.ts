@@ -9,7 +9,7 @@ import { careerPackage, loadJobs, placePackage, type PackageData } from '../src/
 import { loadCalendar, termAtDate } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
 import { selectBundle } from '../src/lib/curriculum/load';
-import { loadCourseStyles } from '../src/lib/curriculum/style';
+import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { loadExCatalog } from '../src/lib/extracurricular';
 import { loadOperated } from '../src/lib/extracurricular/operated-data';
 import { gradData } from '../src/lib/grad';
