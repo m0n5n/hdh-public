@@ -59,7 +59,7 @@ export interface CalendarItemView {
   title: string;
   /** "2027.1.18~1.22" */
   period: string;
-  /** "3일 뒤 시작 · D-7", "마감까지 2일 · D-2", "오늘 마감" */
+  /** "시작까지 3일", "마감까지 2일", "오늘 마감"(content/ko.ts untilText) */
   left: string;
   ongoing: boolean;
   soon: boolean;
@@ -240,12 +240,6 @@ export function calendarFile(vm: CalendarViewModel, selected: ReadonlySet<string
 }
 
 /** 바꾸려는 계획이 있는 학생의 트랙변경 신청 할 일. 마감일은 신청 끝날이다 */
-/**
- * 신청 기간 D-day의 기준 날(AE-1 원인 3): 아직 열리지 않았으면 첫날까지, 열렸으면 끝날까지.
- * today는 브라우저의 오늘(학교 날짜)을 받는다. 정적 생성 때 센 값을 쓰지 않는다
- */
-export const windowDdayTarget = (today: string, start: string, end: string): string => (today < start ? start : end);
-
 export interface PlannedChangeTodo {
   id: string;
   title: string;

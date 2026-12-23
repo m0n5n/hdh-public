@@ -284,8 +284,8 @@ describe('지금 모집 중(오늘 날짜는 인자)', () => {
     const vm = buildRecruitingViewModel('2026-11-26', catalog);
     expect(vm.items).toHaveLength(32);
     expect(vm.items.some((i) => i.name.includes('유학생'))).toBe(false);
-    expect(vm.items[0]).toMatchObject({ no: '14089', deadline: '마감 D-1', urgent: true });
-    expect(vm.items.at(-1)).toMatchObject({ no: '14205', deadline: '마감 D-94', urgent: false });
+    expect(vm.items[0]).toMatchObject({ no: '14089', deadline: '마감까지 1일', urgent: true });
+    expect(vm.items.at(-1)).toMatchObject({ no: '14205', deadline: '마감까지 94일', urgent: false });
     expect(vm.basis).toBe('2026.11.26 목록 · 최신은 스마트자기관리시스템');
     expect(vm.listUrl).toBe('https://hsportal.hansung.ac.kr/ko/program/all');
     expect(vm.empty).toBeNull();
@@ -300,7 +300,7 @@ describe('지금 모집 중(오늘 날짜는 인자)', () => {
 
   it('카드 한 줄: 포인트·신청 단위·운영부서, 운영 기간, 인재인증', () => {
     const tedi = buildRecruitingViewModel('2026-11-26', catalog).items.find((i) => i.no === '14238')!;
-    expect(tedi).toMatchObject({ meta: '50점 · 개인 · 행정부서 교육혁신처', run: '운영 12월 30일~1월 22일', certified: true, deadline: '마감 D-31' });
+    expect(tedi).toMatchObject({ meta: '50점 · 개인 · 행정부서 교육혁신처', run: '운영 12월 30일~1월 22일', certified: true, deadline: '마감까지 31일' });
   });
 });
 

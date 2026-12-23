@@ -5,6 +5,7 @@
 // "이렇게 바꾸면?"은 지금 로드맵을 바꾸지 않고 비교용 사본으로 계산한다. 계산은 lib/roadmap/diploma.ts, 문장은 ../viewModel.ts.
 import { useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
+import { BASIS_DATE } from '@/features/sources/basisDate';
 import { buildTalentViewModel } from '@/features/extracurricular/viewModel';
 import { calendarLabel, calendarOf, diplomaPreview, withCombination, withExchangeTerm, withPracticumTerm, type Roadmap } from '@/lib/roadmap';
 import { cur } from '@/features/demo/data';
@@ -46,7 +47,7 @@ export function DiplomaPreview() {
   }, [whatIf, student, representative]);
   const roadmap = variant?.roadmap ?? representative;
   const preview = useMemo(() => diplomaPreview(student, roadmap, cur, { industryCreditsEarned: num(industry), exchangeCreditsEarned: num(exchange) }), [student, roadmap, industry, exchange]);
-  const vm = useMemo(() => buildDiplomaViewModel(preview, cur.updatedAt), [preview]);
+  const vm = useMemo(() => buildDiplomaViewModel(preview, BASIS_DATE.latest), [preview]);
   const talent = useMemo(() => buildTalentViewModel(student), [student]);
   const termName = (term: number) => ko.nav.termText(calendarLabel(calendarOf(withCombination(student, roadmap), term)));
   const pick = (w: WhatIf) => {

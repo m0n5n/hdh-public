@@ -2,13 +2,13 @@
 // 계산은 하지 않는다: 학점·포인트·경고는 로드맵 점검(checkRoadmap), 놓치면 밀리는 과목은 졸업 내비(criticalPath), 신청 기간은 학사일정 알림(alertsFor),
 // 목표와 이어진 항목은 진로 목표 패키지(lib/career goalItemOf) 결과를 그대로 받아 칸에 나눠 담고 문장만 만든다.
 import { kmoocItemView } from '../creditSources/kmoocView';
-import { ko } from '../../content/ko';
+import { ko, termCreditsText } from '../../content/ko';
 import type { CareerPackage } from '../../lib/career';
 import { goalItemOf } from '../../lib/career';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Area, Student } from '../../lib/curriculum/schema';
 import { termLabel } from '../../lib/engine/graduation';
-import { ADVISORY_PROBLEMS, calendarLabel, calendarOf, checkRoadmap, isExtraTerm, semestersBetween, withCombination, type CriticalPath, type PlanItem, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
+import { ADVISORY_PROBLEMS, calendarLabel, calendarOf, checkRoadmap, hasPendingKmooc, isExtraTerm, semestersBetween, withCombination, type CriticalPath, type PlanItem, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { areaName, courseLabel, courseName, unitName } from '../names';
 import type { Destination } from '../demo/screens';
 import type { CreditKindKey, ItemPlace } from './checkPanel';
@@ -226,12 +226,13 @@ export function buildRoadmapMap(input: MapInput): RoadmapMapView {
       const state: CellState = past ? (own.length > 0 ? 'done' : 'empty') : own.length === 0 ? (chips.length > 0 ? 'planned' : 'empty') : own.every((c) => c.state === 'done') ? 'done' : own.some((c) => c.state === 'enrolled') ? 'enrolled' : 'planned';
       let summary: string | null = null;
       if (lane === 'course' && count > 0) {
+        // AL-1: 수강신청 학점과 K-MOOC를 합쳐 적지 않는다(한 장 지도 22 · 졸업요건 21로 달라 보이던 것)
         const credits = past
           ? buckets.course.reduce((a, { item }) => a + (item.kind === 'course' ? (passed.has(item.code) ? (cur.catalog.get(item.code)?.credits ?? 0) : 0) : 0), 0)
           : sum
-            ? sum.credits + sum.outsideCapCredits
+            ? sum.credits
             : 0;
-        summary = m.credits(credits);
+        summary = termCreditsText(credits, past ? 0 : (sum?.outsideCapCredits ?? 0), hasPendingKmooc(plan?.items ?? []));
       }
       if (lane === 'activity') {
         const points = buckets.activity.reduce((a, { item }) => a + (item.kind === 'activity' ? item.points : 0), 0);

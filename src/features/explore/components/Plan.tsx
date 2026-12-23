@@ -1,17 +1,22 @@
 'use client';
 
 // 트랙 추천(트랙제 학부 학생), 전공 설계(학과 소속 학생)
+// 트랙 추천의 점수와 이유는 lib/recommend가 센 값이다(AL-1, 손으로 적은 점수 없음).
 // 전공 설계의 학점과 졸업 시기는 계산 엔진의 assess 결과를 그대로 쓴다. 조합 바꾸기는 트랙 바꾸면?(Change.tsx)으로 옮겼다.
 import { useMemo, useState } from 'react';
 import { CATEGORIES } from '@/lib/curriculum/schema';
 import type { SlotReport } from '@/lib/engine';
-import { cur, REC_BY, REC_ITEMS, REC_TRACKS, ro, type RecKey } from '@/features/demo/data';
-import { buildDesign, type DesignOptionId } from '@/features/explore/viewModel';
+import { cur, directory, JOB_OF, ro } from '@/features/demo/data';
+import { buildDesign, buildRecommend, recommendBase, type DesignOptionId, type RecommendRow, type RecommendTag } from '@/features/explore/viewModel';
+import { REC_KEYS, REC_WEIGHTS, type RecWeights } from '@/lib/recommend';
+import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
-import { Bar, Button, Card, Cells, Chip, Em, Lead, Note, PageTitle, Tag } from '@/components/ui';
+import { Bar, Button, Card, Cells, Chip, Collapse, MoreChip, Em, Lead, Note, PageTitle, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { Basis } from '@/features/demo/Basis';
 import { GradChip } from '@/features/grad/components/GradChip';
+
+const r = ko.recommend;
 
 const cellsOf = (s: SlotReport) =>
   CATEGORIES.map((c) => ({
@@ -37,89 +42,123 @@ function KimOnly({ title }: { title: string }) {
   );
 }
 
-export function Recommend() {
-  const { isDept, go, studentId } = useApp();
-  const tracks = REC_BY[studentId] ?? REC_TRACKS;
-  const [w, setW] = useState<Record<RecKey, number>>({ a: 35, c: 25, i: 30, r: 10 });
-  const ranked = useMemo(() => {
-    const sum = Object.values(w).reduce((x, y) => x + y, 0) || 1;
-    return tracks.map((t) => {
-      const score = REC_ITEMS.reduce((acc, it) => acc + (t.scores[it.key] / it.max) * (w[it.key] / sum) * 100, 0);
-      return { ...t, score: Math.round(score) };
-    }).sort((a, b) => b.score - a.score);
-  }, [w, tracks]);
-  if (isDept) return <KimOnly title="트랙 추천" />;
-  const best = ranked[0];
+function Tags({ tags }: { tags: RecommendTag[] }) {
+  return tags.map((x) => (
+    <Tag key={x.text} tone={x.tone}>
+      {x.text}
+    </Tag>
+  ));
+}
+
+function TrackRow({ row, first }: { row: RecommendRow; first: boolean }) {
   return (
-    <div>
-      <PageTitle title="트랙 추천" sub="성적, 들은 과목, 설문 답을 함께 봐요" />
-      <Lead detail="지금 듣는 두 트랙의 점수 차이는 크지 않아요. 바꿀지는 조합 비교에서 졸업 시기를 보고 정하세요.">
-        지금 기준으로는 <Em>{best.name}</Em>이 가장 잘 맞아요
-      </Lead>
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-2">
-          {ranked.map((t, i) => (
-            <Card key={t.id} strong={i === 0}>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-section text-deep">
-                  {i + 1}. {t.name}
-                </span>
-                <Tag tone={t.tagTone}>{t.tag}</Tag>
-                <GradChip unitId={t.id} />
-                <span className="ml-auto text-section tabular-nums text-deep">{t.score}점</span>
+    <Card strong={first}>
+      <div className="flex flex-wrap items-center gap-2" data-rec-track={row.id}>
+        <span className="text-section text-deep">
+          {row.rank}. {row.name}
+        </span>
+        <Tags tags={row.tags} />
+        <GradChip unitId={row.id} />
+        <span className="ml-auto text-section tabular-nums text-deep">{r.score(row.score)}</span>
+      </div>
+      <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+        {row.items.map((it) => (
+          <div key={it.key} data-rec-item={it.key}>
+            <div className="flex justify-between gap-2 text-caption text-muted">
+              <dt>{it.label}</dt>
+              <dd className="text-right tabular-nums text-ink">{it.text}</dd>
+            </div>
+            {it.percent !== null && <Bar value={it.percent} max={100} label={it.label} />}
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 flex items-start gap-1 text-caption text-ink">
+        {row.warn && <Icon name="alert" size={16} className="mt-1 flex-none text-warn" />}
+        {row.why}
+      </p>
+    </Card>
+  );
+}
+
+export function Recommend() {
+  const { isDept, go, student, representative, studentId, me } = useApp();
+  const [w, setW] = useState<RecWeights>(REC_WEIGHTS);
+  const [more, setMore] = useState(false);
+  // 학생에게 저장된 목표 → 대표 로드맵의 목표 순으로 본다(로드맵 목표 줄과 같은 값)
+  const base = useMemo(
+    () => (isDept ? null : recommendBase({ student, roadmap: representative, cur, directory, fallbackJobId: JOB_OF[studentId] ?? me?.goals.jobId })),
+    [isDept, student, representative, studentId, me],
+  );
+  const view = useMemo(() => (base ? buildRecommend(base, w, student, representative, cur) : null), [base, w, student, representative]);
+  if (!view) return <KimOnly title={r.title} />;
+  if (view.kind === 'starter')
+    return (
+      <div data-recommend="starter">
+        <PageTitle title={r.title} sub={r.sub} />
+        <Lead detail={view.basis}>{view.title}</Lead>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {view.rows.map((t) => (
+            <Card key={t.id}>
+              <div className="flex flex-wrap items-center gap-2" data-rec-track={t.id}>
+                <span className="text-section text-deep">{t.name}</span>
+                <Tags tags={t.tags} />
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-                {REC_ITEMS.map((it) => (
-                  <div key={it.key}>
-                    <p className="flex justify-between text-caption text-muted">
-                      <span>{it.label}</span>
-                      <span>
-                        {t.scores[it.key]}/{it.max}
-                      </span>
-                    </p>
-                    <Bar value={t.scores[it.key]} max={it.max} />
-                  </div>
-                ))}
-              </div>
-              <p className="mt-2 flex items-start gap-1 text-caption text-ink">
-                {t.whyTone === 'warn' && <Icon name="alert" size={16} className="mt-1 text-warn" />}
-                {t.why}
-              </p>
+              {t.match && <p className="mt-2 text-caption text-ink">{t.match}</p>}
+              <p className="mt-1 text-caption text-ink">{t.basics}</p>
             </Card>
           ))}
         </div>
+        <div className="mt-4">
+          <Button onClick={() => go('career')}>{r.starter.go}</Button>
+        </div>
+        <Basis />
+      </div>
+    );
+  return (
+    <div data-recommend="ranked">
+      <PageTitle title={r.title} sub={r.sub} />
+      <Lead detail={[view.gap, view.basis].filter(Boolean).join(' · ')}>
+        <Em>{view.best}</Em> {r.best}
+      </Lead>
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-2">
+          {view.rows.map((t, i) => (
+            <TrackRow key={t.id} row={t} first={i === 0} />
+          ))}
+          {view.more.length > 0 && (
+            <div data-rec-more>
+              <MoreChip label={r.more(view.more.length)} open={more} onToggle={() => setMore((o) => !o)} controls="rec-more" />
+              <Collapse open={more} id="rec-more" className="mt-2 space-y-2">
+                {view.more.map((t) => (
+                  <TrackRow key={t.id} row={t} first={false} />
+                ))}
+              </Collapse>
+            </div>
+          )}
+        </div>
         <div className="space-y-4">
           <Card>
-            <p className="text-section text-deep">무엇을 더 중요하게 볼까요?</p>
-            <p className="mb-2 text-caption text-muted">비중을 바꾸면 순위가 바로 바뀌어요.</p>
-            {REC_ITEMS.map((it) => (
-              <label key={it.key} className="block py-2">
+            <p className="text-section text-deep">{r.weightTitle}</p>
+            <p className="mb-2 text-caption text-muted">{r.weightSub}</p>
+            {REC_KEYS.map((key) => (
+              <label key={key} className="block py-2">
                 <span className="flex justify-between text-caption">
-                  <span>{it.label}</span>
-                  <b>{w[it.key]}</b>
+                  <span>{r.items[key]}</span>
+                  <b>{w[key]}</b>
                 </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={50}
-                  step={5}
-                  value={w[it.key]}
-                  onChange={(e) => setW((x) => ({ ...x, [it.key]: Number(e.target.value) }))}
-                  className="h-8 w-full accent-blue"
-                />
+                <input type="range" min={0} max={50} step={5} value={w[key]} onChange={(e) => setW((x) => ({ ...x, [key]: Number(e.target.value) }))} className="h-8 w-full accent-blue" />
               </label>
             ))}
-            <button onClick={() => setW({ a: 35, c: 25, i: 30, r: 10 })} className="min-h-[44px] text-caption font-bold text-blue">
-              처음 비중으로
+            <button onClick={() => setW(REC_WEIGHTS)} className="min-h-[44px] text-caption font-bold text-blue">
+              {r.weightReset}
             </button>
           </Card>
           <Button full onClick={() => go('change')}>
-            제2트랙 바꾸면 어떻게 되는지 보기
+            {r.toChange}
           </Button>
-          <p className="text-caption text-muted">추천 점수는 프로토타입용 가상 값이에요. 학점과 졸업 시기는 계산 엔진 결과예요.</p>
         </div>
       </div>
-      <Basis />
+      <Basis>{r.note}</Basis>
     </div>
   );
 }
@@ -221,12 +260,12 @@ export function Design() {
         <span className="flex-1 text-body">
           <b>개인정보보호 실무 마이크로디그리</b> 더하기
           <span className="block text-caption text-muted">
-            {md ? `${md.earned} / ${md.required}학점 · ${md.remainingCourses}과목 남았어요 · 전공 학점 안에서 인정` : '9학점 · 전공 학점 안에서 인정돼 졸업 시기는 그대로예요'}
+            {md ? `${md.earned} / ${md.required}학점 · ${md.remainingCourses}과목 남았어요 · 전공 학점 안에서 인정` : `${cur.additions.md?.credits ?? 0}학점 · 전공 학점 안에서 인정돼 졸업 시기는 그대로예요`}
           </span>
         </span>
       </label>
       <p className="mt-4 text-caption text-muted">
-        창의융합대학 심화전공은 전공기초 3, 전공필수 21, 전공선택 54학점 기준이에요. 함께 이수할 전공의 과목은 아직 듣지 않은 것으로 계산했어요.
+        {options[0].x.report.slots[0].unitName} 심화전공은 {Object.entries(options[0].x.report.slots[0].byCategory).map(([k, v]) => `${k} ${v.required}`).join(', ')}학점 기준이에요. 함께 이수할 전공의 과목은 아직 듣지 않은 것으로 계산했어요.
       </p>
       <Basis />
     </div>

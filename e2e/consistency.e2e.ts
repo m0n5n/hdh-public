@@ -86,6 +86,58 @@ for (const who of STUDENTS) {
   });
 }
 
+// AL-1(결정 56): 트랙 바꾸면? · 상담 카드 · 비교함이 말하는 "변경 확인 학점 · 일반선택으로 넘어가는 학점"이 같다(이번 학기 포함)
+const CHANGE: Record<(typeof STUDENTS)[number], { mode: RegExp; unit: string }> = {
+  kim: { mode: /^제2트랙 바꾸기$/, unit: 'track-bigdata' },
+  park: { mode: /^부전공 더하기$/, unit: 'track-bigdata' },
+  lee: { mode: /^제2트랙 바꾸기$/, unit: 'track-econ-fin' },
+  han: { mode: /^제2트랙 바꾸기$/, unit: 'dept-convergence-security' },
+  choi: { mode: /^제2트랙 바꾸기$/, unit: 'track-bigdata' },
+  song: { mode: /^제2트랙 바꾸기$/, unit: 'dept-convergence-security' },
+  oh: { mode: /^부전공 더하기$/, unit: 'track-bigdata' },
+  lim: { mode: /^부전공 더하기$/, unit: 'track-econ-fin' },
+};
+for (const who of STUDENTS) {
+  test(`#${who}: 바꿀 때 자리가 바뀌는 학점이 트랙 바꾸면? · 상담 카드 · 비교함에서 같다`, async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile' && who !== 'song', '휴대폰은 1명만');
+    test.setTimeout(90_000);
+    await open(page, `/#${who}`);
+    await open(page, '/change');
+    await page.locator('[data-guide="change-kind"]').getByRole('button', { name: CHANGE[who].mode }).click();
+    await page.getByLabel('대상', { exact: true }).selectOption(CHANGE[who].unit);
+    const [pending, converted] = ((await page.locator('[data-change-credits]').getAttribute('data-change-credits')) ?? '').split('/').map(Number);
+    // 손으로 센 값(docs/decisions.md 56)
+    if (who === 'song') expect([pending, converted]).toEqual([15, 6]);
+    await page.getByRole('button', { name: '비교함에 담기' }).click();
+    await page.getByRole('button', { name: '상담 준비' }).last().click();
+    await expect(page).toHaveURL(/consult/);
+    const main = page.locator('main').first();
+    const text = async () => flat(await main.innerText());
+    if (pending > 0) await expect.poll(text).toMatch(new RegExp(`과목 ${pending}학점의 전공 인정`));
+    if (converted > 0) await expect.poll(text).toMatch(new RegExp(`${converted}학점이 일반선택으로`));
+    if (pending === 0 && converted === 0) await expect.poll(text).not.toMatch(/학점이 일반선택으로|학점의 전공 인정/);
+    await open(page, '/compare');
+    const more = main.getByRole('button', { name: '자세히' }).first();
+    if (await more.isVisible()) await more.click();
+    await expect(main).toContainText(`전공 인정 확인 ${pending} · 일반선택으로 ${converted}`);
+  });
+}
+
+test('트랙 추천: 현재 제1 · 제2트랙이 학생의 트랙이고 숫자가 졸업요건과 같다(#song), 1학년은 순위 대신 안내(#lee)', async ({ page }) => {
+  await open(page, '/#song');
+  await open(page, '/explore');
+  const row = (id: string) => page.locator('[data-recommend="ranked"] div').filter({ has: page.locator(`[data-rec-track="${id}"]`) }).last().locator('..');
+  await expect(row('track-sclscn-5290')).toContainText('현재 제1트랙');
+  await expect(row('track-biz-econ')).toContainText('현재 제2트랙');
+  await expect(row('track-sclscn-5290')).toContainText('21 / 39학점');
+  await expect(row('track-sclscn-5290')).toContainText('남은 51학점 · 2028년 8월');
+  await expect(row('dept-convergence-security')).toContainText('남은 42학점 · 2028년 8월');
+  await open(page, '/#lee');
+  await open(page, '/explore');
+  await expect(page.locator('[data-recommend="starter"]')).toContainText('아직 비교할 기록이 없어요');
+  await expect(page.locator('[data-rec-track]')).toHaveCount(3);
+});
+
 test('#song 로드맵: 바꿀 트랙 기준은 골랐을 때만, 고르면 화면 위에 한 번 알린다. 이수구분 칩은 홈과 같다', async ({ page }) => {
   await open(page, '/#song');
   // 홈 다음 학기 목록의 이수구분(과목명 → 칩 글자)
@@ -100,6 +152,8 @@ test('#song 로드맵: 바꿀 트랙 기준은 골랐을 때만, 고르면 화�
   expect(home['재정학']).toBe('전필');
   await open(page, '/roadmap');
   await expect(page.locator('[data-roadmap-conclusion]')).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
+  // 목표 자료(과목 · 자격증 · 비교과)는 화면을 그린 뒤에 온다. 온 다음에 읽는다
+  await expect(page.locator('[data-goal-head]')).toContainText('목표 준비');
   // 목표 준비는 세 숫자 하나의 셈법(전체 = 마침 + 로드맵에 있음 + 없음)
   const prep = flat(await page.locator('[data-goal-head]').innerText()).match(/목표 준비 (\d+)개 · 마침 (\d+) · 로드맵에 있음 (\d+) · 없음 (\d+)/);
   expect(prep).not.toBeNull();

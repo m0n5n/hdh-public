@@ -23,7 +23,7 @@ import { statusTable } from '../src/features/status/viewModel';
 import { planSummaryBase, planSummaryOf } from '../src/features/summary/compute';
 import { buildPlanSummary } from '../src/features/summary/viewModel';
 import { loadCalendar, sessionTermOf } from '../src/lib/calendar';
-import { checkChange, plannedRequest, referenceRoadmap, wayToTarget } from '../src/lib/change';
+import { checkChangeWith, plannedRequest, referenceRoadmap, wayToTarget } from '../src/lib/change';
 import { SHARE_SCOPES, buildCard, collectSignals, loadConsultData, makeSnapshot } from '../src/lib/consult';
 import { assess } from '../src/lib/engine';
 import { checkRoadmap, criticalPath, draftPlan, regularTerms, withCombination, withInProgress, type Roadmap } from '../src/lib/roadmap';
@@ -90,13 +90,14 @@ describe('화면 조각 = 실제 화면 값(체험 학생 송바름)', () => {
     expect(view.miss.more).toBe(oneYear.length > 3 ? ko.landing.more(oneYear.length - 3) : null);
     const todo = plannedChangeTodo(song, cur, calendar, TODAY)!;
     expect(view.miss.deadline?.title).toBe(todo.title);
-    expect(view.miss.deadline?.dday).toMatch(/^D-(\d+|day)$/);
+    expect(view.miss.deadline?.dday).toMatch(/^시작까지 \d+일$/);
   });
 
   it('⑤ 상담 준비 카드: 상담 준비 화면과 같은 카드(기본 정보·확인할 점, 바꾸려는 계획 신호 포함)', () => {
     const assessment = assess(song, cur);
     const roadmapCheck = checkRoadmap(song, ref.roadmap, cur);
-    const change = checkChange(song, plannedRequest(song)!, cur);
+    // AL-1(결정 56): 카드도 트랙 바꾸면?처럼 이번 학기 수강 중 과목을 넣고 센다(예전에는 직전 학기까지라 9·3학점으로 달랐다)
+    const change = checkChangeWith(song, ref.roadmap, plannedRequest(song)!, cur);
     const signals = collectSignals({ completedTerms: song.completedTerms, assessment, roadmap: roadmapCheck, change, creditsOf: (c) => cur.catalog.get(c)?.credits ?? 3, plannedChange: true });
     const card = buildCard({ student: song, assessment, cur, roadmap: ref.roadmap, roadmapCheck, signals });
     const vm = buildCardViewModel(cur, consultData, makeSnapshot(card, { id: 'x', now: 0, days: 1, scopes: SHARE_SCOPES, questions: [] }));
@@ -180,6 +181,11 @@ describe('더 있어요 · 신뢰 숫자', () => {
     expect(stats.students).toBe(8);
   });
 
+  it('자주 묻는 것의 트랙·학과 수는 규칙 데이터의 트랙 + 학과 단위 수와 같다(AL-1: 57로 남아 있던 것)', () => {
+    const n = [...cur.units.values()].filter((u) => u.kind === 'track' || u.kind === 'department').length;
+    expect(ko.landing.faq.at(-1)!.a).toBe(`트랙·학과 ${n}개 단위가 들어 있어요.`);
+  });
+
   it('같은 숫자를 적은 문서(README·발표 요약·숫자 정의)는 첫 화면과 같은 값', () => {
     const stats = landingStatsOf(null);
     const readme = readFileSync('README.md', 'utf8');
@@ -255,7 +261,7 @@ describe('W-2 첫 장면 카드와 학기 복도 = 기준 계획 그대로', () 
     expect(view.hero.next).toBe(`다음 학기 ${home.terms[0].names.length}과목 · ${credits}학점`);
     const todo = plannedChangeTodo(song, cur, calendar, TODAY)!;
     expect(view.hero.deadline).toContain(todo.title);
-    expect(view.hero.deadline).toMatch(/D-\d+$/);
+    expect(view.hero.deadline).toMatch(/시작까지 \d+일$/);
   });
 
   it('AE-3 미리보기 선 그래프: 학기 복도 학기마다 쌓인 학점, 끝은 학기 학점의 합, 졸업 선은 학교 공통 130학점', () => {

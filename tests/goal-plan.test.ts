@@ -108,10 +108,10 @@ describe('졸업요건: 두 트랙 모두 · 함께 인정 과목은 한 번만'
 describe('홈 "지금 할 일": 비교과 모집 카드를 한 줄로 합침', () => {
   const soon = (id: string, title: string, daysLeft: number): SoonRow => ({ id, kind: 'recruit-deadline', kindLabel: '', title, when: '', date: '', to: 'activities', unread: true, urgent: false, deadline: true, daysLeft, ids: [id], dday: `D-${daysLeft}`, go: 'todo' }) as SoonRow;
 
-  it('내게 맞는 모집은 마감 순으로 끼어 든다(비교과 칩, D-n)', () => {
+  it('내게 맞는 모집은 마감 순으로 끼어 든다(비교과 칩, 마감까지 ○일)', () => {
     const v = nowRows([soon('a', '가', 1), soon('b', '나', 6)], [], { rows: [] }, 3, { name: '겨울 캠프', daysLeft: 4 });
     expect(v.rows.map((r) => r.title)).toEqual(['가', '겨울 캠프', '나']);
-    expect(v.rows[1]).toMatchObject({ id: RECRUIT_ROW, chip: '비교과', when: 'D-4' });
+    expect(v.rows[1]).toMatchObject({ id: RECRUIT_ROW, chip: '비교과', when: '마감까지 4일' });
   });
 
   it('마감 줄에 같은 이름이 있으면 한 번만', () => {

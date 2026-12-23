@@ -308,7 +308,7 @@ describe('상담 기록 → 할 일, 마감 제안', () => {
     expect(t.map((x) => x.decisionId)).toEqual(['d3', 'd1']);
     expect(t[0].daysLeft).toBe(4);
     const v = consultTodoViews(t);
-    expect(v[0]).toMatchObject({ title: '계량경제학 넣기', to: 'roadmap', urgent: true, reason: '상담에서 정한 것 · 마감 D-4(12월 1일)' });
+    expect(v[0]).toMatchObject({ title: '계량경제학 넣기', to: 'roadmap', urgent: true, reason: '상담에서 정한 것 · 마감까지 4일(12월 1일)' });
     expect(v[1].to).toBe('change');
   });
   it('다음 상담 카드 맨 위: 가장 최근 상담과 진행 상태', () => {

@@ -268,8 +268,8 @@ describe('W-3 홈 카드 값: 이수구분 칩·짧은 답·카드 맨 위 답',
 
   it('곧 마감·지금 할 일 카드 맨 위 답', () => {
     expect(soonHeadline([])).toBe(ko.hub.soonNone);
-    expect(soonHeadline([{ ids: ['a', 'b'], daysLeft: 0 }, { ids: ['c'], daysLeft: 5 }])).toBe('마감 3개 · 가장 가까운 것 오늘');
-    expect(soonHeadline([{ ids: ['a'], daysLeft: 2 }])).toBe('마감 1개 · 가장 가까운 것 D-2');
+    expect(soonHeadline([{ ids: ['a', 'b'], daysLeft: 0 }, { ids: ['c'], daysLeft: 5 }])).toBe('마감 3개 · 가장 가까운 것은 오늘');
+    expect(soonHeadline([{ ids: ['a'], daysLeft: 2 }])).toBe('마감 1개 · 가장 가까운 것은 마감까지 2일');
     expect(todoHeadline([])).toBe(ko.hub.todoNone);
     expect(todoHeadline([{ urgent: false }, { urgent: false }])).toBe('할 일 2개');
     expect(todoHeadline([{ urgent: true }, { urgent: false }, { urgent: false }])).toBe('할 일 3개 · 급한 것 1개');

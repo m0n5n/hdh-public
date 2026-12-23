@@ -59,15 +59,15 @@ describe('학기 수강 한도(수강학점·학점이월제 6226)', () => {
   });
 });
 
-describe('D-day는 오늘 날짜로(원인 3)', () => {
-  it('2026-12-03이면 트랙변경 신청 2027.1.18까지 D-46(아직 열리지 않은 신청은 첫날까지)', () => {
+describe('남은 날은 오늘 날짜로(원인 3)', () => {
+  it('2026-12-03이면 트랙변경 신청 2027.1.18까지 46일(아직 열리지 않은 신청은 첫날까지)', () => {
     const today = '2026-12-03';
     const v = buildLandingFragments(
       { student: song, stored: buildInitialRoadmap('song', song), cur, isDept: false, today, calendar, consultData: loadConsultData(), inSession: sessionTermOf(calendar, today) },
       '3학년',
     );
-    expect(v.miss.deadline?.dday).toBe('D-46');
-    expect(v.hero.deadline).toContain('D-46');
+    expect(v.miss.deadline?.dday).toBe('시작까지 46일');
+    expect(v.hero.deadline).toContain('시작까지 46일');
   });
 });
 

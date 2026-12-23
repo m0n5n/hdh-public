@@ -161,8 +161,10 @@ describe('한 장 지도', () => {
     const now = student.completedTerms + 1;
     for (const t of map.terms.filter((x) => !x.past)) {
       const sum = check.terms.find((x) => x.term === t.term)!;
-      expect(t.cells.course.summary).toBe(`${sum.credits + sum.outsideCapCredits}학점`);
+      expect(t.cells.course.summary).toBe(`${sum.credits}학점${sum.outsideCapCredits > 0 ? ` + K-MOOC ${sum.outsideCapCredits}(예상)` : ''}`);
     }
+    // AL-1: 이번 학기는 졸업요건 · 학기 카드와 같은 21학점이고 K-MOOC 예상 1학점은 따로 적는다(예전에는 22학점)
+    expect(map.terms.find((t) => t.term === now)!.cells.course.summary).toBe('21학점 + K-MOOC 1(예상)');
     expect(map.terms.find((t) => t.term === 1)!.cells.course.state).toBe('done');
     expect(map.terms.find((t) => t.term === now)!.cells.course.state).toBe('enrolled');
     expect(map.terms.find((t) => t.term === now + 1)!.cells.course.state).toBe('planned');

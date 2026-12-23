@@ -1,12 +1,13 @@
 'use client';
 
-// 단위 고르기: 이름 찾기 + 단과대학·학부별로 묶은 목록. 아직 지원하지 않는 트랙·학과는 목록 아래에 학교 링크와 함께.
+// 단위 고르기: 이름 찾기 + 단과대학·학부별로 묶은 목록. 아직 지원하지 않는 트랙·학과(UnsupportedUnits)는 고르기와 떨어뜨려 화면이 따로 그린다(AL-1).
 // 묶음과 문장은 features/units/viewModel이 만든다.
 import { useId, useState } from 'react';
 import type { UnitChoice } from '@/lib/curriculum/directory';
 import { buildUnitPicker } from '@/features/units/viewModel';
 import { directory } from '@/features/demo/data';
-import { FIELD, MoreChip, Note, Select } from '@/components/ui';
+import { FIELD, MoreChip, Select } from '@/components/ui';
+import { Icon } from '@/components/icons';
 import { ko } from '@/content/ko';
 
 export function UnitPicker({
@@ -15,7 +16,6 @@ export function UnitPicker({
   onChange,
   choices,
   emptyOption,
-  showUnsupported = true,
   placeholder = ko.units.searchPlaceholder,
   className = '',
 }: {
@@ -25,7 +25,6 @@ export function UnitPicker({
   choices: UnitChoice[];
   /** 맨 위에 둘 빈 선택지(예: "모든 전공", "더하지 않음") */
   emptyOption?: string;
-  showUnsupported?: boolean;
   /** 이름 찾기 칸의 예시 글자(마이크로디그리 고르기는 ko.units.mdSearchPlaceholder) */
   placeholder?: string;
   className?: string;
@@ -53,7 +52,6 @@ export function UnitPicker({
           {ko.units.noticeTitle}: {vm.selectedNotice}
         </p>
       )}
-      {showUnsupported && <UnsupportedUnits query={query} />}
     </div>
   );
 }
@@ -93,8 +91,13 @@ export function UnsupportedUnits({ query = '' }: { query?: string }) {
   );
 }
 
-/** 고른 단위의 졸업 규칙이 일반 트랙과 다를 수 있을 때 */
+/** 고른 단위의 졸업 규칙을 학과에 확인하지 못했을 때: 무엇이 확인 전인지 + 어디에 물어볼지 한 줄(AL-1) */
 export function GraduationCheckNote({ text }: { text: string | null }) {
   if (!text) return null;
-  return <Note title={ko.units.graduationCheckTitle}>{text}</Note>;
+  return (
+    <p className="mb-4 flex items-start gap-1 text-caption text-ink" data-graduation-check>
+      <Icon name="alert" size={16} className="mt-1 flex-none text-warn" />
+      {text}
+    </p>
+  );
 }

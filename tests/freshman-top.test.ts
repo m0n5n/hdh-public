@@ -15,15 +15,16 @@ describe('freshmanTop', () => {
   it('2학기 이상 마친 학생은 없음', () => {
     expect(freshmanTop({ completedTerms: 2, todos, trackSelect: null, today: '2026-10-01' })).toBeNull();
   });
-  it('트랙선택 신청 전: 할 일 3개와 D-32(2026-10-01 → 11-02, 손으로 센 날 수)', () => {
+  it('트랙선택 신청 전: 할 일 3개와 시작까지 32일(2026-10-01 → 11-02, 손으로 센 날 수)', () => {
     const p = nextPeriod(cal, 'track-select', '2026-10-01');
     const v = freshmanTop({ completedTerms: 1, todos, trackSelect: p, today: '2026-10-01' })!;
     expect(v.todos.map((t) => t.id)).toEqual(['a', 'b', 'c']);
-    expect([v.dday, v.open]).toEqual([32, false]);
-    expect(v.line).toBe('트랙선택 신청이 11월 2일에 시작해요(32일 남음)');
+    expect([v.dday, v.open, v.left]).toEqual([32, false, '시작까지 32일']);
+    expect(v.line).toBe('트랙선택 신청이 11월 2일에 시작해요');
   });
-  it('신청 기간 중이면 D-0과 마감일', () => {
+  it('신청 기간 중이면 마감까지 남은 날과 마감일', () => {
     const v = freshmanTop({ completedTerms: 0, todos: [], trackSelect: nextPeriod(cal, 'track-select', '2026-11-10'), today: '2026-11-10' })!;
+    expect(v.left).toBe('마감까지 10일');
     expect([v.dday, v.open, v.line]).toEqual([0, true, '지금 트랙선택 신청 기간이에요(11월 20일까지)']);
   });
   it('학사일정에 다음 기간이 없으면 날짜를 지어내지 않는다', () => {

@@ -1,7 +1,7 @@
 // 홈 "오늘 할 일" 허브(M-2)·묶음 허브·알림함·학기 사이클 화면 값.
 // 숫자는 각 기능의 계산 결과(엔진 report, 졸업 내비 criticalPath, 학사일정, 알림 모으기 lib/inbox)를 그대로 쓰고,
 // 여기서는 문장과 연결 화면만 붙인다. 컴포넌트는 이 값만 그린다(tests/home-hub.test.ts).
-import { ko } from '../../content/ko';
+import { ko, untilText } from '../../content/ko';
 import type { ChecklistEntry, CycleNow } from '../../lib/calendar';
 import type { Report } from '../../lib/engine';
 import { collectInbox, DEADLINE_KINDS, unreadCount, type InboxKind } from '../../lib/inbox';
@@ -187,6 +187,8 @@ export interface InboxRow {
   deadline: boolean;
   /** 마감까지 남은 날(마감 알림만, 아니면 null) */
   daysLeft: number | null;
+  /** 아직 열리지 않은 기간의 시작까지 남은 날. 열렸거나 없으면 null */
+  daysToStart: number | null;
 }
 
 export interface InboxView {
@@ -212,7 +214,7 @@ export function buildInboxView(src: InboxSources, read: readonly string[]): Inbo
   const readSet = new Set(read);
   const find = <T extends { id: string }>(list: readonly T[], id: string) => list.find((x) => x.id === id)!;
   const rows = items.map((it): InboxRow => {
-    const base = { id: it.id, kind: it.kind, kindLabel: ko.inbox.kind[it.kind], date: it.date, unread: !readSet.has(it.id), deadline: DEADLINE_KINDS.has(it.kind), urgent: it.daysLeft !== null && it.daysLeft <= 2, daysLeft: it.daysLeft };
+    const base = { id: it.id, kind: it.kind, kindLabel: ko.inbox.kind[it.kind], date: it.date, unread: !readSet.has(it.id), deadline: DEADLINE_KINDS.has(it.kind), urgent: it.daysLeft !== null && it.daysLeft <= 2, daysLeft: it.daysLeft, daysToStart: it.daysToStart };
     const left = ko.inbox.left(it.daysLeft ?? 0, it.daysToStart);
     switch (it.kind) {
       case 'calendar-deadline': {
@@ -242,18 +244,18 @@ export function buildInboxView(src: InboxSources, read: readonly string[]): Inbo
 }
 
 /** 홈 "이번 주 할 일"(옛 곧 마감, V-3) 한 줄(D-016 P-3): 이름 · D-n. ids는 한 줄로 묶인 알림 id 모두 */
-export type SoonRow = InboxRow & { ids: string[]; /** "D-3", 오늘이면 "D-day" */ dday: string; /** 누르면 가는 곳: 할 일 화면(학사일정·자격증은 할 일 › 학사일정 탭, 비교과는 비교과 모집) */ go: Destination };
+export type SoonRow = InboxRow & { ids: string[]; /** "마감까지 3일", "시작까지 5일", "오늘 마감" */ dday: string; /** 누르면 가는 곳: 할 일 화면(학사일정·자격증은 할 일 › 학사일정 탭, 비교과는 비교과 모집) */ go: Destination };
 
 /** 곧 마감 한 줄의 색 구분(W-3): 비교과 일정 · 학사 일정 · 자격증 */
 export type SoonTone = 'activity' | 'academic' | 'cert';
 export const soonTone = (kind: InboxKind): SoonTone => (kind === 'recruit-deadline' || kind === 'recruit-open' ? 'activity' : kind === 'cert-deadline' ? 'cert' : 'academic');
 
 /** "곧 마감" 카드 맨 위 답: "마감 3개 · 가장 가까운 것 오늘". 없으면 "7일 안에 마감하는 일은 없어요" */
-export function soonHeadline(rows: readonly Pick<SoonRow, 'ids' | 'daysLeft'>[]): string {
+export function soonHeadline(rows: readonly (Pick<SoonRow, 'ids' | 'daysLeft'> & { daysToStart?: number | null })[]): string {
   if (rows.length === 0) return h.soonNone;
   const count = rows.reduce((a, r) => a + r.ids.length, 0);
-  const nearest = Math.min(...rows.map((r) => r.daysLeft ?? 0));
-  return h.soonHead(count, nearest <= 0 ? h.today : h.dday(nearest));
+  const nearest = [...rows].sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0))[0];
+  return h.soonHead(count, (nearest.daysLeft ?? 0) <= 0 ? h.today : h.dday(nearest.daysToStart ?? null, nearest.daysLeft ?? 0));
 }
 
 /** "지금 할 일" 카드 맨 위 답: "할 일 3개 · 급한 것 1개" */
@@ -288,7 +290,7 @@ export function soonRows(view: InboxView, limit = 3, skip: readonly Pick<HomeTod
   }
   return groups
     .slice(0, limit)
-    .map((g) => ({ ...g.first, title: g.ids.length > 1 ? h.soonGroup(g.first.title, g.ids.length - 1) : g.first.title, unread: g.unread, ids: g.ids, dday: h.dday(g.first.daysLeft ?? 0), go: weeklyDestination(g.first.kind) }));
+    .map((g) => ({ ...g.first, title: g.ids.length > 1 ? h.soonGroup(g.first.title, g.ids.length - 1) : g.first.title, unread: g.unread, ids: g.ids, dday: h.dday(g.first.daysToStart, g.first.daysLeft ?? 0), go: weeklyDestination(g.first.kind) }));
 }
 
 /** 알림 수 배지 글자(상단 종): 99를 넘으면 "99+" */
@@ -446,7 +448,7 @@ export function nowRows(soon: readonly SoonRow[], todos: readonly HomeTodo[], cy
   const dueRows = soon.map((r) => ({ d: r.daysLeft ?? 0, row: { id: `due:${r.id}`, kind: 'due', tone: soonTone(r.kind), chip: h.soonTone[soonTone(r.kind)], title: r.title, when: r.dday, urgent: r.urgent } satisfies NowRow }));
   // AE-2: 홈 맨 위에 따로 있던 "내게 맞는 비교과 모집" 카드는 이 목록의 마감 한 줄로(이미 마감 줄에 같은 이름이 있으면 한 번만)
   if (recruit && !soon.some((r) => r.title === recruit.name))
-    dueRows.push({ d: recruit.daysLeft, row: { id: RECRUIT_ROW, kind: 'due', tone: 'activity', chip: h.soonTone.activity, title: recruit.name, when: h.dday(recruit.daysLeft), urgent: recruit.daysLeft <= 2 } });
+    dueRows.push({ d: recruit.daysLeft, row: { id: RECRUIT_ROW, kind: 'due', tone: 'activity', chip: h.soonTone.activity, title: recruit.name, when: h.dday(null, recruit.daysLeft), urgent: recruit.daysLeft <= 2 } });
   const due: NowRow[] = dueRows.sort((a, b) => a.d - b.d).map((x) => x.row);
   const todo: NowRow[] = [...todos]
     .sort((a, b) => Number(b.urgent) - Number(a.urgent))
@@ -512,6 +514,8 @@ export interface FreshmanTop {
   dday: number | null;
   /** 신청 기간 중인지 */
   open: boolean;
+  /** "시작까지 32일", "마감까지 3일". 다음 기간이 없으면 null */
+  left: string | null;
   line: string;
 }
 
@@ -528,6 +532,7 @@ export function freshmanTop(input: { completedTerms: number; todos: readonly { i
     todos: input.todos.slice(0, 3).map(({ id, title, to }) => ({ id, title, to })),
     dday,
     open: !!p?.ongoing,
-    line: !p ? t.trackUnknown : p.ongoing ? t.trackOpen(Number(p.end.slice(5, 7)), Number(p.end.slice(8, 10))) : t.trackDays(dday!, Number(p.start.slice(5, 7)), Number(p.start.slice(8, 10))),
+    left: p ? untilText(dday, dayGap(input.today, p.end)) : null,
+    line: !p ? t.trackUnknown : p.ongoing ? t.trackOpen(Number(p.end.slice(5, 7)), Number(p.end.slice(8, 10))) : t.trackDays(Number(p.start.slice(5, 7)), Number(p.start.slice(8, 10))),
   };
 }

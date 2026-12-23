@@ -44,6 +44,7 @@ src/data/rules/             학사제도 규칙(휴학·졸업장·현장실습�
 src/data/consult/           상담 창구와 상담 프로그램(학교 원문과 대조한 것만, H-1)
 src/lib/curriculum/         데이터 형식(zod), 학번별 규칙 묶음 고르기, 대체 과목 찾기
 src/lib/engine/             졸업요건 판정, 졸업 시기 어림, 조합 비교
+src/lib/recommend/          트랙 추천(AL-1): 이수 연계 · 학업 성취 · 진로 일치 · 졸업 영향을 기록에서 센다. 기록이 거의 없으면 순위 대신 목표와 맞는 트랙. lib/change·lib/roadmap·lib/engine·lib/curriculum만 가져온다
 src/lib/retake/             재수강 계산기(AK-3): 자격(C+ 이하·11학번부터 F·폐지 과목 불가), 쓴 한도, 재수강 뒤 평점, 12학점으로 가장 많이 올리는 조합, 목표 평점 조합, 학기 배치. lib/engine·lib/curriculum·data만 가져온다
 src/lib/extracurricular/    비교과 프로그램 목록 검사, 맞춤 추천 점수, 졸업 기준(800점)까지 학기별 계획
 src/lib/certifications/     자격증 데이터 검사, 학생 조합에 맞는 자격증, 기준 날짜(인자)로 다음 접수 찾기

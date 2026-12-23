@@ -3,7 +3,7 @@
 // ① 자동 배치·② 졸업요건·③ 트랙 바꾸면?은 홈 3문장(summary/compute.ts)·이수 현황 표(status statusTable),
 // ④ 놓치면 1년은 졸업 내비(navigate buildNavViewModel)·트랙변경 신청 기간(calendar plannedChangeTodo), ⑤ 상담 준비 카드(consult card.ts → buildCardViewModel).
 // 오늘 날짜·학기 정보는 인자로 받는다(같은 입력 → 같은 값). 상대 경로만 쓴다(tests/landing.test.ts가 바로 가져온다).
-import { ko } from '../../content/ko';
+import { ko, untilText } from '../../content/ko';
 import type { Calendar } from '../../lib/calendar';
 import { goalCourseCodes } from '../../lib/career/goalCourses';
 import { referenceRoadmap } from '../../lib/change';
@@ -13,7 +13,7 @@ import type { Student } from '../../lib/curriculum/schema';
 import { assess } from '../../lib/engine';
 import { termLabel } from '../../lib/engine/graduation';
 import { calendarLabel, calendarOf, termBasis, type CalendarTerm, type PlanItem, type Roadmap } from '../../lib/roadmap';
-import { plannedChangeTodo, windowDdayTarget } from '../calendar/viewModel';
+import { plannedChangeTodo } from '../calendar/viewModel';
 import { consultCardOf } from '../consult/card';
 import { buildCardViewModel, defaultQuestions, questionText, type SignalView } from '../consult/viewModel';
 import { defaultBasisMode } from '../status/basis';
@@ -171,13 +171,13 @@ export function buildLandingFragments(input: LandingInput, gradeLabel: string): 
       title: base.navVm.band.oneYear,
       rows: oneYear.slice(0, 3).map((r) => ({ name: r.name, when: r.plannedText })),
       more: oneYear.length > 3 ? l.more(oneYear.length - 3) : null,
-      deadline: todo ? { title: todo.title, dday: ko.hub.dday(dayGap(today, windowDdayTarget(today, todo.start, todo.due))) } : null,
+      deadline: todo ? { title: todo.title, dday: untilText(dayGap(today, todo.start), dayGap(today, todo.due)) } : null,
     },
     consult: { title: ko.consult.cardTitle, basics: vm.basics, signals: vm.signals.slice(0, 2), questions: questions.slice(0, 2) },
     hero: {
       when: l.heroCard.when(summary.when.degree),
       next: nextTerm ? l.heroCard.next(itemNames(cur, nextTerm.items).length, creditsOf(cur, nextTerm.items)) : null,
-      deadline: todo ? l.heroCard.deadline(todo.title, ko.hub.dday(dayGap(today, windowDdayTarget(today, todo.start, todo.due)))) : null,
+      deadline: todo ? l.heroCard.deadline(todo.title, untilText(dayGap(today, todo.start), dayGap(today, todo.due))) : null,
       curve: heroCurve(corridor, selectBundle(cur, student).common.totalCredits),
     },
     corridor: { terms: corridor, door: l.corridor.door(summary.when.degree) },

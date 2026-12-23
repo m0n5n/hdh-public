@@ -71,19 +71,19 @@ test.describe('날짜별 시기 카드(PC)', () => {
     await at(page, '2027-01-19');
     await home(page, 'song');
     await expect(card(page)).toHaveAttribute('data-moment', 'track-change');
-    await expect(card(page)).toContainText('마감까지 3일 · D-3');
+    await expect(card(page)).toContainText('마감까지 3일');
     await home(page, 'kim');
     await expect(page.locator('[data-moment="track-change"]')).toHaveCount(0);
   });
 
-  test('방학(2027.1.5): 김상상은 학기 흐름 카드가 없고(비교과 모집 카드이거나 카드 없음), 송바름은 트랙변경 카드(D-17)', async ({ page }) => {
+  test('방학(2027.1.5): 김상상은 학기 흐름 카드가 없고(비교과 모집 카드이거나 카드 없음), 송바름은 트랙변경 카드(시작까지 13일)', async ({ page }) => {
     await at(page, '2027-01-05');
     await home(page, 'kim');
     // AE-2: 내게 맞는 비교과 모집은 카드가 아니라 "지금 할 일"의 마감 한 줄이라 시기별 카드가 없다
     await expect(card(page)).toHaveCount(0);
     await home(page, 'song');
     await expect(card(page)).toHaveAttribute('data-moment', 'track-change');
-    await expect(card(page)).toContainText('13일 뒤 시작 · D-17');
+    await expect(card(page)).toContainText('시작까지 13일');
   });
 
   test('학기 끝(2026.12.10): 학기 돌아보기 카드 → 할 일 › 학기 돌아보기 탭', async ({ page }) => {

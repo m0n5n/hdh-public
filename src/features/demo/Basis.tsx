@@ -6,11 +6,12 @@
 import type { ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { PageInfoPortal } from '@/components/pageInfo';
-import { cur, useApp } from './state';
+import { useApp } from './state';
+import { useSiteBasis } from './siteBasis';
 
 export function Basis({ children }: { children?: ReactNode }) {
   const { assessment } = useApp();
-  const [y, m, d] = cur.updatedAt.split('-').map(Number);
+  const [y, m, d] = useSiteBasis().updatedAt.split('-').map(Number);
   // 학번에 맞는 과목표 판이 없어 가까운 판으로 계산했으면 그 사실을 먼저 밝힌다(lib/curriculum/load.ts VersionNote)
   const used = [...new Set(assessment.report.versionNotes.map((n) => n.usedYear))];
   return (

@@ -1,5 +1,5 @@
 // 프로토타입 데이터.
-// 학점·이수구분·졸업 시기·로드맵 점검은 계산 모듈(src/lib)이 하고, 아직 학교 자료가 없는 것(역량별 활동, 추천 점수, 직무, 커뮤니티 글, 관리자 통계)은 가상 값으로 둔다.
+// 학점·이수구분·졸업 시기·로드맵 점검은 계산 모듈(src/lib)이 하고, 아직 학교 자료가 없는 것(역량별 활동, 커뮤니티 글, 관리자 통계)은 가상 값으로 둔다. 트랙 추천은 lib/recommend가 센다(AL-1).
 import { loadDirectory } from '@/lib/curriculum/directory';
 import { selectBundle } from '@/lib/curriculum/load';
 import { clientSchoolData, DEMO_ENROLLMENTS } from '@/lib/school';
@@ -7,7 +7,7 @@ import type { Category, Student } from '@/lib/curriculum/schema';
 import { applyChange, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
 import { calendarOf, draftPlan, isAttending, kmoocDeadlineOn, kmoocTodos, regularTermsLeft, semesterOf, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
 import { currentSemester, loadCalendar, nextPeriod, schoolDate } from '@/lib/calendar';
-import { referenceRoadmap } from '@/lib/change';
+import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import type { TopicId } from '@/lib/consult';
 import { plannedChangeTodo } from '@/features/calendar/viewModel';
@@ -328,6 +328,12 @@ export function todosFor(id: StudentId, s: Student, a: Assessment, today: string
   return withKmoocTodos(baseTodosFor(id, s, a, today, roadmap), s, today, roadmap);
 }
 
+/** 융합보안학과를 부전공으로 더할 때 인정을 확인해야 할 학점(트랙 바꾸면?과 같은 셈, 이번 학기 포함) */
+const minorPending = (s: Student, roadmap: Pick<Roadmap, 'terms'> | null) => {
+  const request = { type: 'slot', role: 'minor', unit: 'dept-convergence-security' } as const;
+  return (roadmap ? changeCreditsOf(s, roadmap, request, cur) : changeCredits(s, request, cur)).pendingCredits;
+};
+
 function baseTodosFor(id: StudentId, s: Student, a: Assessment, today: string, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
   if (id === 'lee')
     return [
@@ -342,11 +348,12 @@ function baseTodosFor(id: StudentId, s: Student, a: Assessment, today: string, r
     reason: ko.todoScreen.todoReason(requiredGaps(a), req.map((r) => courseName(r.code))),
     to: 'todo',
   };
+  const areas = a.report.liberalDetail?.distribution;
   if (id === 'han')
     return [
       first,
-      { id: 'liberal', title: todoText.liberal, reason: todoText.liberalReasonHan, to: 'requirements' },
-      { id: 'minor', title: todoText.minor, reason: todoText.minorReason, to: 'change' },
+      { id: 'liberal', title: todoText.liberal, reason: todoText.liberalReasonHan(areas?.minAreas ?? 0, areas?.doneAreas ?? 0), to: 'requirements' },
+      { id: 'minor', title: todoText.minor, reason: todoText.minorReason(minorPending(s, roadmap)), to: 'change' },
     ];
   if (id === 'song') {
     const change = plannedChangeTodo(s, cur, calendar, today);
@@ -369,40 +376,6 @@ function baseTodosFor(id: StudentId, s: Student, a: Assessment, today: string, r
   ];
 }
 
-// ---------- 가상 값: 트랙 추천 점수 ----------
-export const REC_ITEMS = [
-  { key: 'a', label: '학업 성취', max: 35 },
-  { key: 'c', label: '이수 연계', max: 25 },
-  { key: 'i', label: '흥미·진로 일치', max: 30 },
-  { key: 'r', label: '준비도', max: 10 },
-] as const;
-export type RecKey = (typeof REC_ITEMS)[number]['key'];
-
-export const REC_TRACKS: { id: string; name: string; tag: string; tagTone: 'blue' | 'warn'; scores: Record<RecKey, number>; why: string; whyTone: 'normal' | 'warn' }[] = [
-  { id: 'track-biz-econ', name: '기업ㆍ경제분석트랙', tag: '현재 제1트랙', tagTone: 'blue', scores: { a: 31, c: 15, i: 24, r: 10 }, why: '통계·경제 과목 6개의 평균 성적이 A0이고, 들은 과목 24학점이 이 트랙 전공으로 인정돼요.', whyTone: 'normal' },
-  { id: 'track-econ-fin', name: '경제금융투자트랙', tag: '현재 제2트랙', tagTone: 'blue', scores: { a: 27, c: 10, i: 23, r: 9 }, why: '금융 과목 성적은 좋지만, 전공선택을 아직 3학점만 들었어요.', whyTone: 'normal' },
-  { id: 'track-bigdata', name: '빅데이터트랙', tag: '관심 진로와 가장 잘 맞음', tagTone: 'warn', scores: { a: 30, c: 4, i: 28, r: 6 }, why: '지금까지 들은 전공 과목 가운데 이 트랙에서 인정되는 과목이 없어요. 전공기초부터 새로 들어야 해요.', whyTone: 'warn' },
-];
-
-export const REC_BY: Partial<Record<StudentId, typeof REC_TRACKS>> = {
-  kim: REC_TRACKS,
-  han: [
-    { id: 'track-bigdata', name: '빅데이터트랙', tag: '현재 제1트랙', tagTone: 'blue', scores: { a: 29, c: 16, i: 27, r: 8 }, why: '들은 전공 21학점이 이 트랙으로 인정되고, 이상거래 탐지 진로와 잘 맞아요. 전공필수 6학점이 남았어요.', whyTone: 'normal' },
-    { id: 'track-engineering-4910', name: '웹공학트랙', tag: '현재 제2트랙', tagTone: 'blue', scores: { a: 28, c: 10, i: 20, r: 7 }, why: '빅데이터트랙에서 들은 웹프로그래밍이 이 트랙에서는 전공필수예요.', whyTone: 'normal' },
-    { id: 'dept-convergence-security', name: '융합보안학과(부전공)', tag: '관심 진로와 가장 잘 맞음', tagTone: 'warn', scores: { a: 31, c: 9, i: 29, r: 5 }, why: '일반선택으로 들은 보안 과목 12학점이 있어요. 부전공으로 인정받으려면 이수구분 변경 신청이 필요해요.', whyTone: 'warn' },
-  ],
-  lee: [
-    { id: 'track-hmnart-5629', name: '역사문화큐레이션트랙', tag: '희망 제1트랙', tagTone: 'blue', scores: { a: 30, c: 8, i: 28, r: 5 }, why: '역사문화 큐레이션의 이해 A0, 들은 전공기초 3학점이 이 트랙으로 인정돼요. 전시 기획 진로와 가장 잘 맞아요.', whyTone: 'normal' },
-    { id: 'track-hmnart-5643', name: '영미문화콘텐츠트랙', tag: '희망 제2트랙', tagTone: 'warn', scores: { a: 29, c: 3, i: 24, r: 4 }, why: '신화와 상상력 A+, 설문의 관심 분야(문화콘텐츠)와 잘 맞아요. 아직 이 트랙 전공기초를 듣지 않았어요.', whyTone: 'warn' },
-    { id: 'track-hmnart-5636', name: '역사콘텐츠트랙', tag: '크리에이티브인문학부', tagTone: 'blue', scores: { a: 28, c: 6, i: 22, r: 4 }, why: '역사문화큐레이션트랙과 전공선택 과목을 많이 함께 써요.', whyTone: 'normal' },
-  ],
-  choi: [
-    { id: 'track-design-5175', name: 'UX/UI 디자인트랙', tag: '현재 제1트랙', tagTone: 'blue', scores: { a: 33, c: 17, i: 29, r: 8 }, why: 'UX/UI 전공 과목 평균이 A0를 넘고, 들은 전공 24학점이 이 트랙으로 인정돼요.', whyTone: 'normal' },
-    { id: 'track-design-5140', name: '제품 · 서비스디자인 트랙', tag: '관심 진로와 잘 맞음', tagTone: 'warn', scores: { a: 31, c: 15, i: 26, r: 7 }, why: 'UX/UI 디자인트랙과 과목 21개를 함께 써요. 서비스 기획 쪽 진로라면 같이 볼 만해요.', whyTone: 'warn' },
-    { id: 'track-design-5154', name: 'VMDㆍ전시디자인트랙', tag: '현재 제2트랙', tagTone: 'blue', scores: { a: 29, c: 12, i: 20, r: 7 }, why: '공간·전시 과목 18학점을 들었어요. 전공필수 6학점이 남았어요.', whyTone: 'normal' },
-  ],
-};
-
 // ---------- 목표 직무 ----------
 // 예전 "진로 역산" 가상 목록(JOBS: 필요 역량·관련 단위·과목)은 RM-2에서 지웠다. 직무와 과목·자격증·비교과의 연결은 진로 목표 패키지(lib/career, src/data/career/jobs.json) 하나만 쓴다.
 /** 체험 학생의 희망 직무(jobs.json의 id). 로드맵에 목표가 없을 때의 처음 값 */
@@ -417,7 +390,9 @@ export const ADMIN_FEATURES = [
   { key: 'portfolio_export', label: '포트폴리오 내보내기' },
   { key: 'community_post', label: '커뮤니티 글' },
 ] as const;
-export const ADMIN_DAILY: { day: string; users: number; byFeature: Record<(typeof ADMIN_FEATURES)[number]['key'], number> }[] = Array.from({ length: 14 }, (_, i) => {
+/** 화면 위 큰 숫자(예시). 운영자 화면에는 "가상 데이터" 표시가 붙는다 */
+export const ADMIN_TOTALS = { roadmaps: 3412, representativePercent: 78, published: 214 };
+export const ADMIN_DAILY: { day: string; users: number; peak: boolean; byFeature: Record<(typeof ADMIN_FEATURES)[number]['key'], number> }[] = Array.from({ length: 14 }, (_, i) => {
   const d = new Date(2026, 10, 12 + i);
   const peak = i >= 9 ? 1.8 : 1; // 트랙 선택 주간(11월 넷째 주)에 몰림
   const w = d.getDay() === 0 || d.getDay() === 6 ? 0.55 : 1;
@@ -425,6 +400,7 @@ export const ADMIN_DAILY: { day: string; users: number; byFeature: Record<(typeo
   return {
     day: `${d.getMonth() + 1}/${d.getDate()}`,
     users: base,
+    peak: i >= 9,
     byFeature: {
       roadmap_edit: Math.round(base * 2.1),
       draft_create: Math.round(base * 0.42),

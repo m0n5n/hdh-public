@@ -28,6 +28,8 @@ test('내보내기: 로드맵에서 누르면 포트폴리오의 "진로 로드�
   await page.goto('/#song/roadmap');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
+  // 진단은 목표 자료가 온 뒤에 '목표 연결'까지 센다(오기 전에는 6개). 온 다음에 읽는다
+  await expect(page.locator('[data-goal-head]')).toContainText('목표 준비');
   const conclusion = (await page.locator('[data-roadmap-conclusion]').innerText()).replace(/\s+/g, ' ').trim();
   const summary = (await page.locator('[data-review-summary]').innerText()).replace(/\s+/g, ' ').trim();
   await page.locator('[data-map-export]').click();

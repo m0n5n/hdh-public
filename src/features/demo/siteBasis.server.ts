@@ -4,13 +4,15 @@ import { loadCurriculum } from '@/lib/curriculum/load';
 import { demoStudents } from '@/lib/school/demo';
 import { assess } from '@/lib/engine';
 import { DEFAULT_STUDENT } from './defaults';
+import { BASIS_DATE } from '@/features/sources/basisDate';
 import type { SiteBasis } from './siteBasis';
 
 export function siteBasis(): SiteBasis {
   const cur = loadCurriculum();
   const report = assess(demoStudents()[DEFAULT_STUDENT], cur).report;
   return {
-    updatedAt: cur.updatedAt,
+    updatedAt: BASIS_DATE.latest,
+    mixedDates: BASIS_DATE.mixed,
     fromYear: Math.min(...cur.commons.map((c) => c.years.from)),
     admissionYear: report.admissionYear,
     isDept: report.slots[0]?.unitKind === 'department',

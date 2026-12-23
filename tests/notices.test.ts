@@ -140,8 +140,8 @@ describe('공지 화면 값', () => {
     // 학사(계절학기 · K-MOOC · 학점교류)는 모은 공지가 없어도 칩이 있다(AF-5)
     expect(vm.chips.map((c) => [c.id, c.count])).toEqual([['all', 3], ['현장실습', 2], ['추천채용', 1], ['학사', 0]]);
     expect(vm.items.map((i) => [i.id, i.deadlineText, i.soon])).toEqual([
-      ['a', '11월 28일 마감(제목 기준) · 2일 남음', true],
-      ['d', '2027년 1월 9일 마감(제목 기준) · 44일 남음', false],
+      ['a', '11월 28일 마감(제목 기준) · 마감까지 2일', true],
+      ['d', '2027년 1월 9일 마감(제목 기준) · 마감까지 44일', false],
       ['c', '채용 시 마감', false],
     ]);
     expect(vm.items[0].meta).toBe('현장실습지원센터 · 비상교육 · 11월 20일 게시');

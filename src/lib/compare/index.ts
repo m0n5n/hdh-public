@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import type { Curriculum } from '../curriculum/load';
 import type { Student } from '../curriculum/schema';
-import { changedStudent, graduationOutlook, type ChangeRequest, type GraduationOutlook } from '../change';
+import { changeCreditsOf, changedStudent, graduationOutlook, type ChangeRequest, type GraduationOutlook } from '../change';
 import {
   ADVISORY_PROBLEMS,
   compareLeave,
@@ -210,6 +210,8 @@ export interface VariantMetrics {
   outcome: DiplomaPreview['outcome'];
   /** 이번 학기 수강 중 과목을 마쳤다고 볼 때 학점만 본 졸업 가능 여부(트랙 바꾸면?과 같은 계산) */
   outlook: GraduationOutlook | null;
+  /** 전공 조합을 바꾸는 판이면 자리가 움직이는 학점(트랙 바꾸면? · 상담 카드와 같은 함수). 바꾸지 않으면 null */
+  moved: { pendingCredits: number; convertedCredits: number } | null;
   /** 계획을 모두 마쳤을 때 */
   total: { earned: number; required: number };
   units: { role: string; unitId: string; unitName: string; earned: number; required: number }[];
@@ -258,11 +260,14 @@ export function evaluateVariant(student: Student, current: Roadmap, variant: Pla
   }
   const report = check.projected?.report ?? null;
   const last = nav.graduation.term;
+  const changes = variant.tweaks.flatMap((t) => (t.kind === 'change' && cur.units.has(t.request.unit) ? [changeCreditsOf(student, variant.base ?? current, t.request, cur)] : []));
+  const moved = changes.length > 0 ? { pendingCredits: changes.reduce((a, c) => a + c.pendingCredits, 0), convertedCredits: changes.reduce((a, c) => a + c.convertedCredits, 0) } : null;
   const metrics: VariantMetrics = {
     combinationError: check.combinationError,
     graduation: nav.graduation,
     outcome: diploma.outcome,
     outlook,
+    moved,
     total: report ? { earned: report.total.earned, required: report.total.required } : { earned: 0, required: 0 },
     units: report ? [...report.slots.map((x) => ({ role: x.role as string, unitId: x.unitId, unitName: x.unitName, earned: x.earned, required: x.required })), ...report.additions.map((a) => ({ role: a.type as string, unitId: a.unitId, unitName: a.unitName, earned: a.earned, required: a.required }))] : [],
     liberal: report ? { earned: report.liberal.earned, required: report.liberal.required } : { earned: 0, required: 0 },

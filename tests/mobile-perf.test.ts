@@ -30,7 +30,9 @@ describe('처음 방문자 화면의 기준 값(siteBasis)', () => {
     const cur = loadCurriculum();
     const report = assess(demoStudents()[DEFAULT_STUDENT], cur).report;
     expect(siteBasis()).toEqual({
-      updatedAt: cur.updatedAt,
+      // AL-1: 규칙 갱신일은 common.json이 아니라 자료 목록에서 가장 최근 확인일(시간표를 모은 12월 4일)
+      updatedAt: '2026-12-04',
+      mixedDates: true,
       fromYear: Math.min(...cur.commons.map((c) => c.years.from)),
       admissionYear: report.admissionYear,
       isDept: report.slots[0]?.unitKind === 'department',

@@ -164,6 +164,7 @@ export function buildCompareViewModel(results: VariantResult[], student: Student
     textRow('outcome', w.row.outcome, (r) => (r.metrics.combinationError ? r.metrics.combinationError : w.outcome[r.metrics.outcome]), (r) => (r.metrics.outcome === 'graduate' ? 'ok' : 'warn')),
     { key: 'outlook', label: w.row.outlook, cells: results.map((r) => outlookText(r)) },
     num('remaining', w.row.remaining, (r) => r.metrics.outlook?.remainingCredits ?? 0, (r) => (r.metrics.outlook ? w.remainingValue(r.metrics.outlook.remainingCredits) : '-'), BIG_DIFF.credits),
+    ...(results.some((r) => r.metrics.moved) ? [textRow('moved', w.row.moved, (r) => (r.metrics.moved ? w.movedValue(r.metrics.moved.pendingCredits, r.metrics.moved.convertedCredits) : '-'))] : []),
     num('total', w.row.total, (r) => r.metrics.total.earned, (r) => pair(r.metrics.total), BIG_DIFF.credits),
     ...unitRows,
     num('liberal', w.row.liberal, (r) => r.metrics.liberal.earned, (r) => pair(r.metrics.liberal), BIG_DIFF.credits),

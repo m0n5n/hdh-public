@@ -72,7 +72,7 @@
 | 교육과정표 변환(`scripts/curriculum-csv.mts`) | 엑셀 CSV → `catalog.json`, `units/*.json`. 방법은 [docs/curriculum-import.md](docs/curriculum-import.md) |
 | Supabase(`supabase/migrations`) | 학생 데이터, 로드맵(10개·대표 1개), 공개 로드맵(공개자 숨김), 조합별 커뮤니티, 사용 기록, 관리자 통계 함수. Supabase 기본 권한을 흉내 낸 PostgreSQL 16에서 행 수준 보안 확인 |
 | 디자인 기준값(`design/tokens.json`, `src/styles/tokens.css`) | Tailwind v4에서 클래스가 만들어지는 것을 확인함 |
-| 아직 없음 | 로그인과 Supabase 저장(지금은 체험 모드 브라우저 저장), 학교 API 연결(연결 자리만 있음), 트랙 추천 점수 산식(가상 값) |
+| 아직 없음 | 로그인과 Supabase 저장(지금은 체험 모드 브라우저 저장), 학교 API 연결(연결 자리만 있음) |
 
 ## 처음 설정하기 (한 사람이 한 번)
 

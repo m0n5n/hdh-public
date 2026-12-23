@@ -6,7 +6,8 @@ import { applyChange, assess, type Assessment, type Change } from '../engine/ass
 import { hasPassed, passedCodes } from '../engine/evaluate';
 import { NORMAL_TERMS, termLabel } from '../engine/graduation';
 import { autoPlan, pickPlan } from '../roadmap/auto-plan';
-import { withInProgress, type InProgressCourse } from '../roadmap/inprogress';
+import { inProgressOf, withInProgress, type InProgressCourse } from '../roadmap/inprogress';
+import type { Roadmap } from '../roadmap/schema';
 import { regularTermNumbers } from '../roadmap/regular';
 import { currentTerm } from '../roadmap/terms';
 
@@ -173,12 +174,9 @@ export function checkChange(original: Student, request: ChangeRequest, cur: Curr
   const done = withInProgress(original, opts.inProgress ?? [], cur);
   // 일반선택으로 들은 새 전공 과목: 이수구분 변경이 받아들여지면 새 전공 학점이 된다(받아들여지는지는 학사운영팀 확인).
   const role: Area | null = request.type === 'slot' ? request.role : request.addition === 'minor' ? 'minor' : null;
-  const passedNow = passedCodes(cur, done);
-  const pendingCodes = role ? [...new Set(done.records.filter((r) => r.area === 'free' && passedNow.has(r.code) && matchInVersion(cur, version, r.code)).map((r) => r.code))] : [];
-  if (pendingCodes.length > 0) {
-    const credits = pendingCodes.reduce((a, c) => a + (cur.catalog.get(c)?.credits ?? 0), 0);
-    conditions.push({ kind: 'reclassify', status: 'self-check', codes: pendingCodes, credits });
-  }
+  const moved = changeCredits(done, request, cur);
+  const pendingCodes = moved.pending;
+  if (pendingCodes.length > 0) conditions.push({ kind: 'reclassify', status: 'self-check', codes: pendingCodes, credits: moved.pendingCredits });
 
   let before: Assessment;
   let after: Assessment;
@@ -202,7 +200,7 @@ export function checkChange(original: Student, request: ChangeRequest, cur: Curr
     return failed(e.message);
   }
 
-  const credits = creditEffect(cur, done, target, request, after, pendingCodes);
+  const credits = creditEffect(cur, done, target, request, after, moved);
   const graduation = {
     ...plan,
     label: termLabel(plan.after),
@@ -220,28 +218,60 @@ export function checkChange(original: Student, request: ChangeRequest, cur: Curr
   return { ...base, error: null, credits, before, after, extraCredits: after.report.remaining.credits - before.report.remaining.credits, graduation, verdict };
 }
 
-/** 지금까지 들은 과목이 새 전공에서 어떻게 처리되는지 */
-function creditEffect(cur: Curriculum, student: Student, target: Unit, request: ChangeRequest, after: Assessment, pendingCodes: string[]): CreditEffect {
+/** 바꾸면 자리가 움직이는 과목과 학점(docs/decisions.md 56) */
+export interface ChangeCredits {
+  /** 일반선택으로 들었지만 새 전공의 과목(이수구분 변경이 받아들여지면 전공 학점). 화면의 "전공 인정 확인" */
+  pending: string[];
+  pendingCredits: number;
+  /** 전공에서 빠져 일반선택으로 넘어가는 과목 */
+  converted: string[];
+  convertedCredits: number;
+}
+
+/**
+ * 바꿀 때 움직이는 학점을 세는 함수 하나. checkChange · 상담 카드 · 첫 화면 조각 · 비교함 · 로드맵 점검이 모두 이 값을 쓴다.
+ * student는 이번 학기 수강 중 과목을 마쳤다고 본 학생(withInProgress)을 넣는다. 로드맵이 있으면 changeCreditsOf를 쓴다.
+ */
+export function changeCredits(student: Student, request: ChangeRequest, cur: Curriculum): ChangeCredits {
+  const target = cur.units.get(request.unit);
+  if (!target) throw new BundleError(`교육과정 단위 ${request.unit}가 없다.`);
   const version = nearestUnitVersion(target, student.admissionYear).version;
   const passed = passedCodes(cur, student);
   const creditsOf = (codes: string[]) => codes.reduce((sum, c) => sum + (cur.catalog.get(c)?.credits ?? 0), 0);
+  const codesIn = (area: Area, inTarget: boolean) => [...new Set(student.records.filter((r) => r.area === area && passed.has(r.code) && !!matchInVersion(cur, version, r.code) === inTarget).map((r) => r.code))];
+  // 마이크로디그리는 전공 학점 안에서 인정돼 자리를 옮기지 않는다
+  const pending = request.type === 'slot' || request.addition === 'minor' ? codesIn('free', true) : [];
+  // 자리를 바꾸는 경우에만 기존 전공 학점이 일반선택으로 넘어간다
+  const converted = request.type === 'slot' ? codesIn(request.role, false) : [];
+  return { pending, pendingCredits: creditsOf(pending), converted, convertedCredits: creditsOf(converted) };
+}
+
+/** 대표 로드맵의 이번 학기 수강 중 과목까지 포함해 센 값(결정 42와 같은 기준) */
+export function changeCreditsOf(student: Student, roadmap: Pick<Roadmap, 'terms'>, request: ChangeRequest, cur: Curriculum): ChangeCredits {
+  return changeCredits(withInProgress(student, inProgressOf(student, roadmap), cur), request, cur);
+}
+
+/** 화면이 쓰는 바꾸기 확인: 로드맵의 이번 학기 수강 중 과목을 마쳤다고 보고 센다(결정 42·56). 화면은 checkChange를 바로 부르지 않는다 */
+export function checkChangeWith(student: Student, roadmap: Pick<Roadmap, 'terms'>, request: ChangeRequest, cur: Curriculum): ChangeCheck {
+  return checkChange(student, request, cur, { inProgress: inProgressOf(student, roadmap) });
+}
+
+/** 지금까지 들은 과목이 새 전공에서 어떻게 처리되는지 */
+function creditEffect(cur: Curriculum, student: Student, target: Unit, request: ChangeRequest, after: Assessment, moved: ChangeCredits): CreditEffect {
+  const version = nearestUnitVersion(target, student.admissionYear).version;
+  const passed = passedCodes(cur, student);
   // 그대로 인정되는 과목과 이수구분 변경이 필요한 과목(pending)을 나눠 센다.
-  const pending = pendingCodes.map((code) => ({ code, category: matchInVersion(cur, version, code)!.category }));
-  const pendingSet = new Set(pending.flatMap((p) => [...sameCourses(cur, p.code)]));
+  const pending = moved.pending.map((code) => ({ code, category: matchInVersion(cur, version, code)!.category }));
+  const pendingSet = new Set(moved.pending.flatMap((code) => [...sameCourses(cur, code)]));
   const recognized = version.courses.filter((c) => hasPassed(cur, passed, c.code) && !pendingSet.has(c.code)).map((c) => ({ code: c.code, category: c.category }));
-  // 자리를 바꾸는 경우에만 기존 전공 학점이 일반선택으로 넘어간다.
-  const role = request.type === 'slot' ? request.role : null;
-  const converted = role
-    ? student.records.filter((r) => r.area === role && passed.has(r.code) && !matchInVersion(cur, version, r.code)).map((r) => r.code)
-    : [];
   const report = request.type === 'slot' ? after.report.slots.find((s) => s.role === request.role) : after.report.additions.find((a) => a.unitId === target.id);
   return {
     recognized,
-    recognizedCredits: creditsOf(recognized.map((r) => r.code)),
+    recognizedCredits: recognized.reduce((sum, r) => sum + (cur.catalog.get(r.code)?.credits ?? 0), 0),
     pending,
-    pendingCredits: creditsOf(pending.map((r) => r.code)),
-    converted: [...new Set(converted)],
-    convertedCredits: creditsOf([...new Set(converted)]),
+    pendingCredits: moved.pendingCredits,
+    converted: moved.converted,
+    convertedCredits: moved.convertedCredits,
     newRequired: report?.missingRequired ?? [],
     newRequiredCredits: report?.byCategory
       ? (['전공기초', '전공필수'] as const).reduce((a, c) => a + Math.max(0, report.byCategory![c].required - report.byCategory![c].earned), 0)

@@ -146,7 +146,7 @@ export function Shared() {
               </span>
               <span className="mt-1 block text-caption text-ink">{comboText(r)}</span>
               <span className="mt-1 block text-caption text-muted">
-                가져간 학생 {r.stats.imports}명 · 조회 {r.stats.views}
+                가져간 학생 {r.stats.imports}명 · 조회 {r.stats.views}(예시)
               </span>
             </button>
           ))}

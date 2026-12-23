@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { buildChangeImpact, buildChangeViewModel, buildOutlookViewModel, buildReassignViewModel, conditionCounts, type ChangeImpactRow, type OutlookViewModel } from '@/features/change/viewModel';
 import { AddToCompare } from '@/features/compare/components/AddToCompare';
-import { changeTargets, checkChange, graduationOutlook, type ChangeRequest } from '@/lib/change';
+import { changeTargets, checkChangeWith, graduationOutlook, type ChangeRequest } from '@/lib/change';
 import { inProgressOf } from '@/lib/roadmap';
 import { suggestReassignment } from '@/lib/engine';
 import { cur, directory, todayIso, unitName } from '@/features/demo/data';
@@ -21,7 +21,7 @@ import { CATEGORY } from '@/components/palette';
 import { unitHues } from '@/lib/curriculum/hues';
 import { HueDot } from '@/features/status/components/Board';
 import { Basis } from '@/features/demo/Basis';
-import { GraduationCheckNote, UnitPicker } from '@/features/units/components/UnitPicker';
+import { GraduationCheckNote, UnitPicker, UnsupportedUnits } from '@/features/units/components/UnitPicker';
 import { graduationCheckNote } from '@/features/units/viewModel';
 import { PrepareButton, RiskPanel } from '@/features/consult/components/RiskPanel';
 import { AutoPlanLink } from '@/features/roadmap/components/AutoPlanLink';
@@ -60,7 +60,7 @@ export function Change() {
   const [target, setTarget] = useState<string>(targets.find((u) => u.id === plan?.to)?.id ?? targets.find((u) => u.id === 'track-bigdata')?.id ?? targets[0]?.id ?? '');
   const unit = targets.some((u) => u.id === target) ? target : (targets[0]?.id ?? '');
 
-  const check = useMemo(() => (unit && mode !== 'move' ? checkChange(student, requestOf(mode, unit), cur, { inProgress }) : null), [student, mode, unit, inProgress]);
+  const check = useMemo(() => (unit && mode !== 'move' ? checkChangeWith(student, representative, requestOf(mode, unit), cur) : null), [student, representative, mode, unit]);
   const vm = check ? buildChangeViewModel(check, cur, todayIso()) : null;
   const impact = check ? buildChangeImpact(check, student) : null;
   // 졸업 가능 여부(남은 학기·학기당 한도·계절학기): 지금과 바꾸면(자리 바꾸기일 때만)
@@ -75,10 +75,10 @@ export function Change() {
   const overview = useMemo(() => {
     if (mode === 'move') return [];
     return changeTargets(student, cur, mode === 'md' ? 'md' : 'slot').map((u) => {
-      const c = checkChange(student, requestOf(mode, u.id), cur, { inProgress });
+      const c = checkChangeWith(student, representative, requestOf(mode, u.id), cur);
       return { id: u.id, name: u.name, verdict: c.verdict, label: c.graduation?.label ?? '-', extra: c.extraCredits };
     });
-  }, [student, mode, inProgress]);
+  }, [student, representative, mode]);
 
   // 트랙 색: 이수 현황판과 같게 학생의 조합 순서대로, 바꿔 볼 대상은 그다음 색(lib/curriculum/hues)
   const hues = useMemo(() => unitHues(student, overview.map((o) => o.id)), [student, overview]);
@@ -132,7 +132,6 @@ export function Change() {
                 log('change_check', { mode, target: v });
               }}
               choices={targets}
-              showUnsupported={mode !== 'md'}
               placeholder={mode === 'md' ? ko.units.mdSearchPlaceholder : undefined}
             />
           </div>
@@ -142,13 +141,10 @@ export function Change() {
 
       {check && vm && (
         <>
-          {checkNote && (
-            <div className="mb-4">
-              <GraduationCheckNote text={checkNote} />
-            </div>
-          )}
           <div data-tour="change-verdict" data-guide="change-verdict">
             {impact && <Impact rows={impact} />}
+            {/* AL-1: 결과(졸업 시기 · 남은 학점)를 먼저 보이고, 확인하지 못한 것과 물어볼 곳은 바로 아래 한 줄로 */}
+            <GraduationCheckNote text={checkNote} />
             <Lead tone={verdictTone} tag={`${vm.route} · ${vm.title}`} detail={vm.error ?? undefined}>
               {vm.verdict.text}
             </Lead>
@@ -161,7 +157,7 @@ export function Change() {
             </div>
           )}
           {vm.numbers && (
-            <ul className={`mb-4 rounded-card p-2 ${SURFACE[1]}`}>
+            <ul className={`mb-4 rounded-card p-2 ${SURFACE[1]}`} data-change-credits={`${check.credits?.pendingCredits ?? 0}/${check.credits?.convertedCredits ?? 0}`}>
               {[
                 ['인정되는 학점', `${check.credits?.recognizedCredits ?? 0}학점${check.credits?.pendingCredits ? ` + 변경 시 ${check.credits.pendingCredits}` : ''}`, false],
                 ['일반선택으로 바뀌는 학점', `${check.credits?.convertedCredits ?? 0}학점`, (check.credits?.convertedCredits ?? 0) > 0],
@@ -316,6 +312,7 @@ export function Change() {
       <div className="mt-4">
         <PrepareButton change={check?.request ?? null} />
       </div>
+      {mode !== 'move' && mode !== 'md' && <UnsupportedUnits />}
       <Basis>조건은 학교 학사 안내 페이지 기준이에요 · 신청 전에 학사공지를 꼭 확인하세요</Basis>
     </div>
   );

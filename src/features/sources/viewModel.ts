@@ -59,7 +59,7 @@ export const FRESH_DATASET: Record<FreshKind, string> = {
   notice: 'notices',
   recruit: 'operated',
   cert: 'certifications',
-  timetable: 'catalog',
+  timetable: 'timetable',
   syllabus: 'course-style',
   calendar: 'calendar',
 };

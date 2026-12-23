@@ -4,7 +4,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useInViewOnce } from '@/components/motion';
 import { barRatio, buildStatusViewModel, statusSummary, statusTable, type StatusTableRow } from '@/features/status/viewModel';
-import { checkChange } from '@/lib/change';
+import { checkChangeWith, plannedRequest } from '@/lib/change';
 import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
 import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, offeredText, requiredForNextTerm, requiredGaps, todosFor } from '@/features/demo/data';
@@ -693,10 +693,13 @@ export function TodoDetail() {
 }
 
 /** embedded: 상담 › 물어볼 곳 안 검색(AK-1). 화면 제목·기준 시트 줄을 그리지 않는다 */
+const sumOf = (min: Partial<Record<string, number>> | undefined) => Object.values(min ?? {}).reduce<number>((n, x) => n + (x ?? 0), 0);
+
 export function Questions({ embedded = false }: { embedded?: boolean } = {}) {
-  const { student, assessment, go, isDept, todos, studentId } = useStatus();
-  const r = assessment.report;
-  const trackChange = !isDept && r.slots[1] ? checkChange(student, { type: 'slot', role: 'secondary', unit: student.slots.secondary === 'track-bigdata' ? 'track-econ-fin' : 'track-bigdata' }, cur) : null;
+  const { student, representative, assessment, go, isDept, todos, studentId } = useStatus();
+  // 남은 학점은 홈·졸업요건과 같은 기준(이번 학기 포함, 결정 42)
+  const r = useMemo(() => basisAssessment(student, representative, cur).assessment.report, [student, representative]);
+  const trackChange = !isDept && r.slots[1] ? checkChangeWith(student, representative, plannedRequest(student) ?? { type: 'slot', role: 'secondary', unit: [student.slots.primary, student.slots.secondary].includes('track-bigdata') ? 'track-econ-fin' : 'track-bigdata' }, cur) : null;
   const req = studentId === 'lee' ? [] : requiredForNextTerm(student, assessment);
   const qs: MyAnswer[] = [
     { id: 'remaining', q: '졸업하려면 뭐가 남았나요?', a: `${r.remaining.credits}학점, 비교과 ${r.extracurricular.remaining}점`, to: 'requirements' },
@@ -711,7 +714,7 @@ export function Questions({ embedded = false }: { embedded?: boolean } = {}) {
       ? { id: 'next-term', q: '다음 학기엔 뭘 들어야 하나요?', a: `${req.slice(0, 3).map((c) => courseName(c.code)).join(', ')}${req.length > 3 ? ' 등' : ''} 가운데에서`, to: 'todo' }
       : { id: 'next-term', q: '1학년인데 뭘 먼저 해야 하나요?', a: todos[0].title, to: todos[0].to },
     { id: 'alumni', q: '나랑 같은 조합 선배는 어떻게 했어요?', a: '졸업 동문·학과 추천 로드맵을 가져올 수 있어요', to: 'shared' },
-    { id: 'minor-md', q: '부전공이나 MD도 할 수 있나요?', a: '부전공 21학점, MD 9학점이에요', to: isDept ? 'design' : 'change' },
+    { id: 'minor-md', q: '부전공이나 MD도 할 수 있나요?', a: ko.qa.minorMd(sumOf(cur.additions.minor?.min), cur.additions.md?.credits ?? 0), to: isDept ? 'design' : 'change' },
     { id: 'rules-changed', q: '내 학번 졸업요건이 바뀌었나요?', a: `${r.admissionYear}학번 기준 그대로예요`, to: 'requirements' },
     { id: 'extracurricular', q: '비교과는 얼마나 남았죠?', a: `${r.extracurricular.remaining}점, 한 학기에 ${r.extracurricular.perTermCap}점까지 인정(넘는 포인트는 ${r.extracurricular.carryOverCap}점까지 다음 학기로)`, to: 'activities' },
   ];
