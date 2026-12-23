@@ -194,7 +194,8 @@
       "name": "시간표(강의시간 · 분반)",
       "files": [
         "src/data/timetable/2026-1.json",
-        "src/data/timetable/2026-2.json"
+        "src/data/timetable/2026-2.json",
+        "src/data/timetable/years.json"
       ],
       "count": 1522,
       "unit": "과목",

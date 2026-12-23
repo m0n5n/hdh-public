@@ -22,49 +22,91 @@
     },
     "courses": [
      {
-      "code": "V020026",
-      "planned": 18,
+      "code": "V020001",
+      "planned": 16,
       "required": {
-       "value": 18,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
-       "value": null,
-       "hidden": true
+       "value": 0,
+       "hidden": false
       },
-      "sections": 1,
-      "perSection": 18
+      "sections": 7,
+      "perSection": 2.3
      },
      {
-      "code": "V023004",
-      "planned": 13,
+      "code": "V020002",
+      "planned": 15,
       "required": {
-       "value": 13,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
-       "value": null,
-       "hidden": true
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 8,
+      "perSection": 1.9
+     },
+     {
+      "code": "V020003",
+      "planned": 15,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 6,
+      "perSection": 2.5
+     },
+     {
+      "code": "V020005",
+      "planned": 14,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 5,
+      "perSection": 2.8
+     },
+     {
+      "code": "V020006",
+      "planned": 13,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
       },
       "sections": 3,
       "perSection": 4.3
      },
      {
-      "code": "V023009",
-      "planned": 12,
+      "code": "Y040002",
+      "planned": 11,
       "required": {
-       "value": 12,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
-       "value": null,
-       "hidden": true
+       "value": 0,
+       "hidden": false
       },
-      "sections": 3,
-      "perSection": 4
+      "sections": 1,
+      "perSection": 11
      },
      {
-      "code": "Y040002",
+      "code": "Y040007",
       "planned": 10,
       "required": {
        "value": 0,
@@ -74,98 +116,56 @@
        "value": 0,
        "hidden": false
       },
-      "sections": 1,
-      "perSection": 10
+      "sections": 2,
+      "perSection": 5
      },
      {
-      "code": "V022003",
+      "code": "T010003",
       "planned": 9,
       "required": {
-       "value": 9,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
-       "value": null,
-       "hidden": true
+       "value": 0,
+       "hidden": false
       },
       "sections": 4,
       "perSection": 2.3
      },
      {
-      "code": "Y040007",
+      "code": "T011003",
       "planned": 9,
       "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 2,
-      "perSection": 4.5
-     },
-     {
-      "code": "V022005",
-      "planned": 8,
-      "required": {
-       "value": 8,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 3,
-      "perSection": 2.7
-     },
-     {
-      "code": "T012010",
-      "planned": 7,
-      "required": {
-       "value": 7,
-       "hidden": false
+       "value": null,
+       "hidden": true
       },
       "delayed": {
        "value": null,
        "hidden": true
+      },
+      "sections": 3,
+      "perSection": 3
+     },
+     {
+      "code": "T010005",
+      "planned": 7,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
       },
       "sections": 3,
       "perSection": 2.3
      },
      {
-      "code": "Y040018",
+      "code": "Y040009",
       "planned": 7,
       "required": {
-       "value": 7,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 1,
-      "perSection": 7
-     },
-     {
-      "code": "T012011",
-      "planned": 6,
-      "required": {
-       "value": 6,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 3,
-      "perSection": 2
-     },
-     {
-      "code": "T013010",
-      "planned": 6,
-      "required": {
-       "value": 6,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
@@ -173,7 +173,35 @@
        "hidden": false
       },
       "sections": 1,
-      "perSection": 6
+      "perSection": 7
+     },
+     {
+      "code": "T010001",
+      "planned": 6,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 4,
+      "perSection": 1.5
+     },
+     {
+      "code": "T012003",
+      "planned": 6,
+      "required": {
+       "value": null,
+       "hidden": true
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 4,
+      "perSection": 1.5
      },
      {
       "code": "T013011",
@@ -190,119 +218,7 @@
       "perSection": 2
      },
      {
-      "code": "V022008",
-      "planned": 6,
-      "required": {
-       "value": 6,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 4,
-      "perSection": 1.5
-     },
-     {
-      "code": "T011003",
-      "planned": 5,
-      "required": {
-       "value": null,
-       "hidden": true
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 3,
-      "perSection": 1.7
-     },
-     {
-      "code": "T013012",
-      "planned": 5,
-      "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 2,
-      "perSection": 2.5
-     },
-     {
-      "code": "V021004",
-      "planned": 5,
-      "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 7,
-      "perSection": 0.7
-     },
-     {
-      "code": "V021005",
-      "planned": 5,
-      "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 6,
-      "perSection": 0.8
-     },
-     {
-      "code": "V023006",
-      "planned": 5,
-      "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 2,
-      "perSection": 2.5
-     },
-     {
       "code": "Y040006",
-      "planned": 5,
-      "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 1,
-      "perSection": 5
-     },
-     {
-      "code": "Y040009",
-      "planned": 5,
-      "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 1,
-      "perSection": 5
-     },
-     {
-      "code": "Y040029",
       "planned": 5,
       "required": {
        "value": 5,
@@ -316,7 +232,7 @@
       "perSection": 5
      }
     ],
-    "hiddenCourses": 31
+    "hiddenCourses": 32
    }
   },
   {
@@ -330,52 +246,10 @@
     },
     "courses": [
      {
-      "code": "V023004",
-      "planned": 13,
+      "code": "V020001",
+      "planned": 16,
       "required": {
-       "value": 13,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 3,
-      "perSection": 4.3
-     },
-     {
-      "code": "V023009",
-      "planned": 12,
-      "required": {
-       "value": 12,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 3,
-      "perSection": 4
-     },
-     {
-      "code": "V022003",
-      "planned": 9,
-      "required": {
-       "value": 9,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 4,
-      "perSection": 2.3
-     },
-     {
-      "code": "V021004",
-      "planned": 5,
-      "required": {
-       "value": 5,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
@@ -383,38 +257,66 @@
        "hidden": false
       },
       "sections": 7,
-      "perSection": 0.7
+      "perSection": 2.3
      },
      {
-      "code": "V021005",
-      "planned": 5,
+      "code": "V020002",
+      "planned": 15,
       "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 6,
-      "perSection": 0.8
-     },
-     {
-      "code": "V023006",
-      "planned": 5,
-      "required": {
-       "value": 5,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
        "value": 0,
        "hidden": false
       },
-      "sections": 2,
+      "sections": 8,
+      "perSection": 1.9
+     },
+     {
+      "code": "V020003",
+      "planned": 15,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 6,
       "perSection": 2.5
+     },
+     {
+      "code": "V020005",
+      "planned": 14,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 5,
+      "perSection": 2.8
+     },
+     {
+      "code": "V020006",
+      "planned": 13,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 3,
+      "perSection": 4.3
      }
     ],
-    "hiddenCourses": 26
+    "hiddenCourses": 23
    }
   },
   {
@@ -428,49 +330,21 @@
     },
     "courses": [
      {
-      "code": "T012010",
+      "code": "T010005",
       "planned": 7,
       "required": {
-       "value": 7,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 3,
-      "perSection": 2.3
-     },
-     {
-      "code": "T012011",
-      "planned": 6,
-      "required": {
-       "value": 6,
-       "hidden": false
-      },
-      "delayed": {
-       "value": null,
-       "hidden": true
-      },
-      "sections": 3,
-      "perSection": 2
-     },
-     {
-      "code": "T013012",
-      "planned": 5,
-      "required": {
-       "value": 5,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
        "value": 0,
        "hidden": false
       },
-      "sections": 2,
-      "perSection": 2.5
+      "sections": 3,
+      "perSection": 2.3
      }
     ],
-    "hiddenCourses": 12
+    "hiddenCourses": 11
    }
   },
   {
@@ -485,6 +359,20 @@
     "courses": [
      {
       "code": "Y040002",
+      "planned": 11,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 1,
+      "perSection": 11
+     },
+     {
+      "code": "Y040007",
       "planned": 10,
       "required": {
        "value": 0,
@@ -494,67 +382,25 @@
        "value": 0,
        "hidden": false
       },
-      "sections": 1,
-      "perSection": 10
-     },
-     {
-      "code": "Y040007",
-      "planned": 9,
-      "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
       "sections": 2,
-      "perSection": 4.5
+      "perSection": 5
      },
      {
-      "code": "Y040018",
+      "code": "Y040009",
       "planned": 7,
       "required": {
-       "value": 7,
+       "value": 0,
        "hidden": false
       },
       "delayed": {
-       "value": null,
-       "hidden": true
+       "value": 0,
+       "hidden": false
       },
       "sections": 1,
       "perSection": 7
      },
      {
       "code": "Y040006",
-      "planned": 5,
-      "required": {
-       "value": 5,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 1,
-      "perSection": 5
-     },
-     {
-      "code": "Y040009",
-      "planned": 5,
-      "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 1,
-      "perSection": 5
-     },
-     {
-      "code": "Y040029",
       "planned": 5,
       "required": {
        "value": 5,

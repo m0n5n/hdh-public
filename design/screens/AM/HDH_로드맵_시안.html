@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDH 로드맵 짜기 시안</title>
+<meta name="claude:search" content="한성대 진로 로드맵 앱 HDH의 로드맵 짜기 화면 시안. 1학년부터 4학년까지의 과목을 한 화면에 놓고, 과목을 끌거나 눌러 학기를 옮기며 졸업 학점이 바로 바뀌는 것을 본다. 가상 학생의 수강 계획표, 학기별 과목 보드.">
+
+<style>
+:root{color-scheme:light;--ink:#172033;--sub:#576173;--line:#D9DEE7;--soft:#EBEEF3;--bg:#F4F6F9;--blue:#2342A8;--tint:#EDF1FB;--warn:#9A4707;--warnbg:#FFF3E0;
+--a:#2342A8;--abg:#E9EEFB;--b:#9A4707;--bbg:#FDF0DF;--c:#147A49;--cbg:#E6F4EC;--d:#576173;--dbg:#ECEFF4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Pretendard,'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+button:focus-visible{outline:3px solid #7FA6FF;outline-offset:2px}
+.wrap{max-width:1280px;margin:auto;padding:0 24px}
+header{background:#fff;border-bottom:1px solid var(--soft)}
+header .wrap{display:flex;align-items:center;gap:28px;height:56px}
+header b{font-size:18px;color:var(--blue)}
+nav{display:flex;gap:24px;font-weight:600}nav span{color:var(--sub)}nav .on{color:var(--blue)}
+.who{margin-inline-start:auto;color:var(--sub);font-size:14px}
+.top{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:12px 0 10px}
+h1{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.02em}
+.top p{margin:4px 0 0;color:var(--sub)}
+.act{margin-inline-start:auto;display:flex;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;font-weight:600;background:#fff;border:1px solid var(--line)}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.need{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.need button{background:#fff;border-radius:12px;padding:6px 14px;border:2px solid transparent;min-height:44px}
+.need button[aria-pressed=true]{border-color:var(--k)}
+.need .r{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.need .r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--dbg);display:flex;overflow:hidden;margin:5px 0 3px}
+.bar i{background:var(--k)}.bar i+i{opacity:.5}.bar i+i+i{opacity:1;background:repeating-linear-gradient(135deg,var(--k) 0 2px,transparent 2px 6px)}
+.need small{color:var(--sub);font-size:13px}
+.next{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:10px 0 8px;padding:4px 4px 4px 16px;border-radius:12px;min-height:48px;background:var(--warnbg);color:var(--warn);font-weight:600}
+.next.ok{background:var(--cbg);color:var(--c)}
+.next .btn{margin-inline-start:auto}
+.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto auto;grid-auto-flow:column;gap:0 12px}
+.pad{height:20px}.pad.on{height:220px}
+.yr{font-weight:700;padding:0 4px 3px;font-size:16px}
+.col{display:contents}
+.term{background:#fff;border-radius:14px;padding:7px 10px 4px;border:2px solid transparent;margin-bottom:8px;display:flex;flex-direction:column;transition:border-color .15s}
+.term.now{border-color:var(--blue)}
+.term.can{border-color:var(--blue);border-style:dashed;background:#F7F9FE;cursor:pointer}
+.term.no{opacity:.5}
+.term.over{background:var(--tint)}
+.th{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.th b{font-size:15px}.th span{color:var(--sub);font-size:13px}.th em{margin-inline-start:auto;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.th em.bad{color:var(--warn)}
+.cs{display:grid;gap:3px}
+.c{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;padding:3px 9px;border-radius:6px;background:var(--kb);font-size:14px;line-height:1.3;touch-action:manipulation;user-select:none}
+.c span{flex:1}.c small{color:var(--k);font-weight:700;font-size:13px;white-space:nowrap}
+.c.done{background:none;color:var(--sub);cursor:default}
+.c.empty{background:#fff;border:1.5px dashed var(--k);color:var(--k);font-weight:600}
+.c.sel{outline:3px solid var(--k)}.c.dim{opacity:.28}
+.etc{margin-top:auto;padding-top:2px;font-size:13px;color:var(--sub);width:100%;display:flex;justify-content:space-between;gap:8px;min-height:28px;align-items:center}
+.etc + ul{margin:2px 0 0;padding:0 0 0 16px;font-size:13px;color:var(--sub)}
+.ghost{position:fixed;z-index:9;pointer-events:none;width:230px;box-shadow:0 8px 24px #12204040;rotate:1deg}
+.sheet{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px #1220401a;z-index:5}
+.sheet .wrap{padding-block:14px 16px;max-height:60vh;overflow:auto}
+.sheet h2{margin:0;font-size:18px}
+.sheet .r{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.sheet p{margin:2px 0 10px;color:var(--sub);font-size:14px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);border-radius:10px;padding:7px 13px;min-height:44px;font-weight:600}
+.opts button small{display:block;font-weight:500;color:var(--sub);font-size:13px}
+.opts button:disabled{background:var(--bg);color:var(--sub);cursor:default;border-color:transparent}
+.x{margin-inline-start:auto}
+.tabs{display:none}
+.memo{font-size:13px;color:var(--sub);padding:0 0 24px;margin:0}
+@media(max-width:1080px){.board{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(6,auto)}}
+@media(max-width:720px){
+.wrap{padding:0 16px}nav{display:none}h1{font-size:22px}
+.act{margin:0;width:100%}.act .btn{flex:1;padding:0 8px;text-align:center}
+.need{grid-template-columns:1fr 1fr;gap:8px}.need button{padding:8px 10px;font-size:13px}.next{padding:9px 9px 9px 14px}.need small{display:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fff;border-radius:12px;padding:4px;position:sticky;top:8px;z-index:3;margin-bottom:12px;box-shadow:0 2px 10px #12204014}
+.tabs button{min-height:44px;border-radius:9px;text-align:center;font-weight:600}.tabs [aria-selected=true]{background:var(--blue);color:#fff}
+.board{display:block}.col:not(.show){display:none}.term{padding:12px;margin-bottom:12px}.cs{gap:4px}.th{margin-bottom:8px}.etc{min-height:44px;margin-top:6px}.yr{display:none}
+.c{min-height:44px;font-size:15px}.next .btn{margin:0;width:100%;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>HDH</b><nav><span>홈</span><span class="on">로드맵</span><span>졸업요건</span><span>비교과</span><span>상담</span></nav><span class="who">이새로이(가상 학생) · 1학년 2학기</span></div></header>
+<main class="wrap">
+<div class="top"><div><h1>박물관 전시 기획자</h1><p id="sum"></p></div>
+<div class="act"><button class="btn" id="undo" disabled>되돌리기</button><button class="btn" id="auto">학년에 맞춰 다시 배치</button></div></div>
+<section class="need" id="need" aria-label="졸업까지 채울 학점"></section>
+<div class="next" id="next" role="status"></div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<section class="board" id="board"></section>
+<div class="pad" id="pad"></div><p class="memo">구성 시안입니다. 과목 이름, 편성 학년, 열리는 학기는 저장소의 2026학년도 자료이고 학생은 가상 인물입니다. 바꾼 내용은 저장되지 않습니다.</p>
+</main>
+<div class="sheet" id="sheet" hidden></div>
+<script>
+{
+// [과목명, 학점, 칸(a 제1트랙 · b 제2트랙 · c 교양 · d 일반선택), 이수구분, 열리는 학기, 편성 학년]
+const P={
+'1-1':[['사고와 표현',3,'c'],['영어커뮤니케이션 청취/회화 Ⅱ',2,'c'],['한성 이마기난스',3,'c'],['신화와 상상력',3,'c'],['역사문화 큐레이션의 이해',3,'a','전기'],['자기개발과 진로탐색',3,'d']],
+'1-2':[['영화로 읽는 영미문화콘텐츠',3,'b','전기'],['영어커뮤니케이션 독해/작문 Ⅰ',2,'c'],['AI와 SW 기초',3,'c'],['한국 근현대의 라이벌',3,'a','전필'],['21세기의 여명, 서양근대',3,'a','전필'],['현대영미희곡과 대중문화',3,'b','전필'],['',1,'c']],
+'2-1':[['유물·유적으로 본 중국문화',3,'a','전필',1,2],['역사문화 탐색과 활용',3,'a','전필',1,4],['역사 테마의 탐구와 연습',3,'a','전필',1,3],['영국문화의 이해',3,'b','전필',1,2],['미국문화의 이해',3,'b','전필',1,3],['영미소설과 콘텐츠기획 캡스톤디자인',3,'b','전필',1,4]],
+'2-2':[['시로 읽는 영국문화',3,'b','전필',2,3],['문화유산 전시, 기획 실습 종합설계',3,'a','전선',2,3],['',3,'c'],['',3,'c'],['',3,'c'],['',2,'c'],['',1,'c']],
+'3-1':[['쇼군, 사무라이의 역사와 문화',3,'a','전선',1,3],['중국인의 생활문화사',3,'a','전선',1,3],['격동의 20세기 서양',3,'a','전선',1,2],['한국 근현대의 일상',3,'a','전선',1,2],['그리스로마문화와 성서이야기',3,'b','전선',1,2],['English Conversation Ⅰ',3,'b','전선',1,2]],
+'3-2':[['테마로 보는 일본 역사 문화',3,'a','전선',2,4],['영미문화 스토리텔링',3,'b','전선',2,3],['세미나: 할리우드영화와 미국문화연구',3,'b','전선',2,4],['영미콘텐츠와 미디어',3,'b','전선',2,2],['영미콘텐츠 독해번역',3,'b','전선',2,2],['',3,'c']],
+'4-1':[['영미콘텐츠 AI활용',3,'b','전선',1,2],['조선시대의 일상과 문화',3,'a','전선',1],['',3,'d'],['',3,'d'],['',3,'d'],['',3,'d']],
+'4-2':[['',3,'d'],['',3,'d']]};
+const X={'1-2':['비교과 120점',['역사트랙 학술제 30점','역사트랙 소모임 20점','English Corner 20점','그 밖 3개 50점','전공탐색 길라잡이 상담']],'2-1':['비교과 100점 · 토익',['Group Speak 60점','역사전공 소모임 2개 40점','토익 응시']],'2-2':['비교과 100점',['Open Activity 100점']],'3-1':['비교과 110점 · 현장 프로젝트',['한성영어캠프 90점','Global Culture Competition 20점','내가 그린 학기']],'3-2':['비교과 100점 · 전시 해설 봉사',['K-Move스쿨 100점','박물관 전시 해설 봉사']],'4-1':['비교과 100점',['한성 앰버서더 50점','Conversation Partner 50점']],'4-2':['비교과 80점',['고급수학 80점']]};
+const PICK={c:[['우주: 별을 품은 그대에게',1,'자연과학 및 정보기술'],['과학의 역사',2,'자연과학 및 정보기술'],['금융과 생활',1,'사회과학'],['인간관계의 심리학',1,'사회과학'],['미술의 이해와 감상',1,'예술과 체육'],['영상과 예술',1,'예술과 체육'],['생활속의 인공지능',0,'융합교양'],['디자인 논리와 창의',2,'융합교양'],['우리시대의 문학읽기',2,'인문학'],['역사와 문명',1,'인문학']],
+d:[['콘텐츠 설계 프로젝트',1],['이미지 생성 AI 활용',1],['지식재산입문',1],['온리원 마이포트폴리오 설계',0],['스타트업 기초 A-Z',0],['문화산업의이해(벤처창업)',2],['경력개발과 성공취업',0]]};
+const K={a:['역사문화큐레이션',39],b:['영미문화콘텐츠',39],c:['교양',31],d:['일반선택',21]},CAP=18,T=Object.keys(P),NOW='1-2';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
+let id=0,L=T.flatMap(t=>P[t].map(([n,cr,k,g,s,y])=>({id:++id,n,cr,k,g,s,y,t}))),hist=[],sel=null,foc=null,yr='2',open=new Set();
+const past=t=>t<='1-1',lock=t=>t<=NOW,of=t=>L.filter(c=>c.t===t),sumc=a=>a.reduce((x,c)=>x+c.cr,0),lab=t=>t[0]+'학년 '+t[2]+'학기';
+const style=k=>`--k:var(--${k});--kb:var(--${k}bg)`;
+const bad=(c,t)=>lock(t)?'지난 학기':c.t===t?'지금 자리':c.s&&c.s!=t[2]?c.s+'학기에만 열려요':sumc(of(t))+c.cr>CAP?`${sumc(of(t))+c.cr}학점, 한도 넘음`:'';
+// 학점이 꽉 찬 학기는 그 학기의 과목 하나와 자리를 맞바꾼다
+const swap=(c,t)=>lock(t)||c.t===t||c.s&&c.s!=t[2]?null:of(t).filter(o=>(!o.s||o.s==c.t[2])&&sumc(of(t))-o.cr+c.cr<=CAP&&sumc(of(c.t))-c.cr+o.cr<=CAP).sort((a,b)=>!!a.n-!!b.n||(a.g==='전필')-(b.g==='전필')||Math.abs((a.y||c.t[0])-c.t[0])-Math.abs((b.y||c.t[0])-c.t[0]))[0]||null;
+const save=()=>{hist.push(JSON.stringify(L));if(hist.length>30)hist.shift()};
+function move(c,t){const o=bad(c,t)?swap(c,t):null;if(bad(c,t)&&!o)return;save();if(o)o.t=c.t;c.t=t;sel=null;yr=t[0];draw()}
+function issue(){
+ for(const t of T.filter(t=>!lock(t))){const m=of(t).filter(c=>c.y&&c.y-t[0]>=2);if(m.length)return{x:`${lab(t)}에 4학년 과목 ${m.length}개가 들어 있어요`,b:'학년에 맞춰 옮기기',f:auto}}
+ for(const t of T.filter(t=>!lock(t))){const m=of(t).filter(c=>c.g==='전필');if(m.length>4)return{x:`${lab(t)}에 전공필수가 ${m.length}과목 몰려 있어요`,b:'옮길 과목 보기',f:()=>pick(m.at(-1).id)}}
+ const e=L.filter(c=>!c.n&&!lock(c.t));if(e.length)return{x:`아직 고르지 않은 과목이 ${e.length}칸, ${sumc(e)}학점이에요`,b:'첫 칸 고르기',f:()=>pick(e[0].id)};
+ return null}
+// 편성 학년에 가깝게, 열리는 학기와 18학점 안에서 다시 놓는다
+function auto(){save();const mv=L.filter(c=>!lock(c.t)),ts=T.filter(t=>!lock(t)),load={};ts.forEach(t=>load[t]=0);
+ const put=(c,o)=>{const t=ts.filter(t=>(!c.s||c.s==t[2])&&load[t]+c.cr<=CAP).sort((a,b)=>o(a)-o(b))[0];if(!t)return false;c.t=t;load[t]+=c.cr;return true};
+ const req={};let ok=true;
+ mv.filter(c=>c.n).sort((a,b)=>(b.g==='전필')-(a.g==='전필')||(b.y||4)-(a.y||4)).forEach(c=>{const w=Math.max(2,c.y||4);ok=put(c,t=>Math.abs(t[0]-w)*10+(t[0]<w-1?50:0)+(c.g==='전필'&&(req[t]||0)>3?40:0)+load[t]/10)&&ok;if(c.g==='전필')req[c.t]=(req[c.t]||0)+1});
+ mv.filter(c=>!c.n).sort((a,b)=>b.cr-a.cr).forEach(c=>{ok=put(c,t=>load[t]+(c.k==='c'?+t[0]*2:(4-t[0])*2))&&ok});
+ if(!ok)L=JSON.parse(hist.pop());sel=null;draw()}
+function pick(i){const c=L.find(c=>c.id===i);if(!c||lock(c.t))return;sel=sel===i?null:i;if(sel)yr=c.t[0];draw();if(sel)$('sheet').querySelector('button')?.focus({preventScroll:true})}
+function sheet(){const c=L.find(c=>c.id===sel),s=$('sheet');s.hidden=!c;$('pad').className='pad'+(c?' on':'');if(!c)return;
+ const u=T.filter(t=>!lock(t));let h=`<div class="wrap"><div class="r"><h2>${esc(c.n||K[c.k][0]+' '+c.cr+'학점 고르기')}</h2><button class="btn x" data-x>닫기</button></div>`;
+ if(!c.n){const used=new Set(L.map(c=>c.n)),o=PICK[c.k].filter(p=>(!p[1]||p[1]==c.t[2])&&!used.has(p[0]));h+=`<p>${lab(c.t)}에 열리는 과목이에요. 시안이라 일부만 보여요.</p><div class="opts">${o.map(p=>`<button data-n="${esc(p[0])}">${esc(p[0])}<small>${p[2]||'일반선택'}</small></button>`).join('')}</div>`}
+ else h+=`<p>${K[c.k][0]} ${({전필:'전공필수',전선:'전공선택',전기:'전공기초'})[c.g]||''} · ${c.cr}학점${c.y?` · ${c.y}학년 편성`:''}${c.s?` · ${c.s}학기에만 열려요`:''}</p><div class="opts">${u.map(t=>{const b=bad(c,t),o=b&&swap(c,t);return `<button data-t="${t}" ${b&&!o?'disabled':''}>${lab(t)}<small>${o?(o.n?esc(o.n):K[o.k][0]+' 빈칸')+' 자리와 바꾸기':b||'여기로 옮기기'}</small></button>`}).join('')}</div>`;
+ s.innerHTML=h+'</div>'}
+function draw(){
+ const e=L.filter(c=>!c.n&&!lock(c.t)),tot=sumc(L);
+ $('sum').innerHTML=`<b>2030년 2월 졸업</b> · ${Math.min(tot,130)} / 130학점을 모두 놓았어요`;
+ $('need').innerHTML=Object.keys(K).map(k=>{const a=L.filter(c=>c.k===k),q=K[k][1],d=sumc(a.filter(c=>past(c.t))),m=sumc(a.filter(c=>c.n&&!past(c.t))),z=sumc(a.filter(c=>!c.n)),w=x=>Math.min(100,x/Math.max(q,d+m+z)*100);
+ return `<button data-k="${k}" aria-pressed="${foc===k}" style="${style(k)}"><span class="r"><span>${K[k][0]}</span><b>${d+m} / ${q}</b></span><span class="bar"><i style="width:${w(d)}%"></i><i style="width:${w(m)}%"></i><i style="width:${w(z)}%"></i></span><small>${z?`${z}학점은 과목을 골라야 해요`:'과목을 모두 정했어요'}</small></button>`}).join('');
+ const n=issue();$('next').className='next'+(n?'':' ok');$('next').innerHTML=n?`${esc(n.x)}<button class="btn">${n.b}</button>`:'고칠 곳이 없어요. 상담 전에 한 번 더 확인해요.';if(n)$('next').lastChild.onclick=n.f;
+ const s=L.find(c=>c.id===sel);
+ $('tabs').innerHTML=[1,2,3,4].map(y=>`<button role="tab" data-y="${y}" aria-selected="${yr==y}">${y}학년</button>`).join('');
+ $('board').innerHTML=[1,2,3,4].map(y=>`<div class="col ${yr==y?'show':''}"><div class="yr">${y}학년</div>${[1,2].map(m=>{const t=y+'-'+m,cs=of(t),cr=sumc(cs),b=s&&s.n?(swap(s,t)&&bad(s,t)?'':bad(s,t)):null;
+ return `<div class="term ${t===NOW?'now':''} ${b===''?'can':b&&b!=='지금 자리'?'no':''}" data-t="${t}"><div class="th"><b>${m}학기</b><span>${b&&b!=='지금 자리'?b:past(t)?'마침':t===NOW?'수강 중':''}</span><em>${cr}학점</em></div><div class="cs">${cs.map(c=>`<button class="c ${lock(t)?'done':''} ${c.n?'':'empty'} ${c.id===sel?'sel':''} ${foc&&foc!==c.k?'dim':''}" style="${style(c.k)}" data-c="${c.id}"><span>${c.n?esc(c.n):K[c.k][0]+(lock(t)?' 미정':' 고르기')}</span><small>${c.n?(c.g==='전필'?'필수':''):c.cr+'학점'}</small></button>`).join('')}</div>${X[t]?`<button class="etc" data-e="${t}" aria-expanded="${open.has(t)}"><span>${X[t][0]}</span><span>${open.has(t)?'접기':'보기'}</span></button>${open.has(t)?`<ul>${X[t][1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}</div>`}).join('')}</div>`).join('');
+ $('undo').disabled=!hist.length;sheet()}
+let drag=null,skip=false;
+$('board').addEventListener('pointerdown',e=>{const b=e.target.closest('.c');if(!b||e.pointerType==='touch')return;const c=L.find(c=>c.id==b.dataset.c);if(lock(c.t)||!c.n)return;drag={c,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;sel=drag.c.id;draw();$('sheet').hidden=true;drag.g=document.createElement('div');drag.g.className='c ghost';drag.g.style=style(drag.c.k);drag.g.textContent=drag.c.n;document.body.append(drag.g)}
+ drag.g.style.left=e.clientX+8+'px';drag.g.style.top=e.clientY+8+'px';document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));document.elementFromPoint(e.clientX,e.clientY)?.closest('.term.can')?.classList.add('over')});
+addEventListener('pointerup',e=>{if(drag?.g){drag.g.remove();const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.term')?.dataset.t,c=drag.c;skip=true;setTimeout(()=>skip=false);sel=null;if(t&&(!bad(c,t)||swap(c,t)))move(c,t);else draw()}drag=null});
+addEventListener('pointercancel',()=>{drag?.g?.remove();drag=null;sel=null;draw()});
+document.addEventListener('click',e=>{if(skip)return;const q=s=>e.target.closest(s);let b;
+ if(b=q('#need [data-k]')){foc=foc===b.dataset.k?null:b.dataset.k;draw()}
+ else if(b=q('#tabs [data-y]')){yr=b.dataset.y;draw()}
+ else if(b=q('[data-e]')){open.has(b.dataset.e)?open.delete(b.dataset.e):open.add(b.dataset.e);draw()}
+ else if(b=q('#sheet [data-n]')){save();const c=L.find(c=>c.id===sel);c.n=b.dataset.n;const p=PICK[c.k].find(p=>p[0]===c.n);c.s=p[1]||undefined;sel=null;draw()}
+ else if(b=q('#sheet [data-t]'))move(L.find(c=>c.id===sel),b.dataset.t);
+ else if(q('[data-x]')){sel=null;draw()}
+ else if(b=q('.c[data-c]'))pick(+b.dataset.c);
+ else if((b=q('.term.can'))&&sel)move(L.find(c=>c.id===sel),b.dataset.t)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;draw()}});
+$('undo').onclick=()=>{if(hist.length){L=JSON.parse(hist.pop());sel=null;draw()}};
+$('auto').onclick=auto;
+draw();
+}
+</script>
+</body>
+</html>

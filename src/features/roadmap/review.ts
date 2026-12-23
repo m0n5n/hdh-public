@@ -1,6 +1,6 @@
 // 로드맵 진단(RM-2) 화면 값 "이 로드맵, 잘 짰을까요?". 판단은 lib/roadmap/review.ts(규칙)가 하고, 여기서는 그 재료를 모으고 문장만 만든다.
 // 재료: 로드맵 점검(checkRoadmap), 졸업 내비(criticalPath), 목표 준비(lib/career goalLinks), 바꾸려는 계획의 신청 가능 학기(change-rules, calendarProfile).
-// 점수·등급은 없다. 맨 위 한 문장은 "7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요".
+// 점수·등급은 없다. 맨 위 한 문장은 "9개 중 6개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요".
 import { ko } from '../../content/ko';
 import type { GoalLinks } from '../../lib/career';
 import type { Curriculum } from '../../lib/curriculum/load';
@@ -118,6 +118,16 @@ function cardOf(i: ReviewItem, cur: Curriculum, reason: string | null): Pick<Rev
       if (lines.length === 0) return { text: q.load.good(i.max?.credits ?? 0, i.min?.credits ?? 0), detail: null, action: null };
       return { text: lines[0], detail: lines.slice(1).join(' · ') || null, action: i.action?.kind === 'open-term' ? { label: q.load.act(tn(i.action.term)), run: i.action } : null };
     }
+    case 'early': {
+      const c = i.courses[0];
+      return c
+        ? { text: q.early.look(cn(c.code), c.year, tn(c.term), i.courses.length - 1), detail: null, action: i.action?.kind === 'open-term' ? { label: q.load.act(tn(i.action.term)), run: i.action } : null }
+        : { text: q.early.good, detail: null, action: null };
+    }
+    case 'open':
+      return i.slots > 0
+        ? { text: q.open.look(i.slots, i.credits), detail: null, action: i.action?.kind === 'open-term' ? { label: q.load.act(tn(i.action.term)), run: i.action } : null }
+        : { text: q.open.good, detail: null, action: null };
     case 'critical': {
       if (i.late.length > 0) {
         const l = i.late[0];

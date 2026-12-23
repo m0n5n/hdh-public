@@ -14,7 +14,7 @@
    ```
 
 3. 읽지 못한 표기가 있으면 `scripts/timetable/classroom.mts`에 규칙을 더하고 `tests/timetable-classroom.test.ts`에 그 표기를 넣는다(아래 "교시 표기 읽는 법").
-4. `--write`를 붙여 다시 돌린다. CSV에 든 학기마다 `src/data/timetable/<학기>.json`이 생긴다.
+4. `--write`를 붙여 다시 돌린다. CSV에 든 학기마다 `src/data/timetable/<학기>.json`이 생기고, 두 학기를 합친 이수 학년(`years.json`, 자동 배치 · 진단이 권장으로만 씀)이 다시 만들어진다.
 5. 화면이 새 학기를 쓰게 한다: `src/lib/timetable/index.ts`의 `TERM_DATA`(1학기 · 2학기 → 자료)에서 import를 새 파일로 바꾼다. 같은 학기 시간표가 나오면 "지난해 같은 학기 기준 예상"이 아니라 그 학기 시간표가 된다(화면 기준 줄은 자료의 `term` · `collected`를 그대로 보여 준다).
 6. `npm test`, `npm run typecheck`, `npm run e2e -- e2e/timetable.e2e.ts`를 돌리고, 업데이트 노트(`src/data/changes/changes.json`)에 한 줄을 더한다.
 
