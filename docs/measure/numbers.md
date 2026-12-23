@@ -7,7 +7,7 @@
 | 학교 공개 자료(종) | 자료 신뢰 목록 가운데 학교 출처 주소가 하나라도 있는 자료 종류. HDH가 만든 자료(직무 대응표·공개 로드맵 예시)는 세지 않는다 | `src/data/sources/sources.json`(빌드 직전 `scripts/sources-index.mts`가 다시 만든다) → `sourceNumbers` | 17 |
 | 교육과정 규칙(개) | 졸업요건·이수 과정 규칙 판 수 + 교육과정 단위(트랙·학과·부전공·마이크로디그리) 수 | 같은 파일의 `rules`·`units` 자료 수 → `sourceNumbers` | 107 |
 | 자동 테스트(개) | 빌드 직전에 `npm test`(vitest: 계산·데이터·화면 값 테스트)를 **실제로 돌려 통과한 테스트 수**. 반복 테스트(`it.each`)는 돈 횟수만큼 센다. 건너뛴 것·todo는 세지 않는다 | `scripts/test-count.mts`(package.json `prebuild`) → `.test-count.json`(커밋하지 않음) → `readPassedTests` | 1,955 |
-| 체험 학생(명) | 체험 학생 고르기에 나오는 학생 수(가상 5 + 본인이 동의한 팀원 기록 3). 더미 학생 60명은 세지 않는다 | `src/lib/school` `DEMO_STUDENT_IDS` | 8 |
+| 체험 학생(명) | 체험 학생 고르기에 나오는 학생 수(모두 가상 인물). 더미 학생 60명은 세지 않는다 | `src/lib/school` `DEMO_STUDENT_IDS` | 8 |
 | 기능 수(개) | 메뉴·묶음 화면에 있는 기능 이름 수(같은 기능은 한 번). 첫 화면에는 숫자로 내세우지 않고 "그 밖에 n개 기능 모두 보기"의 n(= 기능 수 − 핵심 5 − 대표 8)에만 쓴다 | `src/features/landing/features.ts` `featureCount`·`moreFolded`(기능 목록 `src/data/guide/features.json`과 같은 키, 테스트로 확인) | 37(n = 24) |
 
 ## 자동 테스트 수를 이렇게 정한 이유

@@ -25,6 +25,8 @@
     "guide:record": "node --experimental-strip-types scripts/guide/record.mts",
     "screen-check": "node --experimental-strip-types scripts/run-screen-check.mts",
     "check-links": "node --experimental-strip-types scripts/check-links.mts",
+    "report:numbers": "node --experimental-strip-types scripts/report-numbers.mts",
+    "report:shots": "node --experimental-strip-types scripts/report-shots.mts",
     "judging": "playwright test -c playwright.judging.config.ts --trace off"
   },
   "dependencies": {

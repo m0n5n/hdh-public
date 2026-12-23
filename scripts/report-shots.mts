@@ -1,0 +1,94 @@
+// 결과보고서 사진 6장(AL-6): design/report/에 2880×1800 PNG. 모두 가상 학생이고, 화면 위에 떠 있는 것(맨 위로 · 설치 안내 · 알림 글)은 숨긴다.
+//   npm run build && (npx next start -p 3100 &)
+//   node --experimental-strip-types scripts/report-shots.mts --base http://localhost:3100
+import { mkdirSync } from 'node:fs';
+import { chromium, type Page } from '@playwright/test';
+
+const at = process.argv.indexOf('--base');
+const base = at >= 0 ? process.argv[at + 1] : 'http://localhost:3100';
+const out = 'design/report';
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const HIDE = '[data-top-button], [data-layout-fab], [data-install-hint], [data-toast], [role="status"][data-loading-slow] { display: none !important; }';
+
+async function open(page: Page, student: string, path: string) {
+  await page.addInitScript(() => {
+    localStorage.setItem('hdh-intro-seen', '1');
+    localStorage.setItem('hdh-install-hint', '1');
+    localStorage.setItem('hdh-guide-seen', '1');
+  });
+  await page.goto(`${base}/#${student}`);
+  await page.locator('[data-answer="when"], [data-admin-demand], main').first().waitFor();
+  await page.waitForTimeout(800);
+  if (path !== '/') await page.goto(`${base}${path}`);
+  await page.locator('main').first().waitFor();
+  await page.waitForLoadState('networkidle');
+  await page.addStyleTag({ content: HIDE });
+  await page.waitForTimeout(900);
+}
+
+/** 위 메뉴 아래로 구역의 맨 위가 오게 */
+const toTop = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => {
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 96);
+  });
+
+const PC: { name: string; student: string; path: string; act?: (page: Page) => Promise<void> }[] = [
+  { name: '1-roadmap', student: 'song', path: '/roadmap' },
+  {
+    name: '2-requirements-fix',
+    student: 'han',
+    path: '/status?tab=requirements',
+    act: async (page) => {
+      const more = page.locator('[data-gap-more]');
+      if (await more.count()) await more.click();
+      await page.getByRole('button', { name: /2027-1에 넣기/ }).first().click();
+      await page.locator('[data-gap-done]').waitFor();
+      await toTop(page, '[data-gap-list]');
+    },
+  },
+  {
+    name: '3-track-change',
+    student: 'song',
+    path: '/change',
+    act: async (page) => {
+      await page.locator('main select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
+    },
+  },
+  { name: '4-timetable', student: 'song', path: '/timetable', act: (page) => page.getByRole('button', { name: '이대로 쓰기' }).click() },
+  { name: '5-admin-demand', student: 'admin', path: '/admin#admin' },
+];
+
+for (const s of PC) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await open(page, s.student, s.path);
+  await s.act?.(page);
+  await page.waitForTimeout(6000); // 누른 뒤 뜨는 알림 글이 사라질 때까지
+  await page.screenshot({ path: `${out}/${s.name}.png` });
+  console.log(s.name);
+  await ctx.close();
+}
+
+// 휴대폰 홈: 휴대폰 화면(390×760) 세 장을 나란히. 복학생 홈 위 · 아래, 1학년 홈
+const phones: string[] = [];
+for (const [student, scroll] of [['song', 0], ['song', 640], ['lee', 0]] as const) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await open(page, student, '/');
+  await page.evaluate((y) => window.scrollTo(0, y), scroll);
+  await page.waitForTimeout(500);
+  phones.push((await page.screenshot()).toString('base64'));
+  await ctx.close();
+}
+const sheet = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await sheet.setContent(
+  `<body style="margin:0;height:900px;display:flex;align-items:center;justify-content:center;gap:48px;background:#eef2fb">${phones
+    .map((p) => `<img src="data:image/png;base64,${p}" style="width:390px;height:760px;border-radius:28px;border:1px solid #cdd6ea">`)
+    .join('')}</body>`,
+);
+await sheet.waitForTimeout(300);
+await sheet.screenshot({ path: `${out}/6-phone-home.png` });
+console.log('6-phone-home');
+await browser.close();
