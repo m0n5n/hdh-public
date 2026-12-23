@@ -48,7 +48,7 @@ src/lib/recommend/          트랙 추천(AL-1): 이수 연계 · 학업 성취 
 src/lib/retake/             재수강 계산기(AK-3): 자격(C+ 이하·11학번부터 F·폐지 과목 불가), 쓴 한도, 재수강 뒤 평점, 12학점으로 가장 많이 올리는 조합, 목표 평점 조합, 학기 배치. lib/engine·lib/curriculum·data만 가져온다
 src/lib/extracurricular/    비교과 프로그램 목록 검사, 맞춤 추천 점수, 졸업 기준(800점)까지 학기별 계획
 src/lib/certifications/     자격증 데이터 검사, 학생 조합에 맞는 자격증, 기준 날짜(인자)로 다음 접수 찾기
-src/lib/roadmap/            로드맵 형식, 초안 만들기, 점검, 달성률, 학기별 과목 목록, 공개 로드맵 검색·가져오기, 해외 프로그램이 졸업에 주는 영향(overseas.ts)
+src/lib/roadmap/            로드맵 형식, 초안 만들기, 자동 배치(auto-plan.ts → 학기 고르기 balance.ts, 이수 학년은 lib/curriculum/course-year.ts의 권장 값), 점검, 달성률, 학기별 과목 목록, 공개 로드맵 검색·가져오기, 해외 프로그램이 졸업에 주는 영향(overseas.ts)
 src/lib/notices/            공지 읽기, 마감 해석(오늘 날짜는 인자), 정렬
 src/lib/calendar/           학사일정 읽기, 학생에게 해당하는 일정 고르기(오늘 날짜·학기 정보는 인자), 캘린더 파일(.ics) 만들기, 학기 사이클 시기와 체크리스트(cycle.ts, src/data/cycle)
 src/lib/inbox/              알림함 모으기(곧 마감·상담 할 일·새 공지·비교과 모집·졸업 내비 경고·학기 시기)와 읽음 상태. 각 기능이 계산한 값만 받는다

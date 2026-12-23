@@ -3,15 +3,19 @@
 //
 // 채우는 순서: ① 놓치면 1년 밀리는 과목(한 학기에만 열리는 필수 과목, 다른 과목이 기다리는 선수과목) ② 남은 전공필수(고를 수 있으면
 // 첫 학기에 열리는 것부터) ③ 전공기초 ④ 남은 선택필수교양 영역 ⑤ 전공선택(단위별 남은 전공 학점까지) ⑥ 졸업 130학점까지 일반선택(진로 과목 먼저).
+// 다 채운 뒤에는 과목 묶음을 그대로 두고 학기만 고른다(AM-1, balance.ts): 한 학기 전공기초·전공필수 4과목 이하, 2026년 시간표의 이수 학년보다 두 학년 이상
+// 이르지 않게, 학기 학점을 고르게. 지킬 수 없으면 풀고 까닭을 relaxed에 남긴다.
 // 지킬 것: 학기 한도, 개설 학기(1학기만/2학기만), 공식 선수과목 순서, 이미 들었거나 수강 중인 과목 제외, 같은 과목 중복 금지, 고정 과목은 그대로.
 // 계절학기·학점교류·K-MOOC는 켰을 때만 쓰고, 그 학기에 무엇이 열릴지 자료가 없어 과목을 정하지 않은 학점 칸으로만 넣는다.
 // 판정은 만든 계획을 로드맵 점검(checkRoadmap)에 넣어 졸업요건 엔진으로 센다. 문장은 만들지 않는다(features/roadmap/autoPlanViewModel.ts).
 import { seasonalEligible } from './seasonal-rules';
+import { courseYearOf, EARLY_YEARS, yearsEarly } from '../curriculum/course-year';
 import { BundleError, matchInVersion, selectBundle, type Bundle, type Curriculum } from '../curriculum/load';
 import type { Area, Category, CourseRecord, Student, UnitVersion } from '../curriculum/schema';
 import { kmoocLimits } from '../engine/credit-sources';
 import { evaluate, hasPassed, passedCodes, remainingMajor, type Report } from '../engine/evaluate';
 import { NORMAL_TERMS } from '../engine/graduation';
+import { balanceUnits, REQUIRED_PER_TERM, type Unit } from './balance';
 import { ADVISORY_PROBLEMS, checkRoadmap, termCreditCapOf, type RoadmapCheck } from './check';
 import { graduationCalendar, type GraduationCalendar } from './critical-path';
 import type { PlanItem, PlanTerm, Roadmap } from './schema';
@@ -85,6 +89,15 @@ export type AutoUnmet =
   /** 계획을 넣어도 점검이 막는 문제가 남음 */
   | { kind: 'problems'; count: number };
 
+/**
+ * 지키지 못해 푼 권장 조건(AM-1)과 까닭. 졸업 시기와 개설 학기 · 한도 · 선수과목이 먼저다.
+ * heavy: 한 학기 전공기초·전공필수가 4과목을 넘음, early: 이수 학년보다 두 학년 이상 이른 과목.
+ * why: few-terms 남은 학기가 모자람(필수를 4과목씩 나눠도 넘침), offering 과목이 열리는 학기가 한쪽에 몰림 · 맞는 학기가 없음, order 선수과목 순서나 다른 조건과 부딪침
+ */
+export type AutoRelaxed =
+  | { kind: 'heavy'; term: number; count: number; why: 'few-terms' | 'offering' | 'order' }
+  | { kind: 'early'; term: number; code: string; year: number; why: 'offering' | 'order' };
+
 export interface AutoExtras {
   seasonal: boolean;
   exchange: boolean;
@@ -130,6 +143,7 @@ export interface AutoPlan {
   terms: AutoTerm[];
   seasons: AutoSeason[];
   unmet: AutoUnmet[];
+  relaxed: AutoRelaxed[];
   verdict: {
     /** 교과 판정(#77): 목표 학기 안에 학점·필수·교양을 다 채우는지. 비교과는 보지 않는다(학기를 늘려도 교과 배치로는 채워지지 않는다) */
     ok: boolean;
@@ -224,6 +238,7 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
       terms: [],
       seasons: [],
       unmet: [],
+      relaxed: [],
       verdict: { ok: false, graduation: graduationCalendar(student, targetTerm), remainingCredits: 0, points: 0 },
       roadmapTerms: [],
       check: null,
@@ -392,6 +407,10 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
     });
   }
 
+  // 학기 고르기(AM-1): 넣은 과목은 그대로 두고 학기만 옮긴다. 처음 배치가 쓴 마지막 학기까지만 써서 졸업이 늦어지지 않는다
+  const relaxed = balance(terms, (code, term) => isOffered(cur, code, semesterOf(student, term)), (code) => unmetPrerequisites(cur, versions, code, passed, new Set()));
+  for (const t of terms) for (const i of t.items) if (i.code) placedAt.set(i.code, t.term);
+
   // K-MOOC(학기 한도 밖, 자율교양): 남은 교양 칸(영역 칸 제외)만
   if (extras.kmooc) {
     const k = kmoocLimits({ earlyEmployed: student.earlyEmployed, anyInHouse: (student.customRecords ?? []).some((c) => c.source === 'kmooc' && c.inHouse) });
@@ -489,10 +508,56 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
     terms,
     seasons,
     unmet,
+    relaxed,
     verdict: { ok, graduation: graduationCalendar(student, ok ? okTerm : Math.max(check.graduationTerm, targetTerm + 1)), remainingCredits: short?.credits ?? 0, points },
     roadmapTerms,
     check,
   };
+}
+
+const isRequired = (i: Pick<AutoItem, 'category'>) => i.category === '전공기초' || i.category === '전공필수';
+
+/** 정규 학기에 넣은 칸의 학기를 고르고(terms를 바꾼다) 지키지 못한 권장 조건을 돌려준다 */
+function balance(terms: AutoTerm[], opens: (code: string, term: number) => boolean, prerequisites: (code: string) => string[]): AutoRelaxed[] {
+  const used = terms.slice(0, terms.findLastIndex((t) => t.items.length > 0) + 1);
+  const items = used.flatMap((t) => t.items.map((item) => ({ item, term: t.term })));
+  const indexOf = new Map(items.flatMap(({ item }, i) => (item.code ? [[item.code, i] as const] : [])));
+  // 추가 학기(9학기~)는 처음 배치 그대로 둔다: 등록금이 듣는 학점에 따라 달라져, 고르게 하려고 추가 학기에 학점을 더 옮기지 않는다
+  const all = used.map((t) => t.term).filter((t) => t <= NORMAL_TERMS);
+  const units = items.map(
+    ({ item, term }): Unit => ({
+      term,
+      credits: item.credits,
+      required: isRequired(item),
+      year: item.code ? courseYearOf(item.code) : null,
+      allowed: item.fixed || term > NORMAL_TERMS ? [term] : item.code ? all.filter((t) => opens(item.code!, t)) : all,
+      requires: item.code ? prerequisites(item.code).flatMap((c) => indexOf.get(c) ?? []) : [],
+    }),
+  );
+  const at = balanceUnits(units, used);
+  if (at.some((t, i) => t !== items[i].term)) {
+    for (const t of used) {
+      t.items = items.flatMap(({ item }, i) => (at[i] === t.term ? [item] : []));
+      t.credits = t.items.reduce((a, i) => a + i.credits, 0);
+    }
+  }
+  const relaxed: AutoRelaxed[] = [];
+  const totalRequired = units.filter((u) => u.required).length;
+  for (const t of used) {
+    const mine = units.filter((u, i) => u.required && at[i] === t.term);
+    if (mine.length <= REQUIRED_PER_TERM) continue;
+    // 이 학기에 있는 필수가 갈 수 있는 학기만 놓고 센다(한 학기에만 열리는 필수가 몰리면 그 학기 수가 모자란다)
+    const reach = new Set(mine.flatMap((u) => u.allowed));
+    const stuck = units.filter((u) => u.required && u.allowed.every((x) => reach.has(x))).length;
+    const why = totalRequired > used.length * REQUIRED_PER_TERM ? 'few-terms' : stuck > reach.size * REQUIRED_PER_TERM ? 'offering' : 'order';
+    relaxed.push({ kind: 'heavy', term: t.term, count: mine.length, why });
+  }
+  items.forEach(({ item }, i) => {
+    if (!item.code || yearsEarly(item.code, at[i]) < EARLY_YEARS) return;
+    const why = units[i].allowed.some((t) => yearsEarly(item.code!, t) < EARLY_YEARS) ? 'order' : 'offering';
+    relaxed.push({ kind: 'early', term: at[i], code: item.code, year: units[i].year!, why });
+  });
+  return relaxed;
 }
 
 /** 남은 요건을 과목과 학점 칸으로(채우는 순서 ①~⑥의 rank) */

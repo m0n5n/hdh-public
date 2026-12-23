@@ -3,18 +3,20 @@
 // 계산은 새로 하지 않는다: 졸업요건·학기 학점·비교과는 로드맵 점검(checkRoadmap), 놓치면 밀리는 과목은 졸업 내비(criticalPath) 결과를 그대로 읽는다.
 // 목표 연결(lib/career)과 학사제도 신청 시기(학사일정·신청 기준)는 이 모듈보다 위에 있어, 부르는 쪽이 센 값을 인자로 넘긴다. 자료가 없는 항목은 끈다(off).
 import type { Area, Student } from '../curriculum/schema';
+import { courseYearOf, EARLY_YEARS, yearsEarly } from '../curriculum/course-year';
+import { REQUIRED_PER_TERM } from './balance';
 import { ADVISORY_PROBLEMS, type RoadmapCheck } from './check';
 import type { CriticalPath } from './critical-path';
 import type { Roadmap } from './schema';
 
 export type ReviewStatus = 'good' | 'look' | 'fix';
-export const REVIEW_IDS = ['graduation', 'load', 'critical', 'points', 'goal', 'timing', 'after'] as const;
+export const REVIEW_IDS = ['graduation', 'load', 'early', 'critical', 'open', 'points', 'goal', 'timing', 'after'] as const;
 export type ReviewId = (typeof REVIEW_IDS)[number];
 
 /** 학기 부담: 남은 학기의 학점 차이가 이만큼 벌어지면 "살펴봐요"(예: 한 학기 21, 다른 학기 12) */
 export const LOAD_SPREAD = 9;
-/** 학기 부담: 한 학기에 전공기초·전공필수가 이만큼 몰리면 "살펴봐요" */
-export const REQUIRED_HEAVY = 4;
+/** 학기 부담: 한 학기에 전공기초·전공필수가 이만큼 몰리면 "살펴봐요". 자동 배치가 지키는 상한(4과목, balance.ts)을 넘을 때다(AM-1) */
+export const REQUIRED_HEAVY = REQUIRED_PER_TERM + 1;
 /** 졸업 뒤: 취업 준비를 보는 학기(4학년 = 7번째 학기부터) */
 export const SENIOR_FROM = 7;
 
@@ -56,6 +58,10 @@ export type ReviewItem =
       requiredHeavy: { term: number; count: number } | null;
       lastRequired: { term: number; codes: string[] } | null;
     })
+  /** ②-1 이수 학년보다 두 학년 이상 이른 과목(2026년 시간표의 이수 학년, 권장). 이수 학년이 있는 앞으로의 과목이 없으면 끈다 */
+  | (Base & { id: 'early'; courses: { code: string; term: number; year: number }[]; checked: number })
+  /** ③-1 아직 과목을 고르지 않은 칸(학점만 정한 칸) */
+  | (Base & { id: 'open'; slots: number; credits: number })
   /** ③ 놓치면 밀리는 과목: 한 학기에만 열리는 필수·선수과목 사슬이 제때 들어가 있는가 */
   | (Base & {
       id: 'critical';
@@ -165,6 +171,17 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
     });
   }
 
+  // ②-1 이수 학년보다 이른 과목: 앞으로 듣는 과목만(이미 수강 중이면 바꿀 수 없다)
+  const upcoming = roadmap.terms
+    .filter((t) => t.term >= current)
+    .flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' && i.status === 'planned' && !i.retake ? [{ code: i.code, term: t.term, year: courseYearOf(i.code) }] : [])))
+    .flatMap((c) => (c.year === null ? [] : [{ ...c, year: c.year }]));
+  if (upcoming.length === 0) off.push('early');
+  else {
+    const courses = upcoming.filter((c) => yearsEarly(c.code, c.term) >= EARLY_YEARS).sort((a, b) => a.term - b.term || a.code.localeCompare(b.code));
+    items.push({ id: 'early', status: courses.length > 0 ? 'look' : 'good', courses, checked: upcoming.length, terms: uniq(courses.map((c) => c.term)), action: courses.length > 0 ? { kind: 'open-term', term: courses[0].term } : null });
+  }
+
   // ③ 놓치면 밀리는 과목
   if (!path || path.combinationError || path.nodes.length === 0) off.push('critical');
   else {
@@ -184,6 +201,19 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
       action: late.length > 0 ? { kind: 'open-term', term: late[0].planned } : firstAdd ? { kind: 'add-course', term: firstAdd.addTo!, code: firstAdd.code, area: firstAdd.area } : null,
     });
   }
+
+  // ③-1 과목을 고르지 않은 칸
+  // 이번 학기에 수강 중 과목이 있으면 수강신청이 끝났으므로 다음 학기부터 센다
+  const enrolled = roadmap.terms.some((t) => t.term === current && t.items.some((i) => i.kind === 'course' && i.status === 'enrolled'));
+  const slots = roadmap.terms.filter((t) => t.term >= (enrolled ? current + 1 : current)).flatMap((t) => t.items.flatMap((i) => (i.kind === 'credits' && !i.practicum ? [{ term: t.term, credits: i.credits }] : [])));
+  items.push({
+    id: 'open',
+    status: slots.length > 0 ? 'look' : 'good',
+    slots: slots.length,
+    credits: slots.reduce((a, x) => a + x.credits, 0),
+    terms: uniq(slots.map((x) => x.term)),
+    action: slots.length > 0 ? { kind: 'open-term', term: Math.min(...slots.map((x) => x.term)) } : null,
+  });
 
   // ④ 비교과
   const lostList = check.problems.flatMap((p) => (p.kind === 'over-point-cap' && p.term >= current && p.lost > 0 ? [p] : []));

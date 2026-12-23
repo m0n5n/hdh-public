@@ -84,12 +84,16 @@ interface Out {
 const byTerm = new Map<string, Map<string, Out & { seen: Set<string>; dn: Set<string> }>>();
 const failed: string[] = [];
 let offGrid = 0;
+/** 과목코드 → 이수 학년. 행 · 학기마다 다르면 가장 낮은 학년, "전학년"뿐이면 넣지 않는다(자동 배치의 권장 조건, src/lib/curriculum/course-year.ts) */
+const years = new Map<string, number>();
 for (const r of rows.slice(1)) {
   const term = r[cTerm].trim();
   const code = r[cCode].trim();
   if (!term || !code) continue;
   const courses = byTerm.get(term) ?? new Map();
   byTerm.set(term, courses);
+  const haknean = Number(r[cYear]);
+  if (haknean >= 1 && haknean <= 4) years.set(code, Math.min(years.get(code) ?? 4, haknean));
   const info = parseClassroom(table, r[cRoom] ?? '');
   failed.push(...info.failed.map((f) => `${term} ${code} ${r[cSection]}: ${f}`));
   offGrid += info.meetings.filter((m) => !m.onGrid).length;
@@ -142,6 +146,22 @@ for (const [term, courses] of [...byTerm].sort()) {
     mkdirSync('src/data/timetable', { recursive: true });
     const path = join('src/data/timetable', `${term}.json`);
     writeFileSync(path, JSON.stringify(out, null, 0).replace(/\},\{"code"/g, '},\n{"code"') + '\n');
+    console.log(`${path}에 썼어요`);
+  }
+}
+{
+  const path = join('src/data/timetable', 'years.json');
+  const byYear = [1, 2, 3, 4].map((y) => `${y}학년 ${[...years.values()].filter((v) => v === y).length}`).join(', ');
+  console.log(`이수 학년이 있는 과목 ${years.size}개(${byYear})`);
+  if (write) {
+    const out = {
+      _source: `https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp (시간표 및 수업계획서조회의 이수 학년, ${csvPath})`,
+      _note: 'scripts/timetable/build.mts로 만든다. 손으로 고치지 않는다. 수강 제한이 아니라 권장으로만 쓴다. 분반 · 학기마다 다르면 가장 낮은 학년, 전학년뿐인 과목은 없다',
+      terms: [...byTerm.keys()].sort(),
+      collected,
+      years: Object.fromEntries([...years].sort(([a], [b]) => a.localeCompare(b))),
+    };
+    writeFileSync(path, JSON.stringify(out) + '\n');
     console.log(`${path}에 썼어요`);
   }
 }

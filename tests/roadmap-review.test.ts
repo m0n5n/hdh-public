@@ -43,7 +43,7 @@ const item = <K extends ReviewItem['id']>(items: ReviewItem[], id: K) => items.f
 const dropTerm = (term: number) => (r: Roadmap) => ({ ...r, terms: r.terms.filter((t) => t.term !== term) });
 
 describe('진단 틀', () => {
-  it('항목은 정해진 일곱 가지뿐이고, 켜진 항목 + 꺼진 항목 = 일곱. 점수·등급 같은 값은 없다', () => {
+  it('항목은 정해진 아홉 가지(AM-1에서 이수 학년 · 고르지 않은 과목을 더함)뿐이고, 켜진 항목 + 꺼진 항목 = 아홉. 점수·등급 같은 값은 없다', () => {
     for (const id of STUDENT_ORDER) {
       const r = reviewRoadmap(inputOf(id));
       expect([...r.items.map((i) => i.id), ...r.off].sort(), id).toEqual([...REVIEW_IDS].sort());
@@ -93,7 +93,7 @@ describe('② 학기 부담', () => {
   it('한 학기에 과목을 몰아 한도를 넘기면 고쳐야 해요, 그 학기를 연다', () => {
     const base = inputOf('kim');
     const term = base.student.completedTerms + 2;
-    const extra = ['R01F002', 'R010012', 'R010005', 'R010009', 'R010108', 'R01F004', 'R010090'].map((code) => ({ kind: 'course' as const, code, area: 'free' as const, status: 'planned' as const }));
+    const extra = ['R01F002', 'R010012', 'R010005', 'R010009', 'R010108', 'R01F004', 'R010090', 'CTA0001', 'CTA0002', 'CTA0003'].map((code) => ({ kind: 'course' as const, code, area: 'free' as const, status: 'planned' as const }));
     const input = inputOf('kim', (r) => ({ ...r, terms: r.terms.map((t) => (t.term === term ? { ...t, items: [...t.items, ...extra] } : t)) }));
     const l = item(reviewRoadmap(input).items, 'load')!;
     expect(l.status).toBe('fix');
@@ -231,25 +231,26 @@ function screenReview(id: Id, basis?: 'current' | 'planned') {
 }
 
 describe('진단 화면 값', () => {
+  // AM-1: 이수 학년 · 고르지 않은 과목 두 항목이 늘고(7 → 9), 전공기초·전공필수가 "몰려 있어요"인 기준이 4과목에서 4과목 초과로 바뀌어(자동 배치의 상한과 같은 값) 학기 부담이 좋아요가 됐다
   it('송바름(기본 = 지금 트랙 기준, AC-1): 졸업 항목은 좋아요이고 고쳐야 할 것이 없다(홈·졸업 내비와 같은 판정)', () => {
     const { view, panel } = screenReview('song');
     expect(panel.basis!.selected).toBe('current');
     expect(panel.basis!.notice).toBeNull();
-    expect(view.summary).toBe('7개 중 5개는 좋아요 · 2개는 살펴봐요');
+    expect(view.summary).toBe('9개 중 8개는 좋아요 · 1개는 살펴봐요');
     expect(view.cards.find((c) => c.id === 'graduation')!.status).toBe('good');
   });
 
-  it('송바름(바꿀 트랙 기준을 골랐을 때): 맨 위 한 문장은 "7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요", 졸업 항목의 까닭은 목표 머리의 결론과 같다', () => {
+  it('송바름(바꿀 트랙 기준을 골랐을 때): 맨 위 한 문장은 "9개 중 6개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요", 졸업 항목의 까닭은 목표 머리의 결론과 같다', () => {
     const { view, panel, review } = screenReview('song', 'planned');
     expect(review.off).toEqual([]);
-    expect(view.summary).toBe('7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요');
+    expect(view.summary).toBe('9개 중 6개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요');
     expect(view.worst).toBe('fix');
     const g = view.cards.find((c) => c.id === 'graduation')!;
     expect(g.status).toBe('fix');
     expect(g.text).toBe(ko.roadmapReview.graduation.fix(panel.outcome!.reason!));
     expect(g.action).toMatchObject({ label: '자동으로 채운 안 보기', run: { kind: 'auto-fill' } });
     // 카드 순서: 고쳐야 해요 → 살펴봐요 → 좋아요
-    expect(view.cards.map((c) => c.status)).toEqual(['fix', 'look', 'look', 'good', 'good', 'good', 'good']);
+    expect(view.cards.map((c) => c.status)).toEqual(['fix', 'look', 'look', 'good', 'good', 'good', 'good', 'good', 'good']);
     expect(view.cards.find((c) => c.id === 'timing')!.text).toBe('융합보안학과로 바꾸기 신청(4학년 1학기)이 신청할 수 있는 학기(3~7학기) 안이에요');
   });
 
@@ -270,7 +271,7 @@ describe('진단 화면 값', () => {
     const { view, review } = screenReview('oh');
     expect(review.off).toEqual(['goal', 'timing']);
     expect(view.off).toBe('자료가 없어 보지 않은 항목: 목표 연결, 학사제도 시기');
-    expect(view.cards).toHaveLength(5);
+    expect(view.cards).toHaveLength(7);
   });
 
   it('바꾸려는 계획의 신청 학기와 신청할 수 있는 학기는 학생 기록과 신청 기준(change-rules)에서 온다', () => {

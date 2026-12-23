@@ -676,7 +676,7 @@ export const ko = {
     goodFold: (n: number) => `좋아요 ${n}개 보기`,
     off: (names: string[]) => `자료가 없어 보지 않은 항목: ${names.join(', ')}`,
     show: (name: string) => `${name}: 지도에서 보기`,
-    name: { graduation: '졸업요건', load: '학기 부담', critical: '놓치면 밀리는 과목', points: '비교과', goal: '목표 연결', timing: '학사제도 시기', after: '졸업 뒤' } as Record<string, string>,
+    name: { graduation: '졸업요건', load: '학기 부담', early: '이수 학년', open: '고르지 않은 과목', critical: '놓치면 밀리는 과목', points: '비교과', goal: '목표 연결', timing: '학사제도 시기', after: '졸업 뒤' } as Record<string, string>,
     graduation: {
       good: '이 로드맵대로면 졸업요건을 모두 채워요',
       onlyPoints: (n: number) => `학점은 다 채우지만 비교과 ${n}점이 모자라요`,
@@ -691,6 +691,15 @@ export const ko = {
       heavy: (term: string, n: number) => `${term}에 전공기초·전공필수가 ${n}과목 몰려 있어요`,
       last: (term: string, n: number) => `마지막 학기(${term})에 전공필수 ${n}과목이 남아요. 놓치면 졸업이 밀려요`,
       act: (term: string) => `${term} 열기`,
+    },
+    /** 이수 학년은 2026년 시간표의 값(수강 제한이 아니라 권장, AM-1) */
+    early: {
+      good: '과목이 2026년 시간표의 이수 학년과 크게 어긋나지 않아요',
+      look: (course: string, year: number, term: string, more: number) => `${course}: 2026년 시간표의 이수 학년은 ${year}학년인데 ${term}에 있어요${more > 0 ? ` 외 ${more}과목` : ''}`,
+    },
+    open: {
+      good: '모든 칸에 과목을 골랐어요',
+      look: (n: number, credits: number) => `아직 과목을 고르지 않은 칸 ${n}개(${credits}학점)`,
     },
     critical: {
       good: (n: number) => (n > 0 ? `꼭 들어야 하는 과목 ${n}개가 제때 들어 있어요` : '놓치면 밀리는 과목이 없어요'),

@@ -202,7 +202,7 @@ describe('한 장 지도', () => {
   it('길 위 경고는 한 학기에 하나: 학점 한도를 넘긴 학기는 "한도를 넘어요"와 그 학기 열기', () => {
     const { map: before } = viewOf('kim');
     const term = before.current + 1;
-    const extra = ['R01F002', 'R010012', 'R010005', 'R010009', 'R010108', 'R01F004', 'R010090'].map((code) => ({ kind: 'course' as const, code, area: 'free' as const, status: 'planned' as const }));
+    const extra = ['R01F002', 'R010012', 'R010005', 'R010009', 'R010108', 'R01F004', 'R010090', 'CTA0001', 'CTA0002', 'CTA0003'].map((code) => ({ kind: 'course' as const, code, area: 'free' as const, status: 'planned' as const }));
     const { map, check } = viewOf('kim', (r) => ({ ...r, terms: r.terms.map((t) => (t.term === term ? { ...t, items: [...t.items, ...extra] } : t)) }));
     const over = check.terms.find((t) => t.term === term)!.problems.find((p) => p.kind === 'over-credit-cap');
     expect(over).toBeTruthy();
