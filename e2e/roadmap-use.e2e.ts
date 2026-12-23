@@ -29,10 +29,13 @@ test('내보내기: 로드맵에서 누르면 포트폴리오의 "진로 로드�
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
   // 진단은 목표 자료가 온 뒤에 '목표 연결'까지 센다(오기 전에는 6개). 온 다음에 읽는다
-  await expect(page.locator('[data-goal-head]')).toContainText('목표 준비');
+  await expect(page.locator('[data-goal-head]')).toContainText(/목표 준비 \d+개/);
   const conclusion = (await page.locator('[data-roadmap-conclusion]').innerText()).replace(/\s+/g, ' ').trim();
   const summary = (await page.locator('[data-review-summary]').innerText()).replace(/\s+/g, ' ').trim();
+  // AL-2: 내보내기 안에 이미지 · 주소 · 포트폴리오 PDF 셋
   await page.locator('[data-map-export]').click();
+  await expect(page.locator('[data-export]')).toHaveCount(3);
+  await page.locator('[data-export="pdf"]').click();
   await expect(page).toHaveURL(/\/portfolio$/);
   const sheet = page.locator('[data-one-page]');
   await expect(sheet.getByRole('heading', { level: 1 })).toHaveText('목표: 금융 이상거래탐지(FDS) 분석가');

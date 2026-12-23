@@ -57,11 +57,11 @@ describe('화면 안 탭 한 줄', () => {
     for (const id of TOP_IDS) expect(sectionTabs(id)?.more ?? []).toEqual([]);
   });
 
-  it('비교하기 카드 4장 · 만약에 카드 · 실험실 7개(교양 빙고 · 졸업장 미리보기 · 커뮤니티 · 포트폴리오 · 해외 · 로드맵 목록 · 비교함)', () => {
+  it('비교하기 카드 4장 · 만약에 카드 · 더 보기 4개(AL-2: 교양 빙고 · 졸업장 미리보기 · 해외 · 비교함만 남긴다)', () => {
     expect(cardPage('roadmap-compare', false).map((c) => c.to)).toEqual(['change', 'shared', 'explore', 'plan-quick']);
     expect(cardPage('roadmap-compare', true).map((c) => c.to)).toContain('design');
     expect(cardPage('whatif', false).map((c) => c.to)).toEqual(['navigate', 'timemachine', 'retake']);
-    expect(cardPage('lab', false).map((c) => c.to)).toEqual(['liberal-bingo', 'diploma-preview', 'community', 'portfolio', 'overseas', 'roadmaps', 'compare']);
+    expect(cardPage('lab', false).map((c) => c.to)).toEqual(['liberal-bingo', 'diploma-preview', 'overseas', 'compare']);
   });
 
   it('옛 탭 주소는 새 자리의 탭이 켜진다(리다이렉트 표)', () => {
@@ -100,11 +100,14 @@ describe('전체 메뉴와 길', () => {
     });
   }
 
-  it('위치 한 줄: 로드맵 > 비교하기, 더 보기 > 실험실, 전체 메뉴 > 도움·자료', () => {
+  it('위치 한 줄: 로드맵 > 비교하기, 전체 메뉴 > 더 보기, 전체 메뉴 > 도움·자료', () => {
     expect(whereOf('roadmap', false)).toBe('로드맵');
     expect(whereOf('change', false)).toBe('로드맵 > 비교하기');
-    expect(whereOf('compare', false)).toBe('더 보기 > 실험실');
-    expect(whereOf('liberal-bingo', false)).toBe('더 보기 > 실험실');
+    expect(whereOf('compare', false)).toBe('전체 메뉴 > 더 보기');
+    expect(whereOf('liberal-bingo', false)).toBe('전체 메뉴 > 더 보기');
+    expect(whereOf('roadmaps', false)).toBe('로드맵 > 내 로드맵');
+    expect(whereOf('portfolio', false)).toBe('로드맵 > 내보내기');
+    expect(whereOf('community', false)).toBe('상담 > 물어볼 곳');
     expect(whereOf('timemachine', false)).toBe('졸업요건 > 만약에');
     expect(whereOf('glossary', false)).toBe('전체 메뉴 > 도움·자료');
     expect(whereOf('wrapped', false)).toBe('홈 > 할 일');
@@ -138,7 +141,7 @@ describe('검색: 옛 이름·평소 말로 찾아지고 결과에 위치가 보
   });
 
   it('결과 한 줄 = 한 줄 설명 · 위치', () => {
-    expect(docs.find((d) => d.id === 'screen:compare')!.sub).toBe('바꾼 판끼리 비교 · 더 보기 > 실험실');
+    expect(docs.find((d) => d.id === 'screen:compare')!.sub).toBe('바꾼 판끼리 비교 · 전체 메뉴 > 더 보기');
     expect(docs.find((d) => d.id === 'screen:glossary')!.sub).toBe('학사 용어 풀이 · 전체 메뉴 > 도움·자료');
   });
 });

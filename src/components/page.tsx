@@ -21,7 +21,7 @@ export { InfoButton } from './pageInfo';
  * 화면 머리. primary는 주요 버튼 하나, more는 더보기(⋯) 단추를 눌렀을 때 할 일(시트·드롭다운은 부르는 쪽이 연다).
  * 경로·섹션 띠·제목 아이콘·ⓘ는 PageTitle과 같다. sub는 휴대폰에서 숨기는 것이 기본(글자 줄이기)
  */
-export function PageHeader({ title, sub, primary, more, crumb }: { title: string; sub?: string; primary?: ReactNode; more?: { onClick: () => void; label?: string }; crumb?: string }) {
+export function PageHeader({ title, beside, sub, primary, more, crumb }: { title: string; /** 제목 바로 옆(예: 로드맵 고르기) */ beside?: ReactNode; sub?: string; primary?: ReactNode; more?: { onClick: () => void; label?: string }; crumb?: string }) {
   const right =
     primary || more ? (
       <div className="flex items-center gap-2">
@@ -33,7 +33,7 @@ export function PageHeader({ title, sub, primary, more, crumb }: { title: string
         )}
       </div>
     ) : undefined;
-  return <PageTitle title={title} sub={sub} subClass="hidden md:block" right={right} crumb={crumb} />;
+  return <PageTitle title={title} beside={beside} sub={sub} subClass="hidden md:block" right={right} crumb={crumb} />;
 }
 
 /** PC 12열 틀: 주 내용 8열 + 보조 4열(sticky, 스크롤을 따라온다). aside가 없으면 12열 전체. 휴대폰은 1열(보조 열은 주 내용 아래) */

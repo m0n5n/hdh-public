@@ -46,7 +46,7 @@ export const SCREEN_IDS = [
   'guide',
   // 시간표 짜 보기(AF-6, features/timetable, 주소 /timetable)
   'timetable',
-  // AK-1 간소화: 사용법 한 장(/how-to-use), 로드맵 › 비교하기(/roadmap/compare), 졸업요건 › 만약에(/whatif), 더 보기 › 실험실(/lab)
+  // AK-1 간소화: 사용법 한 장(/how-to-use), 로드맵 › 비교하기(/roadmap/compare), 졸업요건 › 만약에(/whatif), 전체 메뉴 › 더 보기(/lab)
   'how-to-use',
   'roadmap-compare',
   'whatif',

@@ -132,6 +132,8 @@ export interface Ctx {
   createRoadmap: (combo: Change, title: string) => Roadmap | null;
   addRoadmap: (r: Roadmap) => boolean;
   updateRoadmap: (id: string, fn: (r: Roadmap) => Roadmap) => void;
+  /** 사본 만들기(대표 아님 · 공개 안 함). 10개가 찼으면 false */
+  copyRoadmap: (id: string) => boolean;
   deleteRoadmap: (id: string) => void;
   setRepresentative: (id: string) => void;
   resetDemo: () => void;

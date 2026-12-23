@@ -13,3 +13,16 @@ export function takeOnePageRequest(): boolean {
   pending = false;
   return r;
 }
+
+// 로드맵 고르기의 "새로 만들기"(AL-2): 관리 화면을 새 로드맵 만들기 칸부터 보이게
+let wantNew = false;
+
+export function requestNewRoadmap() {
+  wantNew = true;
+}
+
+export function takeNewRoadmapRequest(): boolean {
+  const r = wantNew;
+  wantNew = false;
+  return r;
+}

@@ -3,7 +3,7 @@
 // 한 장 지도(RM-1): 1-1 … 마지막 학기 → 졸업 → 졸업 후 5년 → 목표까지 가로로 이어지는 길과 줄 4개.
 // PC는 한 화면에 전부(가로 스크롤 없음, 칸이 좁으면 글자를 줄여 표시), 휴대폰은 학년 단위로 옆으로 넘기는 카드(위에 전체 미니 지도).
 // "표로 보기"는 같은 내용을 표로(화면 낭독기·인쇄용). 값은 ../map.ts(viewModel)가 만들고 이 파일은 그리기와 누르기만 한다.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { creditDotClass } from '@/components/palette';
@@ -499,7 +499,7 @@ function PhoneMap({ view, selected, highlight, actions, onWarn }: { view: Roadma
 
 const NONE: ReadonlySet<number> = new Set();
 
-export function RoadmapMap({ view, selected, actions, highlight = NONE, onExport }: { view: RoadmapMapView; selected: number; actions: MapActions; /** 진단 카드가 가리키는 학기들(강조) */ highlight?: ReadonlySet<number>; /** 한 장으로 내보내기(RM-3) */ onExport?: () => void }) {
+export function RoadmapMap({ view, selected, actions, highlight = NONE, exportMenu }: { view: RoadmapMapView; selected: number; actions: MapActions; /** 진단 카드가 가리키는 학기들(강조) */ highlight?: ReadonlySet<number>; /** 내보내기(AL-2): 이미지 · 주소 · 포트폴리오 PDF */ exportMenu?: ReactNode }) {
   const pc = useMedia('(min-width: 1024px)');
   const phone = useMedia('(max-width: 767.98px)');
   const [table, setTable] = useState(false);
@@ -518,13 +518,8 @@ export function RoadmapMap({ view, selected, actions, highlight = NONE, onExport
         <span className="hidden min-w-0 flex-1 lg:block">
           <Legend />
         </span>
-        {onExport && (
-          <button type="button" data-map-export onClick={onExport} className="hdh-press no-print ml-auto inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-            <Icon name="download" size={16} />
-            {ko.roadmapSheet.export}
-          </button>
-        )}
-        <button type="button" aria-pressed={table} onClick={() => setTable((x) => !x)} className={`hdh-press no-print inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue ${onExport ? '' : 'ml-auto'}`}>
+        {exportMenu}
+        <button type="button" aria-pressed={table} onClick={() => setTable((x) => !x)} className={`hdh-press no-print inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue ${exportMenu ? '' : 'ml-auto'}`}>
           <Icon name="list" size={16} />
           {table ? m.asMap : m.asTable}
         </button>

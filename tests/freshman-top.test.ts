@@ -18,7 +18,9 @@ describe('freshmanTop', () => {
   it('트랙선택 신청 전: 할 일 3개와 시작까지 32일(2026-10-01 → 11-02, 손으로 센 날 수)', () => {
     const p = nextPeriod(cal, 'track-select', '2026-10-01');
     const v = freshmanTop({ completedTerms: 1, todos, trackSelect: p, today: '2026-10-01' })!;
-    expect(v.todos.map((t) => t.id)).toEqual(['a', 'b', 'c']);
+    // AL-2: 셋째 줄은 늘 선배 로드맵(예시)이 바로 열리는 줄이다
+    expect(v.todos.map((t) => t.id)).toEqual(['a', 'b', 'alumni']);
+    expect(v.todos[2].to).toBe('shared');
     expect([v.dday, v.open, v.left]).toEqual([32, false, '시작까지 32일']);
     expect(v.line).toBe('트랙선택 신청이 11월 2일에 시작해요');
   });

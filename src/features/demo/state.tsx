@@ -12,10 +12,10 @@ import { AreaSchema, StudentSchema, type Student } from '@/lib/curriculum/schema
 import { clientSchoolData, demoStudents, type DemoStudentId } from '@/lib/school';
 import { assess } from '@/lib/engine';
 import type { OperatedLog } from '@/lib/extracurricular/operated';
-import { MAX_ROADMAPS, RoadmapSchema, type Roadmap } from '@/lib/roadmap';
+import { MAX_ROADMAPS, RoadmapSchema, copyOfRoadmap, type Roadmap } from '@/lib/roadmap';
 import { referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
-import { JOB_OF, buildInitialRoadmap, cur, thisSemester, roadmapFromCombination } from './data';
+import { JOB_OF, buildInitialRoadmap, cur, newId, thisSemester, roadmapFromCombination } from './data';
 import { currentStudentKey } from './renamed';
 import { reconcileDemoRoadmaps, SEED_VERSION } from './seed';
 import { buildBasisView, type BasisView } from '@/features/status/basisViewModel';
@@ -410,15 +410,27 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       setMine((list) => list.map((r) => (r.id === id ? RoadmapSchema.parse({ ...fn(r.id === representative.id ? representative : r), chosen: true }) : r)), `edit:${id}`);
       log('roadmap_edit');
     },
+    copyRoadmap: (id) => {
+      if (roadmaps.length >= MAX_ROADMAPS) {
+        showToast(`로드맵은 ${MAX_ROADMAPS}개까지 만들 수 있어요`);
+        return false;
+      }
+      const src = id === representative.id ? representative : roadmaps.find((r) => r.id === id);
+      if (!src) return false;
+      const copy = copyOfRoadmap(src, newId(), ko.roadmapPicker.copyTitle);
+      setMine((list) => [...list, copy], `copy:${copy.id}`);
+      setOpenId(copy.id);
+      return true;
+    },
     deleteRoadmap: (id) => {
       setMine((list) => {
         const rest = list.filter((r) => r.id !== id);
         if (rest.length > 0 && !rest.some((r) => r.representative)) rest[0] = { ...rest[0], representative: true };
         return rest.length > 0 ? rest : list;
-      });
+      }, `delete:${id}`);
     },
     setRepresentative: (id) => {
-      setMine((list) => list.map((r) => ({ ...(r.id === representative.id ? representative : r), representative: r.id === id, ...(r.id === id ? { chosen: true } : {}) })));
+      setMine((list) => list.map((r) => ({ ...(r.id === representative.id ? representative : r), representative: r.id === id, ...(r.id === id ? { chosen: true } : {}) })), `representative:${id}`);
       log('roadmap_set_representative');
     },
     resetDemo: () => {

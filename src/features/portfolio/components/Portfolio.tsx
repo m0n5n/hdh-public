@@ -19,7 +19,7 @@ import { savePng } from '@/features/wrapped/components/Wrapped';
 import { ko } from '@/content/ko';
 import { FIELD } from '@/components/ui';
 import { gradeLabelOf, useApp } from '@/features/demo/appContext';
-import { Bar, Button, Chip, Gauge } from '@/components/ui';
+import { Bar, Button, Chip, Gauge, PageTitle } from '@/components/ui';
 
 export function Portfolio() {
   const { student, studentId, assessment, representative, log, showToast, me } = useApp();
@@ -53,6 +53,9 @@ export function Portfolio() {
 
   return (
     <div>
+      <div className="no-print">
+        <PageTitle title={ko.hub.features.portfolio.name} />
+      </div>
       <div className="no-print mb-4 flex flex-wrap items-center gap-2">
         <Chip on={mode === 'consult'} onClick={() => setMode('consult')}>
           상담용(계획 단계)

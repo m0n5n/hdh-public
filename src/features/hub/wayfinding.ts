@@ -48,7 +48,7 @@ export const SCREEN_TOP: Record<ScreenId, TopId | null> = {
   activities: 'activities',
   notices: 'activities',
   overseas: 'activities',
-  portfolio: 'activities',
+  portfolio: 'roadmap',
   // 예전 "도움" 가운데 상담
   consult: 'consult',
   community: 'consult',
@@ -63,7 +63,7 @@ export const SCREEN_TOP: Record<ScreenId, TopId | null> = {
   privacy: null,
   changes: null,
   about: null,
-  // AK-1: 사용법·실험실은 전체 메뉴(더 보기)에서만, 비교하기·만약에는 로드맵·졸업요건의 탭
+  // AK-1: 사용법·더 보기은 전체 메뉴(더 보기)에서만, 비교하기·만약에는 로드맵·졸업요건의 탭
   'how-to-use': null,
   lab: null,
   'roadmap-compare': 'roadmap',
@@ -92,7 +92,7 @@ const t = (to: Destination, label: string): WayTab => ({ to, label });
 
 /**
  * 위 메뉴 한 곳의 화면 안 탭 한 줄(AK-1 간소화: 위 메뉴마다 탭 둘, 모두 8개). "더 보기" 칸은 비워 둔다.
- * 예전 탭의 기능은 지우지 않고 카드 화면(비교하기 · 만약에)이나 실험실(/lab)로 옮겼다(CARD_PAGES). 주소는 그대로 열린다.
+ * 예전 탭의 기능은 지우지 않고 카드 화면(비교하기 · 만약에)이나 더 보기(/lab)로 옮겼다(CARD_PAGES). 주소는 그대로 열린다.
  * isDept: 학과 소속이면 트랙 추천 대신 전공 설계(카드에서)
  */
 export function sectionTabs(top: TopId): WayTabs | null {
@@ -121,7 +121,7 @@ export function tabsOf(screen: ScreenId): WayTabs | null {
 /**
  * 지금 자리(화면 + 탭) → 켜질 탭(AK-1). 카드 화면 안의 기능에 있으면 그 카드 화면의 탭이 켜진다.
  * 예전 탭 주소(/status = 이수 현황, /consult?tab=questions = 질문 찾기)는 새 자리(졸업요건 아래 펼침, 물어볼 곳 안 검색)의 탭이 켜진다.
- * 실험실의 기능(교양 빙고 · 졸업장 미리보기 · 로드맵 목록 등)은 켜지는 탭이 없다(null)
+ * 더 보기의 기능(교양 빙고 · 졸업장 미리보기 등)은 켜지는 탭이 없다(null)
  */
 export function activeTabOf(screen: ScreenId, tab: string): Destination | null {
   const here = (tab || screen) as Destination;
@@ -151,14 +151,15 @@ const TAB_OWNER: Partial<Record<Destination, Destination | null>> = {
   // 물어볼 곳 안 검색(예전 질문 찾기 탭)
   questions: 'consult',
   act: 'activities',
-  // 실험실로 옮긴 기능
+  // 더 보기로 옮긴 기능
   'liberal-bingo': null,
   'diploma-preview': null,
-  roadmaps: null,
   compare: null,
   overseas: null,
-  portfolio: null,
-  community: null,
+  // AL-2: 로드맵 고르기 · 내보내기 · 물어볼 곳 카드 안으로
+  roadmaps: 'roadmap',
+  portfolio: 'roadmap',
+  community: 'consult',
 };
 
 /**
@@ -167,21 +168,21 @@ const TAB_OWNER: Partial<Record<Destination, Destination | null>> = {
  */
 export const OLD_TAB_MOVES: readonly { from: string; to: string; tab: Destination | null }[] = [
   { from: '/status', to: '졸업요건 › 이수 현황 펼침', tab: 'requirements' },
-  { from: '/status?tab=liberal-bingo', to: '더 보기 › 실험실 › 교양 빙고', tab: null },
+  { from: '/status?tab=liberal-bingo', to: '전체 메뉴 › 더 보기 › 교양 빙고', tab: null },
   { from: '/navigate', to: '졸업요건 › 만약에 › 졸업 내비', tab: 'whatif' },
   { from: '/navigate?tab=timemachine', to: '졸업요건 › 만약에 › 휴학하면?', tab: 'whatif' },
-  { from: '/navigate?tab=diploma-preview', to: '더 보기 › 실험실 › 졸업장 미리보기', tab: null },
+  { from: '/navigate?tab=diploma-preview', to: '전체 메뉴 › 더 보기 › 졸업장 미리보기', tab: null },
   { from: '/roadmap?tab=shared', to: '로드맵 › 비교하기 › 선배 로드맵', tab: 'roadmap-compare' },
-  { from: '/roadmap?tab=roadmaps', to: '더 보기 › 실험실 › 로드맵 목록', tab: null },
+  { from: '/roadmap?tab=roadmaps', to: '로드맵 › 이름 고르기 › 전체 관리', tab: 'roadmap' },
   { from: '/change', to: '로드맵 › 비교하기 › 트랙 바꾸면?', tab: 'roadmap-compare' },
   { from: '/explore', to: '로드맵 › 비교하기 › 트랙 추천', tab: 'roadmap-compare' },
   { from: '/plan/quick', to: '로드맵 › 비교하기 › 질문 3개로 만들기', tab: 'roadmap-compare' },
-  { from: '/compare', to: '더 보기 › 실험실 › 비교함', tab: null },
+  { from: '/compare', to: '전체 메뉴 › 더 보기 › 비교함', tab: null },
   { from: '/career', to: '로드맵 › 내 로드맵의 목표 줄', tab: 'roadmap' },
-  { from: '/overseas', to: '더 보기 › 실험실 › 해외', tab: null },
-  { from: '/portfolio', to: '더 보기 › 실험실 › 포트폴리오', tab: null },
+  { from: '/overseas', to: '전체 메뉴 › 더 보기 › 해외', tab: null },
+  { from: '/portfolio', to: '로드맵 › 내보내기 › 포트폴리오 PDF', tab: 'roadmap' },
   { from: '/consult?tab=questions', to: '상담 › 물어볼 곳 안 질문 찾기', tab: 'consult' },
-  { from: '/community', to: '더 보기 › 실험실 › 커뮤니티', tab: null },
+  { from: '/community', to: '상담 › 물어볼 곳 › 같은 조합 학생에게 묻기', tab: 'consult' },
 ];
 
 export interface WayItem {
@@ -200,7 +201,7 @@ export interface WayGroup {
 type FeatureKey = keyof typeof ko.hub.features;
 const item = (key: FeatureKey, to: Destination, icon: IconName): WayItem => ({ to, name: ko.hub.features[key].name, desc: ko.hub.features[key].desc, icon });
 
-/** 기능 목록에 없는 들어가는 길(AK-1 사용법 · 실험실) */
+/** 기능 목록에 없는 들어가는 길(AK-1 사용법 · 더 보기) */
 const entry = (to: Destination, name: string, desc: string, icon: IconName): WayItem => ({ to, name, desc, icon });
 
 /** 전체 메뉴(☰) 맨 위의 다섯: 위 메뉴와 같은 이름 + 한 줄 설명 */
@@ -210,7 +211,7 @@ export function topItems(): (WayItem & { id: TopId })[] {
   return TOP_IDS.map((id) => ({ id, to: TOP[id].to, name: topName(id), desc: desc[id], icon: TOP[id].icon }));
 }
 
-/** 전체 메뉴(☰)의 "더 보기" 묶음 둘(AK-1): 자주 쓰는 곳 · 도움·자료. 메뉴에서 뺀 기능은 실험실 한 줄로 */
+/** 전체 메뉴(☰)의 "더 보기" 묶음 둘(AK-1): 자주 쓰는 곳 · 도움·자료. 메뉴에서 뺀 기능은 더 보기 한 줄로 */
 export function moreGroups(): WayGroup[] {
   const g = ko.way.groups;
   return [
@@ -228,7 +229,7 @@ export function moreGroups(): WayGroup[] {
 }
 
 /**
- * 카드 화면(AK-1): 비교하기 · 만약에 · 실험실. 카드를 누르면 그 기능으로 간다(기능 코드는 그대로, 들어가는 길만 모았다).
+ * 카드 화면(AK-1): 비교하기 · 만약에 · 더 보기. 카드를 누르면 그 기능으로 간다(기능 코드는 그대로, 들어가는 길만 모았다).
  * 재수강 계산기(AK-3)는 만약에의 셋째 카드
  */
 export type CardPageId = 'roadmap-compare' | 'whatif' | 'lab';
@@ -242,10 +243,7 @@ export function cardPage(id: CardPageId, isDept: boolean): WayItem[] {
       return [
         item('bingo', 'liberal-bingo', 'check'),
         item('diploma', 'diploma-preview', 'award'),
-        item('community', 'community', 'community'),
-        item('portfolio', 'portfolio', 'portfolio'),
         item('overseas', 'overseas', 'compass'),
-        item('roadmaps', 'roadmaps', 'list'),
         item('compare', 'compare', 'list'),
       ];
   }
@@ -268,10 +266,14 @@ export function whereOf(to: Destination, isDept: boolean): string | null {
   }
   if (to === 'todo' || to === 'calendar' || to === 'wrapped' || to === 'inbox') return ko.way.where(topName('home'), ko.tabs.todo);
   for (const g of moreGroups()) if (g.items.some((x) => x.to === to)) return ko.way.where(ko.site.allMenu, g.label);
-  // AK-1: 카드 화면 안의 기능(비교하기 · 만약에 · 실험실)
+  // AK-1: 카드 화면 안의 기능(비교하기 · 만약에 · 더 보기)
   if (cardPage('roadmap-compare', isDept).some((x) => x.to === to)) return ko.way.where(topName('roadmap'), ko.way.tabs.compareHub);
   if (cardPage('whatif', isDept).some((x) => x.to === to)) return ko.way.where(topName('grad'), ko.way.tabs.whatif);
-  if (cardPage('lab', isDept).some((x) => x.to === to)) return ko.way.where(ko.way.more, ko.way.tabs.lab);
+  if (cardPage('lab', isDept).some((x) => x.to === to)) return ko.way.where(ko.site.allMenu, ko.way.tabs.lab);
+  // AL-2: 센터가 찾는 기능 셋은 가까운 화면 안에서 연다(로드맵 이름 고르기 · 내보내기 · 물어볼 곳 카드)
+  if (to === 'roadmaps') return ko.way.where(topName('roadmap'), ko.roadmapPicker.title);
+  if (to === 'portfolio') return ko.way.where(topName('roadmap'), ko.roadmapShare.title);
+  if (to === 'community') return ko.way.where(topName('consult'), ko.way.tabs.consult);
   if (to === 'status') return ko.way.where(topName('grad'), ko.way.tabs.requirements);
   if (to === 'questions') return ko.way.where(topName('consult'), ko.way.tabs.consult);
   // 바닥에서 뺀 화면: 소개 안(자료 신뢰 · 개인정보 · 업데이트 노트)과 사용법 안(도움)

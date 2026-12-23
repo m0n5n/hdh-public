@@ -7,6 +7,7 @@
 - 쓴 학교 공개 자료: 한성대학교 홈페이지의 교육과정소개·학사 안내 페이지, 교양 교과목 표, 강의시간표 조회, 비교과 프로그램 목록(HS포털)과 게시판 공지. 범위와 주소는 [data-sources/README.md](data-sources/README.md) (예: https://www.hansung.ac.kr/hansung/6215/subview.do, https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp, https://hsportal.hansung.ac.kr/ko/program/all). 결과는 참고용이며 최종 확인은 학교 학사 안내로 해요.
 - 팀: HDH · 출품: 「HSU 진로로드맵 e-Advisor 웹앱 개발 공모전」
 - 주소 끝에 `#song`·`#kim`·`#park`을 붙이면 그 체험 학생으로 바로 열리고, `/?tour=1`은 3분 시연 투어예요.
+- **센터 요구 → 화면 → 시험 표: [docs/requirements-map.md](docs/requirements-map.md)** (지금 되는 것과 체험까지만 되는 것을 나눠 적었어요)
 - 3분 시연 흐름: [docs/scenarios.md "심사 시연 순서"](docs/scenarios.md) · 발표 한 쪽 요약: [docs/pitch.md](docs/pitch.md) · 심사 전 전체 점검표: [docs/judging-checklist.md](docs/judging-checklist.md)
 
 ## 3단계 사용법
