@@ -29,15 +29,16 @@ for (const id of ['lee', 'park', 'kim', 'han', 'choi', 'song', 'oh', 'lim']) {
   });
 }
 
-test('송바름: "7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요". 카드를 누르면 지도에서 강조, 고치기는 넣고 되돌릴 수 있다', async ({ page }) => {
+// AM-1: 진단 항목이 7개에서 9개로 늘었다(이수 학년 · 고르지 않은 과목). 같은 두 문장을 새 항목 수로 본다
+test('송바름: "9개 중 6개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요". 카드를 누르면 지도에서 강조, 고치기는 넣고 되돌릴 수 있다', async ({ page }) => {
   await openRoadmap(page, 'song');
   const review = page.locator('[data-roadmap-review]');
   // AC-1: 처음은 지금 트랙 기준(홈과 같은 답)이라 고칠 것이 없다. 바꿀 트랙 기준을 고르면 그 기준의 진단이 나온다
-  await expect(review.locator('[data-review-summary]')).toHaveText('7개 중 5개는 좋아요 · 2개는 살펴봐요');
+  await expect(review.locator('[data-review-summary]')).toHaveText('9개 중 8개는 좋아요 · 1개는 살펴봐요');
   await page.locator('[data-auto-proposal]').getByRole('button', { name: '배치 보기' }).click();
   await page.getByRole('switch', { name: '융합보안학과로 바꾸면' }).click();
   await page.locator('[data-auto-proposal]').getByRole('button', { name: '자동 배치 접기' }).click();
-  await expect(review.locator('[data-review-summary]')).toHaveText('7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요');
+  await expect(review.locator('[data-review-summary]')).toHaveText('9개 중 6개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요');
   // 졸업요건의 까닭은 목표 머리의 결론과 같은 말
   await expect(review.locator('[data-review-item="graduation"]')).toContainText('융합보안학과 전공필수 15학점 부족');
   await expect(page.locator('[data-roadmap-conclusion]')).toContainText('융합보안학과 전공필수 15학점 부족');

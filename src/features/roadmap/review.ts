@@ -1,6 +1,6 @@
 // 로드맵 진단(RM-2) 화면 값 "이 로드맵, 잘 짰을까요?". 판단은 lib/roadmap/review.ts(규칙)가 하고, 여기서는 그 재료를 모으고 문장만 만든다.
 // 재료: 로드맵 점검(checkRoadmap), 졸업 내비(criticalPath), 목표 준비(lib/career goalLinks), 바꾸려는 계획의 신청 가능 학기(change-rules, calendarProfile).
-// 점수·등급은 없다. 맨 위 한 문장은 "7개 중 4개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요".
+// 점수·등급은 없다. 맨 위 한 문장은 "9개 중 6개는 좋아요 · 2개는 살펴봐요 · 1개는 고쳐야 해요".
 import { ko } from '../../content/ko';
 import type { GoalLinks } from '../../lib/career';
 import type { Curriculum } from '../../lib/curriculum/load';
