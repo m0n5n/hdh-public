@@ -1,7 +1,8 @@
 'use client';
 
 // 첫 장면의 실제 로드맵(AL-5): 체험 학생 한 명의 졸업 시기 · 학기 줄 · 다음 학기 과목. 예전 일러스트와 떠 있는 카드 자리다.
-// 값은 빌드 때 센 것(../hero.server.ts)을 받아 그리기만 한다(첫 화면 묶음에 계산 모듈을 넣지 않는다). 학기 점 모양은 한 장 지도와 같다: 마침 = 채운 회색, 수강 중 = 파랑, 계획 = 빈 동그라미.
+// 값은 빌드 때 센 것(../hero.server.ts)을 받아 그리기만 한다(첫 화면 묶음에 계산 모듈을 넣지 않는다). 
+// 모양은 로드맵의 짜는 보드(D-045)와 같다(AM-4): 학년이 열, 1 · 2학기가 행. 막대 한 줄 = 과목 하나, 마침 = 회색, 지금 학기 = 파란 테두리, 계획 = 옅은 파랑.
 import type { CSSProperties } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
@@ -11,7 +12,8 @@ import type { HeroRoadmap as HeroRoadmapView } from '../viewModel';
 
 const l = ko.landing;
 const h = l.heroCard;
-const DOT = { done: 'border-muted bg-muted', now: 'border-blue bg-blue', plan: 'border-field bg-card' } as const;
+const CELL = { done: 'border-transparent bg-tint2', now: 'border-blue bg-card', plan: 'border-line bg-card' } as const;
+const BAR = { done: 'bg-field', now: 'bg-blue', plan: 'bg-blue-soft' } as const;
 
 /** 작은 선 그래프(장식): 학기마다 쌓인 학점이 졸업 학점 선(점선)까지 그려진다. 값은 viewModel heroCurve */
 function CurveArt({ curve }: { curve: { points: number[]; goal: number } }) {
@@ -34,6 +36,7 @@ const delay = (ms: number) => ({ '--card-delay': `${ms}ms` }) as CSSProperties;
 
 export function HeroRoadmap({ view }: { view: HeroRoadmapView }) {
   const { hero, terms, who } = view;
+  const years = Math.max(...terms.map((t) => Math.ceil(t.term / 2)));
   return (
     <section aria-label={h.label} className="contest-preview text-left" data-hero-roadmap>
       <p className="text-small font-semibold text-muted">{who}</p>
@@ -43,13 +46,19 @@ export function HeroRoadmap({ view }: { view: HeroRoadmapView }) {
         </p>
         <CurveArt curve={hero.curve} />
       </div>
-      <ol aria-label={h.terms} className="hdh-hero-card hdh-hero-terms relative mt-4 grid" style={{ ...delay(300), '--n': terms.length } as CSSProperties} data-hero-terms>
+      <ol aria-label={h.terms} className="hdh-hero-card hdh-hero-board mt-4 grid gap-1" style={{ ...delay(300), '--n': years } as CSSProperties} data-hero-terms>
         {terms.map((t) => (
-          <li key={t.term} className="relative flex min-w-0 flex-col items-center text-center" data-state={t.state}>
-            <span aria-hidden className={`relative h-4 w-4 rounded-full border-2 ${DOT[t.state]}`} />
-            <span className={`mt-1 text-small font-bold tabular-nums ${t.state === 'now' ? 'text-blue' : 'text-deep'}`}>{t.term > 8 ? h.extra : t.short}</span>
-            <span className="text-small tabular-nums text-muted">{t.credits}</span>
+          <li key={t.term} style={{ gridColumn: Math.ceil(t.term / 2), gridRow: t.term % 2 === 1 ? 1 : 2 }} className={`min-w-0 rounded-chip border p-2 ${CELL[t.state]}`} data-state={t.state}>
+            <span className="flex flex-wrap items-baseline justify-between gap-x-1">
+              <span className={`text-small font-bold tabular-nums ${t.state === 'now' ? 'text-blue' : 'text-deep'}`}>{t.term > 8 ? h.extra : t.short}</span>{' '}
+              <span className="text-small tabular-nums text-muted">{t.credits}</span>
+            </span>
             <span className="sr-only">{h.termAria(l.corridor.state[t.state])}</span>
+            <span aria-hidden className="mt-1 grid gap-1">
+              {Array.from({ length: t.courses }, (_, i) => (
+                <span key={i} className={`h-1 rounded-pill ${BAR[t.state]}`} />
+              ))}
+            </span>
           </li>
         ))}
       </ol>

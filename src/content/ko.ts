@@ -653,7 +653,7 @@ export const ko = {
       oneYear: (course: string) => `${eul(course)} 이 학기에 넣지 않으면 1년 밀려요`,
       late: (course: string, n: number) => `${iga(course)} 늦게 들어 있어 졸업이 ${terms(n)} 밀려요`,
       overCap: (credits: number, cap: number) => `${credits}학점이라 학기 한도 ${cap}학점을 넘어요`,
-      deadline: (title: string, period: string) => `${title} 신청 기간이에요(${period})`,
+      deadline: (title: string, period: string) => `${title} 신청 기간은 ${period}`,
       problems: (n: number) => `이 학기에 고칠 곳이 ${n}곳 있어요`,
       fixAdd: (term: string) => `${term}에 넣기`,
       fixOpen: '이 학기 열어서 고치기',

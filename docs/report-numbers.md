@@ -11,8 +11,8 @@
 | 비교과 프로그램 | 336개 | `src/data/extracurricular/programs.json`의 `programs` | 2026-12-23 |
 | 자격증 | 174개 | `src/data/certifications/certifications.json`의 `certifications` | 2026-12-23 |
 | 체험 학생(가상) | 8명 | `src/data/scenarios/*.json` | 2026-12-23 |
-| 계산 · 데이터 · 화면 값 시험 | 2,349개 통과 · 실패 0(파일 119개) | `npm run test:count` | 2026-12-23 |
-| 끝-끝 시험(PC · 휴대폰 합) | 486개(파일 31개) | `npx playwright test --list`(목록 수, 통과 수는 PR의 GitHub Actions) | 2026-12-23 |
+| 계산 · 데이터 · 화면 값 시험 | 2,376개 통과 · 실패 0(파일 121개) | `npm run test:count` | 2026-12-23 |
+| 끝-끝 시험(PC · 휴대폰 합) | 522개(파일 33개) | `npx playwright test --list`(목록 수, 통과 수는 PR의 GitHub Actions) | 2026-12-23 |
 | 화면 점검 PC 1440 | 228번 열어 문제 0 · 죽은 링크 0 | `npm run judging` | 2026-12-23 |
 | 화면 점검 휴대폰 375 | 228번 열어 문제 0 · 죽은 링크 0 | `npm run judging` | 2026-12-23 |
 | 예상 졸업 시기가 세 화면에서 같은가 | 16 / 16(학생 × 크기) | `npm run judging`(홈 · 이수 현황 · 졸업 내비) | 2026-12-23 |
