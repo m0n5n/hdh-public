@@ -405,9 +405,9 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       setOpenId(r.id);
       return true;
     },
-    updateRoadmap: (id, fn) => {
+    updateRoadmap: (id, fn, step) => {
       // 대표 로드맵은 보이는 기준 계획(자동 배치 안일 수 있음)에서 고치고, 고친 로드맵은 학생이 고른 계획이 된다(T-1)
-      setMine((list) => list.map((r) => (r.id === id ? RoadmapSchema.parse({ ...fn(r.id === representative.id ? representative : r), chosen: true }) : r)), `edit:${id}`);
+      setMine((list) => list.map((r) => (r.id === id ? RoadmapSchema.parse({ ...fn(r.id === representative.id ? representative : r), chosen: true }) : r)), step ? `edit:${id}:${step}` : `edit:${id}`);
       log('roadmap_edit');
     },
     copyRoadmap: (id) => {

@@ -21,6 +21,7 @@ import { CATEGORY, TOTAL, liberalAreaClass } from '@/components/palette';
 import { Basis } from '@/features/demo/Basis';
 import { Certifications, OutsideActivities, PointPlan, Recommendations, Recruiting, Talent, useActivities } from '@/features/extracurricular/components/Programs';
 import { ko } from '@/content/ko';
+import { GapList } from './GapList';
 import { BoardLegend, BoardModeSwitch, BoardSource, TrackCard, useCreditsBoard } from './Board';
 import { DataTable, ListRow, PageGrid, PageHeader, SECTION_GAP, Section, Sheet, SummaryNumber, useSheetState } from '@/components/page';
 import { PageInfoPortal } from '@/components/pageInfo';
@@ -303,7 +304,7 @@ function MobileBar({ ratio }: { ratio: number }) {
 
 export function Requirements() {
   const { student, representative, go, updateRoadmap, showToast } = useApp();
-  const { graduation, nav } = useHub();
+  const { graduation, nav, recruitsOpen } = useHub();
   const q = ko.requirementsScreen;
   const rb = ko.requirementsBasis;
   const k = ko.quickKmooc;
@@ -319,7 +320,6 @@ export function Requirements() {
   const sheet = useSheetState();
   const [added, setAdded] = useState<string | null>(null);
   const kmooc = kmoocItems(representative);
-  const enrolledCredits = Math.max(0, r.total.earned - g.total.earned);
   // 재수강 가능 칩(AK-3): C+ 이하 과목이 있으면 재수강 계산기로
   const retake = useMemo(() => retakeChip(cur, selectBundle(cur, student), student), [student]);
   return (
@@ -354,6 +354,7 @@ export function Requirements() {
           </Button>
         </div>
       </div>
+      <GapList report={r} attending={!!basis.basis.current} nav={nav.path} recruits={recruitsOpen} />
       {added && (
         <p className="mb-4 flex items-start gap-2 rounded-card bg-tint px-4 py-3 text-body font-semibold text-deep" role="status" data-kmooc-added>
           <Icon name="check" size={20} className="mt-0.5 flex-none text-success" />
@@ -404,7 +405,6 @@ export function Requirements() {
           <div className="mt-2">
             <BasisBar graded={g.total.earned} counted={r.total.earned} max={r.total.required} label={q.total} />
           </div>
-          {enrolledCredits > 0 && basis.mode === 'current' && <p className="mt-1 text-caption text-muted">{rb.enrolledBar(enrolledCredits)}</p>}
           <p className="mt-2 flex flex-wrap items-center gap-2 text-caption tabular-nums text-muted" data-tour="req-remaining" data-guide="req-remaining">
             {q.remaining(r.remaining.credits, r.remaining.majorCredits)}
             <Why view={why.remaining} />
@@ -413,13 +413,18 @@ export function Requirements() {
             {vm.when}
             <Why view={why.graduation} />
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-caption text-muted">
-            {why.termCap.result}
-            <Why view={why.termCap} />
-          </p>
-          {/* 졸업 카드의 다른 방법(AF-5): 계절학기 n학점이면 졸업이 몇 학기 당겨지는지. 접어 둔다 */}
+          {/* 졸업 카드의 다른 방법(AF-5): 학기 한도 · 계절학기 n학점이면 졸업이 몇 학기 당겨지는지 · 트랙마다 다른 이수구분. 접어 둔다(AL-3: 첫 화면 글을 줄임) */}
           <Details className="mt-1" data-grad-more-ways>
+            <p className="flex flex-wrap items-center gap-2">
+              {why.termCap.result}
+              <Why view={why.termCap} />
+            </p>
             <SeasonalPullLine baseTerm={nav.path.graduation.term} />
+            {diffs.slice(0, 2).map((d) => (
+              <p key={d.code}>
+                {eun(courseName(d.code))} {d.bName}에서는 {d.inB}, {d.aName}에서는 {ieyo(d.inA)}.
+              </p>
+            ))}
           </Details>
         </Card>
         {vm.slots.map((slot, i) => (
@@ -440,23 +445,12 @@ export function Requirements() {
               <BasisBar graded={g.slots[i]?.earned ?? slot.earned} counted={slot.earned} max={slot.required} label={`${slot.label} ${slot.unitName}`} hue={slot.hue} />
             </div>
             <Cells cells={slot.cells} />
-            {slot.shared && (
-              <p className="mt-2 text-caption text-muted" data-shared-not-here>
-                {slot.shared}
-              </p>
-            )}
             {(() => {
-              // 남은 필수 칩에서 이번 학기에 듣는 과목은 빼고 "수강 중" 칩으로 따로(Y-1)
+              // 이번 학기에 듣는 필수 과목(Y-1). 남은 필수는 맨 위 "졸업까지 할 일"이 말한다(AL-3)
               const chips = requiredChips(g.slots[i]?.missingRequired ?? [], r.slots[i].missingRequired, basis.enrolledCodes);
               return (
-                (chips.missing.length > 0 || chips.enrolled.length > 0) && (
+                chips.enrolled.length > 0 && (
                   <div className="mt-2 flex flex-wrap items-center gap-2" data-required-chips>
-                    {chips.missing.length > 0 && <span className="text-caption font-bold text-muted">{q.missingRequired}</span>}
-                    {chips.missing.map((code) => (
-                      <Tag key={code} tone="warn">
-                        {courseName(code)}
-                      </Tag>
-                    ))}
                     {chips.enrolled.map((code) => (
                       <span key={code} className="inline-flex min-h-[32px] items-center gap-1 rounded-chip bg-info-bg px-2 text-chip font-semibold text-info" data-enrolled-chip>
                         <Icon name="calendar" size={16} />
@@ -552,21 +546,8 @@ export function Requirements() {
         </Card>
       )}
       <SourceSummary chips={sourceChips(r)} />
-      {diffs.length > 0 && (
-        <div className="mt-4">
-          <Note title={q.diffTitle} tone="info">
-            <Details>
-              {diffs.slice(0, 2).map((d) => (
-                <p key={d.code}>
-                  {eun(courseName(d.code))} {d.bName}에서는 {d.inB}, {d.aName}에서는 {ieyo(d.inA)}.
-                </p>
-              ))}
-            </Details>
-          </Note>
-        </div>
-      )}
-      {/* AF-2(휴대폰): 요건마다 한 줄 + 막대(채운 정도). PC는 네 칸 그대로 */}
-      <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4" data-small-reqs>
+      {/* AF-2(휴대폰): 요건마다 한 줄 + 막대(채운 정도). PC는 세 칸(졸업시험은 AL-3부터 "졸업까지 할 일") */}
+      <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-3" data-small-reqs>
         <div className="relative">
           <Stat label={q.small.extracurricular} value={ko.progress(vm.extracurricular.earned, vm.extracurricular.target)} onClick={() => go('activities')}>
             <MobileBar ratio={barRatio(vm.extracurricular.earned, vm.extracurricular.target)} />
@@ -574,14 +555,17 @@ export function Requirements() {
           <Why view={why.extracurricular} className="absolute bottom-2 right-2" />
         </div>
         <Stat label={q.small.gpa} value={vm.gpa.text} done={vm.gpa.ok === true} />
-        <Stat label={q.small.liberal} value={vm.liberalCredits.text} done={vm.liberalCredits.done}>
-          <MobileBar ratio={vm.liberalBar} />
-        </Stat>
-        <Stat label={q.small.exam} value={q.small.examWhen} />
+        {/* 다 채운 교양은 위 "교양 세부 요건"이 이미 말한다(AL-3) */}
+        {!vm.liberalCredits.done && (
+          <Stat label={q.small.liberal} value={vm.liberalCredits.text}>
+            <MobileBar ratio={vm.liberalBar} />
+          </Stat>
+        )}
       </div>
-      {r.manualChecks.length > 0 && (
+      {/* 졸업시험·논문은 "졸업까지 할 일"에 있다(AL-3). 트랙 진입 조건만 남긴다 */}
+      {r.slots.some((s) => s.entryConditions.length > 0) && (
         <Details className="mt-2">
-          <p>{q.manualChecks(r.manualChecks)}</p>
+          <p>{q.manualChecks([...new Set(r.slots.flatMap((s) => s.entryConditions))])}</p>
         </Details>
       )}
       {/* 다른 방법: 계절학기 한눈에(AF-5) */}
