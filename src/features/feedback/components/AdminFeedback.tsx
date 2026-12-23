@@ -3,23 +3,22 @@
 // 운영 대시보드의 "화면별 도움 됐어요 비율(날짜별)"(M-4). 체험에서는 이 브라우저에 쌓인 응답을 센다. 값은 ../viewModel.ts.
 import { useMemo } from 'react';
 import { ko } from '@/content/ko';
-import { Bar, Card, Tag } from '@/components/ui';
+import { Bar, Tag } from '@/components/ui';
 import { useFeedbackStore } from '../store';
 import { buildFeedbackAdmin } from '../viewModel';
 
 const f = ko.feedback;
 
-export function AdminFeedback() {
+export function useFeedbackAdmin() {
   const list = useFeedbackStore();
-  const view = useMemo(() => buildFeedbackAdmin(list), [list]);
+  return useMemo(() => buildFeedbackAdmin(list), [list]);
+}
+
+/** 응답이 있을 때만 그린다(AL-4: 빈 구역은 화면 맨 아래 한 줄로 모은다) */
+export function AdminFeedback({ view }: { view: ReturnType<typeof useFeedbackAdmin> }) {
   return (
-    <Card className="mt-4">
-      <p className="text-section text-deep">{f.adminTitle}</p>
+    <div>
       <p className="mb-2 text-caption text-muted">{f.adminSub}</p>
-      {view.total === 0 ? (
-        <p className="text-caption text-muted">{f.adminNone}</p>
-      ) : (
-        <>
           <div className="space-y-4">
             {view.days.map((d) => (
               <section key={d.day}>
@@ -42,8 +41,6 @@ export function AdminFeedback() {
               <Tag key={r.id} tone="gray">{`${r.label} ${r.count}`}</Tag>
             ))}
           </div>
-        </>
-      )}
-    </Card>
+    </div>
   );
 }

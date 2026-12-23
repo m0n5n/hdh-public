@@ -19,6 +19,8 @@ export interface DummyOptions {
   upcomingTerm: string;
   /** 입학년도 범위(기본 2020~2026) */
   years?: [number, number];
+  /** 이 학부(과)의 트랙·학과만 쓴다(AL-4 수강 계획 모아 보기). 비우면 전체 */
+  affiliations?: readonly string[];
 }
 
 // ── 시드 고정 난수(mulberry32) ──
@@ -243,7 +245,7 @@ class Picker {
 }
 
 /** 한 명 만들기 */
-function makeOne(cur: Curriculum, pool: ReturnType<typeof dummyUnitPool>, r: Rng, n: number, opts: Required<DummyOptions>): DummyRecord {
+function makeOne(cur: Curriculum, pool: ReturnType<typeof dummyUnitPool>, r: Rng, n: number, opts: Required<Omit<DummyOptions, 'affiliations'>>): DummyRecord {
   const id = `dummy-${String(n).padStart(3, '0')}`;
   const admissionYear = r.int(opts.years[0], opts.years[1]);
   // 소속: 트랙제 70%, 학과 30%
@@ -351,8 +353,11 @@ function makeOne(cur: Curriculum, pool: ReturnType<typeof dummyUnitPool>, r: Rng
 
 /** 더미 학생 count명. 같은 seed·upcomingTerm·years면 언제나 같은 결과 */
 export function generateDummyStudents(cur: Curriculum, opts: DummyOptions): DummyRecord[] {
-  const full: Required<DummyOptions> = { years: [2020, 2026], ...opts };
-  const pool = dummyUnitPool(cur);
+  const { affiliations, ...rest } = opts;
+  const full = { years: [2020, 2026] as [number, number], ...rest };
+  const whole = dummyUnitPool(cur);
+  const mine = (u: { affiliation: string }) => !affiliations || affiliations.includes(u.affiliation);
+  const pool = { ...whole, tracks: whole.tracks.filter(mine), departments: whole.departments.filter(mine) };
   const r = rng(full.seed);
   return Array.from({ length: full.count }, (_, i) => makeOne(cur, pool, r, i + 1, full));
 }

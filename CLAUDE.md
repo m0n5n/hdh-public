@@ -64,6 +64,7 @@ src/lib/backup/             내 데이터 내보내기·가져오기(형식 버�
 src/lib/history/            로드맵·비교함 되돌리기/다시하기 기록(최근 20개, 큰 변경은 한 묶음)(M-6)
 src/lib/freshness/          기준일 관리: 자료별로 "새로 받아야 하는" 날(공지·모집 7일, 자격증 30일, 시간표·수업계획서는 다음 수강신청)(M-6)
 src/lib/school/             학교 데이터 연결 자리(S-1): 읽기 전용 인터페이스(ports.ts), 학교 응답 검사(schema.ts)·변환(map.ts), 구현 demo·dummy·schoolApi(서버 전용, server.ts). 설정은 config.ts 한 곳(docs/api/README.md)
+src/lib/demand/             과목별 계획 인원(AL-4): 로드맵 묶음을 세기만 한다(예측 아님), 5명 미만 가리기. 화면은 src/data/dummy/demand.json(npm run dummy:demand -- --write)만 읽는다. SQL 초안은 docs/db(적용하지 않음)
 src/lib/entry/              성적표 붙여넣기 인식(이름·학번은 버림), 학기 합계 검산, 학생 값 만들기. 브라우저 안에서만 쓴다
 src/features/<화면>/viewModel.ts      계산 결과 → 화면에 보여 줄 값(테스트 있음)
 src/features/<화면>/components/       화면 그리기(자주 바뀐다)
