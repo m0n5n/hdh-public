@@ -38,7 +38,7 @@ export function RoadmapBrief() {
       <span className="font-bold text-deep">{view.title}</span>
       {view.sub && <span className="text-muted">{view.sub}</span>}
       <span className="ml-auto inline-flex flex-none items-center gap-1 font-bold text-blue">
-        {b.open}
+        <span className="sr-only">{b.open}</span>
         <Icon name="chevron-right" size={16} />
       </span>
     </button>

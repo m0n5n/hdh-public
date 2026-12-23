@@ -41,7 +41,9 @@ test('로드맵 고르기: 복사 → 대표로 지정 → 전체 관리에서 �
 test('상담 › 물어볼 곳에서 같은 조합 학생에게 묻기, 1학년 홈에서 선배 로드맵(예시)', async ({ page }) => {
   await page.goto('/#lee');
   await ready(page);
-  await page.locator('[data-freshman-top]').getByText('선배 로드맵 둘러보기(예시)').click();
+  // AM-3: 홈에는 할 일 세 줄까지. 나머지(선배 로드맵)는 "전체 보기"의 할 일 화면에
+  await page.locator('[data-home-card="now"]').getByRole('button', { name: '전체 보기' }).click();
+  await page.locator('[data-todo-list]').getByText('선배 로드맵 둘러보기(예시)').click();
   await expect(page).toHaveURL(/tab=shared/);
   await expect(page.locator('main').getByText('예시 · 졸업 동문', { exact: true }).first()).toBeVisible();
   await page.goto('/consult');

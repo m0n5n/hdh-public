@@ -2,7 +2,7 @@
 
 // 수업 스타일 그리기: 과목 자세히 보기의 "수업 스타일" 구역, 과목 고르기의 칩·필터·내 공부 스타일, 교과 역량 지도.
 // 값과 문장은 모두 features/courseStyle/viewModel.ts가 만든다. 이 파일은 그리기만 한다.
-import { useMemo } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Bar, Card, Chip, Details, SectionTitle, Tag } from '@/components/ui';
 import { SourceBadge } from '@/components/source';
 import { datasetHref } from '@/features/sources/viewModel';
@@ -135,8 +135,47 @@ export function StyleChips({ code, limit = 3 }: { code: string; limit?: number }
   );
 }
 
-/** 과목 고르기의 수업 스타일 필터·정렬·내 공부 스타일 */
-export function StyleFilterBar({ filters, onFilters, sort, onSort }: { filters: StyleFilter[]; onFilters: (f: StyleFilter[]) => void; sort: StyleSort; onSort: (s: StyleSort) => void }) {
+/**
+ * 과목 고르기의 "거르기" 단추 하나(AM-3). 공부 스타일 · 수업 스타일 · 시험 비중 · 정렬은 눌러야 나오고, 고른 것만 칩으로 보인다(누르면 뺀다).
+ * children: 그 화면에만 있는 거르기(교양 영역 등), chosen: 그 거르기에서 고른 것
+ */
+export function CourseFilter({ filters, onFilters, sort, onSort, children, chosen = [] }: { filters: StyleFilter[]; onFilters: (f: StyleFilter[]) => void; sort: StyleSort; onSort: (s: StyleSort) => void; children?: ReactNode; chosen?: { label: string; clear: () => void }[] }) {
+  const { studyStyle } = useStyleStore();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const on = [
+    ...chosen,
+    ...(studyStyle && studyStyle !== 'any' ? [{ label: s.study[studyStyle], clear: () => styleActions.setStudyStyle(null) }] : []),
+    ...filters.map((f) => ({ label: s.filter[f], clear: () => onFilters(filters.filter((x) => x !== f)) })),
+    ...(sort !== 'default' ? [{ label: s.sort[sort], clear: () => onSort('default') }] : []),
+  ];
+  return (
+    <div className="mb-2">
+      <div className="flex flex-wrap items-center gap-x-1">
+        <button type="button" data-filter-open aria-expanded={open} aria-controls={id} onClick={() => setOpen((x) => !x)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 px-1 text-caption font-bold text-ink">
+          {s.filterOpen}
+          <Icon name="chevron-down" size={16} className={open ? 'rotate-180' : ''} />
+        </button>
+        {on.map((x) => (
+          <button key={x.label} type="button" data-filter-chip onClick={x.clear} className="hdh-press inline-flex min-h-[44px] items-center">
+            <span className="inline-flex min-h-8 items-center gap-1 rounded-chip bg-tint px-2 text-caption font-semibold text-blue">
+              {x.label}
+              <Icon name="x" size={16} />
+              <span className="sr-only">{s.filterRemove(x.label)}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div id={id} hidden={!open}>
+        {children}
+        <StyleFilterBar filters={filters} onFilters={onFilters} sort={sort} onSort={onSort} />
+      </div>
+    </div>
+  );
+}
+
+/** 수업 스타일 필터·정렬·내 공부 스타일("거르기"를 눌렀을 때) */
+function StyleFilterBar({ filters, onFilters, sort, onSort }: { filters: StyleFilter[]; onFilters: (f: StyleFilter[]) => void; sort: StyleSort; onSort: (s: StyleSort) => void }) {
   const { studyStyle } = useStyleStore();
   const toggle = (f: StyleFilter) => onFilters(filters.includes(f) ? filters.filter((x) => x !== f) : [...filters, f]);
   return (

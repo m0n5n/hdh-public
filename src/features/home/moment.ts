@@ -44,6 +44,8 @@ export interface MomentCardView {
   kind: MomentKind;
   /** 카드 문장(결론 한 줄) */
   title: string;
+  /** "할 일"의 한 줄로 보일 때의 이름(AM-3) */
+  row: string;
   /** 날짜·남은 날 같은 보조 줄 */
   lines: string[];
   /** 마지막 기회처럼 놓치면 안 되는 줄(경고 색) */
@@ -85,11 +87,11 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
   switch (moment.kind) {
     case 'registration': {
       const when = m.registrationWhen(b.name, dotted(b.start), moment.daysToStart);
-      if (moment.courses === 0) return { moment, view: { ...base, title: m.registrationNone, lines: [when], action: { label: m.toQuick, to: 'plan-quick' } } };
+      if (moment.courses === 0) return { moment, view: { ...base, title: m.registrationNone, row: m.registrationNone, lines: [when], action: { label: m.toQuick, to: 'plan-quick' } } };
       const courses = termCourses(roadmap, moment.term, cur);
       return {
         moment,
-        view: { ...base, title: m.registration(courses.length), lines: [when], courses, copyText: courses.map((c) => m.courseLine(c.name, c.code, c.credits)).join('\n'), action: { label: m.toRoadmap, to: 'roadmap' } },
+        view: { ...base, title: m.registration(courses.length), row: m.registration(courses.length), lines: [when], courses, copyText: courses.map((c) => m.courseLine(c.name, c.code, c.credits)).join('\n'), action: { label: m.toRoadmap, to: 'roadmap' } },
       };
     }
     case 'grades':
@@ -98,6 +100,7 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
         view: {
           ...base,
           title: m.grades,
+          row: m.gradesRow,
           lines: [m.gradesWhat(termLabel(moment.term), moment.courses)],
           action: { label: m.gradesOpen, to: 'grades-sheet' },
           secondary: { label: m.gradesEntry, to: 'input' },
@@ -111,17 +114,17 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
       const p = period(b.start, b.end);
       return {
         moment,
-        view: { ...base, title: to ? m.change(to, p, dept) : m.changeAny(p, dept), lines: [m.changeLeft(moment.daysToStart, moment.daysToEnd)], warn: moment.lastChance ? m.lastChance() : null, action: { label: m.toChange(dept), to: 'change' }, merged: to ? m.changeMerged(to, m.changeLeft(moment.daysToStart, moment.daysToEnd)) : null },
+        view: { ...base, title: to ? m.change(to, p, dept) : m.changeAny(p, dept), row: to ? m.change(to, p, dept) : m.changeAny(p, dept), lines: [m.changeLeft(moment.daysToStart, moment.daysToEnd)], warn: moment.lastChance ? m.lastChance() : null, action: { label: m.toChange(dept), to: 'change' }, merged: to ? m.changeMerged(to, m.changeLeft(moment.daysToStart, moment.daysToEnd)) : null },
       };
     }
     case 'term-end':
-      return { moment, view: { ...base, title: m.termEnd, lines: [m.termEndWhen(period(b.start, b.start), dotted(moment.until))], action: { label: m.toWrapped, to: 'wrapped' } } };
+      return { moment, view: { ...base, title: m.termEnd, row: m.termEnd, lines: [m.termEndWhen(period(b.start, b.start), dotted(moment.until))], action: { label: m.toWrapped, to: 'wrapped' } } };
     case 'term-start':
-      return { moment, view: { ...base, title: m.termStart(moment.courses), lines: [m.termStartWhen(dotted(moment.until))], action: { label: m.toTerm, to: 'roadmap' } } };
+      return { moment, view: { ...base, title: m.termStart(moment.courses), row: m.termStart(moment.courses), lines: [m.termStartWhen(dotted(moment.until))], action: { label: m.toTerm, to: 'roadmap' } } };
     case 'recruit': {
       const r = recruits[0];
       const why = r.unit ? m.recruitWhy.unit(cur.units.get(r.unit)?.name ?? r.unit) : m.recruitWhy.weak(r.weak.map((id) => catalog.competencies.find((c) => c.id === id)?.name ?? id).join('·'));
-      return { moment, view: { ...base, title: m.recruit, lines: [m.recruitWhen(r.item.name, r.item.points, dotted(r.item.applyPeriod.to), moment.daysToEnd), why], action: { label: m.toRecruit, to: 'activities' } } };
+      return { moment, view: { ...base, title: m.recruit, row: m.recruit, lines: [m.recruitWhen(r.item.name, r.item.points, dotted(r.item.applyPeriod.to), moment.daysToEnd), why], action: { label: m.toRecruit, to: 'activities' } } };
     }
   }
 }

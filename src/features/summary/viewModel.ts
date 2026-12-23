@@ -135,14 +135,13 @@ export function creditLine(report: Pick<Report, 'total' | 'slots' | 'liberal'>):
 
 export interface NowAnswer {
   text: string;
-  /** 버튼 하나: 그 일을 하는 화면 */
+  /** 그 일을 하는 화면 */
   to: Destination;
-  button: string;
 }
 
 export function nowAnswer(todos: readonly { title: string; to: Destination }[]): NowAnswer {
   const top = todos[0];
-  return top ? { text: top.title, to: top.to, button: m.nowGo } : { text: m.nowNone, to: 'roadmap', button: m.nowRoadmap };
+  return top ? { text: top.title, to: top.to } : { text: m.nowNone, to: 'roadmap' };
 }
 
 // ---------- 다음 학기에 들을 과목 ----------

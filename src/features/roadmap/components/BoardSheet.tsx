@@ -6,7 +6,10 @@ import { useState, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { FIELD } from '@/components/ui';
-import type { MoveChoice, MoveView, PickChoice, PickView } from '../board';
+import type { StyleFilter } from '@/lib/curriculum/style';
+import { CourseFilter, courseStyles } from '@/features/courseStyle/components/CourseStyle';
+import { filterByStyle, type StyleSort } from '@/features/courseStyle/viewModel';
+import { matchName, type MoveChoice, type MoveView, type PickChoice, type PickView } from '../board';
 
 const b = ko.roadmapBoard;
 
@@ -42,15 +45,17 @@ function MoveChoices({ view, onMove, onExtra }: { view: MoveView; onMove: (c: Mo
 /** 과목 고르기: 검색 한 줄과 바로 보이는 목록 */
 export function PickList({ view, onPick }: { view: PickView; onPick: (c: PickChoice) => void }) {
   const [text, setText] = useState('');
-  const word = text.replace(/\s/g, '').toLowerCase();
-  const shown = word ? view.choices.filter((c) => c.name.replace(/\s/g, '').toLowerCase().includes(word)) : view.choices;
+  const [filters, setFilters] = useState<StyleFilter[]>([]);
+  const [sort, setSort] = useState<StyleSort>('default');
+  const shown = matchName(filterByStyle(view.choices, courseStyles, filters, sort).items, text);
   if (view.choices.length === 0) return <p className="text-body text-ink">{b.pick.none}</p>;
   return (
     <div data-pick-list>
-      <p className="mb-2 text-caption text-muted">
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={b.pick.search} aria-label={b.pick.search} className={`w-full ${FIELD}`} />
+      <CourseFilter filters={filters} onFilters={setFilters} sort={sort} onSort={setSort} />
+      <p className="mb-1 text-caption text-muted">
         {view.lead} · {b.pick.count(shown.length)}
       </p>
-      <input value={text} onChange={(e) => setText(e.target.value)} placeholder={b.pick.search} aria-label={b.pick.search} className={`mb-2 w-full ${FIELD}`} />
       {shown.length === 0 && <p className="text-caption text-muted">{b.pick.noMatch}</p>}
       <ul className="grid gap-1 sm:grid-cols-2">
         {shown.map((c) => (
@@ -58,9 +63,8 @@ export function PickList({ view, onPick }: { view: PickView; onPick: (c: PickCho
             <button type="button" data-pick-course={c.code} onClick={() => onPick(c)} className="hdh-press flex min-h-[48px] w-full items-center gap-2 rounded-box border border-line bg-card px-3 py-1 text-left hover:bg-tint2">
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-semibold text-ink">{c.name}</span>
-                {c.reason && <span className="block text-caption text-muted">{c.reason}</span>}
+                <span className="block text-caption tabular-nums text-muted">{c.line}</span>
               </span>
-              <span className="flex-none text-caption tabular-nums text-muted">{b.credits(c.credits)}</span>
             </button>
           </li>
         ))}

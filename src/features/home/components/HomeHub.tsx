@@ -1,7 +1,7 @@
 'use client';
 
 // 홈 "오늘 할 일"(/, M-2 → D-016 P-3 → D-017 R-2 홈페이지형 → T-1 답이 하나로 → V-3 다시 찾아오게 하기).
-// 위에서 아래로: 지난 방문 뒤 바뀐 것(한 줄, 있을 때만) · 시기별 할 일 카드(한 번에 하나, 시기가 아니면 없음) → 내 졸업 계획 3문장(큰 글자, 기준 계획 하나로 센 값)
+// 위에서 아래로(AM-3): 내 졸업 계획 3문장(큰 글자, 기준 계획 하나로 센 값)
 // → 이번 주 할 일(마감이 가까운 3줄) → 다음 학기에 들을 과목("전체 보기"로 남은 학기 전체) · 자주 묻는 것
 // → 지금 할 일(3줄)과 이번 학기 체크(PC 2단, 휴대폰 1단) → 바로 가기(자주 쓰는 화면 6개). 카드를 쌓지 않고 구역(제목 + 얇은 선)으로 나눈다.
 // 묶음은 머리 메뉴가 같은 일을 해서 4묶음 카드는 두지 않는다.
@@ -17,6 +17,7 @@ import { WelcomeNotice } from '@/features/entry/components/WelcomeNotice';
 import { Basis } from '@/features/demo/Basis';
 import { Chip } from '@/components/ui';
 import { plannedRequest } from '@/lib/change';
+import { openSlots } from '@/lib/roadmap';
 import { useAsk, usePrepare } from '@/features/consult/useConsult';
 import { InfoButton, Sheet, useSheetState } from '@/components/page';
 import { Stars, useFirstTime } from '@/components/celebrate';
@@ -25,11 +26,9 @@ import { Reveal } from '@/components/site';
 import { Drum } from '@/components/motion';
 import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
-import { HOME_SHORTCUTS, RECRUIT_ROW, freshmanTop, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
+import { HOME_SHORTCUTS, RECRUIT_ROW, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
 import { hubActions } from '../store';
 import { useHub } from '../useHub';
-import { nextTrackSelect, todayIso } from '@/features/demo/data';
-import type { Destination } from '@/features/demo/screens';
 import type { CycleView, HomeHero, HomeTodo, SoonRow } from '../viewModel';
 import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
@@ -37,7 +36,7 @@ import { usePlanSummary } from '@/features/summary/usePlanSummary';
 import { COME_BACK_EVENTS } from '../comeBack';
 import type { MomentCardView } from '../moment';
 import { useComeBack } from '../useComeBack';
-import { MomentCard, SinceLine } from './Moment';
+import { MomentCard, MomentSheet, SinceLine } from './Moment';
 import { MiniBar, SwipeRow } from './MobileHome';
 import { COURSE_KIND_CHIP } from '@/components/palette';
 import { nextHeadline, type PlanSummary } from '@/features/summary/viewModel';
@@ -95,11 +94,15 @@ const NOW_CHIP: Record<NowRow['tone'], string> = {
  * 가장 급한 할 일 하나는 맨 위 결론 카드(③)에 있어 여기서는 그다음부터(같은 할 일은 홈에 한 번만)
  * AE-2: 맨 위에 따로 있던 "지난 방문 뒤 바뀐 것" 한 줄과 "내게 맞는 비교과 모집" 카드를 이 구역 맨 위로 합쳤다(졸업 카드가 홈 맨 위)
  */
-function NowSection({ soon, todos, cycle, onOpen, since, recruit }: { soon: SoonRow[]; todos: HomeTodo[]; cycle: CycleView; onOpen: (t: HomeTodo) => void; since: string | null; recruit: NowRecruit | null }) {
+function NowSection({ soon, todos, cycle, onOpen, since, recruit, moment }: { /** 시기별 할 일(성적 넣기 등): 맨 앞 한 줄 */ moment: MomentCardView | null; soon: SoonRow[]; todos: HomeTodo[]; cycle: CycleView; onOpen: (t: HomeTodo) => void; since: string | null; recruit: NowRecruit | null }) {
   const { go, studentId, log, showToast } = useApp();
-  const view = nowRows(soon, todos, cycle, 3, recruit);
+  const view = nowRows(soon, todos, cycle, 3, recruit, moment && { row: moment.row, warn: moment.warn, to: moment.action.to });
+  const momentSheet = useSheetState();
   const press = (r: NowRow) => {
-    if (r.id === RECRUIT_ROW) {
+    if (r.kind === 'moment') {
+      if (moment) log(COME_BACK_EVENTS.moment, { moment: moment.kind, action: 'open' });
+      momentSheet.show();
+    } else if (r.id === RECRUIT_ROW) {
       log(COME_BACK_EVENTS.moment, { moment: 'recruit', action: 'go' });
       go('activities');
     } else if (r.kind === 'due') {
@@ -147,9 +150,12 @@ function NowSection({ soon, todos, cycle, onOpen, since, recruit }: { soon: Soon
           {view.rows.map((r) => (
             <li key={r.id}>
               <SwipeRow enabled={swipeable(r) && cycle.termKey !== null} onDone={() => done(r)}>
-              <button type="button" aria-haspopup={r.kind === 'todo' ? 'dialog' : undefined} onClick={() => press(r)} className="hdh-press flex min-h-[56px] w-full items-center gap-3 bg-card py-2 text-left" data-now-row={r.kind} data-todo-row={r.kind === 'todo' ? '' : undefined} data-soon-row={r.kind === 'due' ? r.tone : undefined}>
+              <button type="button" aria-haspopup={r.kind === 'todo' || r.kind === 'moment' ? 'dialog' : undefined} onClick={() => press(r)} className="hdh-press flex min-h-[56px] w-full items-center gap-3 bg-card py-2 text-left" data-now-row={r.kind} data-moment={r.kind === 'moment' ? moment?.kind : undefined} data-todo-row={r.kind === 'todo' ? '' : undefined} data-soon-row={r.kind === 'due' ? r.tone : undefined}>
                 <span className={`flex-none whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-bold ${NOW_CHIP[r.tone]}`}>{r.chip}</span>
-                <span className="min-w-0 flex-1 text-body font-semibold text-ink" data-now-title>{r.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body font-semibold text-ink" data-now-title>{r.title}</span>
+                  {r.warn && <span className="block text-caption font-bold text-warn" data-moment-warn>{r.warn}</span>}
+                </span>
                 {r.when && (
                   <span className={`flex-none whitespace-nowrap text-caption font-bold tabular-nums ${r.urgent ? 'text-warn' : 'text-muted'}`} data-dday>
                     {r.when}
@@ -162,6 +168,7 @@ function NowSection({ soon, todos, cycle, onOpen, since, recruit }: { soon: Soon
           ))}
         </ul>
       )}
+      {moment && <MomentSheet view={moment} sheet={momentSheet} />}
     </HomeCard>
   );
 }
@@ -243,7 +250,9 @@ function useGradShift(key: string, late: number): { shift: PlanShift | null; pla
 }
 
 function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 같은 시기별 안내(트랙변경 신청): 아래 카드 대신 여기에 한 줄(AL-5) */ moment: MomentCardView | null; plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
-  const { go, studentId, student } = useApp();
+  const { go, studentId, student, representative } = useApp();
+  // AM-3: 로드맵의 고칠 점과 같은 함수로 센 못 고른 칸
+  const slotsLeft = openSlots(student.completedTerms + 1, representative).length;
   const why = useExplain();
   const [open, setOpen] = useState(false);
   const whyId = useId();
@@ -309,8 +318,8 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
           ) : (
             <p className="min-w-0 flex-1 text-section font-bold text-ink lg:text-title">{plan.now.text}</p>
           )}
-          <button type="button" onClick={() => go(plan.now.to)} className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[52px] flex-none items-center gap-1 px-7 text-body font-bold text-on-blue">
-            {plan.now.button}
+          <button type="button" onClick={() => go('roadmap')} data-build className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[52px] flex-none items-center gap-1 px-7 text-body font-bold text-on-blue">
+            {slotsLeft > 0 ? m.pick(slotsLeft) : m.build}
             <Icon name="chevron-right" size={16} />
           </button>
         </li>
@@ -434,52 +443,6 @@ function Shortcuts({ plan }: { plan: PlanSummary }) {
   );
 }
 
-/** 신입생 홈 위쪽(AK-2): 이번 학기 할 일 3개와 트랙 고르기까지 D-○. 1학년이 아니면 그리지 않는다 */
-function FreshmanCard({ todos }: { todos: readonly HomeTodo[] }) {
-  const { student, go } = useApp();
-  const link = (to: Destination) => ({
-    href: pathOf(to),
-    onClick: (e: React.MouseEvent) => {
-      e.preventDefault();
-      go(to);
-    },
-  });
-  const today = todayIso();
-  const v = freshmanTop({ completedTerms: student.completedTerms, todos, trackSelect: nextTrackSelect(today), today });
-  if (!v) return null;
-  const f = ko.home.freshman;
-  return (
-    <section aria-label={f.label} data-freshman-top className="grid gap-4 rounded-card border border-line bg-card p-4 sm:grid-cols-[1fr_auto] sm:p-6">
-      <div>
-        <h2 className="text-section font-bold text-deep">{f.title}</h2>
-        {v.todos.length === 0 ? (
-          <p className="mt-2 text-body text-ink">{f.none}</p>
-        ) : (
-          <ol className="mt-2 space-y-1">
-            {v.todos.map((x, i) => (
-              <li key={x.id}>
-                <a {...link(x.to)} className="hdh-press flex min-h-[44px] items-center gap-2 text-body text-ink hover:text-blue">
-                  <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-tint text-caption font-bold text-deep">{i + 1}</span>
-                  <span className="min-w-0 flex-1">{x.title}</span>
-                  <Icon name="chevron-right" size={16} />
-                </a>
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-      <div className="rounded-box bg-band p-4 sm:w-64" data-freshman-dday>
-        <p className="text-caption font-bold text-muted">{f.trackTitle}</p>
-        {v.left && <p className="text-title font-bold text-deep">{v.left}</p>}
-        <p className="mt-1 text-caption text-ink">{v.line}</p>
-        <a {...link('explore')} className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-          {f.trackGo} <Icon name="chevron-right" size={16} />
-        </a>
-      </div>
-    </section>
-  );
-}
-
 export function HomeHub() {
   const hub = useHub();
   const plan = usePlanSummary(hub.allTodos);
@@ -498,22 +461,22 @@ export function HomeHub() {
   const recruit: NowRecruit | null = m?.kind === 'recruit' ? { name: m.basis.name, daysLeft: m.daysToEnd } : null;
   // AL-5: 맨 위 "지금 할 일"이 트랙변경 신청이면 같은 말을 하는 시기별 카드는 그리지 않고 그 안에 합친다
   const merged = back.moment?.view.merged && top?.id.includes('planned-change') ? back.moment.view : null;
+  // AM-3: 시기별 할 일은 카드 대신 할 일 한 줄로. 수강신청만 다음 학기 과목 자리에서 과목 목록과 함께 보인다
+  const inList = back.moment && !recruit && !merged && !nextInCard ? back.moment.view : null;
   return (
     <div className="space-y-4 lg:space-y-6">
       <div className="-mt-2 space-y-4 lg:mt-0">
-        {/* AE-2: 졸업 카드가 홈 맨 위(노트북·휴대폰 첫 화면 안). 처음 안내·시기별 카드는 그 아래 */}
-        <FreshmanCard todos={hub.allTodos} />
+        {/* AE-2: 졸업 카드가 홈 맨 위(노트북·휴대폰 첫 화면 안) */}
         <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} moment={merged} />
         <MiniBar when={plan.when} />
         {/* 처음이에요 안내(T-2): 첫 방문 한 번만 */}
         <FirstGuide />
         <WelcomeNotice />
-        {back.moment && !recruit && !merged && <MomentCard view={back.moment.view} />}
       </div>
       {/* AC-2: 홈은 네 구역 — ① 결론 카드(위) ② 지금 할 일 ③ 다음 학기 과목 ④ 바로 가기 4개. 휴대폰 1단, PC 2단 */}
       <div className="contest-home-cards grid gap-4 lg:items-start lg:gap-6" data-home-cards data-guide="home-cards">
-        <NowSection soon={hub.soon} todos={rest} cycle={hub.cycle} onOpen={onOpen} since={back.since} recruit={recruit} />
-        {!nextInCard && <NextTerm plan={plan} />}
+        <NowSection soon={hub.soon} todos={rest} cycle={hub.cycle} onOpen={onOpen} since={back.since} recruit={recruit} moment={inList} />
+        {nextInCard ? <MomentCard view={back.moment!.view} /> : <NextTerm plan={plan} />}
       </div>
       <Shortcuts plan={plan} />
       <Basis>{ko.cycle.basis}</Basis>

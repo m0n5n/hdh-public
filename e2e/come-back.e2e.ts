@@ -50,11 +50,14 @@ test.describe('날짜별 시기 카드(PC)', () => {
     await at(page, '2026-12-22');
     await home(page, 'kim');
     await expect(card(page)).toHaveAttribute('data-moment', 'grades');
-    await expect(card(page).locator('[data-moment-title]')).toHaveText('이번 학기 성적을 넣으면 졸업까지 남은 학점이 바뀌어요');
-    await expect(card(page).locator('[data-moment-basis]')).toContainText('성적 공개일은 학사일정에 없어 종강 뒤로 봤어요(확인 필요)');
-    await card(page).getByRole('button', { name: '들었어요·못 들었어요 표시하기' }).click();
+    // AM-3: 카드 대신 "지금 할 일"의 한 줄. 누르면 표시 시트가 열리고 까닭 · 근거 · 성적표 붙여넣기는 그 안에 있다
+    await expect(page.locator('[data-home-card="now"] [data-moment="grades"]')).toContainText('이번 학기 성적 넣기');
+    await card(page).click();
     const sheet = page.getByRole('dialog', { name: /과목 표시$/ });
     await expect(sheet).toBeVisible();
+    await expect(sheet).toContainText('이번 학기 성적을 넣으면 졸업까지 남은 학점이 바뀌어요');
+    await expect(sheet.locator('[data-moment-basis]')).toContainText('성적 공개일은 학사일정에 없어 종강 뒤로 봤어요(확인 필요)');
+    await expect(sheet.getByRole('button', { name: '성적표 붙여넣기' })).toBeVisible();
     await sheet.getByRole('group').first().getByRole('button', { name: '못 들었어요' }).click();
     await expect(sheet.getByRole('group').first().getByRole('button', { name: '못 들었어요' })).toHaveAttribute('aria-pressed', 'true');
     await sheet.getByRole('button', { name: '한 번에 저장' }).click();
@@ -93,7 +96,8 @@ test.describe('날짜별 시기 카드(PC)', () => {
     await at(page, '2026-12-10');
     await home(page, 'kim');
     await expect(card(page)).toHaveAttribute('data-moment', 'term-end');
-    await card(page).getByRole('button', { name: '학기 돌아보기' }).click();
+    await card(page).click();
+    await page.getByRole('dialog').getByRole('button', { name: '학기 돌아보기' }).click();
     await expect(page).toHaveURL(/\/todo\?tab=wrapped$/);
   });
 });

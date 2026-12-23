@@ -88,15 +88,15 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   // 홈: 졸업 카드가 위로 지나가면 머리 아래 한 줄(같은 졸업 시기)
   const degree = (await when.innerText()).match(/\d{4}년 \d{1,2}월/)?.[0];
   expect(degree).toBeTruthy();
-  await page.locator('[data-home-cards]').scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 600);
+  // 카드 바로 아래까지만 내린다: 바닥이 보이면 띠를 숨기기 때문에 끝까지 내리면 안 된다
+  await page.locator('[data-plan-summary]').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
   const mini = page.locator('[data-mini-bar]');
   await expect(mini).toBeVisible();
   await expect(mini).toContainText(`${degree} 졸업`);
-  // 이번에 할 일: 졸업 카드의 "지금 할 일" 단추가 그 화면으로 간다
+  // 졸업 카드의 큰 단추는 로드맵으로 간다(AM-3)
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('[data-answer="now"]').getByRole('button').last().click();
-  await expect(page).not.toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/roadmap$/);
   // 로드맵(AM-2): 학년 탭 네 개(이번 학년이 처음), 고른 학년의 두 학기가 위아래로
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
