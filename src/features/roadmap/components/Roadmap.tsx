@@ -599,6 +599,7 @@ export function RoadmapEditor() {
   const focusTerms = useMemo(() => new Set(review.cards.find((c) => c.id === focus)?.terms ?? []), [review, focus]);
   // 자동 배치 제안을 펼쳐 달라는 신호(진단의 "자동으로 채운 안 보기")
   const [autoOpen, setAutoOpen] = useState(0);
+  const [autoSlot, setAutoSlot] = useState<HTMLElement | null>(null);
   // 목표 시트를 "목표에 맞춰 놓아 본 안"부터 열지
   const [fitFirst, setFitFirst] = useState(false);
   // 학기 중 점검(RM-3): 지금 학기 상세 맨 위
@@ -746,6 +747,9 @@ export function RoadmapEditor() {
     setSel({ term, index });
     itemSheet.show();
   };
+  const autoPlan = (
+    <AutoPlanSection key={`${studentId}:${roadmap.id}`} roadmap={roadmap} outcome={panel.outcome} openSignal={autoOpen} pageBasis={panel.basis?.selected ?? 'current'} onPageBasis={setBasisPick} headSlot={check.combinationError ? null : autoSlot} />
+  );
 
   return (
     <div>
@@ -779,25 +783,13 @@ export function RoadmapEditor() {
         onCheck={checkSheet.show}
         onAdd={() => openAdd(inSession ? current + 1 : current)}
         onFit={links && links.missing > 0 ? openFit : undefined}
+        onTimetable={check.combinationError ? undefined : () => router.push(`${pathOf('timetable')}?term=${inSession ? current + 1 : current}`)}
       />
-      {!check.combinationError && (
-        <div className="contest-roadmap-action">
-          <button type="button" className="contest-action hdh-press" onClick={() => router.push(`${pathOf('timetable')}?term=${inSession ? current + 1 : current}`)}>
-            <Icon name="calendar" size={20} />{ko.contestDesign.timetable}<Icon name="chevron-right" size={16} />
-          </button>
-        </div>
-      )}
-      {/* 자동 배치는 "제안" 한 줄(펼치면 학기별 과목) */}
-      <AutoPlanSection key={`${studentId}:${roadmap.id}`} roadmap={roadmap} outcome={panel.outcome} openSignal={autoOpen} pageBasis={panel.basis?.selected ?? 'current'} onPageBasis={setBasisPick} />
-      {/* 한 장 지도: 화면의 중심 */}
-      {!check.combinationError && (
-        <RoadmapMap
-          view={map}
-          selected={selected}
-          highlight={focusTerms}
-          actions={mapActions}
-          exportMenu={<RoadmapExport />}
-        />
+      {/* 한 장 지도: 화면의 중심. 자동 배치 제안은 지도 머리 아래(내 로드맵과 같으면 머리의 작은 글자, AL-5) */}
+      {check.combinationError ? (
+        autoPlan
+      ) : (
+        <RoadmapMap view={map} selected={selected} highlight={focusTerms} actions={mapActions} exportMenu={<RoadmapExport />} noteSlot={setAutoSlot} below={autoPlan} />
       )}
       {/* 학기 상세(왼쪽) + 졸업 점검판(PC 오른쪽 sticky, 휴대폰 아래): 지도에서 고른 학기의 과목 표 */}
       <PageGrid

@@ -249,7 +249,7 @@ export const ko = {
     footerCols: {
       service: { title: '서비스', links: { home: '첫 화면', about: '소개', howTo: '사용법' } },
       data: { title: '자료', links: { glossary: '용어 사전', settings: '설정' } },
-      team: { title: '팀과 공모전', lines: ['팀 HDH · 3명(기획·데이터 / 계산 모듈·서버 / 화면·사용성)', 'HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작'] },
+      team: { title: '팀과 공모전', lines: ['팀 HDH · 3명', '기획과 데이터, 계산과 서버, 화면', 'HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작'] },
     },
     /** 홈 "바로 가기" 구역 제목(D-017 R-2) */
     shortcuts: '바로 가기',
@@ -887,17 +887,9 @@ export const ko = {
     title: '나만의 졸업·진로 계획',
     intro: '남은 졸업요건을 알아보고, 진로 목표에 맞춰 다음 학기부터 졸업까지 계획해요.',
     demo: '체험 학생으로 시작하기',
-    preview: '학기별 진로 로드맵',
-    previewBody: '마친 학기부터 앞으로의 계획까지',
     timetable: '시간표 짜 보기',
     reflected: '반영한 로드맵 보기',
     plan: '선택한 시간표',
-    features: [
-      { title: '졸업요건 자가진단', body: '내 교육과정 기준으로 남은 필수 과목과 학점을 확인해요.' },
-      { title: '맞춤 진로 로드맵', body: '목표에 맞는 교과·비교과를 학기별로 계획해요.' },
-      { title: '시간표 편집 및 비교', body: '수업이 겹치는지 확인하고 고른 안을 로드맵에 담아요.' },
-      { title: '전공·트랙 비교', body: '다른 조합의 졸업요건과 졸업 시기를 미리 살펴봐요.' },
-    ],
   },
   landing: {
     promise: '졸업까지 뭘 들어야 하는지, 대신 계산해 드려요',
@@ -925,7 +917,7 @@ export const ko = {
     },
     trustNote: '배포할 때 직접 센 숫자예요',
     /** 테스트 수가 무엇인지 드러내는 작은 줄(AA, 정의는 docs/measure/numbers.md): 끝-끝 테스트는 넣지 않은 수 */
-    testsNote: '자동 테스트는 배포할 때 실제로 돌려 통과한 계산·데이터·화면 값 테스트 수예요',
+    testsNote: '자동 테스트는 배포할 때 실제로 돌려 통과한 테스트 수예요(계산, 데이터, 화면 값)',
     howTitle: '어떻게 시작해요',
     steps: [
       { title: '성적 화면 복사', line: '종합정보시스템에서 복사해요', art: 'books' },
@@ -942,12 +934,13 @@ export const ko = {
     /** 버튼 아래 믿음 한 줄: 빌드 때 센 실제 숫자만(테스트 수를 세지 못했으면 그 부분은 뺀다) */
     proof: (tests: number | null, sources: number) => [tests !== null ? `자동 테스트 ${tests.toLocaleString()}개 통과` : null, `학교 공개 자료 ${sources.toLocaleString()}종 기준`].filter(Boolean).join(' · '),
     scroll: '아래로 내리면 이어져요',
-    artLabel: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문과 그 너머 도시로 이어지는 그림',
     heroCard: {
-      label: '체험 학생 값으로 본 화면 카드',
+      label: '체험 학생의 학기별 로드맵',
+      terms: '학기와 학점',
+      extra: '추가',
+      termAria: (state: string) => `학점 · ${state}`,
       when: (degree: string) => `지금 계획이면 ${degree}`,
       next: (courses: number, credits: number) => `다음 학기 ${courses}과목 · ${credits}학점`,
-      deadline: (title: string, dday: string) => `${title} ${dday}`,
     },
     trustChips: { label: '계산에 쓰는 자료', items: ['한성대 공개 교육과정표', '학사 안내', '비교과 가이드북', '시간표 2016~2026 기준'] },
     corridor: {
@@ -1660,6 +1653,9 @@ export const ko = {
   },
   extracurricular: {
     recommendTitle: '맞춤 비교과 추천',
+    /** 졸업 기준을 다 채운 학생(AL-5): 점수 대신 목표 직무로 고른 활동 */
+    recommendJobTitle: '목표 직무에 도움 되는 활동',
+    doneLine: (target: number, earned: number) => `${target}점을 다 채웠어요 · ${earned}점`,
     planTitle: (target: number) => `${target}점까지 학기별 계획`,
     planSub: '대표 로드맵 기준',
     reason: {
@@ -2398,6 +2394,8 @@ export const ko = {
     basis: (term: string, collected: string) => `기준: ${term} · 받은 날 ${collected}`,
     basisDetail: (target: string, share: number) =>
       `${target}은 아직 시간표가 없어 지난해 같은 학기 시간으로 예상해요. 요일 · 시간이 있는 과목은 ${share}%이고, 없는 과목(온라인 · 사이버)은 학교 강의시간 칸에 직접 놓아요. 수강신청 전 학교 시간표에서 꼭 확인해요`,
+    /** 머리 한 줄에 붙는 말(AL-5). 풀어 쓴 basisDetail은 ⓘ 안 */
+    basisShort: '예상 시간',
     basisLink: '학교 시간표 조회',
     termLabel: (label: string) => `${label} 시간표`,
     days: ['월', '화', '수', '목', '금', '토'] as readonly string[],
@@ -2446,6 +2444,10 @@ export const ko = {
     fillNoTime: (n: number) => `${n}과목은 시간 정보가 없어 직접 놓아요`,
     fillNone: '겹치지 않게 더 놓을 수 있는 과목이 없어요',
     fillUndo: '채우기 전으로',
+    /** 처음 열었을 때의 연한 미리보기(AL-5). 누르기 전에는 저장하지 않는다 */
+    preview: (n: number, credits: number) => `추천 시간표 미리보기 · ${n}과목 ${credits}학점`,
+    previewUse: '이대로 쓰기',
+    previewSkip: '직접 짜기',
     clear: '이 판 비우기',
     cleared: '이 판을 비웠어요',
     compare: '판 나란히 보기',
@@ -3739,6 +3741,8 @@ export const ko = {
       change: (to: string, period: string, dept: boolean) => `${ro(to)} 바꾸려면 ${period}에 ${dept ? '다전공 신청' : '트랙변경 신청'}을 해요`,
       changeAny: (period: string, dept: boolean) => `${period}에 ${dept ? '다전공 신청' : '트랙변경 신청'}이 있어요`,
       changeLeft: untilText,
+      /** 맨 위 "지금 할 일"에 합친 한 줄(AL-5): 신청 기간은 할 일 제목이 이미 말한다 */
+      changeMerged: (to: string, left: string) => `${ro(to)} 바꾸는 신청 · ${left}`,
       lastChance: () => '4-1 끝난 7월이 마지막 트랙변경 기회예요',
       toChange: (dept: boolean) => `${dept ? '전공' : '트랙'} 바꾸면? 보기`,
       termEnd: '이번 학기를 돌아볼 때예요',

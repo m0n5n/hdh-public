@@ -8,7 +8,7 @@ import { loadExCatalog, matchDesignated, programCoreName, recruitStatus, talentP
 import { ko } from '../src/content/ko';
 import { certPoints, gradesInName } from '../src/lib/certifications/points';
 import { loadCertCatalog } from '../src/lib/certifications';
-import { buildCertificationsViewModel, buildOutsideViewModel, buildRecruitingViewModel, buildTalentViewModel, certPointsText } from '../src/features/extracurricular/viewModel';
+import { buildActivitiesViewModel, buildCertificationsViewModel, buildOutsideViewModel, buildRecruitingViewModel, buildTalentViewModel, certPointsText } from '../src/features/extracurricular/viewModel';
 import {
   aliasUnitsOf,
   build,
@@ -32,7 +32,8 @@ import {
 } from '../scripts/extracurricular/import-annual.mjs';
 import { buildPoints } from '../scripts/extracurricular/import-points.mjs';
 import outsidePointsJson from '../src/data/extracurricular/outside-points.json';
-import { han, kim, lee } from './fixtures';
+import { cur, han, kim, lee, song } from './fixtures';
+import { buildInitialRoadmap } from '../src/features/demo/data';
 
 const catalog = loadExCatalog();
 const SRC = join(__dirname, '..', 'data-sources', 'school', '비교과프로그램');
@@ -464,5 +465,19 @@ describe('대외활동 칸(배점표의 공모전·대회와 그 밖의 활동)'
       '교외 봉사(1365·VMS)는 1시간에 5포인트, 학기 최대 50포인트',
     ]);
     expect(vm.basis).toBe('교외 비교과 배점표 2025.12.02 개정 기준');
+  });
+});
+
+describe('비교과를 다 채운 학생(AL-5)', () => {
+  it('송바름(815점): 한 줄로 알리고, 추천은 목표 직무와 이어진 활동만', () => {
+    const v = buildActivitiesViewModel(song, buildInitialRoadmap('song', song, undefined, '2026-12-23'), cur);
+    expect(v.doneLine).toBe('800점을 다 채웠어요 · 815점');
+    expect(v.recommendTitle).toBe('목표 직무에 도움 되는 활동');
+    expect(v.recommendations.length).toBeGreaterThan(0);
+  });
+  it('아직 못 채운 학생(김상상)은 예전 그대로', () => {
+    const v = buildActivitiesViewModel(kim, buildInitialRoadmap('kim', kim, undefined, '2026-12-23'), cur);
+    expect(v.doneLine).toBeNull();
+    expect(v.recommendTitle).toBe(ko.extracurricular.recommendTitle);
   });
 });

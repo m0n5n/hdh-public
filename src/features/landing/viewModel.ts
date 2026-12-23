@@ -20,7 +20,7 @@ import { defaultBasisMode } from '../status/basis';
 import { buildCreditsBoard } from '../status/boardViewModel';
 import { statusTable } from '../status/viewModel';
 import { planSummaryBase, planSummaryOf } from '../summary/compute';
-import { itemNames } from '../summary/viewModel';
+import { itemNames, type CourseChip } from '../summary/viewModel';
 
 const l = ko.landing;
 
@@ -58,11 +58,13 @@ export interface LandingFragments {
   change: { question: string; answer: string };
   miss: { title: string; rows: { name: string; when: string }[]; more: string | null; deadline: { title: string; dday: string } | null };
   consult: { title: string; basics: { label: string; value: string }[]; signals: SignalView[]; questions: string[] };
-  /** 첫 장면 그림 위에 떠 있는 작은 카드 세 장(W-2): 졸업 시기 · 다음 학기 과목 수와 학점 · 가장 가까운 신청 마감(없으면 null) */
+  /** 첫 장면의 실제 로드맵(AL-5): 졸업 시기 · 다음 학기 과목(학기 줄은 corridor와 같은 값). 날짜와 상관없는 값만이라 빌드 때 센다(hero.server.ts) */
   hero: {
     when: string;
+    /** 다음 학기(홈 "다음 학기 과목"의 첫 학기와 같은 칸): 제목 · "다음 학기 6과목 · 18학점" · 과목 */
     next: string | null;
-    deadline: string | null;
+    nextTitle: string | null;
+    courses: CourseChip[];
     /** AE-3 미리보기 카드의 작은 선 그래프: 학기 복도 학기마다 쌓인 학점(기준 계획 그대로)과 졸업 학점(학교 공통 요건) */
     curve: { points: number[]; goal: number };
   };
@@ -117,8 +119,17 @@ export function corridorTerms(student: Student, roadmap: Pick<Roadmap, 'terms'>,
     });
 }
 
-/** 학기 과목 목록을 조각 크기로(앞 4개 + "외 n과목") */
-export function peekTerm(t: { title: string; names: readonly string[] }, max = 4): TermPeek {
+/** 첫 장면이 빌드 때 받아 그리는 값: 누구 · 졸업 시기 · 학기 줄 · 다음 학기 과목 */
+export type HeroRoadmap = Pick<LandingFragments, 'who' | 'hero'> & { terms: Pick<CorridorTerm, 'term' | 'short' | 'title' | 'state' | 'credits'>[] };
+
+export const heroRoadmapOf = (v: LandingFragments): HeroRoadmap => ({
+  who: v.who,
+  hero: v.hero,
+  terms: v.corridor.terms.map(({ term, short, title, state, credits }) => ({ term, short, title, state, credits })),
+});
+
+/** 학기 과목 목록을 조각 크기로(앞 3개 + "외 n과목") */
+export function peekTerm(t: { title: string; names: readonly string[] }, max = 3): TermPeek {
   const rest = t.names.length - max;
   return { title: t.title, names: t.names.slice(0, max), more: rest > 0 ? l.more(rest) : null };
 }
@@ -177,7 +188,8 @@ export function buildLandingFragments(input: LandingInput, gradeLabel: string): 
     hero: {
       when: l.heroCard.when(summary.when.degree),
       next: nextTerm ? l.heroCard.next(itemNames(cur, nextTerm.items).length, creditsOf(cur, nextTerm.items)) : null,
-      deadline: todo ? l.heroCard.deadline(todo.title, untilText(dayGap(today, todo.start), dayGap(today, todo.due))) : null,
+      nextTitle: summary.terms[0]?.title ?? null,
+      courses: summary.terms[0]?.courses ?? [],
       curve: heroCurve(corridor, selectBundle(cur, student).common.totalCredits),
     },
     corridor: { terms: corridor, door: l.corridor.door(summary.when.degree) },

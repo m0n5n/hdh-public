@@ -6,7 +6,7 @@ import type { Student } from '../../lib/curriculum/schema';
 import { termLabel } from '../../lib/engine/graduation';
 import { assess } from '../../lib/engine/assess';
 import { loadExCatalog, openRecruiting, talentProgress, weakestCompetencies, type ExCatalog, type ExProgram, type RecommendReason } from '../../lib/extracurricular';
-import { GENERIC_ACTIVITY, checkRoadmap, recommendForRoadmap, semesterOf, type ItemStatus, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
+import { GENERIC_ACTIVITY, RECOMMEND_LIMIT, checkRoadmap, recommendForRoadmap, semesterOf, type ItemStatus, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { certificationsForUnits, loadCertCatalog, nextExam, type CertCatalog } from '../../lib/certifications';
 import { certPoints, loadOutsidePoints, pointGroups, type CertPoints, type OutsidePoints } from '../../lib/certifications/points';
 import { unitName } from '../names';
@@ -29,6 +29,10 @@ export interface ActivitiesViewModel {
   /** 역량 막대의 기준 길이: 가장 많이 쌓은 역량의 포인트(없으면 1) */
   competencyMax: number;
   weakNote: string | null;
+  /** 졸업 기준을 다 채웠으면 한 줄("800점을 다 채웠어요 · 815점"), 아니면 null(AL-5) */
+  doneLine: string | null;
+  /** 추천 구역 제목: 다 채운 학생에게 희망 직무와 맞는 활동만 보일 때는 "목표 직무에 도움 되는 활동" */
+  recommendTitle: string;
   recommendations: {
     id: string;
     name: string;
@@ -365,7 +369,10 @@ export function buildActivitiesViewModel(
   const competencies = competencyRows(student, catalog);
   const weak = competencies.filter((c) => c.weak).map((c) => c.name);
 
-  const recommendations = recommendForRoadmap(roadmap, student, cur, undefined, catalog).map((r) => ({
+  // 다 채운 학생에게는 점수를 채우는 추천 대신 희망 직무와 키워드가 맞는 활동만(없으면 원래 추천 그대로)
+  const done = earned >= target;
+  const forJob = done ? recommendForRoadmap(roadmap, student, cur, Number.POSITIVE_INFINITY, catalog).filter((r) => r.reasons.some((reason) => reason.kind === 'job')).slice(0, RECOMMEND_LIMIT) : [];
+  const recommendations = (forJob.length > 0 ? forJob : recommendForRoadmap(roadmap, student, cur, undefined, catalog)).map((r) => ({
     id: r.program.id,
     name: r.program.name,
     meta: x.meta(r.program.type, pointsText(r.program), x.offered(r.program.offered)),
@@ -403,8 +410,8 @@ export function buildActivitiesViewModel(
   const lastLabel = terms.at(-1)?.label ?? termLabel(first);
 
   const status =
-    earned >= target ? x.status.done(target) : shortfall > 0 ? x.status.short(shortfall) : generic > 0 ? x.status.generic(generic) : x.status.ok(earned + planned, lastLabel);
-  const action = earned >= target ? null : shortfall > 0 || generic > 0 ? 'fill' : 'replace';
+    done ? x.status.done(target) : shortfall > 0 ? x.status.short(shortfall) : generic > 0 ? x.status.generic(generic) : x.status.ok(earned + planned, lastLabel);
+  const action = done ? null : shortfall > 0 || generic > 0 ? 'fill' : 'replace';
   const rules = check.projected?.report.extracurricular;
   const lastTerm = terms.at(-1)?.term;
   const deadlineMd = lastTerm !== undefined ? rules?.graduatingDeadline?.[semesterOf(student, lastTerm)] : undefined;
@@ -417,6 +424,8 @@ export function buildActivitiesViewModel(
     competencies,
     competencyMax: Math.max(1, ...competencies.map((c) => c.points)),
     weakNote: weak.length > 0 ? x.weakNote(weak) : null,
+    doneLine: done ? x.doneLine(target, earned) : null,
+    recommendTitle: forJob.length > 0 ? x.recommendJobTitle : x.recommendTitle,
     recommendations,
     plan: {
       title: x.planTitle(target),

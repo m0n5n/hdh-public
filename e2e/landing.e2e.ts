@@ -158,10 +158,15 @@ test('체험해 보기 → 체험 학생 고르기 → 홈까지', async ({ page
   await expect(page.locator('[data-answer="when"]').getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
 });
 
-test('첫 화면 장면: 믿음 띠, 학기 복도(체험 학생의 학기 카드와 졸업 문), 숫자 띠, 자주 묻는 질문, 마지막 장면', async ({ page }) => {
+test('첫 화면 장면: 실제 로드맵(AL-5), 자료 칩, 학기 복도(체험 학생의 학기 카드와 졸업 문), 숫자 띠, 자주 묻는 질문, 마지막 장면', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   await expect(page.locator('[data-trust-chips] li')).toHaveCount(4);
+  // AL-5: 그림 대신 체험 학생의 실제 로드맵(학기 9개 · 졸업 시기 · 다음 학기 과목)
+  const hero = page.locator('[data-hero-roadmap]');
+  await expect(hero.locator('[data-hero-terms] li')).toHaveCount(9);
+  await expect(hero.locator('[data-hero-card="when"]')).toContainText('2028년 8월');
+  await expect(hero.locator('[data-course-name]')).toHaveCount(6);
   const corridor = page.locator('[data-scene="corridor"]');
   await corridor.scrollIntoViewIfNeeded();
   await expect(page.locator('[data-corridor]')).toBeAttached({ timeout: 15_000 });
@@ -238,6 +243,15 @@ test('학기 복도(AD-1): 노트북 화면(1366×768) 한 장 안, 카드를 �
   await expect(detail).toHaveCSS('opacity', '1');
   await expect(cards.nth(3).locator('[data-corridor-detail]')).toHaveCSS('opacity', '0');
   await noHorizontalScroll(page);
+});
+
+test('첫 화면 길이(AL-5): 1440×900에서 다섯 장 안', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'PC 화면 크기만');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await ready(page);
+  await loadAllFragments(page);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4500);
 });
 
 test('옛 체험 주소(/?demo=1)는 체험 학생 고르기로 넘어간다', async ({ page }) => {

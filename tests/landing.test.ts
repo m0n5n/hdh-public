@@ -16,7 +16,7 @@ import { siteMenu } from '../src/features/hub/siteMenu';
 import { featureUses, filterUses, usesFeatureCount } from '../src/features/hub/uses';
 import { landingStatsOf, passedTests, sourceNumbers } from '../src/features/landing/stats';
 import { TEST_COUNT_FILE, landingStats, readPassedTests } from '../src/features/landing/stats.server';
-import { CORE_FEATURES, CORRIDOR_NAMES, LANDING_STUDENT, MORE_TOP, buildLandingFragments, featureCount, heroCurve, moreFeatures, moreFolded, peekTerm, type LandingInput } from '../src/features/landing/viewModel';
+import { CORE_FEATURES, CORRIDOR_NAMES, LANDING_STUDENT, MORE_TOP, buildLandingFragments, featureCount, heroCurve, heroRoadmapOf, moreFeatures, moreFolded, peekTerm, type LandingInput } from '../src/features/landing/viewModel';
 import { buildNavViewModel } from '../src/features/navigate/viewModel';
 import { buildCreditsBoard } from '../src/features/status/boardViewModel';
 import { statusTable } from '../src/features/status/viewModel';
@@ -259,9 +259,17 @@ describe('W-2 첫 장면 카드와 학기 복도 = 기준 계획 그대로', () 
     // 손으로 센 값: 다음 학기(2027-1) 칸의 과목 수 = 홈 "다음 학기 과목" 수, 학점은 과목 학점과 학점 칸의 합
     const credits = next.items.reduce((a, i) => a + (i.kind === 'course' ? (cur.catalog.get(i.code)?.credits ?? 0) : i.kind === 'credits' || i.kind === 'custom' ? i.credits : 0), 0);
     expect(view.hero.next).toBe(`다음 학기 ${home.terms[0].names.length}과목 · ${credits}학점`);
+    // AL-5: 떠 있던 마감 카드는 없앴다(마감은 "놓치면 1년" 조각의 deadline이 말한다). 대신 다음 학기 과목이 홈과 같은 칸 · 같은 순서다
     const todo = plannedChangeTodo(song, cur, calendar, TODAY)!;
-    expect(view.hero.deadline).toContain(todo.title);
-    expect(view.hero.deadline).toMatch(/시작까지 \d+일$/);
+    expect(view.miss.deadline?.title).toBe(todo.title);
+    expect(view.hero.nextTitle).toBe(home.terms[0].title);
+    expect(view.hero.courses).toEqual(home.terms[0].courses);
+  });
+
+  it('첫 장면의 실제 로드맵(AL-5)은 오늘 날짜가 달라도 같다(빌드 때 한 번 센다), 학기 줄은 학기 복도와 같은 값', () => {
+    const at = (today: string) => heroRoadmapOf(buildLandingFragments({ ...input, today, inSession: sessionTermOf(calendar, today) }, '3학년'));
+    expect(at('2027-01-04')).toEqual(at('2026-12-04'));
+    expect(at('2026-12-04').terms.map((t) => [t.short, t.state, t.credits])).toEqual(view.corridor.terms.map((t) => [t.short, t.state, t.credits]));
   });
 
   it('AE-3 미리보기 선 그래프: 학기 복도 학기마다 쌓인 학점, 끝은 학기 학점의 합, 졸업 선은 학교 공통 130학점', () => {

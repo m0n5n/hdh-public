@@ -17,6 +17,7 @@ import { createPortal } from "react-dom";
 import { ko } from "@/content/ko";
 import { Button, FIELD, Tag } from "@/components/ui";
 import { PageHeader, Section } from "@/components/page";
+import { PageInfoPortal } from "@/components/pageInfo";
 import { Sheet } from "@/components/sheet";
 import { useApp } from "@/features/demo/appContext";
 import { cur } from "@/features/demo/data";
@@ -56,6 +57,7 @@ import {
   conflictText,
   fillView,
   limitOf,
+  previewView,
   registrationLines,
   summaryView,
   timetableCards,
@@ -605,6 +607,9 @@ export function Timetable() {
   /** 추천으로 채우기 바로 전의 판(되돌리기)과 결과 한 줄. 그 뒤 손으로 고치면 사라진다 */
   const [beforeFill, setBeforeFill] = useState<{ entries: PlanEntry[]; after: PlanEntry[]; text: string } | null>(null);
   const justFilled = beforeFill?.after === entries ? beforeFill : null;
+  // AL-5: 처음 열면 추천 시간표를 연한 미리보기로. "이대로 쓰기"를 눌러야 판에 저장된다
+  const [ownPlan, setOwnPlan] = useState(false);
+  const preview = ownPlan || drag || kb ? null : previewView(plans, cards, limit);
   const canFill = cards.some((c) => c.timed && !c.outsideCap && c.placed === 0);
   const fill = () => {
     const r = fillView(entries, cards, limit);
@@ -839,11 +844,12 @@ export function Timetable() {
   return (
     <div data-timetable>
       <PageHeader title={t.title} crumb={t.crumb} sub={t.termLabel(label)} />
-      <p className="mb-1 text-body font-bold text-ink" data-tt-basis>
-        {basis.line}
-      </p>
-      <p className="mb-4 text-caption text-muted">
-        {basis.detail}{" "}
+      {/* AL-5: 안내는 한 줄. 예상 시간의 풀이와 놓는 법은 ⓘ 안 */}
+      <p className="mb-3 flex flex-wrap items-center gap-x-1.5 text-caption text-muted">
+        <span className="font-bold text-ink" data-tt-basis>
+          {basis.line}
+        </span>
+        <span>{t.basisShort}</span>
         <a
           href={basis.link.href}
           target="_blank"
@@ -854,6 +860,11 @@ export function Timetable() {
           {basis.link.label}
         </a>
       </p>
+      <PageInfoPortal>
+        <p>{basis.detail}</p>
+        <p>{t.fillHint}</p>
+        <p>{t.keyboardHelp}</p>
+      </PageInfoPortal>
 
       <div
         className="sticky top-0 z-20 -mx-4 mb-4 border-b border-line bg-canvas/95 px-4 py-2 backdrop-blur md:mx-0 md:rounded-box md:border"
@@ -940,10 +951,24 @@ export function Timetable() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {canFill && (
-            <Button kind={entries.length === 0 ? "primary" : "secondary"} size="sm" onClick={fill} guide="timetable-fill">
-              {t.fill}
-            </Button>
+          {preview ? (
+            <>
+              <p className="w-full text-body font-bold text-deep sm:mr-2 sm:w-auto" data-tt-preview-note>
+                {preview.text}
+              </p>
+              <Button size="sm" onClick={fill} guide="timetable-fill">
+                {t.previewUse}
+              </Button>
+              <Button kind="secondary" size="sm" onClick={() => setOwnPlan(true)}>
+                {t.previewSkip}
+              </Button>
+            </>
+          ) : (
+            canFill && (
+              <Button kind="secondary" size="sm" onClick={fill} guide="timetable-fill">
+                {t.fill}
+              </Button>
+            )
           )}
           {justFilled && (
             <Button
@@ -959,7 +984,7 @@ export function Timetable() {
               {t.fillUndo}
             </Button>
           )}
-          {PLAN_IDS.filter((id) => id !== board.active).map((id) => (
+          {!preview && PLAN_IDS.filter((id) => id !== board.active).map((id) => (
             <Button
               key={id}
               kind="ghost"
@@ -976,7 +1001,6 @@ export function Timetable() {
             </Button>
           ))}
         </div>
-        {canFill && <p className="mt-1 text-caption text-muted">{t.fillHint}</p>}
         <p role="status" className="text-caption font-bold text-ink" data-tt-filled>
           {justFilled?.text}
         </p>
@@ -1091,6 +1115,24 @@ export function Timetable() {
                         />
                       )),
                   )}
+                  {/* 추천 미리보기: 누를 수 없는 연한 칸(문장은 위 "추천 시간표 미리보기"가 읽힌다) */}
+                  {preview?.entries.flatMap((e) =>
+                    e.meetings
+                      .filter((m) => m.day === d)
+                      .map((m) => (
+                        <div
+                          key={`preview-${e.code}-${m.start}`}
+                          data-tt-preview={e.code}
+                          className="pointer-events-none absolute inset-x-0.5 overflow-hidden rounded-box border-2 border-dashed border-line bg-tint px-1 py-0.5 text-left text-[12px] leading-tight"
+                          style={pos(m)}
+                          aria-hidden="true"
+                        >
+                          <span className="block break-keep font-semibold text-muted">
+                            {nameOf(e.code)}
+                          </span>
+                        </div>
+                      )),
+                  )}
                   {targetSlot && targetSlot.day === d && (
                     <div
                       data-tt-target
@@ -1151,6 +1193,8 @@ export function Timetable() {
           <p className="mb-2 text-body font-bold text-ink">
             {t.planNow(board.active, comparison.find((r) => r.id === board.active)!.credits)}
           </p>
+          {/* AL-5: 모든 판이 비었으면 비교할 것이 없어 표를 두지 않는다 */}
+          {comparison.some((r) => !r.empty) && (
           <Section
             title={t.compare}
             collapsible
@@ -1202,6 +1246,7 @@ export function Timetable() {
               </table>
             </div>
           </Section>
+          )}
 
           <div className="contest-timetable-apply">
             <Button kind="primary" icon="check" onClick={reflect} disabled={entries.length === 0}>
@@ -1224,7 +1269,7 @@ export function Timetable() {
         </Sheet>
       )}
 
-      <p id="tt-kb-help" className="mt-4 text-caption text-muted">
+      <p id="tt-kb-help" className="sr-only">
         {t.keyboardHelp}
       </p>
       <div aria-live="polite" className="sr-only" data-tt-live>

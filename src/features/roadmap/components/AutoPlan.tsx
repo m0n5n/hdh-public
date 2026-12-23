@@ -53,7 +53,7 @@ function Row({ row, onPick }: { row: AutoRow; onPick: (row: AutoRow) => void }) 
   );
 }
 
-export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, onPageBasis }: { /** 화면의 기준(AC-1): 제안도 화면의 결론과 같은 기준에서 시작하고, 여기서 바꾸면 화면도 함께 바뀐다 */ pageBasis: RoadmapBasis; onPageBasis: (b: RoadmapBasis) => void; roadmap: Roadmap; /** 내 로드맵의 판정(목표 머리의 결론과 같은 값). 제안 문장이 이것과 견준다 */ outcome: CheckPanelView['outcome']; /** 값이 늘면 펼친다(진단의 "자동으로 채운 안 보기") */ openSignal?: number }) {
+export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, onPageBasis, headSlot = null }: { /** 지도 머리의 작은 글자 자리(AL-5): 자동 배치가 내 로드맵과 같으면 한 줄을 여기에 그린다 */ headSlot?: HTMLElement | null; /** 화면의 기준(AC-1): 제안도 화면의 결론과 같은 기준에서 시작하고, 여기서 바꾸면 화면도 함께 바뀐다 */ pageBasis: RoadmapBasis; onPageBasis: (b: RoadmapBasis) => void; roadmap: Roadmap; /** 내 로드맵의 판정(목표 머리의 결론과 같은 값). 제안 문장이 이것과 견준다 */ outcome: CheckPanelView['outcome']; /** 값이 늘면 펼친다(진단의 "자동으로 채운 안 보기") */ openSignal?: number }) {
   const { student, studentId, isDept, updateRoadmap, showToast, log, go } = useApp();
   const entry = useCompareEntry();
   // 다른 화면에서 "이 기준으로 자동 배치 보기"로 왔으면 그 기준(한 번만 읽는다)
@@ -74,7 +74,7 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
     const io = new IntersectionObserver(([e]) => setRowGone(!e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [headSlot]);
   // 바깥(진단 구역)에서 펼쳐 달라고 하면 편다. 그리는 중에 앞 값과 견줘 맞춘다(효과로 상태를 바꾸지 않는다)
   const [seen, setSeen] = useState(openSignal);
   if (seen !== openSignal) {
@@ -131,15 +131,12 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
   };
   const setExtra = (key: keyof AutoExtras, on: boolean) => setConditions((c) => ({ ...c, extras: { ...screen.conditions.extras, ...c.extras, [key]: on } }));
 
-  return (
-    <section aria-labelledby={`${groupId}-h`} data-auto-plan="roadmap" data-guide="roadmap-auto" className="mb-6 rounded-card bg-band">
-      <h2 id={`${groupId}-h`} className="sr-only">
-        {a.label}
-      </h2>
-      {/* 제안 한 줄(RM-1): 내 로드맵의 결론(목표 머리)과 다른 말을 하는 것처럼 보이지 않게 "자동으로 …하면" */}
-      <div ref={rowRef} data-auto-proposal className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 lg:px-6">
-        <p className="flex min-w-0 flex-1 basis-64 items-start gap-2 text-body font-semibold text-ink">
-          <Icon name="redo" size={20} className="mt-0.5 flex-none text-blue" />
+  // AL-5: 내 로드맵과 같으면 한 줄을 지도 머리의 작은 글자로(값은 autoProposal). 다르면 지도 위 한 줄 그대로
+  const inHead = headSlot !== null && proposal.diff === 0 && !proposal.canAdopt;
+  const row = (
+      <div ref={rowRef} data-auto-proposal className={inHead ? 'flex items-center gap-x-2' : 'flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1'}>
+        <p className={inHead ? 'text-small text-muted' : 'flex min-w-0 flex-1 basis-64 items-start gap-2 text-caption font-semibold text-ink'}>
+          {!inHead && <Icon name="redo" size={16} className="mt-0.5 flex-none text-blue" />}
           <span>{proposal.text}</span>
         </p>
         <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((x) => !x)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
@@ -152,8 +149,17 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
           </Button>
         )}
       </div>
-      {/* 몸(body)에 바로 붙인다: 위쪽 구역의 움직임(transform) 안에서는 fixed가 화면이 아니라 그 구역에 붙는다 */}
-      {rowGone && !open && createPortal(
+  );
+
+  return (
+    <section aria-labelledby={`${groupId}-h`} data-auto-plan="roadmap" data-guide="roadmap-auto" className={inHead && !open ? '' : 'mb-3 rounded-card bg-band'}>
+      <h2 id={`${groupId}-h`} className="sr-only">
+        {a.label}
+      </h2>
+      {/* 제안 한 줄(RM-1): 내 로드맵의 결론(목표 머리)과 다른 말을 하는 것처럼 보이지 않게 "자동으로 …하면" */}
+      {inHead ? createPortal(row, headSlot) : row}
+      {/* 몸(body)에 바로 붙인다: 위쪽 구역의 움직임(transform) 안에서는 fixed가 화면이 아니라 그 구역에 붙는다. 받을 제안이 없으면(지도 머리의 작은 글자) 띄우지 않는다(AL-5) */}
+      {rowGone && !open && !inHead && createPortal(
         <button
           type="button"
           data-layout-fab

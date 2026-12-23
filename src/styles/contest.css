@@ -16,21 +16,16 @@
 [data-contest-hero] h1 { color: var(--contest-navy); font-size: clamp(2rem, 4vw, 3.55rem); line-height: 1.16; }
 [data-contest-hero] button { border-radius: 0.65rem; }
 
-.contest-preview, .contest-feature-grid li, [data-contest-home], .contest-home-cards [data-home-card], .contest-timetable-review {
+.contest-preview, [data-contest-home], .contest-home-cards [data-home-card], .contest-timetable-review {
   border: 1px solid var(--contest-border);
   border-radius: 0.9rem;
   background: var(--color-card);
   box-shadow: var(--contest-shadow);
 }
 
-.contest-preview { overflow: hidden; padding: 1rem; }
-.contest-preview-heading { display: flex; align-items: center; gap: 0.75rem; color: var(--contest-navy); border-bottom: 1px solid var(--contest-border); padding: 0.25rem 0.25rem 0.8rem; }
-.contest-preview-heading p { color: var(--color-muted); font-size: var(--text-caption); }
-.contest-feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; position: relative; margin: -1rem auto 0; max-width: 75rem; }
-.contest-feature-grid li { padding: 1rem; }
-.contest-feature-grid h2 { color: var(--contest-navy); font-weight: 800; margin: 0.5rem 0 0.2rem; }
-.contest-feature-grid p { color: var(--color-muted); font-size: var(--text-caption); }
-.contest-feature-icon { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; background: var(--contest-sky); color: var(--color-blue); border-radius: 0.6rem; }
+.contest-preview { padding: 1rem; }
+/* AL-5: 첫 화면 길이는 1440×900에서 다섯 장 안. 구역 여백을 한 단계 줄인다 */
+@media (min-width: 64rem) { [data-landing] .hdh-scene:not(.hdh-scene-join) { padding-block: 2.5rem; } [data-landing] .hdh-scene.hdh-scene-join { padding-bottom: 2.5rem; } }
 
 [data-contest-home] { margin-inline: 0; padding: 1.25rem; background: var(--color-card); }
 .contest-home-answers [data-answer="when"] h1 { color: var(--contest-navy); }
@@ -42,9 +37,6 @@
 .contest-ring strong { font-size: 1.15rem; }
 .contest-ring span { font-size: var(--text-small); color: var(--color-muted); }
 
-.contest-action { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border-radius: 0.65rem; font-weight: 700; }
-.contest-action { background: var(--contest-navy); color: var(--color-on-blue); }
-.contest-roadmap-action { display: flex; justify-content: end; margin-bottom: 1rem; }
 [data-roadmap-map] { padding: 0.75rem; border: 1px solid var(--contest-border); background: var(--contest-canvas); border-radius: 0.9rem; }
 
 [data-contest-plans] { padding: 0.5rem; background: var(--contest-canvas); border: 1px solid var(--contest-border); border-radius: 0.75rem; }
@@ -74,22 +66,12 @@
   [data-landing] section.hdh-scene { padding-block: 1.25rem; }
   [data-landing] section.hdh-scene.hdh-scene-join { padding-top: 0; }
   [data-contest-hero] > .relative { padding-block: 1.25rem 1.75rem; gap: 1rem; }
-  .contest-preview { max-width: 15rem; margin-inline: auto; padding: 0.6rem; }
-  .contest-preview-heading { padding-bottom: 0.35rem; }
-  .contest-preview > svg { width: 100%; max-height: 7rem; }
-  .contest-feature-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0.5rem; }
-  .contest-feature-grid li { padding: 0.6rem; }
-  .contest-feature-grid h2 { margin: 0.15rem 0; font-size: var(--text-caption); }
-  .contest-feature-grid p { font-size: var(--text-small); }
-  .contest-feature-icon { width: 1.9rem; height: 1.9rem; }
-  .contest-feature-icon svg { width: 1.2rem; height: 1.2rem; }
-  .contest-roadmap-action > button, .contest-home-answers [data-answer="now"] > button:last-child { width: 100%; justify-content: center; }
-  .contest-roadmap-action { justify-content: stretch; }
+    .contest-home-answers [data-answer="now"] > button:last-child { width: 100%; justify-content: center; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contest-plan-cards button, .contest-action { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
-  .contest-plan-cards button:active, .contest-action:active { transform: translateY(1px); }
+  .contest-plan-cards button { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
+  .contest-plan-cards button:active { transform: translateY(1px); }
   .contest-preview { animation: contest-appear 420ms ease-out both; }
 }
 @keyframes contest-appear {

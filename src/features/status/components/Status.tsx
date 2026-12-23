@@ -394,25 +394,28 @@ export function Requirements() {
           {vm.bothRequired}
         </p>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <p className="flex justify-between text-body font-bold">
+      {/* AL-5: 총학점 줄은 위에 넓게, 두 트랙은 같은 높이로 나란히(휴대폰은 한 줄로 차례대로) */}
+      <div className="grid gap-4 lg:grid-cols-2" data-req-grid>
+        <Card className="lg:col-span-2">
+          <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-body font-bold lg:grid-cols-[auto_1fr_auto]">
             <span>{q.total}</span>
-            <span className="tabular-nums text-deep" data-total>
+            <span className="tabular-nums text-deep lg:order-last" data-total>
               {r.total.earned} / {r.total.required}
             </span>
-          </p>
-          <div className="mt-2">
-            <BasisBar graded={g.total.earned} counted={r.total.earned} max={r.total.required} label={q.total} />
+            <div className="col-span-2 font-normal lg:col-span-1">
+              <BasisBar graded={g.total.earned} counted={r.total.earned} max={r.total.required} label={q.total} />
+            </div>
           </div>
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-caption tabular-nums text-muted" data-tour="req-remaining" data-guide="req-remaining">
-            {q.remaining(r.remaining.credits, r.remaining.majorCredits)}
-            <Why view={why.remaining} />
-          </p>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-caption text-muted">
-            {vm.when}
-            <Why view={why.graduation} />
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">
+            <p className="flex flex-wrap items-center gap-2 text-caption tabular-nums text-muted" data-tour="req-remaining" data-guide="req-remaining">
+              {q.remaining(r.remaining.credits, r.remaining.majorCredits)}
+              <Why view={why.remaining} />
+            </p>
+            <p className="flex flex-wrap items-center gap-2 text-caption text-muted">
+              {vm.when}
+              <Why view={why.graduation} />
+            </p>
+          </div>
           {/* 졸업 카드의 다른 방법(AF-5): 학기 한도 · 계절학기 n학점이면 졸업이 몇 학기 당겨지는지 · 트랙마다 다른 이수구분. 접어 둔다(AL-3: 첫 화면 글을 줄임) */}
           <Details className="mt-1" data-grad-more-ways>
             <p className="flex flex-wrap items-center gap-2">
@@ -428,7 +431,7 @@ export function Requirements() {
           </Details>
         </Card>
         {vm.slots.map((slot, i) => (
-          <Card key={slot.label} hue={slot.hue}>
+          <Card key={slot.label} hue={slot.hue} className={vm.slots.length === 1 ? 'lg:col-span-2' : 'h-full'}>
             <p className="flex justify-between gap-2 text-body font-bold">
               {/* 이수 현황판의 같은 트랙 카드 제목에서 이어져 들어온다(D-013 L-2) */}
               <Morph name={`unit-${r.slots[i].role}:${r.slots[i].unitId}`}>
@@ -588,8 +591,16 @@ export function Activities() {
       </PageInfoPortal>
       <PageGrid>
         {/* AF-2(휴대폰): 남은 점수 하나를 크게(면을 넓게, 가운데) */}
-        <section aria-label={x.leadTag} className={`rounded-card p-4 max-md:py-12 max-md:text-center lg:p-6 ${SURFACE[1]}`} data-main-content data-guide="act-points">
-          <SummaryNumber label={x.remainingLabel} value={vm.remaining} unit={x.pointUnit} />
+        <section aria-label={x.leadTag} className={`rounded-card p-4 ${vm.doneLine ? 'lg:px-6' : 'max-md:py-12 max-md:text-center lg:p-6'} ${SURFACE[1]}`} data-main-content data-guide="act-points">
+          {vm.doneLine ? (
+            // AL-5: 다 채운 학생에게는 "0점 남음" 대신 한 줄
+            <p className="flex items-center gap-2 text-section font-bold tabular-nums text-deep" data-points-done>
+              <Icon name="check" size={20} className="flex-none text-success" />
+              {vm.doneLine}
+            </p>
+          ) : (
+            <SummaryNumber label={x.remainingLabel} value={vm.remaining} unit={x.pointUnit} />
+          )}
           {vm.pendingCarry && <p className="mt-1 text-caption text-muted">{vm.pendingCarry}</p>}
         </section>
         <PointSummaryCard planLost={vm.plan.lost} />

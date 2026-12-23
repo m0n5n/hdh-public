@@ -102,18 +102,31 @@ export interface SummaryView {
 /** 요약 줄: 학점/한도(K-MOOC 빼고) · 공강 · 최장 연강 · 1교시 · 저녁 · 안 놓은 과목 · 겹침 */
 export function summaryView(entries: readonly PlanEntry[], limit: number): SummaryView {
   const s = summarize(entries, limit);
+  const placed = entries.some((e) => e.meetings.length > 0);
   const items: SummaryView['items'] = [
     { id: 'credits', text: t.summary.credits(s.credits, s.limit), warn: s.over > 0 },
     ...(s.over > 0 ? [{ id: 'over', text: t.summary.over(s.over), warn: true }] : []),
     ...(s.outsideCredits > 0 ? [{ id: 'outside', text: t.summary.outside(s.outsideCredits), warn: false }] : []),
-    { id: 'daysOff', text: t.summary.daysOff(s.daysOff.map((d) => t.days[d]).join(' · ')), warn: false },
-    { id: 'longest', text: t.summary.longest(s.longestRun?.count ?? 0, s.longestRun ? t.days[s.longestRun.day] : ''), warn: (s.longestRun?.count ?? 0) >= 4 },
-    { id: 'first', text: t.summary.first(s.firstPeriod), warn: false },
-    { id: 'evening', text: t.summary.evening(s.evening), warn: false },
+    // AL-5: 놓은 수업이 없으면 공강 · 연강 · 1교시 · 저녁을 적지 않는다(빈 시간표의 "공강 월~금"은 답이 아니다)
+    ...(placed
+      ? [
+          { id: 'daysOff', text: t.summary.daysOff(s.daysOff.map((d) => t.days[d]).join(' · ')), warn: false },
+          { id: 'longest', text: t.summary.longest(s.longestRun?.count ?? 0, s.longestRun ? t.days[s.longestRun.day] : ''), warn: (s.longestRun?.count ?? 0) >= 4 },
+          { id: 'first', text: t.summary.first(s.firstPeriod), warn: false },
+          { id: 'evening', text: t.summary.evening(s.evening), warn: false },
+        ]
+      : []),
     ...(s.unplaced > 0 ? [{ id: 'unplaced', text: t.summary.unplaced(s.unplaced), warn: false }] : []),
     ...(s.conflicts > 0 ? [{ id: 'conflicts', text: t.summary.conflicts(s.conflicts), warn: true }] : []),
   ];
   return { items };
+}
+
+/** 처음 열었을 때(모든 판이 비었을 때) 보일 추천 미리보기: 채우기와 같은 계산이고 저장하지 않는다. 놓을 것이 없으면 null */
+export function previewView(plans: readonly TimetablePlan[], cards: readonly TimetableCard[], limit: number): { entries: PlanEntry[]; text: string } | null {
+  if (plans.some((p) => p.entries.length > 0)) return null;
+  const f = fillView([], cards, limit);
+  return f.added > 0 ? { entries: f.entries, text: t.preview(f.added, f.entries.reduce((n, e) => n + e.credits, 0)) } : null;
 }
 
 /** 추천 시간표로 채우기: 시간 있는 카드만 놓는다. 놓을 것이 없으면 text만 알린다 */
@@ -147,7 +160,7 @@ export function compareView(plans: readonly TimetablePlan[], limit: number, name
     id: r.id,
     name: t.planName(r.id),
     credits: t.summary.credits(r.summary.credits, r.summary.limit),
-    daysOff: r.summary.daysOff.length > 0 ? r.summary.daysOff.map((d) => t.days[d]).join(' · ') : t.none,
+    daysOff: !plans.find((p) => p.id === r.id)!.entries.some((e) => e.meetings.length > 0) ? t.none : r.summary.daysOff.length > 0 ? r.summary.daysOff.map((d) => t.days[d]).join(' · ') : t.none,
     longest: r.summary.longestRun ? `${t.days[r.summary.longestRun.day]} ${r.summary.longestRun.count}개` : t.none,
     first: `${r.summary.firstPeriod}번`,
     evening: `${r.summary.evening}번`,
