@@ -29,7 +29,7 @@ import { BoardMini } from '@/features/status/components/Board';
 import { PageGrid, PageHeader } from '@/components/page';
 import { Basis } from '@/features/demo/Basis';
 import { RoadmapTools } from './RoadmapTools';
-import { CheckPanelBody, CheckPanelRail, type CheckPanelActions } from './CheckPanel';
+import { CheckPanelBody, type CheckPanelActions } from './CheckPanel';
 import { ColorLegendBody } from './ColorLegend';
 import { MoreMenu } from './RoadmapHead';
 import { GoalHead } from './GoalHead';
@@ -782,7 +782,6 @@ export function RoadmapEditor() {
         onUnsure={() => go(isDept ? 'design' : 'explore')}
         onCheck={checkSheet.show}
         onAdd={() => openAdd(inSession ? current + 1 : current)}
-        onFit={links && links.missing > 0 ? openFit : undefined}
         onTimetable={check.combinationError ? undefined : () => router.push(`${pathOf('timetable')}?term=${inSession ? current + 1 : current}`)}
       />
       {/* 한 장 지도: 화면의 중심. 자동 배치 제안은 지도 머리 아래(내 로드맵과 같으면 머리의 작은 글자, AL-5) */}
@@ -797,7 +796,6 @@ export function RoadmapEditor() {
         aside={
           <>
             {review.cards.length > 0 && <ReviewPanel view={review} focus={focus} onFocus={focusCard} onAct={runReview} />}
-            <CheckPanelRail view={panel} actions={panelActions} />
           </>
         }
         asideOnMobile

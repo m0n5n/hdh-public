@@ -390,7 +390,7 @@ function MySemesterForm({ onPick }: { onPick: (choice: { track: MySemesterTrackI
 export function SourceSummary({ chips }: { chips: readonly SourceChip[] }) {
   const cards = sourceCards();
   return (
-    <Card className="mt-4">
+    <Card>
       <SectionTitle>{s.sourcesTitle}</SectionTitle>
       {chips.length > 0 ? <SourceChipRow chips={chips.map((c) => c.text)} /> : <p className="mt-1 text-caption text-muted">{s.none}</p>}
       {/* AC-3: 제도 다섯 개의 규칙 카드는 "자세히" 안(내 학점은 위 칩이 말한다) */}

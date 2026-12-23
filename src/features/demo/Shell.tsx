@@ -37,7 +37,7 @@ function Frame({ children }: { children: ReactNode }) {
   // 글자 단계(D-024): 로그인 뒤 화면은 촘촘한 단계(tokens.css [data-density='compact']). 로그인 전 화면과 서비스 소개·사용 가이드는 웹사이트 단계 그대로
   const compact = signedIn && screen !== 'about' && screen !== 'guide';
   return (
-    <div className={`flex min-h-screen flex-col ${student_ ? 'max-lg:pb-[calc(56px+env(safe-area-inset-bottom))]' : ''}`} data-density={compact ? 'compact' : undefined} data-bottom-tabs-on={student_ ? '' : undefined}>
+    <div className={`flex min-h-screen flex-col ${student_ ? 'max-lg:pb-[calc(56px+env(safe-area-inset-bottom))]' : ''}`} data-density={compact ? 'compact' : undefined} data-app-canvas={compact ? '' : undefined} data-bottom-tabs-on={student_ ? '' : undefined}>
       <MotionRoot />
       <SkipLink />
       {/* 새 버전 알림은 맨 위 얇은 띠(D-016 P-2). 오프라인 배너·홈 화면에 추가 안내는 제자리(fixed) */}

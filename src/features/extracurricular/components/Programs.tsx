@@ -72,7 +72,7 @@ export function Recommendations({ vm }: { vm: ActivitiesViewModel }) {
   const recs = allRecs ? vm.recommendations : vm.recommendations.slice(0, 3);
   const restRecs = vm.recommendations.length - recs.length;
   return (
-    <Section title={vm.recommendTitle} guide="act-recommend">
+    <Section card title={vm.recommendTitle} guide="act-recommend">
       <ol>
         {recs.map((r, i) => (
           <li key={r.id} className="border-b border-line-soft py-2 last:border-b-0">
@@ -209,7 +209,7 @@ export function Recruiting() {
   const items = all ? vm.items : vm.items.slice(0, FIRST_RECRUITS);
   const rail = useRailFocus();
   return (
-    <Section title={vm.title} guide="act-open">
+    <Section card title={vm.title} guide="act-open">
       <PageInfoPortal>
         <p className="flex flex-wrap items-center gap-2">
           <FreshBadge kind="recruit" />

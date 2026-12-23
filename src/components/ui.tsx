@@ -156,7 +156,8 @@ export function Card({ children, className = '', strong = false, hue, guide }: {
   // D-018: 나누는 선은 아주 옅게(line-soft), 위아래 여백을 넉넉히
   // U-2(design.md "트랙 색은 작은 점과 칩에만", "카드 왼쪽 굵은 색 띠 없음"): 왼쪽 띠는 뺐다. 트랙 색은 카드 안 제목 글자색과 막대가 전한다
   void hue;
-  return <section data-guide={guide} className={`border-t py-6 ${strong ? 'border-t-2 border-blue' : 'border-line-soft'} ${className}`}>{children}</section>;
+  // D-044: 로그인 뒤 화면(옅은 바탕)에서는 테두리 없는 흰 카드가 된다(contest.css .hdh-tile). 카드·시트 안에서는 예전처럼 선으로만 나눈다
+  return <section data-guide={guide} data-strong={strong ? '' : undefined} className={`hdh-tile border-t py-6 ${strong ? 'border-t-2 border-blue' : 'border-line-soft'} ${className}`}>{children}</section>;
 }
 
 /** 펼치기 틀: 높이가 부드럽게 열리고 닫힌다(grid-template-rows 0fr → 1fr). 닫히면 화면 낭독기와 Tab 이동에서 빠진다 */
@@ -428,7 +429,7 @@ export function Stat({ label, value, sub, done = false, onClick, children }: { l
       {children}
     </>
   );
-  const box = 'block min-h-[64px] w-full rounded-box bg-band p-4 text-left';
+  const box = 'hdh-stat block h-full min-h-[64px] w-full rounded-box bg-band p-4 text-left';
   return onClick ? (
     <button type="button" onClick={onClick} className={`hdh-press hover:bg-tint ${box}`}>
       {body}

@@ -65,7 +65,8 @@ test('목표에서 거꾸로 채우기: 놓아 본 안(졸업 시기 먼저) →
   // 목표 준비 가운데 로드맵에 없는 수는 진단의 목표 연결 카드가 말한다(결론 한 문장은 "했어요" 수만 센다)
   const goalCard = page.locator('[data-review-item="goal"]');
   const before = (await goalCard.innerText()).match(/로드맵에 없는 목표 준비 \d+개/)![0];
-  await page.locator('[data-goal-fit]').click();
+  // D-044: 같은 일을 하던 목표 머리의 "목표에 맞추기"는 뺐다. 진단의 목표 연결 카드에서 연다
+  await page.locator('[data-review-act="goal"]').click();
   const sheet = page.getByRole('dialog', { name: '로드맵의 목표' });
   await expect(sheet.getByRole('heading', { name: '목표에 맞춰 놓아 본 안' })).toBeVisible();
   await expect(sheet.locator('[data-goal-fit-verdict]')).toHaveText(/졸업 시기는 그대로예요|먼저 알려요: 이대로 넣으면 졸업이 .* 늦어져/);

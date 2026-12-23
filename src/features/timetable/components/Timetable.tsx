@@ -604,6 +604,8 @@ export function Timetable() {
   };
   const plans = PLAN_IDS.map((id) => ({ id, entries: board.plans[id] }));
   const comparison = compareView(plans, limit, nameOf);
+  // 놓은 과목이 있는 판이 하나라도 있거나 방금 반영했을 때만 비교·반영·내보내기를 보인다(D-044)
+  const hasReview = reflected || comparison.some((r) => !r.empty);
   /** 추천으로 채우기 바로 전의 판(되돌리기)과 결과 한 줄. 그 뒤 손으로 고치면 사라진다 */
   const [beforeFill, setBeforeFill] = useState<{ entries: PlanEntry[]; after: PlanEntry[]; text: string } | null>(null);
   const justFilled = beforeFill?.after === entries ? beforeFill : null;
@@ -1006,7 +1008,7 @@ export function Timetable() {
         </p>
       </div>
 
-      <div className="contest-timetable-layout">
+      <div className="contest-timetable-layout" data-review={hasReview ? "" : undefined}>
         <aside className="hidden lg:block" aria-label={t.listTitle}>
           <h2 className="mb-2 text-section font-bold text-ink">
             {t.listTitle}
@@ -1188,6 +1190,8 @@ export function Timetable() {
             </div>
           </div>
         </div>
+        {/* D-044: 아무것도 놓지 않았으면 비교하거나 반영할 것이 없어 이 칸을 그리지 않는다 */}
+        {hasReview && (
         <div className="contest-timetable-review">
           <h2 className="text-section font-bold text-deep">{ko.contestDesign.plan}</h2>
           <p className="mb-2 text-body font-bold text-ink">
@@ -1255,6 +1259,7 @@ export function Timetable() {
             {reflected && <Button kind="secondary" icon="roadmap" onClick={() => go('roadmap')}>{ko.contestDesign.reflected}</Button>}
           </div>
         </div>
+        )}
 
       </div>
 
@@ -1276,6 +1281,7 @@ export function Timetable() {
         {live}
       </div>
 
+      {hasReview && (
       <Section title={t.export} className="mt-6">
         <div className="flex flex-wrap gap-2">
           {reflected && (
@@ -1358,6 +1364,7 @@ export function Timetable() {
           </button>
         </p>
       </Section>
+      )}
 
       <Sheet
         open={!!sheetCard}

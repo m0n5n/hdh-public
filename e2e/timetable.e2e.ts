@@ -241,7 +241,8 @@ test('처음 열면 추천 시간표 미리보기 → 이대로 쓰기 → 겹�
   await expect(page.locator('[data-tt-preview]').first()).toBeVisible();
   await expect(page.locator('[data-tt-block]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('공강');
-  await expect(page.getByRole('button', { name: '로드맵에 반영' })).toBeDisabled();
+  // D-044: 빈 판에서는 반영할 것이 없어 단추를 비활성으로 두지 않고 그리지 않는다. 과목을 놓으면 나타난다(아래)
+  await expect(page.getByRole('button', { name: '로드맵에 반영' })).toHaveCount(0);
   await page.reload();
   await expect(page.locator('[data-tt-preview]').first()).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('[data-tt-block]')).toHaveCount(0);

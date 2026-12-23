@@ -16,7 +16,6 @@ export function GoalHead({
   onUnsure,
   onCheck,
   onAdd,
-  onFit,
   onTimetable,
 }: {
   view: GoalHeadView;
@@ -28,8 +27,6 @@ export function GoalHead({
   onCheck: () => void;
   /** 과목 넣기 시트 */
   onAdd: () => void;
-  /** 목표 준비 가운데 로드맵에 없는 것이 있을 때: 목표에 맞춰 놓아 본 안 보기(RM-2) */
-  onFit?: () => void;
   /** 다음 학기 시간표 짜 보기(AL-5: 상자 밖 남색 버튼을 이 안의 보조 버튼으로) */
   onTimetable?: () => void;
 }) {
@@ -65,16 +62,9 @@ export function GoalHead({
           </Button>
         )}
         {view.hasGoal ? (
-          <>
             <ArrowButton onClick={onGoal} data-goal-open="">
               {view.linked ? g.prepOpen : g.change}
             </ArrowButton>
-            {onFit && (
-              <ArrowButton onClick={onFit} data-goal-fit="">
-                {ko.roadmapReview.fit.button}
-              </ArrowButton>
-            )}
-          </>
         ) : (
           <ArrowButton onClick={onUnsure}>{g.unsure}</ArrowButton>
         )}

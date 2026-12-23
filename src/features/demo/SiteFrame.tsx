@@ -548,7 +548,7 @@ function FooterColumn({ title, night, children, wide = false }: { title: string;
 /**
  * 바닥 = 마지막 장면(D-026): 위에 링크 단, 그 아래 서비스 이름을 아주 크게(장식, 화면 낭독기에는 숨김), 이름 위로 직접 그린 로드맵 길이 지나가고
  * 바닥이 화면에 들어올 때 한 번 그려진다(움직임 줄이기에서는 그려진 채). 맨 아래 한 줄은 기준(학번·갱신일) · "참고용 · 최종 확인은 학사 안내에서" · 버전.
- * tone night: 로그인 전(첫 화면·/about·/guide)의 짙은 남색 큰 바닥. light: 로그인 뒤 화면의 낮은 옅은 바닥(큰 이름은 작게)
+ * tone night: 로그인 전(첫 화면·/about·/guide)의 짙은 남색 큰 바닥. light: 로그인 뒤 화면의 두 줄 바닥(D-044)
  */
 export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'night' | 'light' }) {
   const link = useGoLink();
@@ -560,8 +560,7 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
   const linkClass = `inline-flex min-h-[44px] items-center text-caption font-semibold underline-offset-4 hover:underline ${night ? 'text-on-night-muted hover:text-on-night' : 'text-muted hover:text-ink'}`;
   const col = (title: string, links: readonly { label: string; screen: ScreenId }[]) => (
     <FooterColumn title={title} night={night}>
-      {/* 낮은 바닥(로그인 뒤)은 링크를 한 줄로 늘어놓아 높이를 줄인다 */}
-      <ul className={night ? 'sm:mt-2' : 'sm:flex sm:flex-wrap sm:gap-x-4'}>
+      <ul className="sm:mt-2">
         {links.map((l) => (
           <li key={l.screen}>
             <a {...link(l.screen)} className={linkClass}>
@@ -572,23 +571,73 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
       </ul>
     </FooterColumn>
   );
+  // D-044: 로그인 뒤 바닥은 두 줄(링크 한 줄 · 기준 한 줄). 큰 이름 · 로고 · 팀 소개는 로그인 전 바닥과 소개 화면에만
+  if (!night)
+    return (
+      <footer ref={ref} className="no-print relative mt-auto border-t border-line bg-card" data-site-footer data-footer-tone={tone}>
+        <div className="mx-auto max-w-[1264px] px-4 py-4 text-caption text-muted lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-6">
+            <nav aria-label={ko.site.footerLabel}>
+              <ul className="flex flex-wrap gap-x-4">
+                {[...FOOTER_COLUMNS.service.map((x) => ({ screen: x.screen, label: f.service.links[x.key] })), ...FOOTER_COLUMNS.data.map((x) => ({ screen: x.screen, label: f.data.links[x.key] }))].map((l) => (
+                  <li key={l.screen}>
+                    <a {...link(l.screen)} className={linkClass}>
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+                <li data-footer-install>
+                  <a {...link('settings')} className={linkClass}>
+                    {ko.way.install}
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <div className="lg:ml-auto" data-related-sites>
+              <h2 className="sr-only">{ko.site.related.title}</h2>
+              <ul className="flex flex-wrap gap-x-4">
+                {RELATED_SITES.map((r) => (
+                  <li key={r.key}>
+                    <a href={r.url} target="_blank" rel="noopener noreferrer" className={`gap-1 ${linkClass}`}>
+                      {ko.site.related.links[r.key]}
+                      <Icon name="external" size={16} />
+                      <span className="sr-only">{ko.site.related.newWindow}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 text-small">
+            <p className="tabular-nums">{basis}</p>
+            {mixedDates && (
+              <a {...link('sources')} className={linkClass} data-footer-dates>
+                {ko.site.footerDates}
+              </a>
+            )}
+            <p className="font-semibold text-ink">{ko.site.footerNote}</p>
+            {BUILD !== 'dev' && <p className="tabular-nums lg:ml-auto" data-footer-version>{ko.site.footerVersion(BUILD)}</p>}
+          </div>
+        </div>
+      </footer>
+    );
   return (
-    <footer ref={ref} className={`no-print relative mt-auto overflow-hidden ${night ? 'hdh-night' : 'bg-band'}`} data-site-footer data-footer-tone={tone}>
-      <div className={`mx-auto max-w-[1264px] px-4 text-caption lg:px-8 ${night ? 'pb-8 pt-12 text-on-night-muted lg:pt-20' : 'pb-6 pt-8 text-muted lg:pt-10'}`}>
+    <footer ref={ref} className={`no-print relative mt-auto overflow-hidden hdh-night`} data-site-footer data-footer-tone={tone}>
+      <div className={`mx-auto max-w-[1264px] px-4 text-caption lg:px-8 pb-8 pt-12 text-on-night-muted lg:pt-20`}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
           <div className="space-y-2">
-            <p className={`flex items-center gap-2 text-section font-bold ${night ? 'text-on-night' : 'text-deep'}`}>
+            <p className={`flex items-center gap-2 text-section font-bold text-on-night`}>
               {LOGO}
               <span>HDH</span>
             </p>
-            <p className={`font-semibold ${night ? 'text-on-night' : 'text-ink'}`}>{ko.site.footerAbout}</p>
+            <p className={`font-semibold text-on-night`}>{ko.site.footerAbout}</p>
           </div>
           {/* 링크 단: 서비스 · 기능 · 자료 · 팀과 공모전. 휴대폰은 접는 목록 */}
-          <nav aria-label={ko.site.footerLabel} className={`grid gap-x-8 gap-y-0 ${night ? 'sm:grid-cols-4 sm:gap-y-8' : 'sm:grid-cols-2 sm:gap-y-2'}`}>
+          <nav aria-label={ko.site.footerLabel} className={`grid gap-x-8 gap-y-0 sm:grid-cols-4 sm:gap-y-8`}>
             {col(f.service.title, FOOTER_COLUMNS.service.map((x) => ({ screen: x.screen, label: f.service.links[x.key] })))}
             {col(f.data.title, FOOTER_COLUMNS.data.map((x) => ({ screen: x.screen, label: f.data.links[x.key] })))}
             <FooterColumn title={f.team.title} night={night}>
-              <ul className={night ? 'space-y-2 py-2 sm:mt-2' : 'space-y-1 py-2 sm:flex sm:flex-wrap sm:gap-x-4 sm:space-y-0'}>
+              <ul className="space-y-2 py-2 sm:mt-2">
                 {f.team.lines.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
@@ -597,8 +646,8 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
           </nav>
         </div>
         {/* 관련 사이트(D-023): 출처 기록에 있는 학교 주소만, 새 창 */}
-        <div className={`flex flex-wrap items-center gap-x-6 gap-y-1 border-t ${night ? 'mt-8 border-on-night-muted/30 pt-4' : 'mt-4 border-line pt-2'}`} data-related-sites>
-          <h2 className={`text-caption font-bold ${night ? 'text-on-night' : 'text-ink'}`}>{ko.site.related.title}</h2>
+        <div className={`flex flex-wrap items-center gap-x-6 gap-y-1 border-t mt-8 border-on-night-muted/30 pt-4`} data-related-sites>
+          <h2 className={`text-caption font-bold text-on-night`}>{ko.site.related.title}</h2>
           <ul className="flex flex-wrap gap-x-4">
             {RELATED_SITES.map((r) => (
               <li key={r.key}>
@@ -610,31 +659,23 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
               </li>
             ))}
           </ul>
-          {/* AC-2: 홈 화면에 추가는 떠 있지 않고 바닥의 한 줄 링크로(설정의 "홈 화면에 추가" 줄로 간다) */}
-          {!night && (
-            <p className="sm:ml-auto" data-footer-install>
-              <a {...link('settings')} className={linkClass}>
-                {ko.way.install}
-              </a>
-            </p>
-          )}
         </div>
         {/* 서비스 이름을 아주 크게(장식): 옅은 색으로 바탕에 스며들고, 그 위로 로드맵 길이 한 번 그려진다 */}
-        <div aria-hidden className={`hdh-footer-mark relative select-none ${night ? 'mt-10 lg:mt-14' : 'mt-2'}`} data-footer-mark data-size={night ? 'big' : 'small'} data-shown={seen ? '' : undefined}>
-          <p className={`whitespace-nowrap text-center font-extrabold leading-none tracking-tight ${night ? 'text-on-night/10' : 'text-ink/10'}`}>{ko.site.wordmark}</p>
+        <div aria-hidden className={`hdh-footer-mark relative select-none mt-10 lg:mt-14`} data-footer-mark data-size="big" data-shown={seen ? '' : undefined}>
+          <p className={`whitespace-nowrap text-center font-extrabold leading-none tracking-tight text-on-night/10`}>{ko.site.wordmark}</p>
           <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" fill="none">
-            <path pathLength={1} d="M0 96 C 140 96, 180 30, 320 34 S 520 100, 660 84 S 860 16, 1010 30 S 1140 70, 1200 44" stroke={night ? 'var(--color-on-night-muted)' : 'var(--color-blue-soft)'} strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="hdh-footer-road" />
+            <path pathLength={1} d="M0 96 C 140 96, 180 30, 320 34 S 520 100, 660 84 S 860 16, 1010 30 S 1140 70, 1200 44" stroke="var(--color-on-night-muted)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="hdh-footer-road" />
           </svg>
         </div>
         {/* 맨 아래 한 줄: 기준(학번·규칙 갱신일) · 참고용 · 버전 */}
-        <div className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-4 ${night ? 'border-on-night-muted/30' : 'border-line'}`}>
+        <div className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-4 border-on-night-muted/30`}>
           <p className="tabular-nums">{basis}</p>
           {mixedDates && (
             <a {...link('sources')} className={linkClass} data-footer-dates>
               {ko.site.footerDates}
             </a>
           )}
-          <p className={`font-semibold ${night ? 'text-on-night' : 'text-ink'}`}>{ko.site.footerNote}</p>
+          <p className={`font-semibold text-on-night`}>{ko.site.footerNote}</p>
           {BUILD !== 'dev' && <p className="tabular-nums sm:ml-auto" data-footer-version>{ko.site.footerVersion(BUILD)}</p>}
         </div>
       </div>

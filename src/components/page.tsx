@@ -70,7 +70,7 @@ export function Section({ title, icon, right, children, collapsible = false, def
     </span>
   );
   return (
-    <section className={`${face} ${className}`} data-section data-guide={guide}>
+    <section className={`${face} ${className}`} data-section data-fold={collapsible && !compact && !face ? '' : undefined} data-guide={guide}>
       {collapsible ? (
         <h2 className={rule}>
           <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={`hdh-press flex min-h-[44px] w-full items-center justify-between gap-2 text-left ${compact ? 'px-2' : ''}`}>
