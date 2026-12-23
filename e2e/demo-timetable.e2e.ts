@@ -71,10 +71,9 @@ test('PC: 홈 → 판 A → 판 B 복사 · 겹침 → 다른 자리 → 로드�
   // 로드맵에도 두 과목이 있다
   await page.goto('/roadmap');
   await ready(page);
-  // 시간표 학기(2027-1)는 한 장 지도에서 접혀 있으니 열어서 본다.
-  await page.getByRole('button', { name: /2027-1 .*계획 열기/ }).click();
-  await expect(page.locator('main')).toContainText('생활속의 인공지능');
-  await expect(page.locator('main')).toContainText('지식재산입문');
+  // AM-2: 시간표 학기(2027-1)도 보드에 다 보인다
+  await expect(page.locator('[data-roadmap-board]')).toContainText('생활속의 인공지능');
+  await expect(page.locator('[data-roadmap-board]')).toContainText('지식재산입문');
   await noHorizontalScroll(page);
 });
 

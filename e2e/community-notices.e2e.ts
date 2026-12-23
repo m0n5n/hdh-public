@@ -61,5 +61,7 @@ test('홈과 로드맵: 목표 준비 숫자를 나중에 받아도 두 화면�
   const line = (await brief.innerText()).match(/목표 준비 \d+개[^\n]*/)![0];
   await page.goto('/roadmap');
   await ready(page);
-  await expect(page.locator('[data-goal-head]')).toContainText(line);
+  // AM-2: 목표 준비 숫자는 머리의 목표를 누르면 열리는 시트 맨 위
+  await page.locator('[data-goal-open]').click();
+  await expect(page.locator('[data-goal-prep]').first()).toContainText(line);
 });

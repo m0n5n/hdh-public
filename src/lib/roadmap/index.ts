@@ -29,3 +29,4 @@ export * from './review';
 export * from './manage';
 export * from './gaps';
 export * from './balance';
+export * from './move';

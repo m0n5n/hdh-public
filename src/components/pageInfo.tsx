@@ -49,6 +49,9 @@ export function PageInfoPortal({ children }: { children: ReactNode }) {
   return createPortal(children, c.holder);
 }
 
+/** ⓘ 대신 메뉴 줄에서 기준·출처 시트를 열 때(로드맵 ⋯) */
+export const useOpenPageInfo = (): (() => void) => useContext(PageInfoContext)?.open ?? (() => {});
+
 /** 화면 머리 오른쪽 ⓘ(누르는 영역 44px). 누르면 기준·출처 시트 */
 export function InfoButton({ className = '' }: { className?: string }) {
   const c = useContext(PageInfoContext);

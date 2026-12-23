@@ -1,7 +1,7 @@
 // 재수강 계산기(AK-3): 졸업요건의 "재수강 가능" 칩 → 계산기 → 과목 고르기 → 로드맵에 넣기 → 로드맵에 "재수강" 표시.
 // 체험 학생 오누리(#oh, 가상)는 확률 및 통계(Y040004)를 D0로 받았다.
 import { test, expect } from '@playwright/test';
-import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+import { axe, noHorizontalScroll, prepare, ready, showTerm } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -26,9 +26,10 @@ test('졸업요건 칩 → 재수강 계산기 → 평점 오름 · 고른 과�
   await expect(row.getByText('로드맵에 있음')).toBeVisible();
   await page.goto('/roadmap');
   await ready(page);
-  // 다음 개설 학기(2027-2)는 접혀 있으니 열어서 본다.
-  await page.getByRole('button', { name: /2027-2 .*계획 열기/ }).click();
-  await expect(page.locator('main').getByText('재수강', { exact: false }).filter({ visible: true }).first()).toBeVisible();
+  // AM-2: 보드의 칸에 "재수강"이 적힌다. 넣은 학기는 재수강 계산기가 정하므로(2027-2) 칸이 있는 학기를 찾아 그 학년을 연다
+  const cell = page.locator('[data-roadmap-board] button[data-pick]', { hasText: '재수강' }).filter({ hasText: '확률 및 통계' }).first();
+  await showTerm(page, Number((await cell.getAttribute('data-pick'))!.split(':')[0]));
+  await expect(cell).toBeVisible();
 });
 
 test('졸업요건 › 만약에 카드에 재수강 계산기가 있다', async ({ page }) => {

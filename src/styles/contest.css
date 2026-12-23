@@ -107,11 +107,10 @@
 [data-app-canvas] #main :is(.hdh-tile, .bg-raised, .bg-card, [data-fold], [role="dialog"]) .hdh-tile { border: 0; border-top: 1px solid var(--color-line-soft); padding: 1.25rem 0; }
 [data-app-canvas] #main :is(.hdh-tile, .bg-raised, .bg-card, [data-fold], [role="dialog"]) [data-fold] { padding: 0; }
 /* 바탕 위에 바로 놓인 옅은 회색 면(탭 · 빈 화면 · 결론 띠)은 흰 면으로 바꿔 묻히지 않게 한다 */
-[data-app-canvas] #main .bg-band:not(:is(.hdh-tile, .bg-raised, .bg-card, .hdh-wash, [data-fold], [data-home-card], [data-roadmap-map], [data-term-detail], [role="dialog"]) *) { background-color: var(--color-card); }
+[data-app-canvas] #main .bg-band:not(:is(.hdh-tile, .bg-raised, .bg-card, .hdh-wash, [data-fold], [data-home-card], [data-roadmap-map], [role="dialog"]) *) { background-color: var(--color-card); }
 
 [data-app-canvas] [data-contest-home],
 [data-app-canvas] .contest-home-cards [data-home-card],
-[data-app-canvas] [data-goal-head],
 [data-app-canvas] [data-roadmap-map],
 [data-app-canvas] [data-contest-plans],
 [data-app-canvas] .contest-timetable-review,
@@ -124,7 +123,6 @@
 }
 [data-app-canvas] .contest-home-cards [data-home-card] { padding: 1.25rem; }
 [data-app-canvas] .contest-home-answers [data-answer="now"] { border: 0; background: var(--color-tint); padding: 1rem; }
-[data-app-canvas] [data-goal-head] { padding: 1rem 1.25rem; }
 [data-app-canvas] [data-roadmap-map] { padding: 1rem; }
 [data-app-canvas] [data-contest-plans] { padding: 0.75rem 1rem; }
 [data-app-canvas] .contest-timetable-layout > * { padding: 1rem; }

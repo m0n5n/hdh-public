@@ -18,15 +18,13 @@ async function start(page: Page, path: string) {
   await ready(page);
 }
 
-test('K-MOOC 칸: 예상 1학점(심의 전) → 750분이면 2학점 → 인정됨이면 "2학점 인정"', async ({ page }, info) => {
+test('K-MOOC 칸: 예상 1학점(심의 전) → 750분이면 2학점 → 인정됨이면 "2학점 인정"', async ({ page }) => {
   await start(page, '/roadmap');
-  if (info.project.name === 'mobile') {
-    // 휴대폰: 지금 학기 지도 칸의 "+n"(다 못 보인 과목) → 학기 표
-    await page.locator('[data-map-phone-open] button', { hasText: /^\+\d+$/ }).first().click();
-  }
+  // AM-2: 학기 학점 옆 "+ K-MOOC 1"과 칸 하나. 눌러야 시트에 심의 단계가 나온다
+  const term = page.locator('[data-board-term="6"]');
+  await expect(term.locator('[data-term-plus]')).toHaveText('+ K-MOOC 1');
   const row = page.getByRole('button', { name: /데이터 시각화 기초\(K-MOOC\)/ }).first();
   await row.scrollIntoViewIfNeeded();
-  await expect(row).toContainText('예상 1학점');
   await row.click();
   const panel = page.locator('[data-kmooc-panel]');
   await expect(panel.locator('p').first()).toHaveText('자율교양 · 예상 1학점 · 심의 전 · P/F · 수강신청 학점 미포함');

@@ -1,7 +1,7 @@
 // AK-2 흐름 다듬기: 3단계 흐름(첫 화면 → 체험(1학년) → 목표 고르기 → 로드맵에 과목 넣기 → 홈), 체험 시작 카드 3장,
 // 신입생 시작(세 가지만), 첫 화면 길이 · 처음부터 보이는 구역, 졸업 후 5년 빈 칸 하나, 로드맵 아래 고정 버튼 두 개. PC · 휴대폰 두 크기에서 돈다.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+import { addFirstCourse, axe, boardCells, noHorizontalScroll, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -33,18 +33,17 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   // ① 목표 고르기
   await page.goto('/roadmap');
   await ready(page);
-  // 목표가 있으면 목표 줄의 화살표, 없으면 "목표 고르기"
-  await page.locator('[data-goal-open], [data-guide="roadmap-goal-pick"]').first().click();
+  // 머리의 목표 이름(없으면 "목표 직무를 골라 보세요")을 누른다
+  await page.locator('[data-goal-open]').click();
   const sheet = page.getByRole('dialog');
   await sheet.getByLabel('목표 직무').selectOption('sec');
   await page.keyboard.press('Escape');
-  await expect(page.locator('[data-goal-head]')).toContainText('침해사고 대응 담당자');
+  await expect(page.locator('[data-board-head]')).toContainText('침해사고 대응 담당자');
 
   // ③ 로드맵에 과목 넣기
-  const picks = page.locator('[data-pick]');
+  const picks = boardCells(page);
   const n = await picks.count();
-  await page.getByRole('button', { name: '더하기', exact: true }).first().click();
-  await page.getByTestId('course-option').first().click();
+  await addFirstCourse(page);
   await expect(picks).toHaveCount(n + 1);
 
   // 결과: 홈 맨 위 졸업 줄이 내 로드맵 기준으로 바뀌고, 졸업 시기는 로드맵과 같다
@@ -87,7 +86,7 @@ test('신입생 시작: 세 가지만 넣으면 4년 계획 초안이 홈에', a
   await expect(page.locator('[data-plan-summary]')).toContainText(/\d{4}년 \d{1,2}월/);
   await page.goto('/roadmap');
   await ready(page);
-  await expect(page.locator('[data-pick]').first()).toBeVisible();
+  await expect(boardCells(page).first()).toBeVisible();
 });
 
 test('첫 화면: 1440×900에서 7장 이하, 아래 구역은 들어오기 전에도 보인다(투명에서 시작하지 않음)', async ({ page }) => {
@@ -111,18 +110,17 @@ test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 내보내기 �
   await page.goto('/roadmap');
   await ready(page);
   await expect(page.locator('[data-roadmap-share]')).toHaveCount(0);
-  await page.locator('[data-map-export]').click();
+  await page.getByRole('button', { name: '더보기', exact: true }).click();
+  await page.locator('[data-menu="export"]').click();
   await expect(page.locator('[data-export="url"]')).toBeVisible();
   const dl = page.waitForEvent('download');
   await page.locator('[data-export="image"]').click();
   expect((await dl).suggestedFilename()).toMatch(/\.png$/);
   await expect(page.getByRole('dialog', { name: '내보내기' })).toHaveCount(0);
-  const mini = page.locator('[data-roadmap-map]').getByRole('navigation', { name: '전체 지도' });
-  if ((await mini.count()) > 0) await mini.getByRole('button', { name: '목표' }).click();
-  const cell = page.locator('[data-map-after="1"]').first();
-  await cell.scrollIntoViewIfNeeded();
-  await cell.click();
-  const after = page.getByRole('dialog', { name: '졸업 후 5년' }).locator('[data-after-graduation]');
+  // AM-2: 졸업 후 5년은 로드맵 ⋯의 "한 장 지도 · 졸업 후 5년" 시트
+  await page.getByRole('button', { name: '더보기', exact: true }).click();
+  await page.locator('[data-menu="after"]').click();
+  const after = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' }).locator('[data-after-graduation]');
   const boxes = after.locator('textarea');
   const filled = await after.evaluate((el) => [...el.querySelectorAll('textarea')].filter((t) => (t as HTMLTextAreaElement).value.trim()).length);
   // 빈 칸은 하나만

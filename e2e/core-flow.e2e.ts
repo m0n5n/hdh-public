@@ -4,7 +4,7 @@
 // 학생 이름은 코드에 적지 않고 시나리오 파일(src/data/scenarios)에서 읽는다.
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
-import { noHorizontalScroll, openTab, openTop, pickStudent, prepare, ready } from './helpers';
+import { addFirstCourse, boardCells, noHorizontalScroll, openTab, openTop, pickStudent, prepare, ready } from './helpers';
 
 /** 로그인 화면 순서(src/features/demo/state.tsx STUDENT_ORDER)와 시나리오 파일 */
 const STUDENTS = [
@@ -67,12 +67,11 @@ for (const s of STUDENTS) {
     await expect(page).toHaveURL(/\/roadmap$/);
     await ready(page);
 
-    // 3. 과목 넣기: 첫 학기 칸의 "더하기" → 첫 과목. 과목 칸이 하나 늘어난다
-    const picks = page.locator('[data-pick]');
-    await expect(picks.first()).toBeVisible();
+    // 3. 과목 넣기: ⋯ → 과목 넣기 → 첫 과목. 보드의 칸이 하나 늘어난다
+    const picks = boardCells(page);
+    await expect(page.locator('[data-roadmap-board]')).toBeVisible();
     const before = await picks.count();
-    await page.getByRole('button', { name: '더하기', exact: true }).first().click();
-    await page.getByTestId('course-option').first().click();
+    await addFirstCourse(page);
     await expect(picks).toHaveCount(before + 1);
     await noHorizontalScroll(page);
 
@@ -101,9 +100,8 @@ for (const s of STUDENTS) {
     else planned = await degreeIn(page, headline);
     await auto.getByRole('button', { name: '이 계획을 내 로드맵으로' }).click();
     await expect(page.getByText(/자동 배치를 내 로드맵으로 옮겼어요/)).toBeVisible();
-    // 옮긴 로드맵의 조합이 고른 대상으로 바뀌었다(머리의 조합 줄, 휴대폰에서는 숨김이라 붙어 있는지만 본다)
-    const combo = dept ? unitName(target) : `${unitName(slots.primary)} + ${unitName(target)}`;
-    await expect(page.locator('main').getByText(combo, { exact: true }).first()).toBeAttached();
+    // 옮긴 로드맵의 조합이 고른 대상으로 바뀌었다(AM-2: 남은 학점 막대의 이름)
+    for (const name of dept ? [unitName(target)] : [unitName(slots.primary), unitName(target)]) await expect(page.locator('[data-needs]').getByText(name, { exact: true })).toBeVisible();
     await noHorizontalScroll(page);
 
     // 6. 졸업 판정 확인: 옮긴 계획으로 홈 "언제 졸업"이 자동 배치 결론과 같은 연월이다(기준 계획 하나, T-1).

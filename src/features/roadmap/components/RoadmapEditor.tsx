@@ -1,0 +1,491 @@
+'use client';
+
+// 짜는 보드(AM-2, D-045): 머리(목표 · 졸업 시기 · 로드맵 고르기) → 남은 학점 막대 → 고칠 점 한 줄 → 학년 × 학기 보드.
+// 옛 한 장 지도 · 학기 상세 · 진단 카드를 보드 하나로 합쳤다. 그때의 기능이 간 자리는 docs/measure/roadmap-board.md.
+// 계산은 lib, 화면 값은 ../board.ts · ../checkPanel.ts · ../review.ts가 한다. 이 파일은 상태와 편집만 맡는다.
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ko } from '@/content/ko';
+import type { Area } from '@/lib/curriculum/schema';
+import { termLabel, type Change } from '@/lib/engine';
+import { imagineOfferings, sourceOfCode } from '@/lib/curriculum/credit-sources';
+import { NO_GOAL, careerPackage, goalLinks, loadJobs, roadmapGoal } from '@/lib/career';
+import { goalCourseCodes } from '@/lib/career/goalCourses';
+import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
+import { autoPlanActivities, checkRoadmap, criticalPath, draftPlan, fillSlot, moveItem as movedRoadmap, overseasData, programOf, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { JOB_OF, cur, passedCodes, thisSemester, todayIso } from '@/features/demo/data';
+import { pathOf, useApp } from '@/features/demo/appContext';
+import { Basis } from '@/features/demo/Basis';
+import { UndoIcons } from '@/features/demo/Undo';
+import { alertName, calendarProfile } from '@/features/calendar/viewModel';
+import { useRecommended } from '@/features/consult/components/ConsultTodos';
+import { usePrepare } from '@/features/consult/useConsult';
+import { usePackageData } from '@/features/career/usePackageData';
+import { useStyleStore } from '@/features/courseStyle/store';
+import { courseStyles } from '@/features/courseStyle/components/CourseStyle';
+import { kmoocItemView } from '@/features/creditSources/kmoocView';
+import { KmoocPanel } from '@/features/creditSources/components/KmoocPanel';
+import { OverseasPanel } from '@/features/overseas/components/Overseas';
+import { overseasItemSub } from '@/features/overseas/viewModel';
+import { haptic } from '@/components/haptics';
+import { Icon } from '@/components/icons';
+import { motionMs } from '@/components/motion';
+import { useOpenPageInfo } from '@/components/pageInfo';
+import { Sheet, useSheetState } from '@/components/sheet';
+import { Button, Chip, STATUS_TEXT, Tag } from '@/components/ui';
+import { takeAutoPlanRequest } from '../autoPlanRequest';
+import { buildBoard, buildMove, buildNext, buildPick, courseFacts, itemName, needBars, partnerName, type MoveChoice, type NextIssue, type PickChoice } from '../board';
+import { buildCheckPanel, itemPlaces, type RoadmapBasis } from '../checkPanel';
+import { buildGoalHead } from '../goal';
+import { takeGoalSheetRequest } from '../goalRequest';
+import { roadmapMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
+import { requestNewRoadmap } from '../onePageRequest';
+import { buildReviewView, reviewOf } from '../review';
+import { problemText } from '../viewModel';
+import { BoardHead } from './BoardHead';
+import { BoardItemSheet } from './BoardSheet';
+import type { CheckPanelActions } from './CheckPanel';
+import { Board, NeedBars, NextLine } from './RoadmapBoard';
+import { ItemSheetBody } from './RoadmapItem';
+import { MoreMenu } from './RoadmapHead';
+import { RoadmapPicker } from './RoadmapPicker';
+import { RoadmapExport } from './ShareBar';
+import { PICK_ATTR, usePickUp, type DropHint, type Dropped } from './pickUp';
+
+// 눌러야 열리는 시트의 내용은 열 때 받는다
+const TermSheetBody = dynamic(() => import('./TermSheet').then((m) => m.TermSheetBody));
+const CheckSheetBody = dynamic(() => import('./CheckSheet').then((m) => m.CheckSheetBody));
+const AfterSheetBody = dynamic(() => import('./AfterSheet').then((m) => m.AfterSheetBody));
+const AutoPlanSection = dynamic(() => import('./AutoPlan').then((m) => m.AutoPlanSection));
+const GoalPackage = dynamic(() => import('@/features/career/components/Career').then((m) => m.GoalPackage));
+
+const PROGRAM_LINKS: Record<string, string> = {
+  마이크로디그리: 'https://www.hansung.ac.kr/hansung/6215/subview.do',
+  현장실습: 'https://www.hansung.ac.kr/hansung/6157/subview.do',
+  졸업종합시험: 'https://www.hansung.ac.kr/hansung/6234/subview.do',
+};
+const calendarData = loadCalendar();
+const b = ko.roadmapBoard;
+
+function itemLink(item: PlanItem): string | null {
+  if (item.kind === 'program' || item.kind === 'external') return item.link ?? Object.entries(PROGRAM_LINKS).find(([k]) => item.name.includes(k))?.[1] ?? null;
+  return null;
+}
+
+export function RoadmapEditor() {
+  const app = useApp();
+  const { student, studentId, roadmaps, openRoadmapId, updateRoadmap, setRepresentative, showToast, go, log, isDept, me } = app;
+  const router = useRouter();
+  const openInfo = useOpenPageInfo();
+  const roadmap = roadmaps.find((r) => r.id === openRoadmapId) ?? roadmaps[0];
+  const q = ko.roadmapSimple;
+  const current = student.completedTerms + 1;
+  const { studyStyle } = useStyleStore();
+  const recommended = useRecommended();
+  const prepare = usePrepare();
+
+  // ----- 계산: 로드맵 하나에서 모두 나온다 -----
+  const [basisPick, setBasisPick] = useState<RoadmapBasis | undefined>(undefined);
+  const inSession = useMemo(() => thisSemester(), []);
+  const check = useMemo(() => checkRoadmap(student, roadmap, cur), [student, roadmap]);
+  const panel = useMemo(() => buildCheckPanel({ student, roadmap, cur, basis: basisPick, inSession }), [student, roadmap, basisPick, inSession]);
+  const places = useMemo(() => itemPlaces(student, panel.roadmap, cur, panel.moved, panel.hues), [student, panel.roadmap, panel.moved, panel.hues]);
+  const path = useMemo(() => (panel.check.combinationError ? null : criticalPath(student, panel.roadmap, cur, { check: panel.check })), [student, panel]);
+  const goal = useMemo(() => roadmapGoal(roadmap, JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined)), [roadmap, studentId, me]);
+  const { data: packData, failed: packFailed } = usePackageData();
+  const pkg = useMemo(() => (goal.kind === 'job' && packData ? careerPackage(goal.job, student, roadmap, packData) : null), [goal, student, roadmap, packData]);
+  const links = useMemo(() => (pkg ? goalLinks(pkg, roadmap) : null), [pkg, roadmap]);
+  const head = useMemo(() => buildGoalHead({ goal, links, panel, waiting: packData ? null : packFailed ? 'failed' : 'loading' }), [goal, links, panel, packData, packFailed]);
+  const notices = useMemo(
+    () =>
+      alertsFor(calendarData, calendarProfile(student, cur), todayIso())
+        .filter((a) => a.kind !== 'registration' && a.kind !== 'freshman-registration' && a.kind !== 'drop' && !INFO_KINDS.has(a.kind))
+        .map((a) => ({ title: alertName(a, isDept), period: ko.calendar.period(a.start, a.end), soon: a.soon })),
+    [student, isDept],
+  );
+  const bars = useMemo(() => needBars(student, panel.roadmap, cur, panel.check, panel.hues), [student, panel]);
+  const years = useMemo(() => buildBoard({ student, roadmap: panel.roadmap, cur, check: panel.check, places }), [student, panel, places]);
+  const next = useMemo(() => {
+    const review = reviewOf({ student, roadmap: panel.roadmap, cur, check: panel.check, path, links });
+    return buildNext({ roadmap: panel.roadmap, cur, check: panel.check, review, view: buildReviewView(review, cur, panel.outcome?.reason ?? null), notices, current });
+  }, [student, panel, path, links, notices, current]);
+
+  // ----- 시트 -----
+  const itemSheet = useSheetState();
+  const termSheet = useSheetState();
+  const autoSheet = useSheetState();
+  const goalSheet = useSheetState();
+  const checkSheet = useSheetState();
+  const afterSheet = useSheetState();
+  const exportSheet = useSheetState();
+  const [sel, setSel] = useState<{ term: number; index: number } | null>(null);
+  const [termSel, setTermSel] = useState(current);
+  const [need, setNeed] = useState<string | null>(null);
+  const [fitFirst, setFitFirst] = useState(false);
+  const [imagineOpen, setImagineOpen] = useState<ReadonlySet<number>>(new Set());
+  // 다른 화면에서 "이 기준으로 자동 배치 보기" · "목표 보기"로 왔으면 그 시트를 연다(한 번)
+  const [autoAsked] = useState(() => takeAutoPlanRequest());
+  const [goalAsked] = useState(() => takeGoalSheetRequest());
+  useEffect(() => {
+    if (autoAsked) autoSheet.show();
+    else if (goalAsked) goalSheet.show();
+    // 처음 한 번만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ----- 편집 -----
+  const setTerms = (fn: (terms: PlanTerm[]) => PlanTerm[]) => updateRoadmap(roadmap.id, (r) => ({ ...r, terms: fn(r.terms).filter((t) => t.items.length > 0 || t.goal).sort((x, y) => x.term - y.term) }));
+  const withTerm = (terms: PlanTerm[], term: number, fn: (t: PlanTerm) => PlanTerm) => (terms.some((t) => t.term === term) ? terms.map((t) => (t.term === term ? fn(t) : t)) : [...terms, fn({ term, items: [] })]);
+  const editItem = (term: number, index: number, fn: (i: PlanItem) => PlanItem) => setTerms((terms) => withTerm(terms, term, (t) => ({ ...t, items: t.items.map((it, i) => (i === index ? fn(it) : it)) })));
+  const addItem = (term: number, item: PlanItem) => {
+    haptic();
+    setTerms((terms) => withTerm(terms, term, (t) => ({ ...t, items: [...t.items, item] })));
+  };
+  const nameAt = (term: number, index: number) => {
+    const item = roadmap.terms.find((t) => t.term === term)?.items[index];
+    return item ? partnerName(item, roadmap, cur) : '';
+  };
+
+  // 옮긴 칸: 학기 테두리가 한 번 빛나고, 끌어 놓은 과목은 놓은 자리에서 제자리로 스프링. 초점은 옮긴 과목으로 가되 화면은 스크롤하지 않는다
+  const [landed, setLanded] = useState<{ term: number; index: number; n: number; at: Dropped['at'] | null } | null>(null);
+  const seen = useRef(0);
+  useLayoutEffect(() => {
+    if (!landed || seen.current === landed.n) return;
+    seen.current = landed.n;
+    const el = [...document.querySelectorAll<HTMLElement>(`[${PICK_ATTR}="${landed.term}:${landed.index}"]`)].find((x) => x.offsetParent !== null);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    if (!landed.at || motionMs('spring-release') === 0) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--land-x', `${landed.at.x - r.left}px`);
+    el.style.setProperty('--land-y', `${landed.at.y - r.top}px`);
+    el.classList.add('hdh-settle');
+    el.addEventListener('animationend', () => el.classList.remove('hdh-settle'), { once: true });
+  }, [landed]);
+  const moveTo = (from: number, index: number, to: number, swapIndex: number | null, at: Dropped['at'] | null) => {
+    const name = nameAt(from, index);
+    const partner = swapIndex === null ? null : nameAt(to, swapIndex);
+    const landing = swapIndex ?? roadmap.terms.find((t) => t.term === to)?.items.length ?? 0;
+    haptic();
+    updateRoadmap(roadmap.id, (r) => movedRoadmap(r, from, index, to, swapIndex));
+    setLanded((l) => ({ term: to, index: landing, n: (l?.n ?? 0) + 1, at }));
+    showToast(partner ? b.sheet.swapped(name, partner) : b.sheet.movedTo(name, termLabel(to)));
+  };
+  const context = { student, roadmap, cur, check };
+  const hintsOf = (from: number, index: number): Record<number, DropHint> => {
+    const out: Record<number, DropHint> = {};
+    for (let t = 1; t < current; t++) out[t] = { state: 'no', note: b.sheet.block.past };
+    for (const c of buildMove(context, from, index).choices) out[c.term] = { state: c.state === 'swap' ? 'ok' : c.state, note: c.state === 'swap' || c.state === 'no' ? c.note : '' };
+    return out;
+  };
+  const pickUp = usePickUp({
+    hints: hintsOf,
+    onDrop: ({ from, index, to, at }) => {
+      const c = buildMove(context, from, index).choices.find((x) => x.term === to);
+      if (!c) return showToast(b.sheet.block.past);
+      if (c.state === 'no') return showToast(c.note);
+      if (c.state !== 'same') moveTo(from, index, to, c.swapIndex, at);
+    },
+  });
+
+  const refill = () => {
+    const combo: Change = { program: roadmap.program, slots: roadmap.slots, additions: roadmap.additions };
+    const keep = roadmap.terms.filter((t) => t.term < current);
+    const extras = roadmap.terms.filter((t) => t.term >= current).map((t) => ({ term: t.term, goal: t.goal, items: t.items.filter((i) => i.kind === 'program' || i.kind === 'external') }));
+    const draft = draftPlan(student, cur, { combination: combo, studyStyle, styles: courseStyles });
+    const merged = draft.terms.map((t) => {
+      const ex = extras.find((x) => x.term === t.term);
+      return ex ? { ...t, goal: ex.goal, items: [...t.items, ...ex.items] } : t;
+    });
+    updateRoadmap(roadmap.id, (r) => ({ ...r, terms: [...keep, ...merged] }));
+    log('draft_create', { primary: roadmap.slots.primary });
+    showToast('남은 학기를 규칙에 맞춰 다시 채웠어요(학사제도·교외활동은 그대로)');
+  };
+
+  // ----- 누르기 -----
+  const openItem = (term: number, index: number) => {
+    setSel({ term, index });
+    itemSheet.show();
+  };
+  const openTerm = (term: number) => {
+    setTermSel(Math.max(1, term));
+    termSheet.show();
+  };
+  const planTerm = inSession ? current + 1 : current;
+  const toTimetable = (term: number) => router.push(`${pathOf('timetable')}?term=${term}`);
+  /** 기준을 바꿔 센 자리(바꿀 트랙)가 실제 로드맵의 그 자리와 다르면 일반선택으로 넣는다(점검판의 넣기와 같다) */
+  const realArea = (area: Area): Area => (area === 'primary' || area === 'secondary' || area === 'minor' ? (roadmap.slots[area] === panel.roadmap.slots[area] ? area : 'free') : area);
+  const runNext = (i: NextIssue) => {
+    const a = i.action?.run;
+    if (!a) return;
+    log('roadmap_review_fix', { item: i.id });
+    if (a.kind === 'open-item') openItem(a.term, a.index);
+    else if (a.kind === 'open-term') openTerm(a.term);
+    else if (a.kind === 'auto-fill') autoSheet.show();
+    else if (a.kind === 'add-course') {
+      addItem(a.term, { kind: 'course', code: a.code, area: realArea(a.area), status: 'planned' });
+      if (i.action?.toast) showToast(i.action.toast);
+    } else if (a.kind === 'fill-points') {
+      updateRoadmap(roadmap.id, (r) => autoPlanActivities(r, student, cur, 'fill'));
+      if (i.action?.toast) showToast(i.action.toast);
+    } else if (a.kind === 'fit-goal') {
+      setFitFirst(true);
+      goalSheet.show();
+    } else if (a.kind === 'check-change') go('change');
+    else if (a.kind === 'calendar') go('calendar');
+    else if (a.kind === 'edit-after') afterSheet.show();
+  };
+  const opens: Record<RoadmapMenuOpen, () => void> = {
+    add: () => openTerm(planTerm),
+    timetable: () => toTimetable(planTerm),
+    check: checkSheet.show,
+    compare: () => go('compare'),
+    export: exportSheet.show,
+    after: afterSheet.show,
+    create: () => {
+      requestNewRoadmap();
+      go('roadmaps');
+    },
+    basis: openInfo,
+  };
+  const runMenu = (item: RoadmapMenuItem) => {
+    const a = item.action;
+    if (a.kind === 'open') opens[a.what]();
+    else if (a.kind === 'go') go(a.screen);
+    else if (a.kind === 'prepare') prepare();
+    else if (a.kind === 'representative') {
+      setRepresentative(roadmap.id);
+      showToast(ko.roadmapPicker.representativeDone(roadmap.title));
+    } else if (a.kind === 'refill') refill();
+  };
+  const panelActions: CheckPanelActions = {
+    onBasis: setBasisPick,
+    onAdd: (term, code, area, toast) => {
+      addItem(term, { kind: 'course', code, area, status: 'planned' });
+      showToast(toast);
+    },
+    onJump: (term) => checkSheet.closeThen(() => openTerm(term)),
+    onChange: () => checkSheet.closeThen(() => go('change')),
+    onCompare: () => checkSheet.closeThen(() => go('compare')),
+  };
+  const setGoalJob = (id: string) => {
+    updateRoadmap(roadmap.id, (r) => ({ ...r, goalJobId: id }));
+    const name = loadJobs().find((j) => j.id === id)?.name ?? null;
+    showToast(id === NO_GOAL || !name ? ko.roadmapGoal.cleared : ko.roadmapGoal.saved(name));
+    log('roadmap_goal', { job: id });
+  };
+
+  // ----- 과목 시트 값 -----
+  const item = sel ? roadmap.terms.find((t) => t.term === sel.term)?.items[sel.index] : undefined;
+  const passed = useMemo(() => passedCodes(student), [student]);
+  const goalCodes = useMemo(() => new Set(goal.kind === 'job' ? goalCourseCodes(student, roadmap, cur, goal.job.id) : []), [goal, student, roadmap]);
+  const itemBody = () => {
+    if (!item || !sel) return null;
+    const { term, index } = sel;
+    const past = term < current;
+    const place = places[`${term}:${index}`];
+    const slot = item.kind === 'credits' && !item.practicum;
+    const retake = item.kind === 'course' && item.retake === true;
+    const sub =
+      item.kind === 'course'
+        ? [retake ? ko.retake.roadmapTag : null, sourceOfCode(item.code) === 'cyber' ? ko.sources.cyberTag : null, item.source === 'imagine-summer' ? ko.sources.imagineTitle : null].filter(Boolean).join(' · ') || null
+        : item.kind === 'custom'
+          ? item.graduate
+            ? ko.grad.roadmapSub(item.credits)
+            : item.source === 'kmooc' && !item.season
+              ? kmoocItemView(item).sub
+              : `${ko.sources.customSub(ko.sources.name[item.source] ?? item.source, item.recognition === 'major-request' && !item.majorApproved ? ko.sources.recognitionOption.free : (ko.sources.recognitionOption[item.recognition] ?? item.recognition), item.credits)}${item.season ? ` · ${ko.sources.season[item.season]}` : ''}`
+          : item.kind === 'credits' && item.practicum
+            ? ko.practicum.itemSub(place?.place ?? '')
+            : item.kind === 'overseas'
+              ? overseasItemSub(item, term, programOf(overseasData(), item.programId))
+              : null;
+    const checks = item.kind === 'course' ? check.problems.filter((p) => p.term === term && 'code' in p && p.code === item.code).map((p) => problemText(p, cur, roadmap, check.creditRules)) : [];
+    const pick = past ? null : buildPick({ ...context, goalCodes }, term, index);
+    return (
+      <BoardItemSheet
+        key={`${term}:${index}`}
+        slot={slot}
+        facts={courseFacts(item, place, cur)}
+        move={past ? null : buildMove(context, term, index)}
+        pick={pick}
+        onMove={(c: MoveChoice) => itemSheet.closeThen(() => moveTo(term, index, c.term, c.swapIndex, null))}
+        onExtra={(to) => itemSheet.closeThen(() => moveTo(term, index, to, null, null))}
+        onPick={(c: PickChoice) => {
+          const from = nameAt(term, index);
+          itemSheet.closeThen(() => {
+            haptic();
+            if (slot) updateRoadmap(roadmap.id, (r) => fillSlot(r, term, index, c.code, cur));
+            else editItem(term, index, () => ({ kind: 'course', code: c.code, area: c.area, status: 'planned' }));
+            setLanded((l) => ({ term, index, n: (l?.n ?? 0) + 1, at: null }));
+            showToast(slot ? b.pick.picked(c.name) : b.pick.replaced(from, c.name));
+          });
+        }}
+        onRemove={
+          slot
+            ? null
+            : () => {
+                const name = nameAt(term, index);
+                itemSheet.closeThen(() => {
+                  setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
+                  showToast(q.item.removed(name));
+                });
+              }
+        }
+      >
+        {(!slot || past) && (
+          <ItemSheetBody
+            view={{
+              name: itemName(item, roadmap, cur, past),
+              sub,
+              moved: place?.moved ?? null,
+              recommended: item.kind === 'course' && recommended.has(item.code),
+              link: itemLink(item),
+              isCourse: item.kind === 'course',
+              past,
+              done: item.kind === 'course' ? passed.has(item.code) : null,
+              code: item.kind === 'course' ? item.code : null,
+              checks,
+            }}
+            status={item.kind === 'credits' ? null : item.status}
+            statusOptions={(item.kind === 'course' ? (['planned', 'enrolled', 'dropped'] as const) : (['planned', 'enrolled', 'done', 'dropped'] as const)).map((s) => ({ id: s, label: item.kind === 'course' && s === 'enrolled' ? ko.inProgressTag : STATUS_TEXT[s] }))}
+            onStatus={(s) => {
+              if (item.kind !== 'course' && s === 'done') haptic();
+              editItem(term, index, (it) => (it.kind === 'credits' ? it : ({ ...it, status: s } as PlanItem)));
+            }}
+            onEclass={() => showToast('이클래스 강의실로 연결돼요(학교 연동 후)')}
+            extra={
+              <>
+                {item.kind === 'course' && imagineOpen.has(term) && semesterOf(student, term) === 2 && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Tag tone={imagineOfferings().has(item.code) ? 'success' : 'gray'}>{imagineOfferings().has(item.code) ? ko.sources.imagineOffered : ko.sources.imagineCheck}</Tag>
+                    <Chip
+                      on={item.source === 'imagine-summer'}
+                      onClick={() => editItem(term, index, (it) => (it.kind !== 'course' ? it : it.source !== 'imagine-summer' ? { ...it, source: 'imagine-summer' as const } : { kind: it.kind, code: it.code, area: it.area, status: it.status }))}
+                    >
+                      {item.source === 'imagine-summer' ? ko.sources.imagineBack : ko.sources.imagineMove}
+                    </Chip>
+                  </div>
+                )}
+                {item.kind === 'custom' && item.source === 'kmooc' && !item.season && !past && <KmoocPanel key={`${term}:${item.id}`} item={item} onChange={(x) => editItem(term, index, () => x)} />}
+                {item.kind === 'custom' && item.recognition === 'major-request' && (
+                  <label className="flex min-h-[44px] items-center gap-2 text-caption">
+                    <input type="checkbox" checked={item.majorApproved} onChange={(e) => editItem(term, index, (it) => (it.kind === 'custom' ? { ...it, majorApproved: e.target.checked } : it))} />
+                    {item.majorApproved ? ko.sources.majorApproved : ko.sources.majorPending}
+                  </label>
+                )}
+              </>
+            }
+          />
+        )}
+      </BoardItemSheet>
+    );
+  };
+
+  return (
+    <div>
+      <BoardHead
+        view={head}
+        name={goal.kind === 'job' ? goal.job.name : goal.kind === 'text' ? goal.text : null}
+        onGoal={goalSheet.show}
+        picker={<RoadmapPicker roadmap={roadmap} />}
+        right={
+          <>
+            <UndoIcons />
+            {!check.combinationError && (
+              <Button size="sm" kind="secondary" icon="redo" onClick={autoSheet.show} guide="roadmap-auto-open">
+                {b.again}
+              </Button>
+            )}
+            <MoreMenu groups={roadmapMenu({ isDept, representative: roadmap.representative })} run={runMenu} />
+          </>
+        }
+      />
+      {/* AC-1: 바꿀 트랙 기준으로 보는 중이면 화면 위에 한 번 알린다(기본은 지금 트랙 기준) */}
+      {panel.basis?.notice && (
+        <p role="status" data-basis-notice className="mb-2 flex min-h-[44px] flex-wrap items-center gap-x-3 rounded-box bg-warn-bg px-3 text-caption font-bold text-warn">
+          <Icon name="info" size={16} className="flex-none" />
+          <span className="min-w-0 flex-1">{panel.basis.notice}</span>
+          <button type="button" onClick={() => setBasisPick('current')} className="hdh-press inline-flex min-h-[44px] items-center text-caption font-bold text-ink underline underline-offset-4">
+            {ko.checkPanel.basisBack}
+          </button>
+        </p>
+      )}
+      <NeedBars bars={bars} picked={need} onPick={setNeed} />
+      <NextLine key={roadmap.id} view={next} onRun={runNext} />
+      <Board key={`${studentId}:${roadmap.id}`} years={years} need={need} landed={landed} actions={{ onOpen: openItem, onMenu: (term) => openTerm(term), onGrab: pickUp }} />
+
+      <OverseasPanel roadmap={roadmap} />
+      <Basis>{q.basisNote}</Basis>
+
+      <Sheet open={itemSheet.open && !!item} onClose={itemSheet.close} title={item && sel ? itemName(item, roadmap, cur, sel.term < current) : ''} closeLabel={q.close} dock>
+        {itemBody()}
+      </Sheet>
+      <Sheet open={termSheet.open} onClose={termSheet.close} title={b.term.title(termLabel(termSel))} closeLabel={q.close}>
+        <TermSheetBody
+          key={termSel}
+          term={termSel}
+          roadmap={roadmap}
+          check={check}
+          path={path}
+          imagineOpen={imagineOpen.has(termSel)}
+          onToggleImagine={() => setImagineOpen((x) => (x.has(termSel) ? new Set([...x].filter((y) => y !== termSel)) : new Set([...x, termSel])))}
+          onAdd={(x) => addItem(termSel, x)}
+          onAddItem={(x) =>
+            termSheet.closeThen(() => {
+              const index = roadmap.terms.find((t) => t.term === termSel)?.items.length ?? 0;
+              addItem(termSel, x);
+              setLanded((l) => ({ term: termSel, index, n: (l?.n ?? 0) + 1, at: null }));
+              showToast(b.added(partnerName(x, roadmap, cur), termLabel(termSel)));
+            })
+          }
+          onGoal={(g) => setTerms((terms) => withTerm(terms, termSel, (t) => ({ ...t, goal: g || undefined })))}
+          onRoadmap={(x: Roadmap) => updateRoadmap(roadmap.id, () => x)}
+          onOpenItem={(index) => termSheet.closeThen(() => openItem(termSel, index))}
+          onTimetable={() => termSheet.closeThen(() => toTimetable(termSel))}
+          onLeave={(to) => termSheet.closeThen(() => go(to))}
+        />
+      </Sheet>
+      <Sheet open={autoSheet.open} onClose={autoSheet.close} title={b.again} closeLabel={q.close} wide>
+        <AutoPlanSection key={`${studentId}:${roadmap.id}`} roadmap={roadmap} outcome={panel.outcome} pageBasis={panel.basis?.selected ?? 'current'} onPageBasis={setBasisPick} start={autoAsked} onAdopted={() => {
+            // 받은 계획이 곧 지금 로드맵이다: "바꾸면" 기준으로 한 번 더 바꿔 세지 않는다
+            setBasisPick('current');
+            autoSheet.close();
+          }}
+        />
+      </Sheet>
+      <Sheet
+        open={goalSheet.open}
+        onClose={() => {
+          setFitFirst(false);
+          goalSheet.close();
+        }}
+        title={ko.roadmapGoal.sheetTitle}
+        closeLabel={q.close}
+        wide
+      >
+        {head.note && (
+          <p className="px-4 pt-4 text-caption text-muted" data-goal-prep>
+            {head.note}
+          </p>
+        )}
+        <GoalPackage key={fitFirst ? 'fit' : 'pick'} roadmap={roadmap} jobId={goal.kind === 'job' ? goal.job.id : null} onJob={setGoalJob} startFit={fitFirst} onApplied={() => goalSheet.closeThen(() => setFitFirst(false))} />
+        {goal.kind === 'none' && (
+          <div className="p-4 pt-0">
+            <Button kind="ghost" onClick={() => goalSheet.closeThen(() => go(isDept ? 'design' : 'explore'))}>
+              {ko.roadmapGoal.unsure}
+            </Button>
+          </div>
+        )}
+      </Sheet>
+      <Sheet open={checkSheet.open} onClose={checkSheet.close} title={q.checkTitle} closeLabel={q.close} wide>
+        <CheckSheetBody roadmap={roadmap} check={check} panel={panel} actions={panelActions} />
+      </Sheet>
+      <Sheet open={afterSheet.open} onClose={afterSheet.close} title={b.map} closeLabel={q.close} wide>
+        <AfterSheetBody roadmap={roadmap} panel={panel} places={places} path={path} goal={goal} pkg={pkg} links={links} onGrad={() => afterSheet.closeThen(() => go('grad'))} />
+      </Sheet>
+      <RoadmapExport sheet={exportSheet} />
+    </div>
+  );
+}

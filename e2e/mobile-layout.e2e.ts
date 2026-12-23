@@ -97,30 +97,36 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('[data-answer="now"]').getByRole('button').last().click();
   await expect(page).not.toHaveURL(/\/$/);
-  // 로드맵: 세로 학기 줄, 지금 학기가 펼쳐져 있다. 칩을 누르면 아래 시트
+  // 로드맵(AM-2): 학년 탭 네 개(이번 학년이 처음), 고른 학년의 두 학기가 위아래로
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  const phone = page.locator('[data-map-phone]');
-  await expect(phone).toBeVisible();
-  await expect(phone.locator('[data-map-phone-open]')).toHaveCount(1);
-  await phone.locator('[data-map-phone-open] button[aria-haspopup="dialog"]').first().click();
-  const chipSheet = page.getByRole('dialog');
-  await expect(chipSheet.locator('[data-map-chip-sheet]')).toBeVisible();
-  await chipSheet.getByRole('button', { name: '이 학기 표 열기' }).click();
-  await expect(chipSheet).toHaveCount(0);
-  // 학기 옮기기: 과목 시트에서 다른 학기를 고르면 그 학기에서 빠진다
-  const items = page.locator('[data-pick]');
-  await expect(items.first()).toBeVisible();
-  const before = await items.count();
-  await items.first().getByRole('button').first().click();
-  const sheet = page.getByRole('dialog');
-  const move = sheet.getByRole('combobox', { name: / 옮기기$/ });
-  const now = await move.inputValue();
-  const values = await move.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-  await move.selectOption(values.find((v) => v !== now)!);
-  await expect(sheet).toHaveCount(0);
-  await expect(items).toHaveCount(before - 1);
+  const board = page.locator('[data-roadmap-board]');
+  await expect(board.getByRole('tab', { selected: true })).toHaveCount(1);
+  await expect(board.locator('[data-board-term]:visible')).toHaveCount(2);
+  // 학기 옮기기: 과목을 누르고 갈 수 있는 학기 단추를 누르면(두 번) 옮겨지고, 탭도 그 학년으로 따라간다
+  await board.getByRole('tab', { name: '4학년' }).click();
+  const cells = board.locator('button[data-pick]:visible');
+  await expect(cells.first()).toBeVisible();
+  let moved = false;
+  for (let i = 0; i < (await cells.count()) && !moved; i++) {
+    const from = await cells.nth(i).evaluate((el) => el.closest('[data-board-term]')!.getAttribute('data-board-term'));
+    await cells.nth(i).click();
+    const sheet = page.getByRole('dialog');
+    const to = sheet.locator('[data-move-state="ok"], [data-move-state="swap"]').first();
+    if ((await to.count()) > 0) {
+      const target = await to.getAttribute('data-move-to');
+      expect(target).not.toBe(from);
+      await to.click();
+      await expect(sheet).toHaveCount(0);
+      await expect(page.locator(`[data-board-term="${target}"]`)).toBeVisible();
+      moved = true;
+    } else {
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+    }
+  }
+  expect(moved, '4학년에 옮길 수 있는 과목이 하나는 있다').toBe(true);
   await noHorizontalScroll(page);
   // 졸업요건: 요건마다 한 줄 + 막대
   await openTop(page, '졸업요건');

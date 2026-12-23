@@ -1,12 +1,10 @@
 'use client';
 
-// RM-1: 자동 배치는 결론이 아니라 "제안"이다. 목표 머리 아래에 한 줄("자동으로 다시 짜면 … · 차이 n곳 보기 · 이대로 바꾸기")로 접어 두고,
-// 펼치면 아래의 예전 영역이 그대로 나온다. 다른 화면에서 "이 기준으로 자동 배치 보기"로 왔으면 펼친 채로 연다.
+// 자동 배치는 결론이 아니라 "제안"이다(RM-1). AM-2부터 머리의 "다시 배치"를 누르면 시트로 열리고, "이대로 바꾸기"를 눌러야 로드맵이 바뀐다.
 // 학년·학기별 자동 배치 영역(P-1, D-016): 기준 전환 · 결론 한 줄 · 학기별 과목 한 줄 · 버튼 둘
 // ("이 계획을 내 로드맵으로" · "조건 바꾸기") · 다른 기준 한 줄 · 내 로드맵과 다른 점. 과목을 누르면 바꿀 과목 시트.
 // 값은 ../autoPlan.ts(viewModel)가 만들고, 이 파일은 그리기와 누르기만 한다.
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { creditDotClass } from '@/components/palette';
@@ -21,7 +19,7 @@ import { useCompareEntry } from '@/features/compare/useCompare';
 import { buildAutoPlan, swapChoices, type AutoConditions, type AutoRow, type AutoSwap } from '../autoPlan';
 import type { CheckPanelView, RoadmapBasis } from '../checkPanel';
 import { autoProposal } from '../goal';
-import { takeAutoPlanRequest } from '../autoPlanRequest';
+import type { AutoPlanRequest } from '../autoPlanRequest';
 
 const a = ko.autoPlan;
 const CREDIT_CHOICES = [15, 18, 21] as const;
@@ -33,7 +31,7 @@ function Row({ row, onPick }: { row: AutoRow; onPick: (row: AutoRow) => void }) 
         <Dot className={creditDotClass(row.dot)} />
         {row.short}
       </span>
-      <span data-course-name className="min-w-0 flex-1 truncate text-body font-semibold text-ink">{row.name}</span>
+      <span data-course-name className="min-w-0 flex-1 text-body font-semibold text-ink">{row.name}</span>
       {row.check && <span className="flex-none text-small font-semibold text-warn">{row.check}</span>}
       <span className="flex-none rounded-chip bg-tint2 px-2 text-small text-muted">{row.reason}</span>
       <span className="w-10 flex-none text-right text-small tabular-nums text-muted">{row.credits}</span>
@@ -53,35 +51,15 @@ function Row({ row, onPick }: { row: AutoRow; onPick: (row: AutoRow) => void }) 
   );
 }
 
-export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, onPageBasis, headSlot = null }: { /** 지도 머리의 작은 글자 자리(AL-5): 자동 배치가 내 로드맵과 같으면 한 줄을 여기에 그린다 */ headSlot?: HTMLElement | null; /** 화면의 기준(AC-1): 제안도 화면의 결론과 같은 기준에서 시작하고, 여기서 바꾸면 화면도 함께 바뀐다 */ pageBasis: RoadmapBasis; onPageBasis: (b: RoadmapBasis) => void; roadmap: Roadmap; /** 내 로드맵의 판정(목표 머리의 결론과 같은 값). 제안 문장이 이것과 견준다 */ outcome: CheckPanelView['outcome']; /** 값이 늘면 펼친다(진단의 "자동으로 채운 안 보기") */ openSignal?: number }) {
+export function AutoPlanSection({ roadmap, outcome, pageBasis, onPageBasis, start, onAdopted }: { roadmap: Roadmap; outcome: CheckPanelView['outcome']; pageBasis: RoadmapBasis; onPageBasis: (b: RoadmapBasis) => void; /** 다른 화면에서 고른 기준(없으면 지금 화면의 기준) */ start: AutoPlanRequest | null; onAdopted: () => void }) {
   const { student, studentId, isDept, updateRoadmap, showToast, log, go } = useApp();
   const entry = useCompareEntry();
-  // 다른 화면에서 "이 기준으로 자동 배치 보기"로 왔으면 그 기준(한 번만 읽는다)
-  const [start] = useState(() => takeAutoPlanRequest());
   const [basis, setBasis] = useState<AutoBasisId>(start?.basis ?? (pageBasis === 'planned' ? 'change' : 'now'));
   // 다른 화면에서 바꿀 트랙 기준으로 왔으면 화면의 기준도 그쪽으로(한 번)
   useEffect(() => {
     if (start?.basis === 'change') onPageBasis('planned');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [open, setOpen] = useState(!!start);
-  // AF-2(휴대폰): 제안 줄이 화면 밖이면 아래에 "배치 보기" 단추를 띄운다(누르면 펼쳐 그 자리로)
-  const rowRef = useRef<HTMLDivElement>(null);
-  const [rowGone, setRowGone] = useState(false);
-  useEffect(() => {
-    const el = rowRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setRowGone(!e.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
-  }, [headSlot]);
-  // 바깥(진단 구역)에서 펼쳐 달라고 하면 편다. 그리는 중에 앞 값과 견줘 맞춘다(효과로 상태를 바꾸지 않는다)
-  const [seen, setSeen] = useState(openSignal);
-  if (seen !== openSignal) {
-    setSeen(openSignal);
-    setOpen(true);
-  }
-  const bodyId = useId();
   const [conditions, setConditions] = useState<Partial<AutoConditions>>({});
   const [swaps, setSwaps] = useState<AutoSwap[]>([]);
   // 화면의 기준이 바뀌면(점검판 · 위쪽 알림 줄) 제안의 기준도 따라간다. 그리는 중에 앞 값과 견줘 맞춘다
@@ -99,9 +77,7 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
   const swapSheet = useSheetState();
   const [picked, setPicked] = useState<AutoRow | null>(null);
   const choices = useMemo(() => (picked?.code ? swapChoices(screen, cur, picked.term, picked.code) : []), [picked, screen]);
-  const groupId = useId();
   const proposal = useMemo(() => autoProposal(screen, outcome), [screen, outcome]);
-  const p = ko.roadmapGoal.proposal;
   const nowBasis = screen.bases.find((b) => b.id === 'now');
   const changeBasis = screen.bases.find((b) => b.id !== 'now');
 
@@ -116,6 +92,7 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
     updateRoadmap(roadmap.id, () => ({ ...next, id: roadmap.id, title: roadmap.title, representative: roadmap.representative }));
     log('auto_plan_adopt', { basis: screen.basis.id, shown: screen.shown });
     showToast(a.adopted);
+    onAdopted();
   };
   const swapTo = (to: string, name: string) => {
     if (!picked?.code) return;
@@ -131,50 +108,12 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
   };
   const setExtra = (key: keyof AutoExtras, on: boolean) => setConditions((c) => ({ ...c, extras: { ...screen.conditions.extras, ...c.extras, [key]: on } }));
 
-  // AL-5: 내 로드맵과 같으면 한 줄을 지도 머리의 작은 글자로(값은 autoProposal). 다르면 지도 위 한 줄 그대로
-  const inHead = headSlot !== null && proposal.diff === 0 && !proposal.canAdopt;
-  const row = (
-      <div ref={rowRef} data-auto-proposal className={inHead ? 'flex items-center gap-x-2' : 'flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1'}>
-        <p className={inHead ? 'text-small text-muted' : 'flex min-w-0 flex-1 basis-64 items-start gap-2 text-caption font-semibold text-ink'}>
-          {!inHead && <Icon name="redo" size={16} className="mt-0.5 flex-none text-blue" />}
-          <span>{proposal.text}</span>
-        </p>
-        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((x) => !x)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-          {open ? p.close : proposal.open}
-          <Icon name="chevron-down" size={16} className="hdh-chevron" />
-        </button>
-        {proposal.canAdopt && !open && (
-          <Button kind="secondary" size="sm" onClick={adopt}>
-            {p.adopt}
-          </Button>
-        )}
-      </div>
-  );
-
   return (
-    <section aria-labelledby={`${groupId}-h`} data-auto-plan="roadmap" data-guide="roadmap-auto" className={inHead && !open ? '' : 'mb-3 rounded-card bg-band'}>
-      <h2 id={`${groupId}-h`} className="sr-only">
-        {a.label}
-      </h2>
-      {/* 제안 한 줄(RM-1): 내 로드맵의 결론(목표 머리)과 다른 말을 하는 것처럼 보이지 않게 "자동으로 …하면" */}
-      {inHead ? createPortal(row, headSlot) : row}
-      {/* 몸(body)에 바로 붙인다: 위쪽 구역의 움직임(transform) 안에서는 fixed가 화면이 아니라 그 구역에 붙는다. 받을 제안이 없으면(지도 머리의 작은 글자) 띄우지 않는다(AL-5) */}
-      {rowGone && !open && !inHead && createPortal(
-        <button
-          type="button"
-          data-layout-fab
-          onClick={() => {
-            setOpen(true);
-            rowRef.current?.scrollIntoView({ block: 'start' });
-          }}
-          className="hdh-press hdh-pill hdh-btn-primary no-print fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-4 z-20 inline-flex min-h-[48px] items-center gap-1 px-5 text-body font-bold text-on-blue shadow-e2 md:hidden"
-        >
-          <Icon name="redo" size={16} />
-          {ko.roadmapMap.phone.layout}
-        </button>,
-        document.body,
-      )}
-      <div id={bodyId} className={open ? 'px-4 pb-4 lg:px-6 lg:pb-6' : 'hidden'}>
+    <section aria-label={a.label} data-auto-plan="roadmap" data-guide="roadmap-auto" className="p-4">
+      {/* 제안 한 줄(RM-1): 내 로드맵의 결론과 다른 말을 하는 것처럼 보이지 않게 "자동으로 …하면" */}
+      <p data-auto-proposal className="mb-2 text-caption font-semibold text-ink">
+        {proposal.text}
+      </p>
       {/* 기준 전환(P-4): 기준은 둘뿐(지금 / 바꾸면)이라 켜고 끄는 스위치 하나. 켜면 "바꾸면" 기준, 끄면 지금 트랙 기준 */}
       {changeBasis && nowBasis && (
         <button
@@ -242,7 +181,7 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
 
       {/* U-2: 휴대폰(640px 미만)은 두 버튼을 위아래로(버튼 이름이 두 줄로 꺾이지 않게) */}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Button onClick={adopt} full>
+        <Button onClick={adopt} full disabled={proposal.diff === 0}>
           {a.adopt}
         </Button>
         <Button kind="secondary" onClick={condSheet.show} full>
@@ -261,8 +200,6 @@ export function AutoPlanSection({ roadmap, outcome, openSignal = 0, pageBasis, o
         <span className="min-w-0 flex-1 truncate">{ko.quickPlan.entry}</span>
         <Icon name="chevron-right" size={16} className="flex-none" />
       </button>
-
-      </div>
 
       <Sheet open={swapSheet.open} onClose={swapSheet.close} title={picked ? a.swapTitle(picked.name) : ''} closeLabel={a.close}>
         <div className="p-4">

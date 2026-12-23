@@ -6,8 +6,9 @@ import dynamic from 'next/dynamic';
 import { useApp } from '@/features/demo/appContext';
 import { TabbedScreen } from '@/features/hub/components/ScreenTabs';
 import { TabLoading } from '@/features/hub/components/TabLoading';
-import { RoadmapEditor, Roadmaps } from './Roadmap';
+import { RoadmapEditor } from './RoadmapEditor';
 
+const Roadmaps = dynamic(() => import('./Roadmap').then((m) => m.Roadmaps), { loading: () => <TabLoading /> });
 const Shared = dynamic(() => import('@/features/shared/components/Shared').then((m) => m.Shared), { loading: () => <TabLoading /> });
 
 export function RoadmapScreen() {

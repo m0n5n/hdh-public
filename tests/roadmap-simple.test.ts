@@ -3,25 +3,25 @@
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
 import { DESTINATIONS } from '../src/features/demo/screens';
-import { KIND_FILTERS, kindFilterLabel, roadmapMenu } from '../src/features/roadmap/menu';
+import { roadmapMenu } from '../src/features/roadmap/menu';
 import { buildRoadmapViewModel, shortKind } from '../src/features/roadmap/viewModel';
 import { buildCheckPanel, verdictReasons } from '../src/features/roadmap/checkPanel';
 import { checkRoadmap, draftPlan, type Roadmap } from '../src/lib/roadmap';
 import { cur, kim, roadmapFor, song } from './fixtures';
 
-const input = { isDept: false, representative: false, showPast: false, pastCount: 5, legendOpen: false };
+const input = { isDept: false, representative: false };
 
 describe('더보기 시트: 옛 자리의 기능이 모두 있다', () => {
   const groups = roadmapMenu(input);
   const items = groups.flatMap((g) => g.items);
   const ids = items.map((i) => i.id);
 
-  it('세 묶음(이 로드맵으로 해 보기 / 다른 화면 / 보기 설정)', () => {
-    expect(groups.map((g) => g.title)).toEqual([ko.roadmapSimple.groups.try, ko.roadmapSimple.groups.screens, ko.roadmapSimple.groups.view]);
+  it('세 묶음(이 로드맵 / 이 로드맵으로 해 보기 / 다른 화면)', () => {
+    expect(groups.map((g) => g.title)).toEqual([ko.roadmapSimple.groups.tools, ko.roadmapSimple.groups.try, ko.roadmapSimple.groups.screens]);
   });
 
-  it('머리 버튼(대표로 정하기·포트폴리오·상담 준비), 도구 8개, 초안 다시 채우기·지난 학기·색 안내가 모두 있다', () => {
-    const old = ['representative', 'portfolio', 'prepare', 'roadmaps', 'explore', 'change', 'shared', 'overseas', 'navigate', 'timemachine', 'diploma-preview', 'refill', 'past', 'legend'];
+  it('머리 버튼(대표로 정하기·포트폴리오·상담 준비), 도구 8개, 초안 다시 채우기, 짜는 보드(AM-2)로 자리를 잃은 여덟 가지가 모두 있다', () => {
+    const old = ['representative', 'portfolio', 'prepare', 'roadmaps', 'explore', 'change', 'shared', 'overseas', 'navigate', 'timemachine', 'diploma-preview', 'refill', 'compare', 'export', 'after', 'create', 'add', 'timetable', 'check', 'basis'];
     expect([...ids].sort()).toEqual([...old].sort());
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -36,20 +36,6 @@ describe('더보기 시트: 옛 자리의 기능이 모두 있다', () => {
   it('대표 로드맵이면 "대표로 정하기"는 없다', () => {
     const rep = roadmapMenu({ ...input, representative: true }).flatMap((g) => g.items);
     expect(rep.map((i) => i.id)).not.toContain('representative');
-  });
-
-  it('지난 학기 보기는 켜고 끄는 항목(글자가 바뀐다)', () => {
-    const off = items.find((i) => i.id === 'past')!;
-    expect(off.label).toBe('지난 학기 5개 보기');
-    expect(off.pressed).toBe(false);
-    const on = roadmapMenu({ ...input, showPast: true }).flatMap((g) => g.items).find((i) => i.id === 'past')!;
-    expect(on.label).toBe('지난 학기 접기');
-    expect(on.pressed).toBe(true);
-  });
-
-  it('필터 여섯 가지(옛 칩 6개)는 보기 설정의 고르기로, 기본은 전체', () => {
-    expect(KIND_FILTERS).toEqual(['all', 'course', 'activity', 'program', 'external', 'overseas']);
-    expect(KIND_FILTERS.map(kindFilterLabel)).toEqual(['전체 보기', '교과만 보기', '비교과만 보기', '학사제도만 보기', '교외활동만 보기', '해외만 보기']);
   });
 });
 
