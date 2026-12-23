@@ -673,6 +673,7 @@ export const ko = {
         ? `${total}개 모두 좋아요`
         : `${total}개 중 ${[good > 0 ? `${good}개는 좋아요` : '', look > 0 ? `${look}개는 살펴봐요` : '', fix > 0 ? `${fix}개는 고쳐야 해요` : ''].filter(Boolean).join(' · ')}`,
     short: (total: number, good: number, look: number, fix: number) => `진단 ${total}개: 좋아요 ${good} · 살펴봐요 ${look} · 고쳐야 해요 ${fix}`,
+    goodFold: (n: number) => `좋아요 ${n}개 보기`,
     off: (names: string[]) => `자료가 없어 보지 않은 항목: ${names.join(', ')}`,
     show: (name: string) => `${name}: 지도에서 보기`,
     name: { graduation: '졸업요건', load: '학기 부담', critical: '놓치면 밀리는 과목', points: '비교과', goal: '목표 연결', timing: '학사제도 시기', after: '졸업 뒤' } as Record<string, string>,

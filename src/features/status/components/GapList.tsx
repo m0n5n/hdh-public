@@ -60,7 +60,7 @@ export function GapList({ report, attending, nav, recruits }: { report: Report; 
 
   const shown = all ? rows : rows.slice(0, FIRST);
   return (
-    <Card className="mb-6" strong>
+    <Card className="mb-4">
       <section aria-labelledby="gap-title" data-gap-list>
         <h2 id="gap-title" className="text-section text-deep">
           {g.heading}
@@ -95,7 +95,7 @@ export function GapList({ report, attending, nav, recruits }: { report: Report; 
             const asked = !!r.question && !!questions?.includes(r.question);
             return (
               <li key={r.id} className="py-3" data-gap={r.id} data-gap-kind={r.kind}>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <div className="flex items-center gap-2 sm:gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-body font-bold text-ink">
                       {r.title}
@@ -103,7 +103,7 @@ export function GapList({ report, attending, nav, recruits }: { report: Report; 
                     </p>
                     {r.line && <p className="text-caption text-muted">{r.line}</p>}
                   </div>
-                  <span className={`flex-none ${r.kind === 'put' ? '' : '-ml-4 sm:ml-0'}`} data-gap-action>
+                  <span className="-mr-3 flex-none sm:mr-0" data-gap-action>
                     <Button size="sm" kind={r.kind === 'put' ? 'primary' : 'secondary'} icon={r.kind === 'put' ? 'plus' : undefined} onClick={() => act(r)}>
                       {r.kind === 'put' && <span className="sr-only">{r.picks[0].name}</span>}
                       {asked ? g.askedButton : r.button}

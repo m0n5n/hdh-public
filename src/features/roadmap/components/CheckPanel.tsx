@@ -1,13 +1,13 @@
 'use client';
 
 // 진로 로드맵 졸업 점검판(M-0) "이 로드맵대로 하면". 값은 모두 viewModel(../checkPanel.ts)이 만든다. 이 파일은 그리기만 한다.
-// PC: 오른쪽 sticky 열(D-015·P-4: 졸업 판정 + 남은 전공필수만 기본, 계산 기준·단위별 막대·교양·합계는 접음). 휴대폰: 로드맵 머리의 판정 한 줄을 누르면 올라오는 시트(CheckPanelBody).
-import { useId, useState, type ReactNode } from 'react';
+// D-044: 목표 머리의 "점검 보기"로 여는 시트 하나(CheckPanelBody). 같은 내용이던 PC 오른쪽 접힌 칸은 뺐다.
+import { type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { useAfterFirstPaint, useEnterClass } from '@/components/motion';
 import { CATEGORY, creditDotClass } from '@/components/palette';
 import { Icon } from '@/components/icons';
-import { Dot, Segmented, SegBar, SURFACE } from '@/components/ui';
+import { Dot, Segmented, SegBar } from '@/components/ui';
 import { KEY_OF, type CheckPanelView, type RoadmapBasis } from '@/features/roadmap/checkPanel';
 import { shortKind } from '@/features/roadmap/viewModel';
 import type { Area } from '@/lib/curriculum/schema';
@@ -26,13 +26,9 @@ function Changed({ ready, children, className = '' }: { ready: boolean; children
   return <span className={`${className} ${blink}`}>{children}</span>;
 }
 
-function Body({ view, actions, compact = false }: { view: CheckPanelView; actions: CheckPanelActions; /** PC 오른쪽 열: 단위별 막대·교양·합계를 접어 둔다 */ compact?: boolean }) {
+function Body({ view, actions }: { view: CheckPanelView; actions: CheckPanelActions }) {
   const q = ko.checkPanel;
   const ready = useAfterFirstPaint();
-  const [more, setMore] = useState(!compact);
-  const moreId = useId();
-  const hasMore = view.units.length > 0 || !!view.liberal || view.rows.length > 0 || (compact && (!!view.basis || !!view.toFree));
-  // 계산 기준(지금/바꿀 트랙)과 "일반선택으로 넘어가요" 한 줄: 시트는 맨 위, PC 오른쪽 열(compact)은 접힌 칸 안(P-4: 졸업 판정 + 남은 전공필수만 기본)
   const basisBlock = view.basis ? (
     <div className="space-y-2">
       <Segmented label={q.basisLabel} value={view.basis.selected} options={view.basis.options} onChange={actions.onBasis} />
@@ -57,10 +53,9 @@ function Body({ view, actions, compact = false }: { view: CheckPanelView; action
   ) : null;
   return (
     <div className="space-y-4">
-      {!compact && basisBlock}
+      {basisBlock}
 
-      {/* RM-1: 졸업 시기를 말하는 곳은 목표 머리의 결론 한 문장 하나다. 점검 구역(compact)에는 판정 상자를 두지 않고, "졸업 점검 자세히" 시트에서만 보인다 */}
-      {!compact && (
+      {/* 판정 상자: 이 시트에서만(로드맵 화면의 결론은 목표 머리 한 문장) */}
       <div className={`rounded-box border p-2 ${view.verdict.tone === 'ok' ? 'border-success-line bg-success-bg' : 'border-warn-line bg-warn-bg'}`} role="status">
         <p className={`flex items-start gap-1 text-body font-bold ${view.verdict.tone === 'ok' ? 'text-success' : 'text-warn'}`}>
           <Icon name={view.verdict.tone === 'ok' ? 'check' : 'alert'} size={16} className="mt-1" />
@@ -70,9 +65,8 @@ function Body({ view, actions, compact = false }: { view: CheckPanelView; action
         </p>
         {view.verdict.detail && <p className="mt-1 text-caption text-ink">{view.verdict.detail}</p>}
       </div>
-      )}
 
-      {!compact && toFreeLine}
+      {toFreeLine}
 
       {view.required.map((r) => (
         <section key={r.unitId} aria-label={`${r.unitName} ${r.title}`} className="space-y-1">
@@ -121,16 +115,8 @@ function Body({ view, actions, compact = false }: { view: CheckPanelView; action
         </section>
       ))}
 
-      {compact && hasMore && (
-        <button type="button" aria-expanded={more} aria-controls={moreId} onClick={() => setMore((m) => !m)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-          {more ? ko.ui.less : ko.checkPanel.moreDetail}
-          <Icon name="chevron-down" size={16} className="hdh-chevron" />
-        </button>
-      )}
-      <div id={moreId} className={more ? 'space-y-4' : 'hidden'}>
-      {compact && basisBlock}
-      {compact && toFreeLine}
-      {view.units.length > 0 && (
+      <div className="space-y-4">
+                  {view.units.length > 0 && (
         <section aria-label={q.unitsTitle} className="space-y-2">
           {view.units.map((u) => (
             <div key={u.id} className={`rounded-box border border-line-soft border-l-4 bg-card p-2 ${CATEGORY[u.hue].stripe}`}>
@@ -202,25 +188,4 @@ function Body({ view, actions, compact = false }: { view: CheckPanelView; action
 /** 점검판 내용(D-015: 로드맵 머리의 판정 한 줄을 누르면 올라오는 시트 안) */
 export function CheckPanelBody({ view, actions }: { view: CheckPanelView; actions: CheckPanelActions }) {
   return <Body view={view} actions={actions} />;
-}
-
-/** PC 오른쪽 sticky 열의 점검판 */
-export function CheckPanelRail({ view, actions }: { view: CheckPanelView; actions: CheckPanelActions }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <section aria-label={ko.checkPanel.label} className={`rounded-card p-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto ${SURFACE[1]}`} data-check-rail>
-      {/* AC-3: 점검판은 접어 둔다(결론은 목표 머리의 한 줄, 과목 목록은 펼치면) */}
-      <h2>
-        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="hdh-press flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-section text-deep" data-check-rail-toggle>
-          {ko.checkPanel.railTitle}
-          <Icon name="chevron-down" size={20} className={`flex-none text-muted ${open ? 'rotate-180' : ''}`} />
-        </button>
-      </h2>
-      <div id={id} hidden={!open} className="pt-2">
-        {view.required.length === 0 && <p className="mb-2 text-caption text-muted">{ko.checkPanel.railEmpty}</p>}
-        <Body view={view} actions={actions} compact />
-      </div>
-    </section>
-  );
 }

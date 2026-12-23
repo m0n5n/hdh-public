@@ -361,30 +361,6 @@ export function Requirements() {
           {added}
         </p>
       )}
-      {kmooc.length > 0 && (
-        <section aria-label={k.listTitle} className="mb-6" data-kmooc-list>
-          <h2 className="text-caption font-bold text-muted">{k.listTitle}</h2>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {kmooc.map((x) => (
-              <li key={x.id} className="inline-flex items-center gap-1 rounded-chip bg-band pl-3 text-caption font-semibold text-ink">
-                {x.text}
-                <button
-                  type="button"
-                  aria-label={k.remove(x.text)}
-                  onClick={() => {
-                    updateRoadmap(representative.id, (rm) => withoutCustom(rm, x.id));
-                    setAdded(null);
-                    showToast(k.removed);
-                  }}
-                  className="hdh-press inline-flex h-11 w-11 items-center justify-center text-muted"
-                >
-                  <Icon name="x" size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       <KmoocSheet sheet={sheet} onAdded={setAdded} />
       <PageInfoPortal>
         <TermsLine ids={['major-basic', 'major-required', 'major-elective', 'free-elective', 'selective-liberal']} />
@@ -468,8 +444,34 @@ export function Requirements() {
           </Card>
         ))}
       </div>
+      {kmooc.length > 0 && (
+        <section aria-label={k.listTitle} className="mt-4" data-kmooc-list>
+          <h2 className="text-caption font-bold text-muted">{k.listTitle}</h2>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {kmooc.map((x) => (
+              <li key={x.id} className="inline-flex items-center gap-1 rounded-chip bg-band pl-3 text-caption font-semibold text-ink">
+                {x.text}
+                <button
+                  type="button"
+                  aria-label={k.remove(x.text)}
+                  onClick={() => {
+                    updateRoadmap(representative.id, (rm) => withoutCustom(rm, x.id));
+                    setAdded(null);
+                    showToast(k.removed);
+                  }}
+                  className="hdh-press inline-flex h-11 w-11 items-center justify-center text-muted"
+                >
+                  <Icon name="x" size={16} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {/* D-044: 교양과 다른 곳 학점은 나란히(휴대폰은 한 줄) */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-2" data-req-more>
       {vm.liberal && (
-        <Card className="mt-4">
+        <Card>
           <SectionTitle
             right={
               <span className="flex flex-wrap items-center gap-1">
@@ -549,13 +551,16 @@ export function Requirements() {
         </Card>
       )}
       <SourceSummary chips={sourceChips(r)} />
+      </div>
       {/* AF-2(휴대폰): 요건마다 한 줄 + 막대(채운 정도). PC는 세 칸(졸업시험은 AL-3부터 "졸업까지 할 일") */}
-      <div className="mt-4 grid grid-cols-1 gap-2 md:grid-cols-3" data-small-reqs>
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" data-small-reqs>
         <div className="relative">
           <Stat label={q.small.extracurricular} value={ko.progress(vm.extracurricular.earned, vm.extracurricular.target)} onClick={() => go('activities')}>
             <MobileBar ratio={barRatio(vm.extracurricular.earned, vm.extracurricular.target)} />
           </Stat>
-          <Why view={why.extracurricular} className="absolute bottom-2 right-2" />
+          <span className="absolute right-10 top-2">
+            <Why view={why.extracurricular} />
+          </span>
         </div>
         <Stat label={q.small.gpa} value={vm.gpa.text} done={vm.gpa.ok === true} />
         {/* 다 채운 교양은 위 "교양 세부 요건"이 이미 말한다(AL-3) */}
@@ -603,7 +608,7 @@ export function Activities() {
           )}
           {vm.pendingCarry && <p className="mt-1 text-caption text-muted">{vm.pendingCarry}</p>}
         </section>
-        <PointSummaryCard planLost={vm.plan.lost} />
+        <PointSummaryCard planLost={vm.plan.lost} said={!!vm.doneLine} />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Recruiting />
           <Recommendations vm={vm} />

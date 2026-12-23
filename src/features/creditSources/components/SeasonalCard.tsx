@@ -35,7 +35,7 @@ export function SeasonalCard({ baseTerm, className = '' }: { baseTerm: number | 
     [pull],
   );
   return (
-    <section aria-label={v.title} data-seasonal-card className={`rounded-card border border-line bg-card p-4 ${className}`}>
+    <section aria-label={v.title} data-seasonal-card className={`rounded-card border border-line bg-raised p-4 lg:p-6 ${className}`}>
       <h3 className="flex items-center gap-2 text-body font-bold text-ink">
         <Icon name="calendar" size={20} className="flex-none text-blue" />
         {v.title}
@@ -58,16 +58,6 @@ export function SeasonalCard({ baseTerm, className = '' }: { baseTerm: number | 
         <p className="font-bold text-ink">{ko.seasonal.applyTitle}</p>
         <p>{v.apply}</p>
         <p>{v.basis}</p>
-      </Details>
-      <ul className="mt-2 flex flex-wrap gap-x-4">
-        {v.links.map((l) => (
-          <li key={l.id}>
-            <a href={l.href} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-flex min-h-[44px] items-center text-caption font-bold text-blue underline underline-offset-4">
-              {l.label}
-            </a>
-          </li>
-        ))}
-      </ul>
       <div className="mt-2" data-seasonal-notices>
         <p className="text-caption font-bold text-muted">{ko.seasonal.noticesTitle}</p>
         {v.noticesEmpty ? (
@@ -85,6 +75,16 @@ export function SeasonalCard({ baseTerm, className = '' }: { baseTerm: number | 
           </ul>
         )}
       </div>
+      </Details>
+      <ul className="mt-2 flex flex-wrap gap-x-4">
+        {v.links.map((l) => (
+          <li key={l.id}>
+            <a href={l.href} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} className="inline-flex min-h-[44px] items-center text-caption font-bold text-blue underline underline-offset-4">
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

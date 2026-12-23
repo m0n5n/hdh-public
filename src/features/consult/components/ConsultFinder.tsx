@@ -60,18 +60,18 @@ export function ConsultFinder() {
       <SectionTitle className="mb-2">{c.finderPick}</SectionTitle>
       {/* D-016 P-5: 고민 카드 12장 → 면 하나 안의 한 줄 목록(아이콘·이름·언제). 고른 줄은 옅은 파랑 */}
       {/* AF-2(휴대폰): 큰 단추 두 칸(아이콘 위, 이름 아래) */}
-      <ul className={`grid grid-cols-2 gap-2 rounded-card p-2 sm:gap-x-4 lg:grid-cols-3 ${SURFACE[1]}`} data-guide="consult-topics">
+      <ul className={`grid grid-cols-2 gap-1 rounded-card p-2 sm:gap-x-4 lg:grid-cols-3 ${SURFACE[1]}`} data-guide="consult-topics">
         {TOPIC_IDS.map((t) => {
           const d = consultData.desks.get(t)!;
           const on = t === topic;
           return (
-            <li key={t} data-list-row className="md:border-b md:border-line-soft">
+            <li key={t} data-list-row>
               <button
                 type="button"
                 aria-pressed={on}
                 onClick={() => pick(t)}
                 title={d.when}
-                className={`hdh-press flex min-h-[56px] w-full items-center gap-2 rounded-box border px-2 py-2 text-left max-md:h-full max-md:min-h-[104px] max-md:flex-col max-md:items-start max-md:justify-between max-md:p-3 ${on ? 'border-blue bg-tint' : 'border-transparent max-md:bg-band'}`}
+                className={`hdh-press flex min-h-[56px] w-full items-center gap-2 rounded-box border px-2 py-2 text-left ${on ? 'border-blue bg-tint' : 'border-transparent'}`}
               >
                 <IconBadge icon={TOPIC_ICON[t]} size="sm" />
                 <span className="min-w-0 flex-1">

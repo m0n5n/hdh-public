@@ -18,14 +18,14 @@ import { Basis } from '@/features/demo/Basis';
 import { Chip } from '@/components/ui';
 import { plannedRequest } from '@/lib/change';
 import { useAsk, usePrepare } from '@/features/consult/useConsult';
-import { InfoButton, SECTION_GAP, Section, Sheet, useSheetState } from '@/components/page';
+import { InfoButton, Sheet, useSheetState } from '@/components/page';
 import { Stars, useFirstTime } from '@/components/celebrate';
 import { Icon, type IconName } from '@/components/icons';
 import { Reveal } from '@/components/site';
 import { Drum } from '@/components/motion';
 import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
-import { HOME_SHORTCUTS, RECRUIT_ROW, freshmanTop, gradPath, nowRows, swipeable, planShift, planShiftText, type GradPath, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
+import { HOME_SHORTCUTS, RECRUIT_ROW, freshmanTop, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
 import { hubActions } from '../store';
 import { useHub } from '../useHub';
 import { nextTrackSelect, todayIso } from '@/features/demo/data';
@@ -76,7 +76,7 @@ function HomeCard({ id, title, icon, answer, right, children, tour }: { id: keyo
       <p className="mt-1 font-display text-title text-deep" data-card-answer>
         {answer}
       </p>
-      {children && <div className="mt-5">{children}</div>}
+      {children && <div className="mt-3">{children}</div>}
     </Reveal>
   );
 }
@@ -143,11 +143,11 @@ function NowSection({ soon, todos, cycle, onOpen, since, recruit }: { soon: Soon
     >
       {since && <SinceLine text={since} />}
       {view.rows.length > 0 && (
-        <ul className={since ? 'mt-2 space-y-2' : 'space-y-2'}>
+        <ul className={`divide-y divide-line-soft ${since ? 'mt-2' : ''}`}>
           {view.rows.map((r) => (
             <li key={r.id}>
               <SwipeRow enabled={swipeable(r) && cycle.termKey !== null} onDone={() => done(r)}>
-              <button type="button" aria-haspopup={r.kind === 'todo' ? 'dialog' : undefined} onClick={() => press(r)} className="hdh-press flex min-h-[56px] w-full items-center gap-3 rounded-card bg-card px-4 py-2 text-left" data-now-row={r.kind} data-todo-row={r.kind === 'todo' ? '' : undefined} data-soon-row={r.kind === 'due' ? r.tone : undefined}>
+              <button type="button" aria-haspopup={r.kind === 'todo' ? 'dialog' : undefined} onClick={() => press(r)} className="hdh-press flex min-h-[56px] w-full items-center gap-3 bg-card py-2 text-left" data-now-row={r.kind} data-todo-row={r.kind === 'todo' ? '' : undefined} data-soon-row={r.kind === 'due' ? r.tone : undefined}>
                 <span className={`flex-none whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-bold ${NOW_CHIP[r.tone]}`}>{r.chip}</span>
                 <span className="min-w-0 flex-1 text-body font-semibold text-ink" data-now-title>{r.title}</span>
                 {r.when && (
@@ -160,7 +160,6 @@ function NowSection({ soon, todos, cycle, onOpen, since, recruit }: { soon: Soon
               </SwipeRow>
             </li>
           ))}
-          {view.more > 0 && <li className="px-4 text-caption font-bold text-muted" data-now-more>{h.nowMore(view.more)}</li>}
         </ul>
       )}
     </HomeCard>
@@ -243,25 +242,6 @@ function useGradShift(key: string, late: number): { shift: PlanShift | null; pla
   return state;
 }
 
-/** 졸업 카드의 작은 길(AE-3, 장식): 1-1부터 지금 학기까지 채운 선, 그 뒤는 졸업 문까지 점선. 지금 학기 점은 한 번 뛴다. 값은 gradPath */
-function GradPathArt({ path }: { path: GradPath }) {
-  const w = 320;
-  const gap = (w - 24) / path.total;
-  const x = (t: number) => 8 + (t - 1) * gap;
-  const door = x(path.total) + gap;
-  const nowX = x(path.now);
-  return (
-    <svg aria-hidden focusable="false" viewBox={`0 0 ${w} 20`} className="hdh-ae-path mt-4 block h-5 w-full max-w-[320px] xl:hidden" data-grad-path>
-      <line x1={x(1)} y1="10" x2={door} y2="10" className="stroke-line" strokeWidth="2" strokeDasharray="4 4" />
-      <path d={`M${x(1)} 10H${nowX}`} pathLength={1} className="hdh-ae-path-fill stroke-blue" strokeWidth="3" strokeLinecap="round" fill="none" />
-      {Array.from({ length: path.total }, (_, i) => i + 1).map((t) => (
-        <circle key={t} cx={x(t)} cy="10" r={t === path.now ? 5 : 3.5} className={t <= path.done ? 'fill-blue' : t === path.now ? 'hdh-ae-path-now fill-blue' : 'fill-card stroke-line'} style={{ '--i': t } as CSSProperties} />
-      ))}
-      <rect x={door - 5} y="3" width="10" height="14" rx="2" className="fill-deep" />
-    </svg>
-  );
-}
-
 function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 같은 시기별 안내(트랙변경 신청): 아래 카드 대신 여기에 한 줄(AL-5) */ moment: MomentCardView | null; plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
   const { go, studentId, student } = useApp();
   const why = useExplain();
@@ -298,7 +278,6 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
           <h1 className="pr-10 font-display text-screen text-deep">
             <Drum text={plan.when.text} play={drum.play} />
           </h1>
-          <GradPathArt path={gradPath(student.completedTerms, plan.when.lateTerms)} />
           {plan.when.late && <p className="mt-3 text-caption font-bold text-warn">{plan.when.late}</p>}
           {plan.when.points > 0 && (
             <button type="button" data-points-go onClick={() => go('activities')} className="hdh-press mt-1 inline-flex min-h-[44px] items-center gap-1 text-body font-bold text-blue">
@@ -394,9 +373,9 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
             {(all ? plan.terms : [first]).map((t) => (
               <section key={t.key} aria-label={t.title}>
                 <h3 className="text-caption font-bold text-muted">{t.title}</h3>
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-1 divide-y divide-line-soft">
                   {(all ? t.courses : t.courses.slice(0, 3)).map((c, i) => (
-                    <li key={`${c.name}-${i}`} className="flex min-h-[48px] items-center gap-3 rounded-card bg-card px-4 py-2">
+                    <li key={`${c.name}-${i}`} className="flex min-h-[48px] items-center gap-3 py-2">
                       <span className={`w-[44px] flex-none rounded-chip py-0.5 text-center text-small font-bold ${COURSE_KIND_CHIP[c.kind]}`} title={m.kindName[c.kind]}>
                         <span aria-hidden>{c.kindLabel}</span>
                         <span className="sr-only">{m.kindName[c.kind]}</span>
@@ -407,7 +386,6 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
                       {c.credits > 0 && <span className="flex-none text-caption font-bold tabular-nums text-muted">{m.credits(c.credits)}</span>}
                     </li>
                   ))}
-                  {!all && t.courses.length > 3 && <li className="px-4 text-caption font-bold text-muted" data-next-more>{m.nextMore(t.courses.length - 3)}</li>}
                 </ul>
               </section>
             ))}
@@ -430,28 +408,29 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
 function Shortcuts({ plan }: { plan: PlanSummary }) {
   const { go } = useApp();
   return (
-    <Section title={ko.site.shortcuts}>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" data-shortcuts data-guide="home-shortcuts">
+    <section aria-label={ko.site.shortcuts}>
+      <ul className="contest-shortcuts grid lg:grid-cols-4" data-shortcuts data-guide="home-shortcuts">
         {HOME_SHORTCUTS.map((x, i) => {
           const a = x.answer ? plan.answers.find((q) => q.id === x.answer) : undefined;
           // 바꿀 계획이 없는 학생의 "바꿀 곳을 고르면 알려 드려요"는 답이 아니라 안내라 기능 설명을 보인다
           const line = a && !(x.answer === 'change' && a.detail.length === 0 && a.short === m.short.changeNone) ? a.short : h.features[x.feature].desc;
           return (
             <Reveal as="li" key={x.key} delay={i * 50}>
-              <button type="button" onClick={() => go(x.screen)} className="hdh-press flex h-full min-h-[96px] w-full flex-col items-start gap-2 rounded-card bg-band p-4 text-left hover:bg-tint lg:p-6" data-shortcut={x.key}>
-                <span className="flex items-center gap-2 text-section text-deep">
-                  <Icon name={x.icon} size={24} className="flex-none text-blue" />
-                  {ko.way.top[x.key]}
-                </span>
-                <span className="text-caption text-muted" data-answer={x.answer ?? undefined} title={a && a.detail.length === 1 ? a.detail[0] : undefined}>
+              <button type="button" onClick={() => go(x.screen)} className="hdh-press flex h-full min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-tint lg:px-6 lg:py-4" data-shortcut={x.key}>
+                <Icon name={x.icon} size={20} className="flex-none text-blue" />
+                <span className="min-w-0 flex-1">
+                <span className="block text-body font-bold text-deep">{ko.way.top[x.key]}</span>
+                <span className="block text-caption text-muted" data-answer={x.answer ?? undefined} title={a && a.detail.length === 1 ? a.detail[0] : undefined}>
                   {line}
                 </span>
+                </span>
+                <Icon name="chevron-right" size={16} className="flex-none text-muted" />
               </button>
             </Reveal>
           );
         })}
       </ul>
-    </Section>
+    </section>
   );
 }
 
@@ -520,8 +499,8 @@ export function HomeHub() {
   // AL-5: 맨 위 "지금 할 일"이 트랙변경 신청이면 같은 말을 하는 시기별 카드는 그리지 않고 그 안에 합친다
   const merged = back.moment?.view.merged && top?.id.includes('planned-change') ? back.moment.view : null;
   return (
-    <div className={SECTION_GAP}>
-      <div className="-mt-6 space-y-4 lg:mt-0">
+    <div className="space-y-4 lg:space-y-6">
+      <div className="-mt-2 space-y-4 lg:mt-0">
         {/* AE-2: 졸업 카드가 홈 맨 위(노트북·휴대폰 첫 화면 안). 처음 안내·시기별 카드는 그 아래 */}
         <FreshmanCard todos={hub.allTodos} />
         <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} moment={merged} />
