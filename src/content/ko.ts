@@ -854,7 +854,7 @@ export const ko = {
       open: (slots: number, credits: number) => `아직 고르지 않은 과목이 ${slots}칸, ${credits}학점이에요`,
       moveIt: '옮길 학기 보기',
       openTerm: '학기 열기',
-      deadline: (title: string, period: string) => `${title} 기간이에요(${period})`,
+      deadline: (title: string, period: string) => `${title} 기간은 ${period}`,
       calendar: '학사일정 보기',
       good: (n: number) => `좋아요 ${n}개`,
     },
