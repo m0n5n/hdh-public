@@ -389,7 +389,7 @@ describe('화면 값', () => {
     const vm = buildRoadmapViewModel(checkRoadmap(kim, r, cur), r, cur);
     const t = vm.terms.find((x) => x.term === 6)!;
     expect(t.bar).toMatchObject({ inCap: 3, cap: 18, outCap: 2 });
-    expect(t.bar.text).toBe('수강신청 3 / 18학점 · 한도 밖 K-MOOC 2학점');
+    expect(t.bar.text).toBe('수강신청 3 / 18학점 + K-MOOC 2(예상)');
     expect(t.sourceChips).toEqual(['K-MOOC 2학점']);
   });
 });

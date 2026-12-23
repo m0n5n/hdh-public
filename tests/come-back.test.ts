@@ -28,7 +28,7 @@ describe('시기별 할 일 카드 문장과 근거', () => {
     const v = card(kim, '2027-02-10')!.view;
     expect(v.kind).toBe('registration');
     expect(v.title).toBe('다음 학기에 넣을 과목 2개 정해 뒀어요');
-    expect(v.lines).toEqual(['4학년 수강신청 2027.2.16 · 6일 뒤']);
+    expect(v.lines).toEqual(['4학년 수강신청 2027.2.16 · 시작까지 6일']);
     expect(v.courses.map((c) => c.code)).toEqual(someCodes.slice(3, 5));
     expect(v.copyText!.split('\n')).toHaveLength(2);
     expect(v.copyText!.split('\n')[0]).toBe(`${cur.catalog.get(someCodes[3])!.name} · ${someCodes[3]} · ${cur.catalog.get(someCodes[3])!.credits}학점`);
@@ -48,7 +48,7 @@ describe('시기별 할 일 카드 문장과 근거', () => {
     const v = card(song, '2027-01-19', roadmapFor(song, terms(someCodes.slice(0, 3), someCodes.slice(3, 5))))!.view;
     expect(v.kind).toBe('track-change');
     expect(v.title).toBe('융합보안학과로 바꾸려면 2027.1.18~1.22에 트랙변경 신청을 해요');
-    expect(v.lines).toEqual(['마감까지 3일 · D-3']);
+    expect(v.lines).toEqual(['마감까지 3일']);
     expect(v.warn ?? null).toBeNull();
     expect(v.action).toEqual({ label: '트랙 바꾸면? 보기', to: 'change' });
   });

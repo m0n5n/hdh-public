@@ -3,7 +3,7 @@ import { ko } from '../../content/ko';
 import type { Curriculum } from '../../lib/curriculum/load';
 import { unitHues, unitOrder, type CategoryHue } from '../../lib/curriculum/hues';
 import type { Area, Student } from '../../lib/curriculum/schema';
-import type { CourseOption, PlanItem, PlanProblem, Roadmap, RoadmapCheck } from '../../lib/roadmap';
+import { hasPendingKmooc, type CourseOption, type PlanItem, type PlanProblem, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { areaName, courseName } from '../names';
 import { offeringNote } from '../courseNotes';
 import type { CourseStyles } from '../../lib/curriculum/style';
@@ -152,7 +152,7 @@ export function buildRoadmapViewModel(check: RoadmapCheck, roadmap: Roadmap, cur
         seasonal: t.seasonalCredits,
         seasonalCap: t.seasonalCap,
         imagine: t.imagineCredits,
-        text: ko.sources.barText(t.credits, t.creditCap, t.outsideCapCredits, t.seasonalCredits, t.seasonalCap),
+        text: ko.sources.barText(t.credits, t.creditCap, t.outsideCapCredits, t.seasonalCredits, t.seasonalCap, hasPendingKmooc(roadmap.terms.find((x) => x.term === t.term)?.items ?? [])),
       },
       sourceChips: Object.entries(t.sources).map(([id, n]) => `${sourceName(id)} ${n}학점`),
       mySemester: t.mySemester ? ko.sources.mySemesterTag(TRACK_NAME[t.mySemester] ?? t.mySemester) : null,

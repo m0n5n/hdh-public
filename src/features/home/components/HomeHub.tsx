@@ -486,7 +486,7 @@ function FreshmanCard({ todos }: { todos: readonly HomeTodo[] }) {
       </div>
       <div className="rounded-box bg-band p-4 sm:w-64" data-freshman-dday>
         <p className="text-caption font-bold text-muted">{f.trackTitle}</p>
-        {v.dday !== null && <p className="text-display font-bold text-deep">{f.dday(v.dday)}</p>}
+        {v.left && <p className="text-title font-bold text-deep">{v.left}</p>}
         <p className="mt-1 text-caption text-ink">{v.line}</p>
         <a {...link('explore')} className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
           {f.trackGo} <Icon name="chevron-right" size={16} />

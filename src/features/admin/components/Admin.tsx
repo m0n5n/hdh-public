@@ -3,22 +3,41 @@
 // 관리자 대시보드(센터): 모아 센 숫자로 사용 현황, 조합 경향, 계획 오류를 보고 우수 로드맵을 올린다.
 import { useState } from 'react';
 import { loadSharedRoadmaps } from '@/lib/roadmap';
-import { ADMIN_COMBOS, ADMIN_DAILY, ADMIN_FEATURES, ADMIN_PROBLEMS, comboText } from '@/features/demo/data';
+import { ADMIN_COMBOS, ADMIN_DAILY, ADMIN_FEATURES, ADMIN_PROBLEMS, ADMIN_TOTALS, comboText } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { Bar, Button, Card, Lead, Note, PageTitle, Tag } from '@/components/ui';
 import { AdminConsult } from '@/features/consult/components/AdminConsult';
 import { AdminFeedback } from '@/features/feedback/components/AdminFeedback';
+import { buildDailyView, comboNote } from '@/features/admin/usageView';
+import { CATEGORY } from '@/components/palette';
 import { AdminDummy } from './AdminDummy';
 import { ko } from '@/content/ko';
 import { comeBackTaps, returnRates } from '@/features/home/comeBack';
 
+const u = ko.adminUsage;
+
+/** 막대 색의 뜻: 색 점 + 글자(색만으로 나누지 않는다) */
+function Legend({ items }: { items: { label: string; className: string }[] }) {
+  return (
+    <ul className="my-2 flex flex-wrap gap-4 text-caption text-ink">
+      {items.map((x) => (
+        <li key={x.label} className="flex items-center gap-2">
+          <span aria-hidden className={`h-3 w-3 rounded-full ${x.className}`} />
+          {x.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Admin() {
   const { events, showToast, resetDemo } = useApp();
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
-  const maxUsers = Math.max(...ADMIN_DAILY.map((d) => d.users));
+  const daily = buildDailyView(ADMIN_DAILY);
   const totals = ADMIN_FEATURES.map((f) => ({ ...f, total: ADMIN_DAILY.reduce((s, d) => s + d.byFeature[f.key], 0) }));
   const maxTotal = Math.max(...totals.map((t) => t.total));
-  const avgUsers = Math.round(ADMIN_DAILY.reduce((s, d) => s + d.users, 0) / ADMIN_DAILY.length);
+  const maxCombo = Math.max(...ADMIN_COMBOS.map((c) => c.simulated));
+  const note = comboNote(ADMIN_COMBOS);
   const returns = returnRates(events);
   const taps = comeBackTaps(events);
   const cb = ko.comeBack.admin;
@@ -43,10 +62,10 @@ export function Admin() {
       <PageTitle title="운영 대시보드" sub="학생성공·전공설계센터 · 개인 기록이 아니라 모아 센 숫자만 보여요" right={<Tag tone="warn">가상 데이터</Tag>} />
       <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
         {[
-          ['하루 평균 사용자', `${avgUsers.toLocaleString()}명`],
-          ['만든 로드맵', '3,412개'],
-          ['대표 로드맵 정한 학생', '78%'],
-          ['공개 로드맵', '214개'],
+          ['하루 평균 사용자', `${daily.average.toLocaleString()}명`],
+          ['만든 로드맵', `${ADMIN_TOTALS.roadmaps.toLocaleString()}개`],
+          ['대표 로드맵 정한 학생', `${ADMIN_TOTALS.representativePercent}%`],
+          ['공개 로드맵', `${ADMIN_TOTALS.published}개`],
         ].map(([k, v]) => (
           <Card key={k}>
             <p className="text-caption text-muted">{k}</p>
@@ -62,15 +81,16 @@ export function Admin() {
               CSV 내려받기
             </Button>
           </div>
-          <div className="mt-2 flex h-40 items-end gap-1" role="img" aria-label="날짜별 사용자 막대그래프">
-            {ADMIN_DAILY.map((d, i) => (
-              <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
-                <div className={`w-full rounded-t-chip ${i >= 9 ? 'bg-blue' : 'bg-blue-soft'}`} style={{ height: `${(d.users / maxUsers) * 130}px` }} title={`${d.day} ${d.users}명`} />
-                <span className="text-caption text-muted">{d.day.split('/')[1]}</span>
+          <div className="mt-2 flex h-40 items-end gap-1" role="img" aria-label="날짜별 사용자 막대그래프" data-admin-days>
+            {daily.bars.map((d) => (
+              <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={d.title}>
+                <div className={`w-full rounded-t-chip ${d.peak ? CATEGORY.orange.solid : 'bg-blue-soft'}`} style={{ height: `${d.percent * 1.3}px` }} />
+                <span className={`text-caption ${d.peak ? 'font-bold text-ink' : 'text-muted'}`}>{d.day}</span>
               </div>
             ))}
           </div>
-          <p className="mt-2 text-caption text-muted">주황: 트랙 선택 주간. 접속이 평소의 1.8배로 몰려요.</p>
+          <Legend items={[{ label: u.normal, className: 'bg-blue-soft' }, { label: u.peak, className: CATEGORY.orange.solid }]} />
+          <p className="text-caption text-muted">{daily.caption}</p>
         </Card>
         <Card>
           <p className="mb-2 text-section text-deep">기능별 사용 횟수(14일 합계)</p>
@@ -86,7 +106,7 @@ export function Admin() {
         </Card>
         <Card>
           <p className="mb-1 text-section text-deep">해 본 조합 vs 실제로 고른 조합</p>
-          <p className="mb-2 text-caption text-muted">파랑: 로드맵으로 시뮬레이션한 학생 · 초록: 트랙 선택에서 고른 학생</p>
+          <Legend items={[{ label: u.simulated, className: 'bg-blue' }, { label: u.chosen, className: CATEGORY.green.solid }]} />
           {ADMIN_COMBOS.map((c) => (
             <div key={c.primary + c.secondary} className="mb-2">
               <p className="text-caption font-semibold">
@@ -94,12 +114,22 @@ export function Admin() {
                 <span className="ml-2 text-muted">선택률 {Math.round((c.chosen / c.simulated) * 100)}%</span>
               </p>
               <div className="mt-1 space-y-1">
-                <Bar value={c.simulated} max={300} />
-                <Bar value={c.chosen} max={300} />
+                {[
+                  { label: u.simulated, value: c.simulated, hue: undefined },
+                  { label: u.chosen, value: c.chosen, hue: CATEGORY.green },
+                ].map((x) => (
+                  <div key={x.label} className="flex items-center gap-2 text-caption">
+                    <span className="w-20 text-muted">{x.label}</span>
+                    <div className="flex-1">
+                      <Bar value={x.value} max={maxCombo} label={x.label} hue={x.hue} />
+                    </div>
+                    <b className="w-12 text-right tabular-nums">{u.people(x.value)}</b>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
-          <Note>기업ㆍ경제분석 + 빅데이터는 286명이 해 봤지만 74명만 골랐어요. 트랙기초 조건이나 수업 부담 때문인지 상담·특강을 검토할 수 있어요.</Note>
+          {note && <Note>{note}</Note>}
         </Card>
         <Card>
           <p className="mb-2 text-section text-deep">학생들이 자주 틀리는 계획</p>

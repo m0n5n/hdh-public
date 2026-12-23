@@ -3,6 +3,7 @@
 // 지금 판정(assess), 넣을 학기(earliestTermFor), 졸업 연월(graduationCalendar), 트랙 기준 바꾸기(rebaseRoadmap). 여기서는 문장과 표시 값만 만든다.
 import { ko } from '../../content/ko';
 import { selectBundle, matchInVersion, type Curriculum } from '../../lib/curriculum/load';
+import { changeCreditsOf } from '../../lib/change';
 import { unitHues, unitOrder, type CategoryHue } from '../../lib/curriculum/hues';
 import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { applyChange, assess, liberalRulesFor, NORMAL_TERMS, termLabel, type Report } from '../../lib/engine';
@@ -345,9 +346,9 @@ export function buildCheckPanel({ student, roadmap, cur, basis: picked, inSessio
     warn('prereq', ['prerequisite', 'recommended-prerequisite']),
   ];
 
-  // 트랙을 바꾸면 일반선택으로 넘어가는 과목(지난 기록 포함, 엔진의 converted-to-free)
-  const toFreeCodes = basis === 'planned' && target ? [...new Set(projected.issues.flatMap((i) => (i.kind === 'converted-to-free' ? [i.code] : [])))] : [];
-  const toFree = toFreeCodes.length > 0 ? q.toFree(toFreeCodes.map((c) => courseName(cur, c)), toFreeCodes.reduce((a, c) => a + (cur.catalog.get(c)?.credits ?? 0), 0)) : null;
+  // 트랙을 바꾸면 자리가 움직이는 과목: 트랙 바꾸면? · 상담 카드 · 비교함과 같은 함수(이번 학기 수강 중 포함, docs/decisions.md 56)
+  const credits = basis === 'planned' && target ? changeCreditsOf(student, roadmap, { type: 'slot', role: target.slot, unit: target.to }, cur) : null;
+  const toFree = credits ? [...(credits.converted.length > 0 ? [q.toFree(credits.converted.map((c) => courseName(cur, c)), credits.convertedCredits)] : []), ...(credits.pendingCredits > 0 ? [q.toMajor(credits.pendingCredits)] : [])].join(' · ') || null : null;
 
   return { basis: basisView, verdict, units, required, liberal, rows, toFree, summary: verdict.text, headline, outcome, roadmap: eff, moved, check, hues: Object.fromEntries(hues) };
 }

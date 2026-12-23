@@ -108,7 +108,7 @@ describe('오늘 마감: 한국 날짜와 같은 날 마감 묶기', () => {
   });
 
   it('같은 종류가 같은 날 마감이면 홈 "곧 마감"에서 한 줄("… 외 n건"), 다른 날·다른 종류는 따로', () => {
-    const row = (id: string, kind: InboxRow['kind'], date: string): InboxRow => ({ id, kind, kindLabel: kind, title: id, when: '오늘 마감', date, to: 'activities', unread: id !== 'a', urgent: true, deadline: true, daysLeft: 0 });
+    const row = (id: string, kind: InboxRow['kind'], date: string): InboxRow => ({ id, kind, kindLabel: kind, title: id, when: '오늘 마감', date, to: 'activities', unread: id !== 'a', urgent: true, deadline: true, daysToStart: null, daysLeft: 0 });
     const view: InboxView = { rows: [row('a', 'recruit-deadline', '2026-11-27'), row('b', 'recruit-deadline', '2026-11-27'), row('c', 'recruit-deadline', '2026-11-27'), row('d', 'calendar-deadline', '2026-11-27'), row('e', 'recruit-deadline', '2026-11-30')], unread: 0, lead: '' };
     const rows = soonRows(view);
     expect(rows.map((r) => r.title)).toEqual([ko.hub.soonGroup('a', 2), 'd', 'e']);

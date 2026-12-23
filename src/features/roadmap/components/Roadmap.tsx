@@ -255,12 +255,12 @@ function NewRoadmap({ onCreate }: { onCreate: (combo: Change, title: string) => 
         {p.roles.map((role) => (
           <div key={role} className="text-caption text-muted">
             {ROLE_TEXT[role]}
-            <UnitPicker label={ROLE_TEXT[role]} value={slots[role]} onChange={(v) => setSlots((x) => ({ ...x, [role]: v }))} choices={majors} showUnsupported={false} />
+            <UnitPicker label={ROLE_TEXT[role]} value={slots[role]} onChange={(v) => setSlots((x) => ({ ...x, [role]: v }))} choices={majors} />
           </div>
         ))}
         <div className="text-caption text-muted">
           마이크로디그리
-          <UnitPicker label="마이크로디그리" value={md} onChange={setMd} choices={mds} emptyOption="더하지 않음" showUnsupported={false} placeholder={ko.units.mdSearchPlaceholder} />
+          <UnitPicker label="마이크로디그리" value={md} onChange={setMd} choices={mds} emptyOption="더하지 않음" placeholder={ko.units.mdSearchPlaceholder} />
         </div>
       </div>
       <UnsupportedUnits />

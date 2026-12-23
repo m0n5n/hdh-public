@@ -113,7 +113,7 @@ describe('알림함 화면 값과 곧 마감', () => {
     expect(v.rows.map((r) => [r.kind, r.to, r.when])).toEqual([
       ['recruit-deadline', 'activities', '오늘 마감'],
       ['consult-due', 'consult', '마감까지 2일'],
-      ['calendar-deadline', 'change', '3일 뒤 시작'],
+      ['calendar-deadline', 'change', '시작까지 3일'],
       ['notice-new', 'notices', '11월 26일 올라옴'],
       ['recruit-open', 'activities', '11월 24일 모집 시작'],
       ['cycle-phase', 'todo', '9월 5일부터'],
@@ -199,13 +199,14 @@ describe('홈·허브 다시 배치(D-016 P-3)', () => {
     phase: null,
   };
 
-  it('곧 마감은 "이름 · D-n": 오늘 마감은 D-day', () => {
+  it('곧 마감은 "이름 · 마감까지 ○일": 마지막 날은 오늘 마감', () => {
     const rows = soonRows(buildInboxView(src, []));
     expect(rows.map((r) => [r.title, r.dday])).toEqual([
-      ['모집 A', 'D-3'],
-      ['트랙변경 신청', 'D-5'],
+      ['모집 A', '마감까지 3일'],
+      // AL-1: 아직 열리지 않은 신청(11.30 시작)은 끝날이 아니라 시작까지 남은 날
+      ['트랙변경 신청', '시작까지 3일'],
     ]);
-    expect(ko.hub.dday(0)).toBe('D-day');
+    expect(ko.hub.dday(null, 0)).toBe('오늘 마감');
   });
 
   it('같은 할 일은 홈에 한 번만: "지금 할 일"에 있는 마감(같은 화면·같은 마감일)은 곧 마감에서 뺀다', () => {

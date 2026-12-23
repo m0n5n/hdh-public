@@ -68,6 +68,8 @@ export function kmoocCountsIn(step: KmoocStep, basis: KmoocBasis): boolean {
 
 /** 인정 전(예상) 학점인지: 인정 단계가 아니면 "예상 n학점(심의 전)" */
 export const kmoocPending = (step: KmoocStep): boolean => step !== 'recognized';
+/** 아직 인정되지 않은(예상 학점인) 정규 학기 K-MOOC가 있는지. 학기 학점을 "21학점 + K-MOOC 1(예상)"로 적을 때 쓴다 */
+export const hasPendingKmooc = (items: readonly PlanItem[]): boolean => items.some((i) => isKmooc(i) && i.status !== 'dropped' && kmoocPending(kmoocStepOf(i)));
 
 export interface KmoocDeadline {
   /** 인정받을 학기(달력) */

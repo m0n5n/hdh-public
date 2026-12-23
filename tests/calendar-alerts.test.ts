@@ -133,7 +133,7 @@ describe('화면 값', () => {
   it('곧 마감 카드: 일정 이름, 기간, 남은 날, 내 경우(트랙 바꾸면? 화면)', () => {
     const vm = buildCalendarViewModel({ student: kim, cur, cal, today: '2027-01-11' });
     expect(vm.soon).toHaveLength(1);
-    expect(vm.soon[0]).toMatchObject({ title: '트랙변경 신청', period: '2027.1.18~1.22', left: '7일 뒤 시작 · D-11', mine: { to: 'change', cta: '트랙 바꾸면?' } });
+    expect(vm.soon[0]).toMatchObject({ title: '트랙변경 신청', period: '2027.1.18~1.22', left: '시작까지 7일', mine: { to: 'change', cta: '트랙 바꾸면?' } });
     expect(vm.soon[0].source).toBe('https://www.hansung.ac.kr/hansung/6213/subview.do');
     expect(vm.source).toBe('https://www.hansung.ac.kr/hansung/6096/subview.do');
     expect(vm.basis).toContain('2027.2.26까지');

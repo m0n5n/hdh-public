@@ -16,6 +16,7 @@ import { SearchButton } from '@/features/search/components/Search';
 import { FOOTER_COLUMNS, GUEST_MENU, RELATED_SITES, UTILITY_LINKS } from '@/features/hub/siteMenu';
 import { TOP, TOP_IDS, activeTabOf, moreGroups, tabsOf, topItems, topName, topOf, type WayTab } from '@/features/hub/wayfinding';
 import { openSearch } from '@/features/search/components/Search';
+import { useSiteBasis } from './siteBasis';
 import { pathOf, useApp, type Destination, type ScreenId } from './appContext';
 
 /** 화면 이동 링크: 주소(href)는 그대로 두어 새 탭 열기·주소 복사가 되고, 보통 누르기는 체험 상태를 지키며 옮긴다 */
@@ -553,6 +554,7 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
   const link = useGoLink();
   const f = ko.site.footerCols;
   const night = tone === 'night';
+  const { mixedDates } = useSiteBasis();
   const ref = useRef<HTMLElement>(null);
   const seen = useInViewOnce(ref);
   const linkClass = `inline-flex min-h-[44px] items-center text-caption font-semibold underline-offset-4 hover:underline ${night ? 'text-on-night-muted hover:text-on-night' : 'text-muted hover:text-ink'}`;
@@ -627,6 +629,11 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
         {/* 맨 아래 한 줄: 기준(학번·규칙 갱신일) · 참고용 · 버전 */}
         <div className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-4 ${night ? 'border-on-night-muted/30' : 'border-line'}`}>
           <p className="tabular-nums">{basis}</p>
+          {mixedDates && (
+            <a {...link('sources')} className={linkClass} data-footer-dates>
+              {ko.site.footerDates}
+            </a>
+          )}
           <p className={`font-semibold ${night ? 'text-on-night' : 'text-ink'}`}>{ko.site.footerNote}</p>
           {BUILD !== 'dev' && <p className="tabular-nums sm:ml-auto" data-footer-version>{ko.site.footerVersion(BUILD)}</p>}
         </div>

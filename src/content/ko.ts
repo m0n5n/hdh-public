@@ -20,6 +20,14 @@ const monthDay = (date: string) => {
 /** "2027-01-09" → 기준 연도와 같으면 "1월 9일", 다르면 "2027년 1월 9일" */
 const dateText = (date: string, refYear: number) => (Number(date.slice(0, 4)) === refYear ? monthDay(date) : `${date.slice(0, 4)}년 ${monthDay(date)}`);
 /** 학사일정 기간 "2027-01-18"~"2027-01-22" → "2027.1.18~1.22"(끝 해가 다르면 해도 적는다) */
+/**
+ * 신청 · 접수 · 모집 기간까지 남은 날(AL-1). 아직 열리지 않았으면 "시작까지 ○일", 기간 중이면 "마감까지 ○일" 하나만 적는다.
+ * 홈 · 첫 화면 · 알림 · 할 일 · 학사일정이 모두 이 함수를 쓴다. 시작을 모르거나 이미 열린 것은 daysToStart를 null이나 0으로 넘긴다
+ */
+export const untilText = (daysToStart: number | null, daysToEnd: number): string =>
+  daysToStart !== null && daysToStart > 0 ? `시작까지 ${daysToStart}일` : daysToEnd < 0 ? `${-daysToEnd}일 지남` : daysToEnd === 0 ? '오늘 마감' : `마감까지 ${daysToEnd}일`;
+/** 한 학기 학점(AL-1): 수강신청 학점과 K-MOOC를 합치지 않고 나눠 적는다. 예: "21학점 + K-MOOC 1(예상)" */
+export const termCreditsText = (credits: number, kmooc: number, pending: boolean): string => `${credits}학점${kmooc > 0 ? ` + K-MOOC ${kmooc}${pending ? '(예상)' : ''}` : ''}`;
 const periodText = (start: string, end: string) => {
   const [sy, sm, sd] = start.split('-').map(Number);
   const [ey, em, ed] = end.split('-').map(Number);
@@ -212,6 +220,7 @@ export const ko = {
     subNav: (group: string) => `${group} 하위 메뉴`,
     footerLabel: '사이트 정보',
     footerAbout: '한성대 재학생용 진로 로드맵 도구(HDH)',
+    footerDates: '자료별 기준일 보기',
     footerNote: '참고용 · 최종 확인은 학사 안내에서',
     /** 바닥의 아주 큰 서비스 이름(장식, 화면 낭독기에는 숨김) */
     wordmark: 'Hansung Direction Helper',
@@ -244,7 +253,7 @@ export const ko = {
   termBasis: {
     graded: (cal: string, term: string) => `${cal}학기(${term})까지 성적`,
     noGrade: '아직 성적이 나온 학기가 없어요',
-    enrolled: (credits: number) => `이번 학기 ${credits}학점 수강 중`,
+    enrolled: (credits: string) => `이번 학기 ${credits} 수강 중`,
     toGraduate: (credits: number) => (credits > 0 ? `졸업까지 ${credits}학점` : '졸업 학점을 다 채웠어요'),
     pointsLeft: (points: number) => `비교과 ${points}점 남음`,
     /** 맨 위 요약 문장. 예: "2026-1학기까지 75학점 · 이번 학기 21학점 수강 중 · 졸업까지 55학점" */
@@ -940,7 +949,7 @@ export const ko = {
       { q: '내 성적은 어디에 저장되나요?', a: '이 브라우저에만 둬요.' },
       { q: '졸업 시기는 누가 계산하나요?', a: '규칙으로 계산해요. AI는 숫자를 안 만들어요.' },
       { q: '결과를 그대로 믿어도 되나요?', a: '참고용이에요. 최종 확인은 학사 안내에서 해요.' },
-      { q: '우리 학과도 되나요?', a: '트랙·학과 57개 단위가 들어 있어요.' },
+      { q: '우리 학과도 되나요?', a: '트랙·학과 71개 단위가 들어 있어요.' },
     ],
     finalTitle: { soft: '성적표 한 번이면,', strong: '졸업까지 보여요' },
     finalLine: '학생을 고르면 바로 보여요',
@@ -1112,9 +1121,8 @@ export const ko = {
       label: '1학년 이번 학기',
       title: '이번 학기 할 일',
       none: '이번 학기에 급한 할 일은 없어요',
-      dday: (n: number) => (n === 0 ? '신청 기간' : `D-${n}`),
       trackTitle: '트랙 고르기까지',
-      trackDays: (n: number, m: number, d: number) => `트랙선택 신청이 ${m}월 ${d}일에 시작해요(${n}일 남음)`,
+      trackDays: (m: number, d: number) => `트랙선택 신청이 ${m}월 ${d}일에 시작해요`,
       trackOpen: (m: number, d: number) => `지금 트랙선택 신청 기간이에요(${m}월 ${d}일까지)`,
       trackUnknown: '다음 트랙선택 신청 날짜는 학사일정이 나오면 알려 드려요(지난 해는 5월 · 11월)',
       trackGo: '트랙 추천 보기',
@@ -1160,11 +1168,11 @@ export const ko = {
     alumni: '선배 로드맵 둘러보기',
     alumniReason: '같은 조합으로 졸업한 선배의 4년을 가져올 수 있어요',
     liberal: '선택필수교양 한 영역 더 듣기',
-    liberalReasonHan: '교양 학점과 별개로 3개 영역이 필요해요(지금 2개)',
+    liberalReasonHan: (need: number, done: number) => `교양 학점과 별개로 ${need}개 영역이 필요해요(지금 ${done}개)`,
     fill: '계절학기로 학점 채우는 방법 보기',
     fillReason: '정규 학기만으로는 남은 전공 학점이 다 들어가지 않아요. 계절학기·K-MOOC를 넣은 졸업 시기를 로드맵에서 비교해요',
     minor: '융합보안학과 부전공 신청해 보기',
-    minorReason: '일반선택으로 들은 보안 과목 12학점이 인정되는지가 관건이에요',
+    minorReason: (credits: number) => (credits > 0 ? `일반선택으로 들은 과목 ${credits}학점이 전공으로 인정되는지가 관건이에요` : '더하면 졸업 시기가 어떻게 되는지 봐요'),
     track: '제2트랙 바꾸면 어떻게 될지 보기',
     trackReason: (next: string) => `관심 진로와 더 가까운 트랙이 있어요. ${next}`,
     design: '부전공을 더할지 살펴보기',
@@ -1658,7 +1666,7 @@ export const ko = {
       listLink: '스마트자기관리시스템 전체 목록',
       listUrl: 'https://hsportal.hansung.ac.kr/ko/program/all',
       empty: (date: string) => `${date} 목록 가운데 지금 신청할 수 있는 프로그램이 없어요`,
-      deadline: (daysLeft: number) => (daysLeft === 0 ? '오늘 마감' : `마감 D-${daysLeft}`),
+      deadline: (daysLeft: number) => untilText(null, daysLeft),
       meta: (points: number, unit: string, department: string) => `${points}점 · ${unit} · ${department}`,
       run: (from: string, to: string) => (from === to ? `운영 ${monthDay(from)}` : `운영 ${monthDay(from)}~${monthDay(to)}`),
       certified: '인재인증',
@@ -1798,6 +1806,60 @@ export const ko = {
     add: { program: '해외 프로그램', variant: '형태', majorArea: '전공 학점을 넣을 곳', add: '넣기', vacationNote: '방학 프로그램은 다녀오는 방학 바로 앞 학기에 넣어요', termNote: (n: number) => (n > 1 ? `이 학기부터 ${n}학기를 해외에서 보내요` : '이 학기를 해외에서 보내요'), semesterNote: (s: number) => `${s}학기에만 다녀올 수 있어요` },
     basisLine: (date: string) => `국제교류지원팀·해외 현장실습 안내, 2026-1 학업이수가이드(${date} 확인) · 최종은 담당 부서`,
   },
+  /** 운영 대시보드의 예시 통계(AL-1). 색만으로 나누지 않고 글자도 붙인다 */
+  adminUsage: {
+    peak: '선택 주간',
+    normal: '평소',
+    dayTitle: (day: string, users: number, peak: boolean) => `${day} ${users.toLocaleString()}명${peak ? ' · 트랙 선택 주간' : ''}`,
+    peakTimes: (times: number) => `트랙 선택 주간에는 하루 평균이 평소의 ${times.toFixed(1)}배예요`,
+    simulated: '해 본 학생',
+    chosen: '고른 학생',
+    people: (n: number) => `${n.toLocaleString()}명`,
+    comboNote: (a: string, b: string, simulated: number, chosen: number) => `${a} + ${eun(b)} ${simulated}명이 해 봤지만 ${chosen}명만 골랐어요. 트랙기초 조건이나 수업 부담 때문인지 상담·특강을 검토할 수 있어요.`,
+  },
+  /** 트랙 추천(/explore, AL-1). 숫자는 lib/recommend가 센 값만 끼운다 */
+  recommend: {
+    title: '트랙 추천',
+    sub: '들은 과목 · 성적 · 목표 직무로 세요',
+    best: '쪽이 가장 잘 맞아요',
+    gap: (second: string, points: number) => (points === 0 ? `${gwa(second)} 점수가 같아요` : `${gwa(second)} ${points}점 차이`),
+    basis: (courses: number, goal: string | null) => (goal ? `과목 ${courses}개와 목표 「${goal}」로 셌어요` : `과목 ${courses}개로 셌어요(목표가 없어 진로 일치는 뺐어요)`),
+    role: (label: string, hope: boolean) => `${hope ? '희망' : '현재'} ${label}`,
+    planned: '바꾸려는 전공',
+    score: (n: number) => `${n}점`,
+    items: { linked: '이수 연계', grade: '학업 성취', career: '진로 일치', graduation: '졸업 영향' },
+    linked: (n: number, required: number) => `${n} / ${required}학점`,
+    average: (n: number) => `평균 ${n.toFixed(2)}`,
+    noCourse: '아직 들은 과목이 없어요',
+    matched: (n: number, total: number) => `맞는 과목 ${n} / ${total}`,
+    noGoal: '목표를 고르면 세요',
+    left: (credits: number, degree: string) => `남은 ${credits}학점 · ${degree}`,
+    why: {
+      linked: (n: number) => `들은 전공 ${n}학점이 인정돼요`,
+      none: '인정되는 전공 학점이 아직 없어요',
+      allPending: (n: number) => `이수구분 변경이 받아들여지면 전공 ${n}학점이 인정돼요`,
+      pending: (n: number) => `그 가운데 ${n}학점은 이수구분 변경이 받아들여져야 해요`,
+      later: (n: number) => `바꾸면 졸업이 ${n}학기 늦어져요`,
+      earlier: (n: number) => `바꾸면 졸업이 ${n}학기 빨라져요`,
+      same: '바꿔도 졸업 시기는 같아요',
+      notNow: '지금은 신청 조건에 맞지 않아요',
+    },
+    more: (n: number) => `후보 ${n}개 더 보기`,
+    weightTitle: '무엇을 더 중요하게 볼까요?',
+    weightSub: '비중을 바꾸면 순위가 바로 바뀌어요',
+    weightReset: '처음 비중으로',
+    toChange: '제2트랙 바꾸면 어떻게 되는지 보기',
+    note: '새 트랙은 제2트랙을 그 트랙으로 바꾼다고 보고 이번 학기까지 넣어 셌어요. 처음 비중은 HDH가 정한 값이고 학교 기준이 아니에요. 진로 일치는 과목 이름에 목표 직무의 낱말이 있는지로 봐요.',
+    starter: {
+      title: '아직 비교할 기록이 없어요',
+      byGoal: (goal: string) => `순위 대신 목표 「${goal}」에 맞는 트랙과 먼저 들을 전공기초를 보여 드려요`,
+      noGoal: '순위 대신 우리 학부 트랙과 먼저 들을 전공기초를 보여 드려요',
+      match: (n: number, total: number) => `목표와 맞는 전공 과목 ${n} / ${total}`,
+      basics: (names: string[]) => `먼저 들을 전공기초: ${names.join(', ')}`,
+      basicsDone: '전공기초는 이미 들었어요',
+      go: '목표 직무 고르기',
+    },
+  },
   /** 조합별 커뮤니티(/community). 체험판이라는 것과 글이 남는 곳을 숨기지 않는다 */
   community: {
     title: '조합별 커뮤니티',
@@ -1832,7 +1894,7 @@ export const ko = {
     all: '전체',
     related: (isDept: boolean) => (isDept ? '내 전공 관련' : '내 트랙 관련'),
     deadlineOn: (date: string, refYear: number, fromTitle: boolean) => `${dateText(date, refYear)} 마감${fromTitle ? '(제목 기준)' : ''}`,
-    daysLeft: (n: number) => (n === 0 ? '오늘 마감' : `${n}일 남음`),
+    daysLeft: (n: number) => untilText(null, n),
     closed: '마감 지남',
     untilFilled: '채용 시 마감',
     noDeadline: '마감 표기 없음 · 원문 확인',
@@ -1883,7 +1945,7 @@ export const ko = {
     },
     graduationCheckTitle: '졸업요건 계산 확인 필요',
     graduationCheck: (names: string[]) =>
-      `${eun(names.join(', '))} 졸업 규칙이 다를 수 있어요. 일반 트랙 규칙 참고값이에요(학과 확인)`,
+      `${names.join(', ')} 졸업요건이 일반 트랙과 같은지는 아직 확인하지 못했어요. 바꾸기 전에 ${names.join(', ')}에 물어봐요`,
   },
   /** 상담 연결(H-1): 상담 준비 카드, 공유 링크·QR, 상담 길찾기, 상담 기록, 지도교수 화면 */
   consult: {
@@ -2051,7 +2113,7 @@ export const ko = {
     termLabel: '학기',
     placeToRoadmap: '로드맵에 넣기',
     placed: '로드맵에 넣었어요',
-    todoDue: (days: number | null, due: string | null) => (due === null || days === null ? '마감 없음' : days < 0 ? `마감 ${monthDay(due)} 지났어요` : days === 0 ? `오늘 마감(${monthDay(due)})` : `마감 D-${days}(${monthDay(due)})`),
+    todoDue: (days: number | null, due: string | null) => (due === null || days === null ? '마감 없음' : days < 0 ? `마감 ${monthDay(due)} 지났어요` : `${untilText(null, days)}(${monthDay(due)})`),
     todoFrom: '상담에서 정한 것',
     // ---------- 교수님 제안 ----------
     proposalTitle: '지도교수님이 남긴 제안',
@@ -2096,8 +2158,7 @@ export const ko = {
     soonTitle: '곧 마감',
     soonAll: '내 학사일정 전체',
     period: (start: string, end: string) => periodText(start, end),
-    left: (daysToStart: number, daysToEnd: number) =>
-      daysToStart > 0 ? `${daysToStart}일 뒤 시작 · D-${daysToEnd}` : daysToEnd === 0 ? '오늘 마감' : `마감까지 ${daysToEnd}일 · D-${daysToEnd}`,
+    left: untilText,
     mineLabel: '내 경우',
     name: {
       'track-select': '트랙선택 신청',
@@ -2187,6 +2248,7 @@ export const ko = {
   },
   /** 질문으로 찾기의 학교 원문 찾기(/questions) */
   qa: {
+    minorMd: (minor: number, md: number) => `부전공 ${minor}학점, MD ${md}학점이에요`,
     title: '질문으로 찾기',
     sub: '내 숫자와 학교 원문 문단으로 답해요',
     label: '궁금한 것을 적어 보세요',
@@ -2365,7 +2427,7 @@ export const ko = {
     limits: '재학 중 최대 3학점(본교 개발 강좌를 들으면 6학점) · 조기취업 · 창업자 학기당 6 · 재학 중 12 · 졸업예정학기 3 · 초과학기자는 신청 불가',
     source: '학교 K-MOOC 학점인정 안내',
     todo: (name: string) => `${name}: 이수증을 받아 상상력교양대학 교학팀에 내요`,
-    todoDue: (due: string, days: number) => `${due}까지 · ${days}일 남음`,
+    todoDue: (due: string, days: number) => `마감까지 ${days}일(${due})`,
     todoCert: (name: string) => `${name}: 받은 이수증을 상상력교양대학 교학팀에 내요`,
   },
   sources: {
@@ -2448,8 +2510,8 @@ export const ko = {
     mySemesterCheckCap: '정규 과목을 함께 들을 수 있는지는 담당 부서 확인',
     cyberFilter: '외부사이버만',
     cyberTag: '외부사이버',
-    barText: (credits: number, cap: number, outside: number, seasonal: number, seasonalCap: number) =>
-      `수강신청 ${credits} / ${cap}학점${outside > 0 ? ` · 한도 밖 K-MOOC ${outside}학점` : ''}${seasonal > 0 ? ` · 계절학기 ${seasonal} / ${seasonalCap}학점` : ''}`,
+    barText: (credits: number, cap: number, outside: number, seasonal: number, seasonalCap: number, pending = false) =>
+      `수강신청 ${credits} / ${cap}학점${outside > 0 ? ` + K-MOOC ${outside}${pending ? '(예상)' : ''}` : ''}${seasonal > 0 ? ` · 계절학기 ${seasonal} / ${seasonalCap}학점` : ''}`,
     customSub: (source: string, recognition: string, credits: number) => (credits > 0 ? `${source} · ${recognition} · ${credits}학점` : `${source} · ${recognition} · 인정 학점 심의 전`),
     // 졸업 내비 "학점 채우는 방법"
     fill: {
@@ -3360,6 +3422,7 @@ export const ko = {
     count: (n: number) => `${n}건`,
     jump: (label: string) => `${label}, 그 학기로 가기`,
     toFree: (courses: string[], credits: number) => `트랙을 바꾸면 ${courses.join(', ')} ${credits}학점은 일반선택으로 넘어가요`,
+    toMajor: (credits: number) => `일반선택으로 들은 ${credits}학점은 전공 인정을 확인해요`,
     movedToFree: '트랙 바꾸면 일반선택',
     movedToUnit: (unit: string) => `트랙 바꾸면 ${unit}`,
   },
@@ -3553,7 +3616,7 @@ export const ko = {
     moment: {
       registration: (n: number) => `다음 학기에 넣을 과목 ${n}개 정해 뒀어요`,
       registrationNone: '다음 학기 계획이 아직 없어요',
-      registrationWhen: (name: string, period: string, daysToStart: number) => `${name} ${period} · ${daysToStart > 0 ? `${daysToStart}일 뒤` : '오늘'}`,
+      registrationWhen: (name: string, period: string, daysToStart: number) => `${name} ${period} · ${daysToStart > 0 ? untilText(daysToStart, daysToStart) : '오늘'}`,
       courseLine: (name: string, code: string, credits: number) => `${name} · ${code} · ${credits}학점`,
       codeCredits: (code: string, credits: number) => `${code} · ${credits}학점`,
       copy: '과목 목록 복사',
@@ -3567,7 +3630,7 @@ export const ko = {
       gradesEntry: '성적표 붙여넣기',
       change: (to: string, period: string, dept: boolean) => `${ro(to)} 바꾸려면 ${period}에 ${dept ? '다전공 신청' : '트랙변경 신청'}을 해요`,
       changeAny: (period: string, dept: boolean) => `${period}에 ${dept ? '다전공 신청' : '트랙변경 신청'}이 있어요`,
-      changeLeft: (daysToStart: number, daysToEnd: number) => (daysToStart > 0 ? `${daysToStart}일 뒤 시작 · D-${daysToEnd}` : daysToEnd === 0 ? '오늘 마감' : `마감까지 ${daysToEnd}일 · D-${daysToEnd}`),
+      changeLeft: untilText,
       lastChance: () => '4-1 끝난 7월이 마지막 트랙변경 기회예요',
       toChange: (dept: boolean) => `${dept ? '전공' : '트랙'} 바꾸면? 보기`,
       termEnd: '이번 학기를 돌아볼 때예요',
@@ -3578,7 +3641,7 @@ export const ko = {
       toTerm: '이번 학기 계획 보기',
       recruit: '내게 맞는 비교과 모집이 있어요',
       recruitWhy: { unit: (unit: string) => `${gwa(unit)} 이어진 프로그램`, weak: (names: string) => `부족한 역량(${names})을 채워요` },
-      recruitWhen: (name: string, points: number, end: string, days: number) => `${name} · ${points}점 · 마감 ${end}(${days <= 0 ? 'D-day' : `D-${days}`})`,
+      recruitWhen: (name: string, points: number, end: string, days: number) => `${name} · ${points}점 · ${untilText(null, Math.max(0, days))}(${end})`,
       toRecruit: '비교과 모집 보기',
       basisCalendar: (from: number, to: number, name: string, period: string) => `근거: 학부 학사일정 ${from}~${to}학년도 「${name}」 ${period}`,
       basisGrades: '성적 공개일은 학사일정에 없어 종강 뒤로 봤어요(확인 필요)',
@@ -3667,7 +3730,7 @@ export const ko = {
     soonAll: '할 일 전체',
     soonNone: '7일 안에 마감하는 일은 없어요',
     /** W-3 홈 카드 맨 위 답 */
-    soonHead: (n: number, nearest: string) => `마감 ${n}개 · 가장 가까운 것 ${nearest}`,
+    soonHead: (n: number, nearest: string) => `마감 ${n}개 · 가장 가까운 것은 ${nearest}`,
     today: '오늘',
     soonTone: { activity: '비교과', academic: '학사', cert: '자격증' },
     todoHead: (n: number) => `할 일 ${n}개`,
@@ -3677,7 +3740,7 @@ export const ko = {
     /** 같은 날 같은 종류 마감을 한 줄로(D-016 P-2) */
     soonGroup: (title: string, more: number) => `${title} 외 ${more}건`,
     /** 곧 마감 한 줄 오른쪽(D-016 P-3) */
-    dday: (days: number) => (days <= 0 ? 'D-day' : `D-${days}`),
+    dday: untilText,
     /** 이번 학기 한 줄(누르면 펼침): "이번 학기 체크" + "1 / 4" */
     termTitle: '이번 학기 체크',
     termAll: '체크리스트',
@@ -3763,8 +3826,7 @@ export const ko = {
       'nav-warning': '졸업 내비',
       'cycle-phase': '학기 시기',
     },
-    left: (daysLeft: number, daysToStart: number | null) =>
-      daysToStart !== null && daysToStart > 0 ? `${daysToStart}일 뒤 시작` : daysLeft < 0 ? `${-daysLeft}일 지남` : daysLeft === 0 ? '오늘 마감' : `마감까지 ${daysLeft}일`,
+    left: (daysLeft: number, daysToStart: number | null) => untilText(daysToStart, daysLeft),
     posted: (date: string) => `${date} 올라옴`,
     started: (date: string) => `${date} 모집 시작`,
     since: (date: string) => `${date}부터`,
@@ -3810,6 +3872,7 @@ export const ko = {
       total: '총학점',
       liberal: '교양',
       free: '일반선택',
+      moved: '자리가 바뀌는 학점',
       remaining: '남은 학점',
       loads: '학기별 학점',
       points: '비교과 인정 포인트',
@@ -3817,6 +3880,7 @@ export const ko = {
       diploma: '졸업장 표기',
     },
     outcome: { graduate: '졸업요건을 채워요', complete: '수료(비교과·학부 요건만 남음)', short: '요건이 남아요' },
+    movedValue: (pending: number, converted: number) => `전공 인정 확인 ${pending} · 일반선택으로 ${converted}`,
     outlookSeasonalPlanned: (planned: number) => `계절학기 ${planned}학점 계획함`,
     remainingValue: (n: number) => `${n}학점`,
     warningsValue: (n: number) => (n === 0 ? '없어요' : `${n}개`),

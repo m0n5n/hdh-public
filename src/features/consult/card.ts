@@ -3,7 +3,7 @@
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import type { Assessment } from '../../lib/engine';
-import { checkChange, plannedRequest, type ChangeCheck, type ChangeRequest } from '../../lib/change';
+import { checkChangeWith, plannedRequest, type ChangeCheck, type ChangeRequest } from '../../lib/change';
 import { buildCard, collectSignals, type ConsultCard } from '../../lib/consult';
 import { checkRoadmap, isAttending, withCombination, type Roadmap } from '../../lib/roadmap';
 import { basisAssessment } from '../status/basis';
@@ -28,7 +28,7 @@ export function consultCardOf(input: { student: Student; assessment: Assessment;
   const changeReq = input.changeReq ?? planned;
   let change: ChangeCheck | null = null;
   try {
-    change = changeReq ? checkChange(student, changeReq, cur) : null;
+    change = changeReq ? checkChangeWith(student, representative, changeReq, cur) : null;
   } catch {
     change = null;
   }

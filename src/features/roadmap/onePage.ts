@@ -2,6 +2,7 @@
 // 이름·학번·평점은 넣지 않는다(이름은 인쇄에서만, 학생이 적을 때). 색은 디자인 기준값(design/tokens.json). 이미지 안에서는 CSS 변수를 읽을 수 없어 값을 옮겨 쓴다.
 import tokens from '../../../design/tokens.json';
 import { ko } from '../../content/ko';
+import { BASIS_DATE } from '../sources/basisDate';
 import { escapeXml, wrapText } from '../wrapped/share';
 import { LANES, simpleMap, type CellState, type RoadmapMapView } from './map';
 import { careerPackage, goalLinks, roadmapGoal, type PackageData } from '../../lib/career';
@@ -122,7 +123,7 @@ export function buildOnePage(input: { student: Student; roadmap: Roadmap; cur: C
   const map = simpleMap(student, roadmap, cur, input.certNames, goalName, panel.check);
   const r = panel.check.combinationError ? null : reviewSummary({ student, roadmap: panel.roadmap, cur, check: panel.check, links }, panel.outcome?.reason ?? null);
   const combo = [roadmap.slots.primary, roadmap.slots.secondary, roadmap.slots.minor].filter((x): x is string => !!x).map((id) => unitName(cur, id)).join(' + ');
-  const [y, mo, d] = cur.updatedAt.split('-').map(Number);
+  const [y, mo, d] = BASIS_DATE.latest.split('-').map(Number);
   return {
     map,
     head,

@@ -5,8 +5,10 @@
 import { createContext, useContext } from 'react';
 
 export interface SiteBasis {
-  /** 교육과정 규칙 갱신일(YYYY-MM-DD, curriculum.updatedAt) */
+  /** 자료 목록에서 가장 최근 확인일(YYYY-MM-DD, features/sources/basisDate.ts) */
   updatedAt: string;
+  /** 자료마다 확인일이 다르면 바닥에 "자료별 기준일 보기" 링크 */
+  mixedDates: boolean;
   /** 규칙 데이터가 다루는 가장 이른 학번(공통 규칙 판의 years.from 가운데 가장 작은 값) */
   fromYear: number;
   /** 로그인 전 기본 학생(체험 상태의 기본값)에게 적용한 교육과정 학번 */
