@@ -184,7 +184,7 @@ describe('결론 문장은 한 곳에서', () => {
     });
     expect(vm.answers.map((x) => x.id)).toEqual(QUESTION_IDS);
     expect(vm.answers.find((x) => x.id === 'change')!.answer).toBe('융합보안학과로 바꾸면 2028년 8월 졸업이에요 · 계절학기 4학점이면 2028년 2월');
-    expect(vm.now).toEqual({ text: '트랙변경 신청하기(2027.1.18~1.22)', to: 'change', button: '바로 하기' });
+    expect(vm.now).toEqual({ text: '트랙변경 신청하기(2027.1.18~1.22)', to: 'change' });
     expect(vm.answers.find((x) => x.id === 'points')!.answer).toBe('비교과 800점을 다 채웠어요');
   });
 });

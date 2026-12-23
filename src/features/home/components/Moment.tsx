@@ -19,7 +19,6 @@ const SECONDARY = 'hdh-press inline-flex min-h-[44px] items-center gap-1 rounded
 
 export function MomentCard({ view }: { view: MomentCardView }) {
   const { go, log, showToast } = useApp();
-  const sheet = useSheetState();
   const tap = (action: string) => log(COME_BACK_EVENTS.moment, { moment: view.kind, action });
   const copy = () => {
     tap('copy');
@@ -64,8 +63,7 @@ export function MomentCard({ view }: { view: MomentCardView }) {
           className={SECONDARY}
           onClick={() => {
             tap('go');
-            if (view.action.to === 'grades-sheet') sheet.show();
-            else go(view.action.to);
+            if (view.action.to !== 'grades-sheet') go(view.action.to);
           }}
         >
           {view.action.label}
@@ -94,14 +92,40 @@ export function MomentCard({ view }: { view: MomentCardView }) {
       <Details className="mt-2">
         <p data-moment-basis>{view.basis}</p>
       </Details>
-      {view.gradesTerm !== null && <GradesSheet term={view.gradesTerm} sheet={sheet} onSaved={() => tap('grades-save')} />}
     </section>
   );
 }
 
+/**
+ * 시기별 할 일 시트(AM-3): "지금 할 일"의 한 줄을 누르면 열린다. 카드에 있던 문장 · 놓치면 안 되는 줄 · 단추 · 근거가 여기에 있다.
+ * 성적은 과목마다 들었어요 / 못 들었어요를 고르는 시트로 바로 연다
+ */
+export function MomentSheet({ view, sheet }: { view: MomentCardView; sheet: ReturnType<typeof useSheetState> }) {
+  const { go, log } = useApp();
+  const tap = (action: string) => log(COME_BACK_EVENTS.moment, { moment: view.kind, action });
+  if (view.gradesTerm !== null) return <GradesSheet view={view} term={view.gradesTerm} sheet={sheet} onSaved={() => tap('grades-save')} />;
+  return (
+    <Sheet open={sheet.open} onClose={sheet.close} title={view.row} closeLabel={ko.ui.close}>
+      <div className="space-y-3 p-4">
+        {view.lines.map((l) => (
+          <p key={l} className="text-body tabular-nums text-ink">
+            {l}
+          </p>
+        ))}
+        {view.warn && <p className="text-body font-bold text-warn">{view.warn}</p>}
+        <button type="button" onClick={() => sheet.closeThen(() => { tap('go'); if (view.action.to !== 'grades-sheet') go(view.action.to); })} className="hdh-press hdh-btn-primary inline-flex min-h-[48px] items-center gap-1 rounded-box px-5 text-body font-bold text-on-blue">
+          {view.action.label}
+          <Icon name="chevron-right" size={16} />
+        </button>
+        <p className="text-caption text-muted" data-moment-basis>{view.basis}</p>
+      </div>
+    </Sheet>
+  );
+}
+
 /** 이번 학기 계획 과목을 들었어요 / 못 들었어요로 한 번에. 저장하면 못 들은 과목은 로드맵에서 접는다(../moment.ts markTermCourses) */
-function GradesSheet({ term, sheet, onSaved }: { term: number; sheet: ReturnType<typeof useSheetState>; onSaved: () => void }) {
-  const { representative, updateRoadmap, showToast } = useApp();
+function GradesSheet({ view, term, sheet, onSaved }: { view: MomentCardView; term: number; sheet: ReturnType<typeof useSheetState>; onSaved: () => void }) {
+  const { representative, updateRoadmap, showToast, go } = useApp();
   const [missed, setMissed] = useState<ReadonlySet<string>>(new Set());
   const courses = termCourses(representative, term, cur);
   const g = c.gradesSheet;
@@ -149,6 +173,14 @@ function GradesSheet({ term, sheet, onSaved }: { term: number; sheet: ReturnType
         <button type="button" disabled={courses.length === 0} onClick={save} className="hdh-press hdh-btn-primary inline-flex min-h-[48px] items-center gap-1 rounded-box px-5 text-body font-bold text-on-blue disabled:cursor-not-allowed disabled:opacity-50">
           {g.save}
         </button>
+        {view.secondary && (
+          <button type="button" onClick={() => sheet.closeThen(() => go(view.secondary!.to))} className="hdh-press ml-2 inline-flex min-h-[48px] items-center gap-1 px-2 text-body font-bold text-blue">
+            {view.secondary.label}
+            <Icon name="chevron-right" size={16} />
+          </button>
+        )}
+        <p className="text-caption text-muted">{view.title}</p>
+        <p className="text-caption text-muted" data-moment-basis>{view.basis}</p>
       </div>
     </Sheet>
   );

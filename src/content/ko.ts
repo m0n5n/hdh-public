@@ -428,8 +428,9 @@ export const ko = {
     },
     leftDone: '졸업 학점과 요건을 다 채웠어요',
     nowNone: '지금 급한 할 일은 없어요',
-    nowGo: '바로 하기',
-    nowRoadmap: '로드맵 보기',
+    /** AM-3: 졸업 카드의 큰 단추. 못 고른 칸이 있으면 칸 수를 말한다 */
+    build: '로드맵 짜기',
+    pick: (n: number) => `과목 ${n}칸 고르기`,
     nextTitle: '다음 학기 과목',
     nextMore: (n: number) => `+${n}과목`,
     whyShort: '왜?',
@@ -922,8 +923,9 @@ export const ko = {
         required: '졸업에 꼭 필요해요',
         area: (name: string) => `${name} 영역 채움`,
         goal: '목표 직무와 맞아요',
-        plain: '',
+        plain: { major: '전공 학점 채움', liberal: '교양 학점 채움', free: '일반선택 학점 채움' },
       },
+      line: (category: string, credits: number, reason: string) => `${category} · ${credits}학점 · ${reason}`,
     },
     term: {
       title: (term: string) => `${term} 더 보기`,
@@ -1278,15 +1280,10 @@ export const ko = {
   home: {
     /** 신입생 홈 위쪽(AK-2) */
     freshman: {
-      label: '1학년 이번 학기',
-      title: '이번 학기 할 일',
-      none: '이번 학기에 급한 할 일은 없어요',
       shared: '선배 로드맵 둘러보기(예시)',
-      trackTitle: '트랙 고르기까지',
       trackDays: (m: number, d: number) => `트랙선택 신청이 ${m}월 ${d}일에 시작해요`,
       trackOpen: (m: number, d: number) => `지금 트랙선택 신청 기간이에요(${m}월 ${d}일까지)`,
       trackUnknown: '다음 트랙선택 신청 날짜는 학사일정이 나오면 알려 드려요(지난 해는 5월 · 11월)',
-      trackGo: '트랙 추천 보기',
     },
     basis: (y: number, m: number, d: number) => `한성대 학번별 교육과정 기준 · 규칙 갱신 ${y}. ${m}. ${d}. · 참고용`,
   },
@@ -3030,6 +3027,9 @@ export const ko = {
   /** 수업 스타일(공개 수업계획서 요약). 보여 주는 곳마다 caution을 함께 둔다 */
   courseStyle: {
     title: '수업 스타일',
+    /** AM-3: 거르는 것은 단추 하나 안에. 고른 것만 칩으로 */
+    filterOpen: '거르기',
+    filterRemove: (name: string) => `${name} 빼기`,
     caution: (year: number) => `수업계획서 기준(${year}), 분반마다 다를 수 있어요`,
     cautionLong: (year: number) => `수업계획서(${year}) 기준 · 분반마다 달라요`,
     /** 출처 칩(수업계획서 기준) 뒤에 붙는 말(D-012) */
@@ -3862,6 +3862,8 @@ export const ko = {
       toRoadmap: '로드맵에서 고치기',
       toQuick: '질문 3개로 계획 만들기',
       grades: '이번 학기 성적을 넣으면 졸업까지 남은 학점이 바뀌어요',
+      /** AM-3: 할 일의 한 줄(카드 대신). 자세한 말은 누르면 나오는 시트에 */
+      gradesRow: '이번 학기 성적 넣기',
       gradesWhat: (term: string, n: number) => `${term} 계획 과목 ${n}개를 들었는지 한 번에 표시해요`,
       gradesOpen: '들었어요·못 들었어요 표시하기',
       gradesEntry: '성적표 붙여넣기',
@@ -3949,6 +3951,8 @@ export const ko = {
     nowNone: '지금 할 일은 없어요',
     nowAll: '전체 보기',
     nowKind: { todo: '할 일', check: '체크' },
+    /** AM-3: 할 일 화면의 나머지 할 일 목록 */
+    todoList: '내 할 일',
     nowMore: (n: number) => `+${n}`,
     /** AF-2 휴대폰 전용: 졸업 카드가 화면 위로 지나가면 머리 아래 붙는 한 줄, 체크 줄을 밀어 완료 */
     mobile: {

@@ -7,7 +7,7 @@ import type { CategoryHue } from '../../lib/curriculum/hues';
 import type { Area, Student } from '../../lib/curriculum/schema';
 import { hasPassed, passedCodes } from '../../lib/engine/evaluate';
 import { termLabel } from '../../lib/engine/graduation';
-import { ADVISORY_PROBLEMS, calendarOf, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { ADVISORY_PROBLEMS, calendarOf, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
 import { courseLabel, courseName, areaName } from '../names';
 import { buildCreditsBoard } from '../status/boardViewModel';
 import type { ItemPlace } from './checkPanel';
@@ -430,8 +430,10 @@ export interface PickChoice {
   area: Area;
   liberalArea: string | null;
   category: string | null;
-  /** 왜 이 과목인지 한마디(없으면 빈 글자) */
+  /** 왜 이 과목인지 한마디 */
   reason: string;
+  /** "전공선택 · 3학점 · 목표 직무와 맞아요" */
+  line: string;
 }
 
 export interface PickView {
@@ -440,12 +442,19 @@ export interface PickView {
   choices: PickChoice[];
 }
 
+/** 이름에 적은 글자가 든 과목만(띄어쓰기 · 대소문자는 보지 않는다) */
+export function matchName<T extends { name: string }>(items: readonly T[], text: string): T[] {
+  const flat = (x: string) => x.replace(/\s/g, '').toLowerCase();
+  const word = flat(text);
+  return word ? items.filter((c) => flat(c.name).includes(word)) : [...items];
+}
+
 /**
  * 칸(term의 index번째)에 넣을 수 있는 과목. 못 고른 칸이면 채울 과목, 과목 칸이면 바꿀 과목이다.
  * 같은 자리(전공 · 교양 · 일반선택)의 그 학기에 열리는 과목 가운데 선수과목이 끝났고 학기 한도를 넘지 않는 것만.
  * 순서는 졸업에 꼭 필요한 것 → 목표 직무와 맞는 것 → 안 채운 영역 → 그 밖(같으면 계산 모듈의 순서).
  */
-export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string> }, term: number, index: number): PickView | null {
+export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string>; /** 내 공부 스타일(같은 요건 안에서만 위로) */ style?: CourseOptionsOptions }, term: number, index: number): PickView | null {
   const { student, roadmap, cur, check, goalCodes = new Set() } = input;
   const items = roadmap.terms.find((t) => t.term === term)?.items ?? [];
   const item = items[index];
@@ -455,7 +464,7 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
   const category = item.kind === 'credits' ? (item.category ?? null) : (check.combinationError ? null : (courseOptions(student, { ...roadmap, terms: roadmap.terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)) }, term, cur).find((g) => g.area === item.area)?.options.find((o) => o.code === item.code)?.category ?? null));
   let groups;
   try {
-    groups = courseOptions(student, roadmap, term, cur);
+    groups = courseOptions(student, roadmap, term, cur, input.style);
   } catch {
     return null;
   }
@@ -473,15 +482,16 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
     .filter((o) => o.blockedBy.length === 0 && (need === null || o.category === need) && after(o.code) <= Math.max(0, room))
     .map((o, i) => ({ o, i, must: o.category === '전공필수' || o.category === '전공기초', goal: goalCodes.has(o.code), open: !!o.fillsOpenArea, same: item.kind === 'credits' && !!item.liberalArea && o.liberalArea === item.liberalArea }))
     .sort((x, y) => rank(x) - rank(y) || x.i - y.i)
-    .map(({ o, must, goal, open }): PickChoice => ({
+    .map(({ o, must, goal, open }): Omit<PickChoice, 'line'> => ({
       code: o.code,
       name: o.name,
       credits: o.credits,
       area: o.area,
       liberalArea: o.liberalArea ?? null,
       category: o.category ?? null,
-      reason: must ? b.pick.reason.required : goal ? b.pick.reason.goal : open && o.liberalArea ? b.pick.reason.area(o.liberalArea) : b.pick.reason.plain,
-    }));
+      reason: must ? b.pick.reason.required : goal ? b.pick.reason.goal : open && o.liberalArea ? b.pick.reason.area(o.liberalArea) : b.pick.reason.plain[o.area === 'liberal' || o.area === 'free' ? o.area : 'major'],
+    }))
+    .map((c) => ({ ...c, line: b.pick.line(c.category ?? (c.area === 'free' ? b.need.free : b.need.liberal), c.credits, c.reason) }));
   return { title: item.kind === 'credits' ? b.pick.title(area, item.credits) : b.sheet.replace, lead: b.pick.lead(termLabel(term)), choices };
 }
 

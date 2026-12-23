@@ -32,9 +32,9 @@ test('#song 홈: 답이 하나 — 예상 졸업·이유·2028년 2월에 졸업
   const main = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
   expect(main).not.toMatch(/어려워요 · 계절학기를 쓰면 가능/);
   expect(main).not.toContain('2029년 2월');
-  // ③ 지금 할 일 하나 + 버튼 하나
+  // ③ 지금 할 일 하나(누르면 설명 시트의 바로 가기) + 큰 단추 하나(AM-3: 로드맵 짜기. 못 고른 칸이 있으면 과목 n칸 고르기)
   await expect(page.locator('[data-answer="now"]')).toContainText('트랙변경 신청하기');
-  await expect(page.locator('[data-answer="now"]').getByRole('button', { name: '바로 하기' })).toBeVisible();
+  await expect(page.locator('[data-answer="now"]').getByRole('button', { name: '로드맵 짜기' })).toBeVisible();
   // "왜?"(M-4)는 기본 숨김 → 눌러야 보인다
   const whyToggle = page.getByRole('button', { name: '왜 이렇게 나왔나요?' });
   await expect(whyToggle).toHaveAttribute('aria-expanded', 'false');

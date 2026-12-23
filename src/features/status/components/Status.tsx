@@ -640,11 +640,20 @@ export function TodoDetail() {
   const req = requiredForNextTerm(student, assessment);
   const gaps = requiredGaps(assessment);
   const t = ko.todoScreen;
-  const { cycle } = useHub();
+  const { cycle, allTodos } = useHub();
   return (
     <div className="lg:max-w-[640px]">
       <PageTitle title={t.title(req.length)} />
       <SoonDeadlines className="mb-4" />
+      {/* AM-3: 홈은 앞 세 줄만 보인다. 나머지 할 일까지 모두 여기에 */}
+      <Card className="mb-4">
+        <SectionTitle className="mb-2">{ko.hub.todoList}</SectionTitle>
+        <ul data-todo-list>
+          {allTodos.map((x) => (
+            <ListRow as="li" key={x.id} title={x.title} sub={x.reason} value={x.when ?? undefined} onClick={() => go(x.to)} />
+          ))}
+        </ul>
+      </Card>
       {/* 학기 사이클 체크리스트(M-2): 홈 "이번 학기" 칸과 같은 체크 */}
       <Card className="mb-4" guide="todo-check">
         <SectionTitle className="mb-2">{ko.hub.termTitle}</SectionTitle>

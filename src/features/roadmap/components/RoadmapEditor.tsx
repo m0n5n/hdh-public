@@ -302,7 +302,7 @@ export function RoadmapEditor() {
               ? overseasItemSub(item, term, programOf(overseasData(), item.programId))
               : null;
     const checks = item.kind === 'course' ? check.problems.filter((p) => p.term === term && 'code' in p && p.code === item.code).map((p) => problemText(p, cur, roadmap, check.creditRules)) : [];
-    const pick = past ? null : buildPick({ ...context, goalCodes }, term, index);
+    const pick = past ? null : buildPick({ ...context, goalCodes, style: { studyStyle, styles: courseStyles } }, term, index);
     return (
       <BoardItemSheet
         key={`${term}:${index}`}

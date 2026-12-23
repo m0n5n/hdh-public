@@ -2,11 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { STUDENTS, STUDENT_ORDER } from '../src/features/demo/state';
 import { buildInitialRoadmap } from '../src/features/demo/data';
-import { buildBoard, buildMove, buildNext, buildPick, needBars } from '../src/features/roadmap/board';
+import { buildBoard, buildMove, buildNext, buildPick, matchName, needBars } from '../src/features/roadmap/board';
 import { buildCheckPanel, itemPlaces } from '../src/features/roadmap/checkPanel';
 import { buildReviewView, reviewOf } from '../src/features/roadmap/review';
 import { buildCreditsBoard } from '../src/features/status/boardViewModel';
-import { basisTarget, capCredits, checkRoadmap, fillSlot, moveItem, movePlan, type Roadmap } from '../src/lib/roadmap';
+import { basisTarget, openSlots, capCredits, checkRoadmap, fillSlot, moveItem, movePlan, type Roadmap } from '../src/lib/roadmap';
 import { cur } from './fixtures';
 
 const of = (id: (typeof STUDENT_ORDER)[number]) => {
@@ -138,5 +138,39 @@ describe('바꾼 트랙으로 자동 배치를 받은 뒤', () => {
     const { student, roadmap } = of('choi');
     const next: Roadmap = { ...roadmap, slots: { ...roadmap.slots, secondary: 'track-bigdata' } };
     expect(basisTarget(student, next, cur)?.from ?? 'track-bigdata').toBe('track-bigdata');
+  });
+});
+
+describe('과목 고르기 목록(AM-3)', () => {
+  it('체험 학생 8명의 못 고른 칸: 졸업에 꼭 필요한 것 → 목표 직무와 맞는 것 → 나머지, 줄마다 이수구분 · 학점 · 이유', () => {
+    let seen = 0;
+    for (const id of STUDENT_ORDER) {
+      const { student, panel, check, current } = of(id);
+      for (const slot of openSlots(current, panel.roadmap)) {
+        const t = panel.roadmap.terms.find((x) => x.term === slot.term)!;
+        const index = t.items.findIndex((i) => i.kind === 'credits' && !i.practicum);
+        const base = { student, roadmap: panel.roadmap, cur, check };
+        const plain = buildPick(base as Parameters<typeof buildPick>[0], slot.term, index);
+        if (!plain || plain.choices.length < 3) continue;
+        // 맨 끝 과목을 목표 과목이라고 하면 꼭 필요한 과목 바로 뒤로 올라온다
+        const goal = plain.choices.at(-1)!.code;
+        const view = buildPick({ ...base, goalCodes: new Set([goal]) } as Parameters<typeof buildPick>[0], slot.term, index)!;
+        const rank = (r: string) => (r === '졸업에 꼭 필요해요' ? 0 : r === '목표 직무와 맞아요' ? 1 : 2);
+        const ranks = view.choices.map((c) => rank(c.reason));
+        expect(ranks, `${id} ${slot.term}`).toEqual([...ranks].sort((a, b) => a - b));
+        expect(view.choices.length).toBe(plain.choices.length);
+        for (const c of view.choices) {
+          expect(c.reason).not.toBe('');
+          expect(c.line).toMatch(/^.+ · \d학점 · .+$/);
+        }
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
+  it('이름으로 찾기는 띄어쓰기와 대소문자를 보지 않는다', () => {
+    const list = [{ name: 'IT와 사회' }, { name: '사랑과 가족' }];
+    expect(matchName(list, 'it 와사').map((x) => x.name)).toEqual(['IT와 사회']);
+    expect(matchName(list, ' ')).toEqual(list);
   });
 });

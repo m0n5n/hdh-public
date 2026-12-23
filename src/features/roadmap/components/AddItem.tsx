@@ -13,9 +13,10 @@ import { Button, Chip, CreditKindTag, FIELD, Select, Tag } from '@/components/ui
 import { courseName, cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { AddOverseas } from '@/features/overseas/components/Overseas';
-import { StyleChips, StyleFilterBar, courseStyles } from '@/features/courseStyle/components/CourseStyle';
+import { CourseFilter, StyleChips, courseStyles } from '@/features/courseStyle/components/CourseStyle';
 import { filterByStyle, type StyleSort } from '@/features/courseStyle/viewModel';
 import { useStyleStore } from '@/features/courseStyle/store';
+import { matchName } from '../board';
 import { courseOptionHints } from '../viewModel';
 
 type AddKind = 'course' | 'activity' | 'program' | 'external' | 'overseas';
@@ -51,7 +52,8 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
   const [cyberOnly, setCyberOnly] = useState(false);
   const hasCyber = !!g && g.options.some((o) => sourceOfCode(o.code) === 'cyber');
   const styled = filterByStyle(cyberOnly ? byArea.filter((o) => sourceOfCode(o.code) === 'cyber') : byArea, courseStyles, styleFilters, styleSort);
-  const shown = styled.items;
+  const [word, setWord] = useState('');
+  const shown = matchName(styled.items, word);
   return (
     <div className="rounded-box border border-blue bg-card p-2">
       <div className="mb-2 flex flex-wrap gap-1">
@@ -93,6 +95,17 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
                 </option>
               ))}
             </Select>
+            <input value={word} onChange={(e) => setWord(e.target.value)} placeholder={ko.roadmapBoard.pick.search} aria-label={ko.roadmapBoard.pick.search} className={`w-full ${FIELD}`} />
+            <CourseFilter
+              filters={styleFilters}
+              onFilters={setStyleFilters}
+              sort={styleSort}
+              onSort={setStyleSort}
+              chosen={[
+                ...(areaFilter ? [{ label: areaFilter === '#open' ? ko.liberal.filterOpen : areaFilter, clear: () => setAreaFilter('') }] : []),
+                ...(cyberOnly ? [{ label: ko.sources.cyberFilter, clear: () => setCyberOnly(false) }] : []),
+              ]}
+            >
             {liberalAreas.length > 0 && (
               <div role="group" aria-label={ko.liberal.filterTitle} className="mb-2 flex flex-wrap gap-x-2">
                 <Chip on={areaFilter === ''} onClick={() => setAreaFilter('')}>
@@ -115,7 +128,7 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
                 </Chip>
               </div>
             )}
-            <StyleFilterBar filters={styleFilters} onFilters={setStyleFilters} sort={styleSort} onSort={setStyleSort} />
+            </CourseFilter>
             {(styleFilters.length > 0 || styleSort !== 'default') && <p className="mb-1 text-caption tabular-nums text-muted">{styled.count}</p>}
             {shown.length === 0 && <p className="text-caption text-muted">{ko.courseStyle.filterEmpty}</p>}
             <ul className="max-h-72 space-y-1 overflow-y-auto">

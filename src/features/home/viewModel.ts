@@ -116,6 +116,8 @@ export interface HomeTodo {
   urgent: boolean;
   /** 마감일(YYYY-MM-DD). 학사일정에서 온 할 일만. 홈 "곧 마감"과 겹치는지 볼 때 쓴다(soonRows skip) */
   due?: string;
+  /** 줄 오른쪽에 보일 남은 날("시작까지 32일"). 있을 때만 */
+  when?: string | null;
   /** 상담 길찾기 주제와 물어볼 것(트랙변경 신청 할 일). 할 일 시트에 "누구에게 물어보지?"·"상담 준비 카드 만들기"(D-016 P-5: 이수 현황에서 옮김) */
   consult?: { topic: TopicId; questions: string[] };
 }
@@ -422,7 +424,7 @@ export const HOME_SHORTCUTS: readonly { key: 'roadmap' | 'grad' | 'activities' |
 /** 홈 "지금 할 일" 한 줄: 마감(이번 주 할 일) · 할 일 · 이번 학기 체크를 한 목록으로 */
 export interface NowRow {
   id: string;
-  kind: 'due' | 'todo' | 'check';
+  kind: 'moment' | 'due' | 'todo' | 'check';
   /** 종류 칩의 색(마감은 비교과 · 학사 · 자격증) */
   tone: SoonTone | 'todo' | 'check';
   chip: string;
@@ -430,7 +432,12 @@ export interface NowRow {
   /** "D-3", "9.9~9.10" 같은 짧은 날짜. 없으면 null */
   when: string | null;
   urgent: boolean;
+  /** 놓치면 안 되는 한 줄(경고 색, 시기별 할 일만) */
+  warn?: string | null;
 }
+
+/** 시기별 할 일(성적 넣기 · 트랙변경 신청 · 학기 돌아보기 …) 한 줄의 id */
+export const MOMENT_ROW = 'moment';
 
 /** 홈 시기별 카드가 고른 내게 맞는 모집 비교과(이름, 마감까지 남은 날) */
 export interface NowRecruit {
@@ -444,19 +451,23 @@ export const RECRUIT_ROW = 'due:recruit';
  * 셋을 합쳐 마감 순으로: 마감이 있는 것(가까운 순) → 할 일(급한 것 먼저) → 이번 학기 체크(아직 안 했고 지나지 않은 것).
  * 같은 일을 두 번 보이지 않게, 마감과 같은 날짜의 할 일은 soonRows가 이미 뺀다. total은 모두 합친 수(앞 n개만 rows, 마감이 n개 이상이어도 할 일 한 줄은 남긴다)
  */
-export function nowRows(soon: readonly SoonRow[], todos: readonly HomeTodo[], cycle: Pick<CycleView, 'rows'>, n = 3, recruit: NowRecruit | null = null): { rows: NowRow[]; total: number; more: number } {
+export function nowRows(soon: readonly SoonRow[], todos: readonly HomeTodo[], cycle: Pick<CycleView, 'rows'>, n = 3, recruit: NowRecruit | null = null, moment: { row: string; warn: string | null; to: string } | null = null): { rows: NowRow[]; total: number; more: number } {
   const dueRows = soon.map((r) => ({ d: r.daysLeft ?? 0, row: { id: `due:${r.id}`, kind: 'due', tone: soonTone(r.kind), chip: h.soonTone[soonTone(r.kind)], title: r.title, when: r.dday, urgent: r.urgent } satisfies NowRow }));
   // AE-2: 홈 맨 위에 따로 있던 "내게 맞는 비교과 모집" 카드는 이 목록의 마감 한 줄로(이미 마감 줄에 같은 이름이 있으면 한 번만)
   if (recruit && !soon.some((r) => r.title === recruit.name))
     dueRows.push({ d: recruit.daysLeft, row: { id: RECRUIT_ROW, kind: 'due', tone: 'activity', chip: h.soonTone.activity, title: recruit.name, when: h.dday(null, recruit.daysLeft), urgent: recruit.daysLeft <= 2 } });
   const due: NowRow[] = dueRows.sort((a, b) => a.d - b.d).map((x) => x.row);
-  const todo: NowRow[] = [...todos]
+  // AM-3: 시기별 할 일은 카드로 따로 두지 않고 맨 앞 한 줄로. 같은 화면으로 가는 할 일은 같은 일이라 뺀다
+  const lead: NowRow[] = moment ? [{ id: MOMENT_ROW, kind: 'moment', tone: 'academic', chip: h.soonTone.academic, title: moment.row, when: null, urgent: false, warn: moment.warn }] : [];
+  const todo: NowRow[] = todos
+    .filter((t) => t.to !== moment?.to)
     .sort((a, b) => Number(b.urgent) - Number(a.urgent))
-    .map((t) => ({ id: `todo:${t.id}`, kind: 'todo', tone: 'todo', chip: h.nowKind.todo, title: t.title, when: null, urgent: t.urgent }));
+    .map((t) => ({ id: `todo:${t.id}`, kind: 'todo', tone: 'todo', chip: h.nowKind.todo, title: t.title, when: t.when ?? null, urgent: t.urgent }));
   const check: NowRow[] = cycle.rows.filter((r) => !r.done && !r.past).map((r) => ({ id: `check:${r.id}`, kind: 'check', tone: 'check', chip: h.nowKind.check, title: r.label, when: r.date, urgent: false }));
-  const all = [...due, ...todo, ...check];
+  const all = [...lead, ...due, ...todo, ...check];
+  const room = n - lead.length;
   // 모집 마감이 n개를 넘어도 한 줄은 내 할 일로 남긴다(모든 학생에게 같은 마감 세 줄만 보이지 않게). 순서는 그대로 마감 → 할 일
-  const rows = due.length >= n && todo.length > 0 ? [...due.slice(0, n - 1), todo[0]] : all.slice(0, n);
+  const rows = due.length >= room && todo.length > 0 ? [...lead, ...due.slice(0, room - 1), todo[0]] : all.slice(0, n);
   return { rows, total: all.length, more: Math.max(0, all.length - rows.length) };
 }
 
@@ -507,39 +518,21 @@ export function swipeDone(dx: number, width: number): boolean {
   return dx < 0 && -dx >= Math.max(72, width * 0.35);
 }
 
-/** 신입생 홈 위쪽(AK-2): 이번 학기 할 일 3개와 트랙 고르기까지 며칠 */
-export interface FreshmanTop {
-  todos: { id: string; title: string; to: Destination }[];
-  /** 다음 트랙선택 신청 시작까지 남은 날(신청 기간 중이면 0). 학사일정에 다음 기간이 없으면 null */
-  dday: number | null;
-  /** 신청 기간 중인지 */
-  open: boolean;
-  /** "시작까지 32일", "마감까지 3일". 다음 기간이 없으면 null */
-  left: string | null;
-  line: string;
-}
-
-/** 할 일 3개. 선배 로드맵(예시)으로 가는 줄이 늘 하나 있다(AL-2): 앞 3개에 없으면 마지막 줄로 */
-function withShared(todos: FreshmanTop['todos']): FreshmanTop['todos'] {
-  const top = todos.slice(0, 3);
-  if (top.some((x) => x.to === 'shared')) return top;
-  return [...top.slice(0, 2), { id: 'alumni', title: ko.home.freshman.shared, to: 'shared' }];
-}
-
 /**
- * 1학년(마친 학기 2개 미만)이면 홈 맨 위 카드. 그 밖의 학생은 null.
- * trackSelect: 학사일정의 다음(또는 지금) 트랙선택 신청 기간(lib/calendar nextPeriod). 오늘 날짜는 인자로 받는다.
+ * 1학년(마친 학기 2개 미만)의 할 일(AK-2 → AM-3: 홈 맨 위 카드를 없애고 할 일 한 곳으로 합쳤다).
+ * 트랙 고르기 줄에 신청까지 남은 날을 붙이고(줄이 없으면 더한다), 선배 로드맵(예시) 줄이 없으면 맨 뒤에 더한다(AL-2). 그 밖의 학생은 그대로.
+ * trackSelect: 학사일정의 다음(또는 지금) 트랙선택 신청 기간(lib/calendar nextPeriod). 오늘 날짜는 인자로 받는다. 다음 기간이 없으면 날짜를 지어내지 않는다.
  */
-export function freshmanTop(input: { completedTerms: number; todos: readonly { id: string; title: string; to: Destination }[]; trackSelect: { start: string; end: string; ongoing: boolean } | null; today: string }): FreshmanTop | null {
-  if (input.completedTerms >= 2) return null;
+export function freshmanTodos(input: { completedTerms: number; todos: readonly HomeTodo[]; trackSelect: { start: string; end: string; ongoing: boolean } | null; today: string }): HomeTodo[] {
+  if (input.completedTerms >= 2) return [...input.todos];
   const t = ko.home.freshman;
   const p = input.trackSelect;
-  const dday = p ? (p.ongoing ? 0 : dayGap(input.today, p.start)) : null;
-  return {
-    todos: withShared(input.todos.map(({ id, title, to }) => ({ id, title, to }))),
-    dday,
-    open: !!p?.ongoing,
-    left: p ? untilText(dday, dayGap(input.today, p.end)) : null,
-    line: !p ? t.trackUnknown : p.ongoing ? t.trackOpen(Number(p.end.slice(5, 7)), Number(p.end.slice(8, 10))) : t.trackDays(Number(p.start.slice(5, 7)), Number(p.start.slice(8, 10))),
-  };
+  const when = p ? untilText(p.ongoing ? 0 : dayGap(input.today, p.start), dayGap(input.today, p.end)) : null;
+  const line = !p ? t.trackUnknown : p.ongoing ? t.trackOpen(Number(p.end.slice(5, 7)), Number(p.end.slice(8, 10))) : t.trackDays(Number(p.start.slice(5, 7)), Number(p.start.slice(8, 10)));
+  const has = input.todos.some((x) => x.id === TRACK_TODO);
+  const track: HomeTodo = { id: TRACK_TODO, title: ko.demoTodo.cond, reason: line, to: 'explore', urgent: false, when };
+  const todos = has ? input.todos.map((x) => (x.id === TRACK_TODO ? { ...x, when } : x)) : [...input.todos.slice(0, 1), track, ...input.todos.slice(1)];
+  return todos.some((x) => x.to === 'shared') ? todos : [...todos, { id: 'alumni', title: t.shared, reason: ko.demoTodo.alumniReason, to: 'shared', urgent: false }];
 }
+/** 트랙 고르기 할 일의 id(features/demo/data.ts todosFor와 같다) */
+const TRACK_TODO = 'cond';

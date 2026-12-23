@@ -20,6 +20,15 @@ export const REQUIRED_HEAVY = REQUIRED_PER_TERM + 1;
 /** 졸업 뒤: 취업 준비를 보는 학기(4학년 = 7번째 학기부터) */
 export const SENIOR_FROM = 7;
 
+/**
+ * 아직 과목을 고르지 않은 칸(학점만 정한 칸). 로드맵의 고칠 점과 홈의 "과목 n칸 고르기"가 함께 센다.
+ * 이번 학기에 수강 중 과목이 있으면 수강신청이 끝났으므로 다음 학기부터 센다
+ */
+export function openSlots(current: number, roadmap: Pick<Roadmap, 'terms'>): { term: number; credits: number }[] {
+  const enrolled = roadmap.terms.some((t) => t.term === current && t.items.some((i) => i.kind === 'course' && i.status === 'enrolled'));
+  return roadmap.terms.filter((t) => t.term >= (enrolled ? current + 1 : current)).flatMap((t) => t.items.flatMap((i) => (i.kind === 'credits' && !i.practicum ? [{ term: t.term, credits: i.credits }] : [])));
+}
+
 /** 고치는 동작(화면이 실행한다. 모두 되돌리기 가능한 로드맵 편집이거나 다른 구역 열기) */
 export type ReviewAction =
   /** 자동 배치 제안을 펼친다(남은 학기를 규칙에 맞게 다시 채운 안) */
@@ -203,9 +212,7 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
   }
 
   // ③-1 과목을 고르지 않은 칸
-  // 이번 학기에 수강 중 과목이 있으면 수강신청이 끝났으므로 다음 학기부터 센다
-  const enrolled = roadmap.terms.some((t) => t.term === current && t.items.some((i) => i.kind === 'course' && i.status === 'enrolled'));
-  const slots = roadmap.terms.filter((t) => t.term >= (enrolled ? current + 1 : current)).flatMap((t) => t.items.flatMap((i) => (i.kind === 'credits' && !i.practicum ? [{ term: t.term, credits: i.credits }] : [])));
+  const slots = openSlots(current, roadmap);
   items.push({
     id: 'open',
     status: slots.length > 0 ? 'look' : 'good',

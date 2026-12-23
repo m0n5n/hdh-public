@@ -93,10 +93,10 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   const mini = page.locator('[data-mini-bar]');
   await expect(mini).toBeVisible();
   await expect(mini).toContainText(`${degree} 졸업`);
-  // 이번에 할 일: 졸업 카드의 "지금 할 일" 단추가 그 화면으로 간다
+  // 졸업 카드의 큰 단추는 로드맵으로 간다(AM-3)
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('[data-answer="now"]').getByRole('button').last().click();
-  await expect(page).not.toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/roadmap$/);
   // 로드맵(AM-2): 학년 탭 네 개(이번 학년이 처음), 고른 학년의 두 학기가 위아래로
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);

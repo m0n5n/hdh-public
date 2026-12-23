@@ -10,7 +10,7 @@ import { loadExCatalog, openRecruiting } from '@/lib/extracurricular';
 import { loadNotices, recentNotices } from '@/lib/notices';
 import { criticalPath, regularTerms, withCombination } from '@/lib/roadmap';
 import { basisAssessment } from '@/features/status/basis';
-import { cur, todosFor } from '@/features/demo/data';
+import { cur, nextTrackSelect, todosFor } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { buildCalendarViewModel } from '@/features/calendar/viewModel';
 import { useCalendarToday } from '@/features/calendar/store';
@@ -22,7 +22,7 @@ import { SUMMARY_CATEGORIES } from '@/features/notices/viewModel';
 import { buildNavViewModel } from '@/features/navigate/viewModel';
 import { groupFeatures } from '@/features/hub/groups';
 import { expectedGraduation } from '@/features/numbers';
-import { buildCycleView, buildGroupCards, buildHomeHero, buildInboxView, groupNumbers, navWarnings, oneYearTodos, pickTopTodos, soonRows } from './viewModel';
+import { buildCycleView, buildGroupCards, buildHomeHero, buildInboxView, freshmanTodos, groupNumbers, navWarnings, oneYearTodos, pickTopTodos, soonRows } from './viewModel';
 import { hubActions, useHubStore } from './store';
 
 const checklist = loadChecklist();
@@ -90,13 +90,13 @@ export function useHub() {
   // 할 일 전체(급한 순). 홈은 앞 3개를 보이고 "할 일 전체"로 나머지를 펼친다. 이수 현황은 맨 앞 하나(D-016 P-5)
   const allTodos = useMemo(
     () =>
-      pickTopTodos({
+      freshmanTodos({ completedTerms: student.completedTerms, trackSelect: nextTrackSelect(today), today, todos: pickTopTodos({
         consult: consultTodoViews(cTodos),
         oneYear: oneYearTodos(nav.path, nameOf),
         todos: todosFor(studentId, student, assessment, today, representative),
         today,
         limit: Number.POSITIVE_INFINITY,
-      }),
+      }) }),
     [cTodos, nav, nameOf, studentId, student, assessment, today, representative],
   );
   const todos = useMemo(() => allTodos.slice(0, 3), [allTodos]);

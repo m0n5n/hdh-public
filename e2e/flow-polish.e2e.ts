@@ -19,11 +19,13 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   await page.locator('[data-trial-type="freshman"]').click();
   await expect(page).toHaveURL(/\/$/);
   await ready(page);
-  // 신입생 홈 위쪽: 이번 학기 할 일 3개와 트랙 고르기까지
-  const top = page.locator('[data-freshman-top]');
-  await expect(top).toBeVisible();
-  await expect(top.locator('ol > li')).toHaveCount(3);
-  await expect(top.locator('[data-freshman-dday]')).toContainText('트랙');
+  // 신입생 홈(AM-3): 졸업 카드가 맨 위, 할 일은 한 곳에 세 줄까지, 트랙 고르기도 그 안의 한 줄
+  const now = page.locator('[data-home-card="now"]');
+  await expect(now.locator('[data-now-row]')).toHaveCount(3);
+  await expect(now).toContainText('트랙 선택 일정과 조건 확인하기');
+  const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
+  expect(await y('[data-plan-summary]')).toBeLessThan(await y('[data-home-card="now"]'));
+  await expect(page.locator('[data-build]')).toHaveText(/과목 \d+칸 고르기/);
   // 이번 학기(2026-2) 과목은 수강 중이라 홈 "다음 학기"는 그다음 학기(2027-1)
   await expect(page.locator('[data-answer="next"]')).toContainText('2027-1');
   const before = await flat(page, '[data-plan-summary]');
@@ -82,7 +84,7 @@ test('신입생 시작: 세 가지만 넣으면 4년 계획 초안이 홈에', a
   await page.getByRole('button', { name: '4년 계획 만들기' }).click();
   await expect(page).toHaveURL(/\/$/);
   await ready(page);
-  await expect(page.locator('[data-freshman-top]')).toBeVisible();
+  await expect(page.locator('[data-home-card="now"] [data-now-row]').first()).toBeVisible();
   await expect(page.locator('[data-plan-summary]')).toContainText(/\d{4}년 \d{1,2}월/);
   await page.goto('/roadmap');
   await ready(page);
