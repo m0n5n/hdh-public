@@ -80,7 +80,7 @@ export function LiteProvider({ children, upgrade }: { children: ReactNode; upgra
     setCustomRecords: (r) => upgrade((c) => c.setCustomRecords(r)),
     setOperated: (logs, s) => upgrade((c) => c.setOperated(logs, s)),
     openRoadmap: (id) => upgrade((c) => c.openRoadmap(id)),
-    updateRoadmap: (id, fn) => upgrade((c) => c.updateRoadmap(id, fn)),
+    updateRoadmap: (id, fn, step) => upgrade((c) => c.updateRoadmap(id, fn, step)),
     copyRoadmap: () => missing('copyRoadmap'),
     deleteRoadmap: (id) => upgrade((c) => c.deleteRoadmap(id)),
     setRepresentative: (id) => upgrade((c) => c.setRepresentative(id)),

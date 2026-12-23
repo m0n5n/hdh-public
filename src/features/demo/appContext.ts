@@ -131,7 +131,8 @@ export interface Ctx {
   openRoadmap: (id: string) => void;
   createRoadmap: (combo: Change, title: string) => Roadmap | null;
   addRoadmap: (r: Roadmap) => boolean;
-  updateRoadmap: (id: string, fn: (r: Roadmap) => Roadmap) => void;
+  /** step: 되돌리기에서 따로 한 번으로 셀 변경의 이름(없으면 짧은 사이의 고치기는 한 번으로 합친다) */
+  updateRoadmap: (id: string, fn: (r: Roadmap) => Roadmap, step?: string) => void;
   /** 사본 만들기(대표 아님 · 공개 안 함). 10개가 찼으면 false */
   copyRoadmap: (id: string) => boolean;
   deleteRoadmap: (id: string) => void;

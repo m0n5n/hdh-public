@@ -1013,7 +1013,7 @@ export const ko = {
     added: '넣었어요',
     remove: (name: string) => `${name} 지우기`,
     removed: 'K-MOOC 강좌를 지웠어요',
-    listTitle: '넣은 K-MOOC 강좌',
+    listTitle: '넣은 강좌',
     /** right: K-MOOC 칸 오른쪽 학점("예상 1학점", AF-5 kmoocView) */
     listed: (name: string, right: string) => `${name} · ${right}`,
     result: {
@@ -1030,7 +1030,6 @@ export const ko = {
   requirementsBasis: {
     label: '졸업요건 기준',
     enrolledChip: '수강 중',
-    enrolledBar: (credits: number) => `이번 학기 수강 중 ${credits}학점 포함`,
     caption: { now: '성적이 나온 학기까지만 셌어요', current: '이번 학기 수강 중 과목을 이수한 것으로 셌어요', plan: '로드맵의 계획을 모두 이수한 것으로 셌어요' },
   },
   /** 서비스 소개(/about, W-2). docs/feature-plan.md·docs/architecture.md·docs/decisions.md·CLAUDE.md에 있는 사실만 */
@@ -1239,18 +1238,57 @@ export const ko = {
     title: '졸업요건',
     total: '총 이수 학점',
     remaining: (credits: number, major: number) => `남은 ${credits}학점 · 전공 ${major}학점`,
-    missingRequired: '남은 필수',
     liberalAllDone: '모두 채웠어요',
-    diffTitle: '트랙마다 필수 과목이 달라요',
     small: {
       extracurricular: '비교과',
       gpa: '평점 평균',
       liberal: '교양',
       liberalDone: '완료',
-      exam: '졸업시험·논문',
-      examWhen: '4학년에 진행',
     },
     manualChecks: (items: string[]) => `직접 확인할 것: ${items.join(' · ')}`,
+  },
+  /** 졸업요건 맨 위 "졸업까지 할 일"(AL-3). 숫자는 lib/roadmap/gaps.ts가 센 값 */
+  gaps: {
+    heading: '졸업까지 할 일',
+    urgent: '놓치면 밀려요',
+    more: (n: number) => `${n}개 더 보기`,
+    less: '접기',
+    major: (unit: string, category: string | null, n: number) => `${unit}${category ? ` ${category}` : ''} ${n}학점`,
+    liberalGroup: (label: string, n: number) => `교양필수 ${label}${n > 0 ? ` ${n}학점` : ''}`,
+    liberalArea: (areas: number, credits: number) => `선택필수교양 ${[areas > 0 ? `${areas}개 영역` : '', credits > 0 ? `${credits}학점` : ''].filter(Boolean).join(' · ')}`,
+    title: {
+      liberal: (n: number) => `교양 ${n}학점`,
+      free: (n: number) => `일반선택 ${n}학점`,
+      total: (n: number) => `영역 상관없이 ${n}학점`,
+      points: (n: number) => `비교과 ${n}점`,
+      gpa: (n: number) => `평점 평균 ${n.toFixed(1)} 이상`,
+      exam: () => '졸업시험·논문',
+    },
+    why: {
+      elsewhere: (course: string, n: number, countedIn: string) => `${n > 1 ? `${course} 외 ${n - 1}과목은` : eun(course)} ${countedIn} 학점이에요`,
+      freeRecorded: (course: string, n: number) => `${n > 1 ? `${course} 외 ${n - 1}과목을` : eul(course)} 일반선택으로 들었어요`,
+      converted: (course: string, n: number) => `${n > 1 ? `${course} 외 ${n - 1}과목은` : eun(course)} 이 전공이 아니라 일반선택이 됐어요`,
+      oneSemester: (course: string, semester: number) => `${eun(course)} ${semester}학기에만 열려요`,
+      areas: (names: readonly string[], need: number) => `${names.join(' · ')}${names.length > need ? ` 중 ${need}개` : ''}`,
+      pointCap: (cap: number, terms: number) => `한 학기 ${cap}점까지라 ${terms}학기 걸려요`,
+    },
+    courses: (course: string, n: number) => (n > 1 ? `${course} 외 ${n - 1}과목` : course),
+    planned: (terms: readonly string[]) => `${terms.length > 2 ? `${terms[0]}~${terms[terms.length - 1]}` : terms.join(' · ')} 계획`,
+    put: (term: string) => `${term}에 넣기`,
+    putRetake: (term: string) => `${term} 재수강으로 넣기`,
+    recruits: (n: number) => `모집 중 ${n}개 보기`,
+    button: { pick: '과목 고르기', reassign: '옮기는 신청 보기', activities: '비교과 보기', view: '로드맵 보기', ask: '상담 질문에 더하기' },
+    done: (course: string, term: string) => `${eul(course)} ${term}에 넣었어요`,
+    effectTerm: (before: string, after: string) => `졸업 ${before} → ${after}`,
+    effectCredits: (before: number, after: number) => `계획 뒤 모자란 학점 ${before} → ${after}`,
+    asked: '상담 카드 질문에 더했어요',
+    askedButton: '상담 카드 보기',
+    askFull: (n: number) => `질문은 ${n}개까지예요. 상담 카드에서 하나를 바꿔 주세요`,
+    ask: {
+      exam: '졸업시험·논문은 언제, 어떻게 준비하면 될까요?',
+      gpa: '졸업 평점 기준을 채우려면 어떤 과목부터 다시 들으면 좋을까요?',
+      course: (title: string) => `${eul(title)} 채울 과목이 다음에 언제 열릴까요?`,
+    },
   },
   /** 트랙 이수 현황판(/status 맨 위, 진로 로드맵 위쪽 요약). 숫자는 boardViewModel이 계산 결과에서 받아 끼운다 */
   board: {
