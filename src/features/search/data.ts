@@ -3,7 +3,9 @@ import catalog from '../../data/curriculum/catalog.json';
 import programs from '../../data/extracurricular/programs.json';
 import operated from '../../data/extracurricular/operated.json';
 import certs from '../../data/certifications/certifications.json';
+import linked from '../../data/curriculum/linked-majors.json';
 import { GLOSSARY } from '../glossary/viewModel';
+import { linkedDocs } from '../linked/search';
 import { certDocs, courseDocs, glossaryDocs, programDocs, type RawCert, type RawCourse, type RawProgram } from './viewModel';
 import type { SearchDoc } from '../../lib/search';
 
@@ -13,5 +15,6 @@ export function dataDocs(): SearchDoc[] {
     ...courseDocs(catalog.courses as RawCourse[]),
     ...programDocs(programs.programs as RawProgram[], operated.items as RawProgram[]),
     ...certDocs(certs.certifications as RawCert[]),
+    ...linkedDocs(linked),
   ];
 }

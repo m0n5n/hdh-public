@@ -117,6 +117,8 @@ export interface HomeTodo {
   due?: string;
   /** 줄 오른쪽에 보일 남은 날("시작까지 32일"). 있을 때만 */
   when?: string | null;
+  /** 신청 마감까지 남은 날. 있으면 홈 "지금 할 일"에서 급한 할 일 다음에 선다(연계전공 신청) */
+  daysLeft?: number;
   /** 상담 길찾기 주제와 물어볼 것(트랙변경 신청 할 일). 할 일 시트에 "누구에게 물어보지?"·"상담 준비 카드 만들기"(D-016 P-5: 이수 현황에서 옮김) */
   consult?: { topic: TopicId; questions: string[] };
 }
@@ -448,8 +450,13 @@ export function nowRows(soon: readonly SoonRow[], todos: readonly HomeTodo[], cy
   const lead: NowRow[] = moment ? [{ id: MOMENT_ROW, kind: 'moment', tone: 'academic', chip: h.soonTone.academic, title: moment.row, when: null, urgent: false, warn: moment.warn }] : [];
   const todo: NowRow[] = todos
     .filter((t) => t.to !== moment?.to)
-    .sort((a, b) => Number(b.urgent) - Number(a.urgent))
-    .map((t) => ({ id: `todo:${t.id}`, kind: 'todo', tone: 'todo', chip: h.nowKind.todo, title: t.title, when: t.when ?? null, urgent: t.urgent }));
+    // 급한 것 → 신청 마감이 있는 것(연계전공) → 나머지. 마감이 많아도 할 일 한 줄은 남으므로 신청 기간에는 이 줄이 홈에 보인다
+    .sort((a, b) => Number(b.urgent) - Number(a.urgent) || Number(b.daysLeft !== undefined) - Number(a.daysLeft !== undefined))
+    .map((t) =>
+      t.daysLeft === undefined
+        ? { id: `todo:${t.id}`, kind: 'todo', tone: 'todo', chip: h.nowKind.todo, title: t.title, when: t.when ?? null, urgent: t.urgent }
+        : { id: `todo:${t.id}`, kind: 'todo', tone: 'academic', chip: h.soonTone.academic, title: t.title, when: h.dday(null, t.daysLeft), urgent: t.daysLeft <= 2 },
+    );
   const check: NowRow[] = cycle.rows.filter((r) => !r.done && !r.past).map((r) => ({ id: `check:${r.id}`, kind: 'check', tone: 'check', chip: h.nowKind.check, title: r.label, when: r.date, urgent: false }));
   const all = [...lead, ...due, ...todo, ...check];
   const room = n - lead.length;

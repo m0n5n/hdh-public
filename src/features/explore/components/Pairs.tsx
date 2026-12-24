@@ -29,7 +29,9 @@ import {
   type PlaceOf,
 } from '@/features/explore/pairs';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
+import { ownUnits } from '@/features/linked/viewModel';
 import { pairRoadmap, pairUnits, type PairUnit } from '@/lib/pairs';
+import { LinkedMajors } from '@/features/linked/components/LinkedMajors';
 import { RecommendBody } from './Plan';
 
 const t = ko.pairs;
@@ -323,6 +325,8 @@ export function Pairs() {
               </p>
             ))}
           </section>
+
+          <LinkedMajors units={person && !counted && !isDept ? [a.id, b.id, ...ownUnits(person)] : [a.id, b.id]} admissionYear={counted?.admissionYear ?? year} student={person} />
 
           {view.mine && (
             <Card>

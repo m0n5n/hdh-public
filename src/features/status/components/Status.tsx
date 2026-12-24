@@ -42,6 +42,7 @@ import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
 import { Term, TermsLine } from '@/features/glossary/components/Term';
 import { useHub } from '@/features/home/useHub';
+import { useWithLinkedTodo } from '@/features/linked/useTodos';
 import { StackedTermBars } from '@/components/charts';
 import { buildTermCreditsChart, CREDIT_PARTS } from '../chartViewModel';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
@@ -666,7 +667,8 @@ export function TodoDetail() {
   const req = requiredForNextTerm(student, assessment);
   const gaps = requiredGaps(assessment);
   const t = ko.todoScreen;
-  const { cycle, allTodos } = useHub();
+  const { cycle, today, allTodos: hubTodos } = useHub();
+  const allTodos = useWithLinkedTodo(hubTodos, today);
   return (
     <div className="lg:max-w-[640px]">
       <PageTitle title={t.title(req.length)} />

@@ -15,6 +15,8 @@ import { Bar, Button, Card, Cells, Chip, Collapse, MoreChip, Em, Lead, Note, Pag
 import { Icon } from '@/components/icons';
 import { Basis } from '@/features/demo/Basis';
 import { GradChip } from '@/features/grad/components/GradChip';
+import { LinkedMajors } from '@/features/linked/components/LinkedMajors';
+import { ownUnits } from '@/features/linked/viewModel';
 
 const r = ko.recommend;
 
@@ -245,6 +247,7 @@ export function Design() {
           </span>
         </span>
       </label>
+      <LinkedMajors units={ownUnits(student)} admissionYear={student.admissionYear} student={student} className="mt-6" />
       <p className="mt-4 text-caption text-muted">
         {options[0].x.report.slots[0].unitName} 심화전공은 {Object.entries(options[0].x.report.slots[0].byCategory).map(([k, v]) => `${k} ${v.required}`).join(', ')}학점 기준이에요. 함께 이수할 전공의 과목은 아직 듣지 않은 것으로 계산했어요.
       </p>

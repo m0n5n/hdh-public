@@ -55,6 +55,7 @@ src/lib/inbox/              알림함 모으기(곧 마감·상담 할 일·새 
 src/lib/qa/                 학교 원문 검색 색인(src/data/qa, scripts/qa-index.mts가 만든다)에서 문단 찾기(두 글자 단위, 동의어 표). 답을 지어내지 않는다
 src/lib/change/             트랙 변경·전부(과)·전공 더하기 확인(조건, 학점 처리, 졸업 시기)
 src/lib/consult/            상담 연결(H-1): 위험 신호, 상담 준비 카드, 읽기 전용 공유 링크, 상담 기록 → 할 일
+src/lib/linked/             SW연계전공: 이어지는 트랙 · 학과와 겹치는 과목, 신청 기간(오늘 날짜는 인자). 학점 계산에는 쓰지 않는다(docs/linked-majors.md)
 src/lib/grad/               대학원 갈까?(K-3): 가까운 대학원 학과, 학석사연계과정 자격, 대학원 과목 칸
 src/lib/search/             통합 검색(M-4): 화면·용어·과목·비교과·자격증 문서에서 찾기(학교 원문은 lib/qa)
 src/lib/timetable/          시간표 짜 보기(AF-6): 학교 강의시간 칸, 겹침, 좌표 → 칸 · 분반, 요약(학점 · 공강 · 연강), 판 비교, 로드맵 반영(reflect.ts), .ics. data · lib/curriculum · lib/calendar · lib/roadmap(반영만)을 가져온다(docs/timetable.md)
@@ -83,7 +84,7 @@ src/data/guide/             사용 가이드: 기능 목록(features.json, 기�
 src/features/guide/         사용 가이드(/guide, G-1~G-3): 장면 재생기(player), 직접 해 보기·시연 투어 코치(coach), 들어오는 길(entry). 영상이 아니라 실제 화면 부품을 그려 움직인다
 src/features/demo/          체험 모드 상태(가상 학생, 로드맵, 사용 기록을 브라우저에 저장)와 전체 틀(Shell), 아직 학교 자료가 없는 가상 값(data.ts)
 src/components/             공통 부품(ui.tsx), 브라우저에서만 그리기(ClientOnly), 뒤로 가기(nav), 브라우저 저장소(storage.ts: 모든 저장은 여기로, 막히면 이번 방문 동안 메모리)
-src/content/ko.ts           화면 문구 전부(조사는 content/korean.ts)
+src/content/ko.ts           화면 문구 전부(조사는 content/korean.ts). 모든 화면이 처음에 받는 파일이라, 몇 화면에서만 쓰는 SW연계전공 문구는 content/ko-linked.ts에 둔다
 src/styles/tokens.css       디자인 기준값(원본은 design/tokens.json)
 src/app/                    Next.js 라우트. 화면마다 page.tsx 한 줄(컴포넌트를 불러오기만). 얇게 유지
 supabase/migrations/        데이터베이스 스키마와 행 수준 보안

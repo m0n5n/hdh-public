@@ -119,7 +119,13 @@ export function buildSearchSections(ix: SearchIndex, qa: QaIndex | null, q: stri
   const sections = groups.map((g) => ({ kind: g.kind, title: s.groups[g.kind], count: s.count(g.hits.length + g.more), rows: g.hits.map((h) => toRow(h.doc)) }));
   if (qa && q.trim().length >= 2) {
     const rules = ruleDocs(qa, q);
-    if (rules.length > 0) sections.push({ kind: 'rule', title: s.groups.rule, count: s.count(rules.length), rows: rules.map(toRow) });
+    // 학교 공지로 여는 줄(연계전공)이 이미 있으면 같은 묶음에 이어 붙인다
+    const own = sections.find((x) => x.kind === 'rule');
+    const mine = groups.find((g) => g.kind === 'rule');
+    if (own && mine) {
+      own.rows.push(...rules.map(toRow));
+      own.count = s.count(mine.hits.length + mine.more + rules.length);
+    } else if (rules.length > 0) sections.push({ kind: 'rule', title: s.groups.rule, count: s.count(rules.length), rows: rules.map(toRow) });
   }
   return sections;
 }

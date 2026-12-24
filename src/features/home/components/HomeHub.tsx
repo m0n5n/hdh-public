@@ -30,6 +30,7 @@ import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
 import { RECRUIT_ROW, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
 import { hubActions } from '../store';
+import { useWithLinkedTodo } from '@/features/linked/useTodos';
 import { useHub } from '../useHub';
 import type { CycleView, HomeHero, HomeTodo, SoonRow } from '../viewModel';
 import { Why } from '@/features/explain/components/Why';
@@ -412,14 +413,15 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
 
 export function HomeHub() {
   const hub = useHub();
-  const plan = usePlanSummary(hub.allTodos);
+  const allTodos = useWithLinkedTodo(hub.allTodos, hub.today);
+  const plan = usePlanSummary(allTodos);
   const sheet = useSheetState();
   const [openTodo, setOpenTodo] = useState<HomeTodo | null>(null);
   const onOpen = (t: HomeTodo) => {
     setOpenTodo(t);
     sheet.show();
   };
-  const [top, ...rest] = hub.allTodos;
+  const [top, ...rest] = allTodos;
   const back = useComeBack(hub.periods);
   // 수강신청 카드가 다음 학기 과목(과목명·코드·학점)을 보이면 아래 "다음 학기에 들을 과목"은 그리지 않는다(같은 사실은 한 번, D-016)
   const nextInCard = back.moment?.view.kind === 'registration' && back.moment.view.courses.length > 0;
