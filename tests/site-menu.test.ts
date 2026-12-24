@@ -23,12 +23,13 @@ describe('메뉴 구성 = groups.ts', () => {
   }
 
   // G-1: 도움 맨 앞은 사용 가이드. 기능 한눈에는 메뉴에서 내려 바닥·도움 첫 화면으로 간다(전체 메뉴 20개 이하를 지키려고)
-  it('하위 메뉴(V-2): 계획 6 · 현황 3 · 활동 3 · 도움 2', () => {
+  // AN-4: 질문 3개로 계획 · 비교함 · 공지 · 해외 프로그램을 내렸다(tests/retired.test.ts)
+  it('하위 메뉴(AN-4): 계획 4 · 현황 3 · 활동 1 · 도움 2', () => {
     const labels = siteMenu(false).map((g) => g.items.map((i) => i.label));
     expect(labels).toEqual([
-      ['진로 로드맵', '질문 3개로 계획 만들기', '트랙 조합', '트랙 바꾸면?', '만약에 비교함', '로드맵의 목표'],
+      ['진로 로드맵', '트랙 조합', '트랙 바꾸면?', '로드맵의 목표'],
       ['이수 현황', '졸업 내비', '학기 체크리스트'],
-      ['비교과·자격증', '공지', '해외 프로그램'],
+      ['비교과·자격증'],
       ['사용 가이드', '상담'],
     ]);
   });
@@ -129,15 +130,6 @@ describe('펼침 메뉴 키보드(menuKey)', () => {
   it('같은 상태 + 같은 키 → 같은 결과', () => {
     const s: MenuState = { open: 1, focus: 4, top: 1 };
     for (const k of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape', 'Tab']) expect(menuKey(s, k, sizes)).toEqual(menuKey(s, k, sizes));
-  });
-});
-
-describe('홈 바로 가기(D-017 R-2)', () => {
-  it('AC-2: 위 메뉴와 같은 네 곳(로드맵 · 졸업요건 · 비교과 · 상담), 모두 실제로 갈 수 있는 곳', async () => {
-    const { HOME_SHORTCUTS } = await import('../src/features/home/viewModel');
-    const { DESTINATIONS } = await import('../src/features/demo/screens');
-    expect(HOME_SHORTCUTS.map((x) => ko.way.top[x.key])).toEqual(['로드맵', '졸업요건', '비교과', '상담']);
-    for (const x of HOME_SHORTCUTS) expect(DESTINATIONS).toContain(x.screen);
   });
 });
 

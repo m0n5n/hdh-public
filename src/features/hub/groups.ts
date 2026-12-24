@@ -3,7 +3,7 @@
 import { ko } from '../../content/ko';
 import type { IconName } from '../../components/icons';
 import type { SectionId } from '../../components/palette';
-import { screenOfDestination, type Destination, type ScreenId } from '../demo/screens';
+import { isRetired, screenOfDestination, type Destination, type ScreenId } from '../demo/screens';
 
 export const GROUP_IDS = ['home', 'plan', 'check', 'act', 'help'] as const;
 export type GroupId = (typeof GROUP_IDS)[number];
@@ -44,6 +44,13 @@ const m = (key: FeatureKey, screen: ScreenId, icon: IconName): HubFeature => f(k
  * isDept: 학과 소속이면 트랙 추천 대신 전공 설계(design) 화면
  */
 export function groupFeatures(isDept: boolean): Record<HubGroupId, HubFeature[]> {
+  const all = allFeatures(isDept);
+  const live = (list: HubFeature[]) => list.filter((x) => x.screen === null || !isRetired(x.screen));
+  return { plan: live(all.plan), check: live(all.check), act: live(all.act), help: live(all.help) };
+}
+
+/** 내린 기능까지 모두(기능 목록 데이터 features.json과 맞춰 볼 때) */
+export function allFeatures(isDept: boolean): Record<HubGroupId, HubFeature[]> {
   return {
     plan: [
       m('roadmap', 'roadmap', 'roadmap'),

@@ -27,7 +27,7 @@ const l = ko.landing;
 // 화면 조각을 그리는 체험 학생(LANDING_STUDENT)은 첫 화면 묶음이 바로 쓰므로 ./features.ts에 둔다(AF-1)
 
 // 핵심 기능 5개·더 있어요 목록·기능 수는 첫 화면이 바로 그리는 가벼운 값이라 ./features.ts에 둔다(T-4: 첫 화면 묶음에 계산 모듈을 넣지 않는다)
-export { CORE_FEATURES, LANDING_STUDENT, MORE_TOP, featureCount, moreFeatures, moreFolded, type CoreId, type MoreFolded, type MoreGroup } from './features';
+export { CORE_FEATURES, LANDING_STUDENT, MORE_TOP, HOW_TO_SELF, featureCount, moreFeatures, moreFolded, type CoreId, type MoreFolded, type MoreGroup } from './features';
 
 export interface LandingInput {
   student: Student;
@@ -118,15 +118,6 @@ export function corridorTerms(student: Student, roadmap: Pick<Roadmap, 'terms'>,
       ];
     });
 }
-
-/** 첫 장면이 빌드 때 받아 그리는 값: 누구 · 졸업 시기 · 학기 줄 · 다음 학기 과목 */
-export type HeroRoadmap = Pick<LandingFragments, 'who' | 'hero'> & { terms: Pick<CorridorTerm, 'term' | 'short' | 'title' | 'state' | 'credits' | 'courses'>[] };
-
-export const heroRoadmapOf = (v: LandingFragments): HeroRoadmap => ({
-  who: v.who,
-  hero: v.hero,
-  terms: v.corridor.terms.map(({ term, short, title, state, credits, courses }) => ({ term, short, title, state, credits, courses })),
-});
 
 /** 학기 과목 목록을 조각 크기로(앞 3개 + "외 n과목") */
 export function peekTerm(t: { title: string; names: readonly string[] }, max = 3): TermPeek {

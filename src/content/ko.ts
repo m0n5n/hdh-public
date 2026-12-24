@@ -195,6 +195,7 @@ export const ko = {
       requirements: '졸업요건',
       status: '이수 현황',
       navigate: '졸업 내비',
+      retake: '재수강',
       bingo: '교양 빙고',
       timemachine: '휴학하면?',
       diploma: '졸업장 미리보기',
@@ -365,7 +366,7 @@ export const ko = {
     unmetPoints: (n: number) => `비교과 ${n}점 남아요`,
     unmetProblems: (n: number) => `확인할 점 ${n}개`,
     adopt: '이 계획을 내 로드맵으로',
-    adopted: '자동 배치를 내 로드맵으로 옮겼어요(예전 로드맵은 비교함에)',
+    adopted: '자동 배치를 내 로드맵으로 옮겼어요. 되돌리기를 누르면 예전 계획으로 돌아가요',
     backupName: '자동 배치 전 로드맵',
     conditions: '조건 바꾸기',
     conditionsTitle: '조건 바꾸기',
@@ -1021,8 +1022,8 @@ export const ko = {
   /** 로그인 전 첫 화면(/, T-2): 약속 한 문장 → 대신 해 주는 것 5개(실제 화면 조각) → 더 있어요 → 어떻게 시작해요 */
   contestDesign: {
     title: '나만의 졸업·진로 계획',
-    intro: '남은 졸업요건을 알아보고, 진로 목표에 맞춰 다음 학기부터 졸업까지 계획해요.',
-    demo: '체험 학생으로 시작하기',
+    intro: '트랙을 고르면 갈 수 있는 진로와 들을 과목을 함께 보여 드려요.',
+    demo: '체험 학생으로 둘러보기',
     timetable: '시간표 짜 보기',
     reflected: '반영한 로드맵 보기',
     plan: '선택한 시간표',
@@ -1031,6 +1032,23 @@ export const ko = {
     promise: '졸업까지 뭘 들어야 하는지, 대신 계산해 드려요',
     sub: '성적표 넣으면 졸업까지 한 장',
     mine: '내 성적표로 시작',
+    findPair: '내 트랙 조합 찾기',
+    /** 오른쪽 카드(AN-4): 진로 글은 책자 그대로 */
+    pair: {
+      title: '트랙 두 개 골라 보기',
+      inBook: '학교가 추천한 조합이에요',
+      notInBook: '두 트랙에서 이어지는 진로예요',
+      first: '먼저 들을 과목',
+      when: (year: number, semester: number) => `${year}학년 ${semester}학기`,
+      all: '4년 과목 모두 보기',
+    },
+    strengthsLabel: 'HDH가 다른 점',
+    /** 숫자는 빌드 때 센 값(landing/pairs.server.ts) */
+    strengths: (tracks: number, pairs: number) => [
+      { title: `학부와 상관없이 ${pairs.toLocaleString()}가지 조합`, line: `${tracks}개 트랙을 서로 모두 맞춰 봐요. 학교가 추천한 조합은 따로 표시해요.` },
+      { title: '옮기는 순간 졸업이 다시 계산돼요', line: '열리는 학기, 학점 한도, 졸업요건을 규칙으로 확인해요. AI가 숫자를 만들지 않아요.' },
+      { title: '트랙을 바꾸기 전에 결과부터', line: '남은 학점과 졸업 시기가 어떻게 달라지는지 신청 전에 봐요.' },
+    ],
     resume: '내 졸업 계획 보기',
     demo: '체험해 보기',
     tour: '3분 둘러보기',
@@ -1248,7 +1266,6 @@ export const ko = {
     related: '이 장의 화면',
     allFeatures: '모든 기능 보기',
     watch: '1분 가이드 보기',
-    watchShort: '1분 가이드',
     whereFirst: '어디부터 볼까요?',
     lookAround: '그냥 둘러볼게요',
     helpCards: '가이드로 먼저 보기',
@@ -1360,6 +1377,10 @@ export const ko = {
   /** 졸업요건 화면(/requirements) 문구 */
   requirementsScreen: {
     title: '졸업요건',
+    /** AN-4: 할 일 → 영역별 남은 학점 → 자세한 표(접힘) */
+    areasTitle: '영역별 남은 학점',
+    detailTitle: '자세한 표',
+    detailHint: '교양 영역 · 다른 방법 · 이수 현황',
     total: '총 이수 학점',
     remaining: (credits: number, major: number) => `남은 ${credits}학점 · 전공 ${major}학점`,
     liberalAllDone: '모두 채웠어요',
@@ -1514,9 +1535,32 @@ export const ko = {
       sub: '신청 조건, 인정되는 학점, 졸업 시기를 한 번에 확인해요',
       status: { met: '충족', 'self-check': '본인 확인', unmet: '지금은 안 됨' },
       creditsTitle: '들은 과목은?',
-      makeRoadmap: '로드맵 만들기',
-      askPeers: '물어보기',
+      makeRoadmap: '내 로드맵으로 만들기',
+      ask: '상담 질문에 담기',
+      more: '자세히',
+      moreHint: '신청 조건 · 과목별 처리 · 다른 대상',
       overview: (n: number) => `다른 대상 ${n}곳`,
+    },
+    /** 전 · 후 그림(AN-4) */
+    line: {
+      label: (from: string, to: string) => `${from}에서 ${ro(to)} 바꿀 때 학기마다 듣는 전공 과목`,
+      more: (n: number) => `외 ${n}과목`,
+      now: (label: string) => `지금 ${label}`,
+      extra: (n: number) => (n > 1 ? `추가 ${n}` : '추가'),
+      goal: (degree: string) => `${degree} 졸업`,
+      none: '교양 · 일반선택',
+    },
+    /** 확인할 것(최대 세 줄, 같은 주의는 한 번만) */
+    checks: {
+      title: '확인할 것',
+      pending: (n: number) => `${n}학점은 이수구분을 바꿔야 전공이 돼요`,
+      pendingSub: (denied: string | null) => (denied ? `일반선택으로 들은 과목이에요. 안 되면 ${denied}에 졸업해요` : '일반선택으로 들은 과목이에요. 받아들여지는지 학교에 물어봐요'),
+      converted: (n: number) => `${n}학점은 일반선택으로 넘어가요`,
+      convertedSub: (unit: string) => `${unit} 전공으로 들은 학점이에요`,
+      unmet: '지금은 신청 조건에 맞지 않아요',
+      self: (n: number) => `본인이 확인할 신청 조건이 ${n}개 있어요`,
+      selfSub: '아래 "자세히"의 신청 조건에서 봐요',
+      dept: '졸업요건은 학과에 확인해요',
     },
     /** 맨 위 결론: 졸업 시기와 남은 학점, 지금 → 바꾸면 */
     impact: {
@@ -1526,6 +1570,7 @@ export const ko = {
       now: '지금',
       after: '바꾸면',
       same: '그대로예요',
+      season: (n: number) => `계절학기 ${n}학점을 더하면`,
       later: (n: number) => `${terms(n)} 늦어져요`,
       earlier: (n: number) => `${terms(n)} 빨라져요`,
       more: (n: number) => `${n}학점 더 들어요`,
@@ -2036,21 +2081,18 @@ export const ko = {
   /** 운영 대시보드의 예시 통계(AL-1). 색만으로 나누지 않고 글자도 붙인다 */
   adminUsage: {
     csvFail: '이 화면에서는 내려받기를 할 수 없어요',
-    usage: '사용 현황(예시 값)',
-    usageSummary: (n: number) => `하루 평균 ${n.toLocaleString()}명`,
-    shared: '공개 로드맵 관리',
-    sharedCount: (n: number) => `${n}개`,
+    later: '실제 이용 통계는 학교에서 쓰기 시작하면 여기에 쌓여요',
     session: '이 체험에서 쌓인 사용 기록',
     howUsed: '시스템 활용 방안',
     empty: (names: readonly string[]) => `아직 기록이 없는 구역: ${names.join(' · ')}`,
-    peak: '선택 주간',
-    normal: '평소',
-    dayTitle: (day: string, users: number, peak: boolean) => `${day} ${users.toLocaleString()}명${peak ? ' · 트랙 선택 주간' : ''}`,
-    peakTimes: (times: number) => `트랙 선택 주간에는 하루 평균이 평소의 ${times.toFixed(1)}배예요`,
-    simulated: '해 본 학생',
-    chosen: '고른 학생',
-    people: (n: number) => `${n.toLocaleString()}명`,
-    comboNote: (a: string, b: string, simulated: number, chosen: number) => `${a} + ${eun(b)} ${simulated}명이 해 봤지만 ${chosen}명만 골랐어요. 트랙기초 조건이나 수업 부담 때문인지 상담·특강을 검토할 수 있어요.`,
+  },
+  /** 학교 게시판 바로 가기(AN-4, 예전 공지 탭 자리). 주소는 src/data/notices의 출처와 같다 */
+  boards: {
+    label: '학교 공지는 게시판에서 봐요',
+    links: [
+      { name: '한성공지', url: 'https://hansung.ac.kr/hansung/6172/subview.do' },
+      { name: '추천채용', url: 'https://career.hansung.ac.kr/ko/recruitment/recommend' },
+    ],
   },
   /** 트랙 조합(/explore, AN-3). 진로 글은 책자 그대로, 과목과 숫자는 lib/pairs가 센 값만 끼운다 */
   pairs: {
@@ -2273,6 +2315,8 @@ export const ko = {
     finderTitle: '누구에게 물어보지?',
     finderSub: '고민별 물어볼 곳과 신청할 상담',
     finderPick: '어떤 고민인가요?',
+    finderMore: (n: number) => `다른 고민 ${n}가지 보기`,
+    overseasLink: '교환학생 · 해외 프로그램 안내(국제교류지원팀)',
     desk: '물어볼 곳',
     deskUnknown: '창구 확인 전 · 근거 페이지에서 확인해요',
     how: '하는 방법',
@@ -2603,6 +2647,8 @@ export const ko = {
   /** 계절학기 한눈에(AF-5): 졸업요건 · 로드맵의 "다른 방법" 카드. 원문 hansung/6224 */
   /** 시간표 짜 보기(AF-6, features/timetable). 교수 이름은 어디에도 보이지 않는다 */
   timetable: {
+    makeSecond: '다른 시간표 하나 더 만들기',
+    secondMade: '지금 시간표를 복사해 두 번째 판을 만들었어요. 여기서 바꿔 보고 견줘요',
     title: '시간표 짜 보기',
     crumb: '시간표',
     entry: '시간표 짜 보기',
@@ -3779,8 +3825,7 @@ export const ko = {
       others: '다른 학생 보기',
       othersSub: '다른 학부 · 운영자 · 상담 교수 체험',
       sso: '한성대 통합 로그인',
-      ssoSoon: '준비 중',
-      ssoLine: '연결되면 이수 과목과 비교과 현황을 자동으로 불러와요',
+      ssoLine: '학교 연동 뒤 열려요',
     },
     meName: '나',
     title: '내 성적표로 시작하기',

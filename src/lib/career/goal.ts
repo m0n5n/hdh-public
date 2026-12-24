@@ -144,7 +144,7 @@ export function afterDraft(job: Job, pkg: Pick<CareerPackage, 'certs' | 'grad'>,
     .filter((r) => r.afterGraduation.length > 0)
     .map((r) => ({ r, hits: words.filter((w) => norm([r.targetJob ?? '', ...r.keywords].join(' ')).includes(w)).length, same: norm(r.targetJob ?? '') === norm(job.name) }))
     .filter((x) => x.same || x.hits >= 2)
-    .sort((a, b) => Number(b.same) - Number(a.same) || rank[a.r.origin.type] - rank[b.r.origin.type] || b.hits - a.hits || b.r.stats.imports - a.r.stats.imports);
+    .sort((a, b) => Number(b.same) - Number(a.same) || rank[a.r.origin.type] - rank[b.r.origin.type] || b.hits - a.hits || a.r.title.localeCompare(b.r.title, 'ko'));
   const lines: AfterDraftLine[] = [];
   const taken = new Set<number>();
   for (const { r } of matched) {

@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest';
 import raw from '../src/data/guide/features.json';
 import { ko } from '../src/content/ko';
 import { DESTINATIONS, screenOfDestination, SCREEN_IDS } from '../src/features/demo/screens';
-import { groupFeatures } from '../src/features/hub/groups';
+import { allFeatures } from '../src/features/hub/groups';
 import { siteMenu } from '../src/features/hub/siteMenu';
 import { featureOfScreen, featuresByGroup, featuresOfChapter, GUIDE_FEATURES, loadFeatures } from '../src/features/guide/features';
 import { CHAPTERS, chapterOf, loadChapters, targetsOf } from '../src/features/guide/scenes';
 import { GUIDE_GROUPS, STAGE_SCREENS } from '../src/features/guide/schema';
 
-const hubKeys = (isDept: boolean) => Object.values(groupFeatures(isDept)).flatMap((list) => list.map((f) => f.key));
+// AN-4: 내린 기능도 되살릴 수 있게 기능 목록에는 남아 있다. 그래서 메뉴에 보이는 것(groupFeatures)이 아니라 전부(allFeatures)와 맞춰 본다
+const hubKeys = (isDept: boolean) => Object.values(allFeatures(isDept)).flatMap((list) => list.map((f) => f.key));
 /** 화면 id → app 폴더(주소) */
 const NESTED: Record<string, string> = { home: '', 'consult-view': 'consult/view', 'plan-quick': 'plan/quick', 'help-features': 'help/features' };
 
@@ -45,7 +46,7 @@ describe('기능 목록(features.json)', () => {
       }
     }
     for (const isDept of [false, true])
-      for (const h of Object.values(groupFeatures(isDept)).flat()) {
+      for (const h of Object.values(allFeatures(isDept)).flat()) {
         const f = GUIDE_FEATURES.list.find((x) => x.hub && x.key === h.key)!;
         expect(isDept && f.deptScreen ? f.deptScreen : f.screen, h.key).toBe(h.screen);
       }
@@ -55,7 +56,7 @@ describe('기능 목록(features.json)', () => {
     const by = featuresByGroup();
     expect(by.map((g) => g.title)).toEqual(['시작하기', '계획', '현황', '활동', '상담·도움']);
     expect(by[0].features.every((f) => !f.hub)).toBe(true);
-    const groups = groupFeatures(false);
+    const groups = allFeatures(false);
     for (const g of ['plan', 'check', 'act', 'help'] as const) expect(by.find((x) => x.group === g)!.features.map((f) => f.key).sort(), g).toEqual(groups[g].map((f) => f.key).sort());
   });
 

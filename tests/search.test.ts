@@ -59,7 +59,8 @@ describe('통합 검색 색인(실제 데이터)', () => {
   const rows = (q: string, kind: string) => buildSearchSections(ix, qa, q).find((s) => s.kind === kind)?.rows ?? [];
 
   it('화면 이름 검색(예전 "화면 이름으로 찾기")이 들어 있다: 용어 사전·자료 신뢰도 화면으로', () => {
-    expect(rows('비교함', 'screen')[0]?.to).toEqual({ screen: 'compare' });
+    // AN-4: 내린 화면은 검색에 나오지 않는다
+    expect(rows('비교함', 'screen').some((r) => 'screen' in r.to && r.to.screen === 'compare')).toBe(false);
     expect(rows('용어 사전', 'screen')[0]?.to).toEqual({ screen: 'glossary' });
     expect(rows('자료 신뢰', 'screen')[0]?.to).toEqual({ screen: 'sources' });
   });

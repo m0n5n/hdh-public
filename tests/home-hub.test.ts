@@ -2,7 +2,7 @@
 // 내비게이션 다섯 묶음(모든 화면이 한 묶음에), 가상 학생 6명으로 홈 값이 오류 없이 만들어지는지.
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
-import { DESTINATIONS, SCREEN_IDS } from '../src/features/demo/screens';
+import { DESTINATIONS, isRetired, SCREEN_IDS } from '../src/features/demo/screens';
 import { badgeText, buildCycleView, buildGroupCards, buildHomeHero, buildInboxView, groupNumbers, navWarnings, oneYearTodos, pickTopTodos, soonRows, statusLine, type InboxSources } from '../src/features/home/viewModel';
 import { GROUP_IDS, HUB_SCREEN, SCREEN_GROUP, groupFeatures, isHub, trailOf } from '../src/features/hub/groups';
 import { buildNavViewModel, degreeText } from '../src/features/navigate/viewModel';
@@ -257,7 +257,8 @@ describe('홈·허브 다시 배치(D-016 P-3)', () => {
       whatif: '졸업요건 탭(AK-1)',
     };
     for (const s of SCREEN_IDS) {
-      if (isHub(s)) continue;
+      // AN-4: 내린 화면은 목록에 없고 주소가 옮겨 간다(tests/retired.test.ts)
+      if (isHub(s) || isRetired(s)) continue;
       expect(listed.has(s) || s in elsewhere, s).toBe(true);
     }
   });

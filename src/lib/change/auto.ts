@@ -155,3 +155,14 @@ export function wayToTarget(student: Student, roadmap: Roadmap, cur: Curriculum,
   }
   return null;
 }
+
+/**
+ * 바꾸기 하나로 남은 학기를 자동 배치한 로드맵(원본은 그대로, AN-4). 트랙 바꾸면?의 전 · 후 그림과 "내 로드맵으로 만들기"가 같은 결과를 쓴다.
+ * 학생 값은 checkChange와 같게(이번 학기 수강 중 과목을 마쳤다고 보고) 만든다. 조합을 계산할 수 없으면 null
+ */
+export function changeRoadmap(student: Student, roadmap: Roadmap, request: ChangeRequest, cur: Curriculum, labels?: AutoLabels): { roadmap: Roadmap; plan: AutoPlan } | null {
+  const done = withInProgress(student, inProgressOf(student, roadmap), cur);
+  const basis: AutoBasis = { id: 'change', request, student: changedStudent(done, request, cur) };
+  const { plan } = pickPlan(autoPlanFor(student, roadmap, basis, cur, labels ? { labels } : {}));
+  return plan.combinationError ? null : { roadmap: adoptAutoPlan(student, roadmap, basis, plan, cur), plan };
+}

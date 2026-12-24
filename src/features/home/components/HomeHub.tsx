@@ -28,7 +28,7 @@ import { Reveal } from '@/components/site';
 import { Drum } from '@/components/motion';
 import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
-import { HOME_SHORTCUTS, RECRUIT_ROW, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
+import { RECRUIT_ROW, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
 import { hubActions } from '../store';
 import { useHub } from '../useHub';
 import type { CycleView, HomeHero, HomeTodo, SoonRow } from '../viewModel';
@@ -328,10 +328,6 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
         </li>
       </ol>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-2">
-        <button type="button" onClick={() => go('plan-quick')} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-ink">
-          {m.quick}
-          <Icon name="chevron-right" size={16} />
-        </button>
         {/* AC-2: "왜?"는 ⓘ 단추 하나(이름은 화면 낭독기에 풀어서) */}
         <button type="button" aria-expanded={open} aria-controls={whyId} aria-label={m.whyToggle} title={m.whyToggle} onClick={() => setOpen((o) => !o)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-muted" data-why-button>
           <Icon name="info" size={16} />
@@ -414,39 +410,6 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
   );
 }
 
-/**
- * 바로 가기(AC-2): 위 메뉴와 같은 네 곳(로드맵 · 졸업요건 · 비교과 · 상담). 카드의 한 줄은 그 화면의 답("전공필수 9과목 남음" · "비교과 250점 남음" · "○○로 바꾸면 …")이고,
- * 답이 없으면 기능 설명. 예전 "자주 묻는 것"의 답이 여기로 왔다(같은 답은 한 번, D-016). 휴대폰 2칸, PC 4칸
- */
-function Shortcuts({ plan }: { plan: PlanSummary }) {
-  const { go } = useApp();
-  return (
-    <section aria-label={ko.site.shortcuts}>
-      <ul className="contest-shortcuts grid lg:grid-cols-4" data-shortcuts data-guide="home-shortcuts">
-        {HOME_SHORTCUTS.map((x, i) => {
-          const a = x.answer ? plan.answers.find((q) => q.id === x.answer) : undefined;
-          // 바꿀 계획이 없는 학생의 "바꿀 곳을 고르면 알려 드려요"는 답이 아니라 안내라 기능 설명을 보인다
-          const line = a && !(x.answer === 'change' && a.detail.length === 0 && a.short === m.short.changeNone) ? a.short : h.features[x.feature].desc;
-          return (
-            <Reveal as="li" key={x.key} delay={i * 50}>
-              <button type="button" onClick={() => go(x.screen)} className="hdh-press flex h-full min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-tint lg:px-6 lg:py-4" data-shortcut={x.key}>
-                <Icon name={x.icon} size={20} className="flex-none text-blue" />
-                <span className="min-w-0 flex-1">
-                <span className="block text-body font-bold text-deep">{ko.way.top[x.key]}</span>
-                <span className="block text-caption text-muted" data-answer={x.answer ?? undefined} title={a && a.detail.length === 1 ? a.detail[0] : undefined}>
-                  {line}
-                </span>
-                </span>
-                <Icon name="chevron-right" size={16} className="flex-none text-muted" />
-              </button>
-            </Reveal>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 export function HomeHub() {
   const hub = useHub();
   const plan = usePlanSummary(hub.allTodos);
@@ -477,12 +440,11 @@ export function HomeHub() {
         <FirstGuide />
         <WelcomeNotice />
       </div>
-      {/* AC-2: 홈은 네 구역 — ① 결론 카드(위) ② 지금 할 일 ③ 다음 학기 과목 ④ 바로 가기 4개. 휴대폰 1단, PC 2단 */}
+      {/* AC-2: 홈은 세 구역 — ① 결론 카드(위) ② 지금 할 일 ③ 다음 학기 과목(AN-4: 위 메뉴와 같은 바로 가기 줄은 뺐다). 휴대폰 1단, PC 2단 */}
       <div className="contest-home-cards grid gap-4 lg:items-start lg:gap-6" data-home-cards data-guide="home-cards">
         <NowSection soon={hub.soon} todos={rest} cycle={hub.cycle} onOpen={onOpen} since={back.since} recruit={recruit} moment={inList} />
         {nextInCard ? <MomentCard view={back.moment!.view} /> : <NextTerm plan={plan} />}
       </div>
-      <Shortcuts plan={plan} />
       <Basis>{ko.cycle.basis}</Basis>
       {/* AC-1: 홈 화면에 추가 안내는 떠 있는 상자 대신 홈 맨 아래 한 줄(두 번째 방문부터 한 번) */}
       <InstallLine />

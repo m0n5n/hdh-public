@@ -9,7 +9,6 @@ import type { CriticalPath, RegularTerms, Roadmap } from '../../lib/roadmap';
 import type { Student } from '../../lib/curriculum/schema';
 import type { TopicId } from '../../lib/consult';
 import type { Destination } from '../demo/screens';
-import type { IconName } from '../../components/icons';
 import { degreeText } from '../navigate/viewModel';
 import { creditPair, expectedGraduation } from '../numbers';
 import { HUB_GROUPS, type HubGroupId } from '../hub/groups';
@@ -406,18 +405,6 @@ export function compactCycleRows(cycle: Pick<CycleView, 'rows'>, n: number): Cyc
 export function splitCycleRows(cycle: Pick<CycleView, 'rows'>): { live: CycleRow[]; past: CycleRow[] } {
   return { live: cycle.rows.filter((r) => !r.past), past: cycle.rows.filter((r) => r.past) };
 }
-
-/**
- * 홈 "바로 가기"(D-017 → AC-2): 위 메뉴와 같은 네 곳(로드맵 · 졸업요건 · 비교과 · 상담). 이름은 위 메뉴 이름(ko.way.top) 그대로.
- * 카드의 한 줄은 그 화면의 답(예: "전공필수 9과목 남음", HomeHub가 내 졸업 계획 값에서 고른다)이고, 없으면 기능 설명(desc).
- * 사용 가이드는 위 메뉴의 "?"로, 졸업 내비·트랙 바꾸면?은 화면 탭과 전체 메뉴로 간다
- */
-export const HOME_SHORTCUTS: readonly { key: 'roadmap' | 'grad' | 'activities' | 'consult'; screen: Destination; icon: IconName; feature: 'roadmap' | 'requirements' | 'activities' | 'consult'; /** 내 졸업 계획의 답(summary answers) 가운데 이 카드에 보일 것 */ answer: 'change' | 'required' | 'points' | null }[] = [
-  { key: 'roadmap', screen: 'roadmap', icon: 'roadmap', feature: 'roadmap', answer: 'change' },
-  { key: 'grad', screen: 'requirements', icon: 'credits', feature: 'requirements', answer: 'required' },
-  { key: 'activities', screen: 'activities', icon: 'award', feature: 'activities', answer: 'points' },
-  { key: 'consult', screen: 'consult', icon: 'community', feature: 'consult', answer: null },
-];
 
 // ---------- 지금 할 일 한 구역(AC-2) ----------
 

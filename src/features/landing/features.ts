@@ -30,13 +30,15 @@ export interface MoreGroup {
 }
 
 /** 핵심 5개를 뺀 나머지 기능(계획·현황·활동·도움 4묶음, 메뉴와 같은 순서). 아직 없는 화면은 뺀다 */
+/** 사용법 화면으로 넘어가는 두 기능(next.config.ts howToRedirects). 이 목록이 사용법 안에 있어 누르면 제자리라 뺀다(AN-4) */
+export const HOW_TO_SELF: readonly string[] = ['features', 'guide'];
 export function moreFeatures(isDept = false): MoreGroup[] {
   const core = new Set<string>(CORE_FEATURES.map((c) => c.feature));
   const all = groupFeatures(isDept);
   return HUB_GROUPS.map((g) => ({
     id: g,
     title: ko.hub.groups[g].name,
-    items: all[g].flatMap((f) => (f.screen && !core.has(f.key) ? [{ key: f.key, name: ko.hub.features[f.key].name, desc: ko.hub.features[f.key].desc, screen: f.screen }] : [])),
+    items: all[g].flatMap((f) => (f.screen && !core.has(f.key) && !HOW_TO_SELF.includes(f.key) ? [{ key: f.key, name: ko.hub.features[f.key].name, desc: ko.hub.features[f.key].desc, screen: f.screen }] : [])),
   }));
 }
 

@@ -3,7 +3,7 @@
 // "누구에게 물어보지?" 상담 길찾기: 주제 카드를 고르면 창구·방법·근거, 지금 신청할 수 있는 상담 프로그램, 가까운 신청 기간.
 // 모든 주제를 같은 모양·같은 무게로 보인다(마음·심리도 다른 주제와 똑같이, 판단하는 말 없이 안내만).
 import { PageInfoPortal } from '@/components/pageInfo';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { guideFor, TOPIC_IDS, type TopicId } from '@/lib/consult';
 import { ko } from '@/content/ko';
 import { Button, Card, Chip, IconBadge, Note, PageTitle, SectionTitle, SURFACE } from '@/components/ui';
@@ -37,10 +37,19 @@ const TOPIC_ICON: Record<TopicId, IconName> = {
   international: 'community',
 };
 
+/** 먼저 보이는 고민 여섯(AN-4). 나머지는 "다른 고민"을 눌러 편다 */
+const COMMON: readonly TopicId[] = ['course-plan', 'track', 'registration', 'graduation', 'career', 'leave'];
+const REST = TOPIC_IDS.filter((t) => !COMMON.includes(t));
+/** 해외 프로그램 화면을 내리고(AN-4) 학교 공식 안내로 보낸다(국제교류지원팀, src/data/overseas/programs.json _source) */
+const OVERSEAS_URL = 'https://hansung.ac.kr/international/4483/subview.do';
+
 export function ConsultFinder() {
   const { log, role, go } = useApp();
   const { focusTopic } = useConsultStore();
   const topic: TopicId | null = focusTopic;
+  const [more, setMore] = useState(false);
+  // 다른 화면에서 고른 고민이 접힌 목록에 있으면 펴서 보인다
+  const all = more || (topic !== null && !COMMON.includes(topic));
   const today = todayIso();
   const vm = useMemo(() => (topic ? buildFinderViewModel(consultData, guideFor(consultData, calendar, topic, today)) : null), [topic, today]);
   const prepare = usePrepare();
@@ -61,7 +70,7 @@ export function ConsultFinder() {
       {/* D-016 P-5: 고민 카드 12장 → 면 하나 안의 한 줄 목록(아이콘·이름·언제). 고른 줄은 옅은 파랑 */}
       {/* AF-2(휴대폰): 큰 단추 두 칸(아이콘 위, 이름 아래) */}
       <ul className={`grid grid-cols-2 gap-1 rounded-card p-2 sm:gap-x-4 lg:grid-cols-3 ${SURFACE[1]}`} data-guide="consult-topics">
-        {TOPIC_IDS.map((t) => {
+        {(all ? [...COMMON, ...REST] : COMMON).map((t) => {
           const d = consultData.desks.get(t)!;
           const on = t === topic;
           return (
@@ -83,6 +92,12 @@ export function ConsultFinder() {
           );
         })}
       </ul>
+      {!all && (
+        <button type="button" onClick={() => setMore(true)} className="hdh-press mt-1 inline-flex min-h-[44px] items-center gap-1 px-2 text-caption font-bold text-ink" data-topic-more>
+          {c.finderMore(REST.length)}
+          <Icon name="chevron-down" size={16} />
+        </button>
+      )}
       {vm && (
         <div id="consult-guide" className="mt-6 grid gap-4 lg:grid-cols-2">
           <Card strong>
@@ -175,7 +190,11 @@ export function ConsultFinder() {
           <Icon name="chevron-right" size={16} className="flex-none text-muted" />
         </button>
       )}
-      <p className="mt-6 flex flex-wrap items-center gap-2 text-caption text-muted">
+      <a href={OVERSEAS_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1 px-2 text-caption font-bold text-ink underline-offset-4 hover:underline" data-overseas-link>
+        {c.overseasLink}
+        <Icon name="external" size={16} />
+      </a>
+      <p className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted">
         <SourceBadge kind="school" date={consultData.checkedAt} href={datasetHref('consult')} />
         <span className="min-w-0">{c.finderBasisShort(consultData.checkedAt)}</span>
         <PageInfoPortal><p>{c.finderBasis(consultData.checkedAt)}</p></PageInfoPortal>

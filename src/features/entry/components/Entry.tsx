@@ -1,8 +1,8 @@
 'use client';
 
 // 학업 데이터 입력, 로그인(첫 화면 /는 T-2에서 features/landing으로 옮겼다)
-import { GRADE_LABEL, schoolData, STUDENT_ORDER, STUDENTS, useApp } from '@/features/demo/state';
-import { Button, PageTitle, Row, Tag } from '@/components/ui';
+import { GRADE_LABEL, STUDENT_ORDER, STUDENTS, useApp } from '@/features/demo/state';
+import { PageTitle, Row, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { CATEGORY_HUES } from '@/lib/curriculum/hues';
 
@@ -16,7 +16,7 @@ import { otherTrialStudents, TRIAL_TYPES } from '../trialTypes';
 export { Onboarding as Input } from './Onboarding';
 
 export function Login() {
-  const { signIn, signInAdmin, signInAdvisor, showToast, go, me } = useApp();
+  const { signIn, signInAdmin, signInAdvisor, go, me } = useApp();
   // AK-1: 체험 학생을 고른 뒤의 "어디부터 볼까요?" 시트는 뺐다(안내는 홈의 3단계 한 장과 사용법 한 페이지)
   // AK-2: 학생 고르기 대신 "어떤 학생인가요?" 카드 3장. 나머지는 "다른 학생 보기"에 접는다
   const pick = (id: Parameters<typeof signIn>[0]) => signIn(id);
@@ -61,24 +61,10 @@ export function Login() {
           </button>
         </div>
       </details>
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card bg-band px-4 py-3" data-trial-sso>
-        <p className="flex min-w-[12rem] flex-1 items-center gap-2 whitespace-nowrap text-caption text-ink">
-          <span className="font-bold text-deep">{t.sso}</span> <Tag tone="warn">{t.ssoSoon}</Tag>
-          <span className="max-sm:hidden">{t.ssoLine}</span>
-        </p>
-        <Button
-          kind="secondary"
-          size="sm"
-          onClick={async () => {
-            // 학교 데이터 연결 자리의 통합 로그인(AuthProvider). 체험 모드(demo)는 연결 전이라 안내만 보인다
-            const start = await schoolData.auth.startLogin();
-            if (start.kind === 'redirect') window.location.assign(start.url);
-            else showToast(ko.entry.ssoNotConnected[start.reason]);
-          }}
-        >
-          {ko.entry.ssoButton}
-        </Button>
-      </div>
+      {/* AN-4: 안내만 뜨던 통합 로그인 단추를 한 줄로. 학교와 연결하면 lib/school의 auth.startLogin()을 부르는 단추로 바꾼다 */}
+      <p className="mt-4 text-caption text-muted" data-trial-sso>
+        <span className="font-bold text-ink">{t.sso}</span> · {t.ssoLine}
+      </p>
     </div>
   );
 }

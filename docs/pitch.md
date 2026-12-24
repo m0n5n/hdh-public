@@ -21,7 +21,7 @@
 
 | 숫자 | 값 | 어디서 셌나 |
 |---|---|---|
-| 메뉴의 기능 | 39개 | `src/features/landing/features.ts` featureCount(첫 화면 "더 있어요"는 대표 8개 + 펼침) |
+| 메뉴의 기능 | 31개 | `src/features/landing/features.ts` featureCount(AN-4에서 39 → 31, 사용법 화면 "더 있어요"는 대표 8개 + 펼침) |
 | 화면 | 34개 + 탭으로 합친 화면 11개(전체 메뉴에 보이는 화면 20개) | `src/features/demo/screens.ts` SCREEN_IDS·MERGED, `docs/feature-audit.md` |
 | 학교 공개 자료 | 18종 | `src/data/sources/sources.json` 가운데 학교 출처 주소가 있는 자료(첫 화면 신뢰 숫자) |
 | 교육과정 규칙 | 107개 | 졸업요건·이수과정 규칙 판 + 교육과정 단위(같은 파일, 첫 화면 신뢰 숫자) |

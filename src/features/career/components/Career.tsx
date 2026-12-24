@@ -11,6 +11,7 @@ import { NO_GOAL, careerPackage, fitGoal, goalLinks, loadJobs } from '@/lib/care
 import { graduationCalendar, withCombination } from '@/lib/roadmap';
 import type { Roadmap } from '@/lib/roadmap';
 import { cur, todayIso } from '@/features/demo/data';
+import { isRetired } from '@/features/demo/screens';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { requestGoalSheet } from '@/features/roadmap/goalRequest';
 import { TabLoading } from '@/features/hub/components/TabLoading';
@@ -179,7 +180,7 @@ export function GoalPackage({
                 <Button disabled={plan.added === 0} onClick={confirm}>
                   {f.accept}
                 </Button>
-                <Button
+                {!isRetired('compare') && <Button
                   kind="secondary"
                   icon="list"
                   disabled={plan.added === 0}
@@ -188,7 +189,7 @@ export function GoalPackage({
                   }}
                 >
                   {c.asVariant}
-                </Button>
+                </Button>}
                 <Button kind="ghost" onClick={() => setPreview(false)}>
                   {c.cancel}
                 </Button>

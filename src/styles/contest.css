@@ -12,18 +12,16 @@
   background: linear-gradient(118deg, var(--color-card), var(--contest-sky));
 }
 
-[data-contest-hero] [data-hero-badge] { border: 1px solid var(--contest-border); }
 [data-contest-hero] h1 { color: var(--contest-navy); font-size: clamp(2rem, 4vw, 3.55rem); line-height: 1.16; }
 [data-contest-hero] button { border-radius: 0.65rem; }
 
-.contest-preview, [data-contest-home], .contest-home-cards [data-home-card], .contest-timetable-review {
+[data-contest-home], .contest-home-cards [data-home-card], .contest-timetable-review {
   border: 1px solid var(--contest-border);
   border-radius: 0.9rem;
   background: var(--color-card);
   box-shadow: var(--contest-shadow);
 }
 
-.contest-preview { padding: 1rem; }
 /* AL-5: 첫 화면 길이는 1440×900에서 다섯 장 안. 구역 여백을 한 단계 줄인다 */
 @media (min-width: 64rem) { [data-landing] .hdh-scene:not(.hdh-scene-join) { padding-block: 2.5rem; } [data-landing] .hdh-scene.hdh-scene-join { padding-bottom: 2.5rem; } }
 
@@ -72,11 +70,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .contest-plan-cards button { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease; }
   .contest-plan-cards button:active { transform: translateY(1px); }
-  .contest-preview { animation: contest-appear 420ms ease-out both; }
-}
-@keyframes contest-appear {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 [data-contest-term] { border: 1px solid var(--contest-border); border-radius: 0.7rem; padding: 0.25rem 0.5rem; background: var(--color-card); }

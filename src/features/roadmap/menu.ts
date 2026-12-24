@@ -2,7 +2,7 @@
 // 옛 자리 → 새 자리는 docs/design-changelog.md D-015와 PR에 적는다. 컴포넌트는 이 표를 그리기만 한다.
 import { ko } from '../../content/ko';
 import type { IconName } from '../../components/icons';
-import type { Destination } from '../demo/screens';
+import { isRetired, type Destination } from '../demo/screens';
 
 export type RoadmapMenuAction =
   | { kind: 'go'; screen: Destination }
@@ -40,7 +40,9 @@ export function roadmapMenu(input: RoadmapMenuInput): RoadmapMenuGroup[] {
   const go = (screen: Destination): RoadmapMenuAction => ({ kind: 'go', screen });
   const b = ko.roadmapBoard;
   const open = (what: RoadmapMenuOpen, label: string, icon: IconName): RoadmapMenuItem => ({ id: what, label, icon, action: { kind: 'open', what } });
-  return [
+  // AN-4: 내린 기능으로 가는 줄은 뺀다
+  const live = (x: RoadmapMenuItem) => !(x.action.kind === 'go' && isRetired(x.action.screen)) && !(x.id === 'compare' && isRetired('compare'));
+  const groups: RoadmapMenuGroup[] = [
     {
       id: 'tools',
       title: q.groups.tools,
@@ -80,4 +82,5 @@ export function roadmapMenu(input: RoadmapMenuInput): RoadmapMenuGroup[] {
       ],
     },
   ];
+  return groups.map((g) => ({ ...g, items: g.items.filter(live) }));
 }

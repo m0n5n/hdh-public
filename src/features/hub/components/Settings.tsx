@@ -1,6 +1,7 @@
 'use client';
 
 // 설정(/settings, M-2): 예전 더보기 맨 아래에 있던 움직임 줄이기·진동, 내 정보 다시 입력, 체험 데이터 처음으로.
+import { isRetired } from '@/features/demo/screens';
 import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
 import { Card, PageTitle, SectionTitle, Switch } from '@/components/ui';
@@ -60,7 +61,7 @@ export function Settings() {
         <SectionTitle className="mb-1">{s.data}</SectionTitle>
         <ActionRow icon="download" title={f.myData.name} sub={f.myData.desc} onClick={() => go('my-data')} />
         <ActionRow icon="info" title={f.privacy.name} sub={f.privacy.desc} onClick={() => go('privacy')} />
-        <ActionRow icon="news" title={f.changes.name} sub={f.changes.desc} onClick={() => go('changes')} />
+        {!isRetired('changes') && <ActionRow icon="news" title={f.changes.name} sub={f.changes.desc} onClick={() => go('changes')} />}
       </Card>
     </div>
   );

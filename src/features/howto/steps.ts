@@ -23,4 +23,4 @@ export const HOW_TO_EXTRAS: readonly { id: 'timetable' | 'share'; to: Destinatio
 ];
 
 /** 사용법 아래 "더 알아보기" 링크(바닥에서 뺀 화면은 여기와 소개 안에서만 들어간다) */
-export const HOW_TO_MORE: readonly Destination[] = ['about', 'changes', 'help', 'lab'];
+export const HOW_TO_MORE: readonly Destination[] = ['about', 'help'];

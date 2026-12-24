@@ -1187,13 +1187,19 @@ html[data-motion='reduce'] .hdh-aurora > i {
   animation: hdh-fade-in var(--duration-base) var(--ease-standard) both;
   animation-delay: var(--sign-delay, 0ms);
 }
-/* 첫 장면의 실제 로드맵(AL-5, AM-4: 보드 모양): 졸업 시기 → 학기 칸 → 다음 학기 과목 차례로 올라온다 */
+/* 첫 장면 카드가 처음 한 번 떠오른다 */
 html[data-js] .hdh-hero-card {
   animation: hdh-lift var(--duration-slow) var(--ease-standard) both;
   animation-delay: var(--card-delay, 0ms);
 }
-.hdh-hero-board {
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+/* 첫 화면 카드(AN-4): 트랙을 바꾸면 진로 글자가 짧게 한 번 올라온다. 움직임 줄이기면 없다 */
+html[data-js]:not([data-motion='reduce']) .hdh-job-in {
+  animation: hdh-lift var(--duration-base) var(--ease-standard) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-js] .hdh-job-in {
+    animation: none;
+  }
 }
 /* 학기 복도(AD-1). 스크롤을 붙잡지 않는다: 한 화면 안의 한 줄.
    기본(1280px 미만): 옆으로 넘기는 한 줄(가로 스크롤 스냅). 1280px 이상: 카드 9장이 원근감 있는 한 줄(perspective + 줄 전체 rotateY, 3D는 이것뿐).

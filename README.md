@@ -26,12 +26,12 @@
 | 기능 | 이럴 때 | 화면 |
 |---|---|---|
 | ① 내 졸업 계획 3문장 | "언제 졸업해요? 뭐가 남았어요? 지금 뭐 해요?"를 홈 맨 위에서 바로. 숫자는 모두 계산 모듈 결과 | ![홈 3문장](design/screens/intro/intro-song-home-1440.png) |
-| ② 남은 학기 과목 자동 배치 | 개설 학기·전공필수·학기 학점 한도를 지켜 4학년 과목을 채우고, 질문 3개(`/plan/quick`)로 조건을 바꿔요 | ![자동 배치](design/screens/intro/intro-song-roadmap-1440.png) |
+| ② 남은 학기 과목 자동 배치 | 개설 학기·전공필수·학기 학점 한도를 지켜 4학년 과목을 채우고, 학기 학점과 계절학기 조건을 바꿔요 | ![자동 배치](design/screens/intro/intro-song-roadmap-1440.png) |
 | ③ 졸업요건 한눈에 | 트랙·교양·일반선택·평점·비교과를 이수/기준·남음으로 | ![이수 현황](design/screens/intro/intro-song-status-1440.png) |
 | ④ 트랙 바꾸면? | 신청 조건, 일반선택으로 바뀌는 학점, 졸업 시기를 신청 전에 | ![트랙 바꾸면](design/screens/intro/intro-song-change-1440.png) |
 | ⑤ 놓치면 1년 밀리는 과목·상담 준비 카드 | 한 학기에만 열리는 과목과 마감을 미리 알리고, 교수님께 보여 줄 카드 한 장(QR·인쇄) | ![졸업 내비](design/screens/intro/intro-song-navigate-1440.png) ![상담 카드](design/screens/intro/intro-song-consult-card-1440.png) |
 
-로그인 전 첫 화면: [PC](design/screens/intro/intro-none-home-1440.png) · [휴대폰](design/screens/intro/intro-none-home-375.png), 휴대폰 홈: [#song](design/screens/intro/intro-song-home-375.png). 기능은 모두 39개다(`src/features/landing/features.ts` featureCount. 첫 화면 "더 있어요"는 묶음마다 대표 2개만 보이고 나머지는 펼침 버튼 뒤에 둔다). 메뉴에는 그 가운데 14개 화면만 두고(전체 메뉴에 보이는 화면 20개), 같은 질문에 답하던 화면은 탭으로 합쳤다(`docs/feature-audit.md`, V-2).
+로그인 전 첫 화면: [PC](design/screens/intro/intro-none-home-1440.png) · [휴대폰](design/screens/intro/intro-none-home-375.png), 휴대폰 홈: [#song](design/screens/intro/intro-song-home-375.png). 기능은 모두 31개다(`src/features/landing/features.ts` featureCount. AN-4에서 여덟 개를 내렸다, `docs/feature-audit.md`. 사용법 "더 있어요"는 묶음마다 대표 2개만 보인다). 메뉴에는 그 가운데 14개 화면만 두고(전체 메뉴에 보이는 화면 20개), 같은 질문에 답하던 화면은 탭으로 합쳤다(`docs/feature-audit.md`, V-2).
 
 ## 기술 요약
 

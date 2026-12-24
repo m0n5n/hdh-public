@@ -102,5 +102,41 @@ export function tabOf(host: TabHost, tab: string | null): TabId {
   return (tab && list.includes(tab) ? tab : host) as TabId;
 }
 
+/** 한 단계 아래 주소를 쓰는 화면(공유받은 카드 보기, 질문 3개로 계획 만들기, 기능 한눈에) */
+export const NESTED: Partial<Record<ScreenId, string>> = { 'consult-view': '/consult/view', 'plan-quick': '/plan/quick', 'help-features': '/help/features', 'roadmap-compare': '/roadmap/compare' };
+
+/**
+ * 내린 기능(AN-4, docs/decisions.md 66) → 대신 여는 곳. 코드와 화면 파일은 그대로 두고 메뉴 · 검색 · 화면 안 단추에서만 뺀다.
+ * 옛 주소와 바로가기는 이 표대로 넘어간다(next.config.ts retiredRedirects, pathOf). 되살릴 때는 이 표에서 한 줄을 지운다(docs/feature-audit.md "AN-4")
+ */
+export const RETIRED: Partial<Record<Destination, Destination>> = {
+  'liberal-bingo': 'requirements',
+  'diploma-preview': 'navigate',
+  compare: 'change',
+  overseas: 'consult',
+  'plan-quick': 'roadmap',
+  wrapped: 'todo',
+  changes: 'about',
+  notices: 'activities',
+  // 카드만 있던 첫 화면 셋
+  'roadmap-compare': 'change',
+  whatif: 'navigate',
+  lab: 'how-to-use',
+};
+export const isRetired = (d: Destination): boolean => RETIRED[d] !== undefined;
+/** 내린 기능이면 대신 여는 곳 */
+export const liveOf = (d: Destination): Destination => RETIRED[d] ?? d;
+
+/** 화면 id 그대로의 주소(내린 기능도 원래 주소). 화면을 옮길 때는 pathOf를 쓴다 */
+export const ownPathOf = (d: Destination): string => {
+  if (isMerged(d)) return `${ownPathOf(MERGED[d].screen)}?tab=${d}`;
+  return NESTED[d] ?? (d === 'home' ? '/' : `/${d}`);
+};
+/**
+ * 화면 → 주소. home만 "/"이고 나머지는 "/<화면>"이다(src/app/<화면>/page.tsx).
+ * 합친 화면(V-2)은 품은 화면의 탭 주소(/status?tab=requirements), 내린 기능(AN-4)은 대신 여는 곳의 주소
+ */
+export const pathOf = (d: Destination): string => ownPathOf(liveOf(d));
+
 /** 옮겨 갈 수 있는 곳 전부(화면 + 합친 화면). 테스트가 링크·할 일의 연결 화면을 확인할 때 쓴다 */
 export const DESTINATIONS: readonly Destination[] = [...SCREEN_IDS, ...MERGED_IDS];

@@ -141,6 +141,36 @@ export function buildChangeImpact(check: ChangeCheck, student: Student): ChangeI
   ];
 }
 
+/** 결과 줄의 셋째 칸: 계절학기를 더하면 정규 학기 안에 끝나고 그때가 자동 배치보다 빠를 때만(lib/change graduationOutlook) */
+export function seasonFigure(after: GraduationOutlook, check: ChangeCheck, student: Student): { label: string; value: string } | null {
+  if (after.verdict !== 'seasonal' || !check.graduation || check.graduation.after <= NORMAL_TERMS) return null;
+  const d = graduationCalendar(student, NORMAL_TERMS).degree;
+  return { label: ko.change.impact.season(after.seasonalCredits), value: ko.nav.degree(d.year, d.month) };
+}
+
+export interface ChangeCheckLine {
+  id: 'unmet' | 'pending' | 'converted' | 'dept' | 'self';
+  title: string;
+  text: string;
+}
+
+/** 확인할 것: 많아야 세 줄, 급한 것부터. 같은 주의는 여기 한 번만 나온다(AN-4) */
+export function buildChangeChecks(check: ChangeCheck, vm: ChangeViewModel, deptNote: string | null): ChangeCheckLine[] {
+  const c = ko.change.checks;
+  const credits = check.credits;
+  const unmet = vm.conditions.filter((x) => x.status === 'unmet');
+  const self = check.conditions.filter((x) => x.status === 'self-check' && x.kind !== 'reclassify').length;
+  const denied = check.graduation && check.graduation.afterIfDenied !== check.graduation.after ? termLabel(check.graduation.afterIfDenied) : null;
+  const lines: (ChangeCheckLine | false | null | undefined)[] = [
+    unmet.length > 0 && { id: 'unmet', title: c.unmet, text: unmet.map((x) => x.text).join(' · ') },
+    credits && credits.pendingCredits > 0 && { id: 'pending', title: c.pending(credits.pendingCredits), text: c.pendingSub(denied) },
+    credits && credits.convertedCredits > 0 && { id: 'converted', title: c.converted(credits.convertedCredits), text: check.fromUnit ? c.convertedSub(check.fromUnit.name) : '' },
+    deptNote !== null && { id: 'dept', title: c.dept, text: deptNote },
+    self > 0 && { id: 'self', title: c.self(self), text: c.selfSub },
+  ];
+  return lines.filter((x): x is ChangeCheckLine => !!x).slice(0, 3);
+}
+
 export interface ReassignViewModel {
   tone: Tone;
   headline: string;

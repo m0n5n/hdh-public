@@ -12,7 +12,7 @@ import { importCell, mapDiff, simpleMap, type LaneId } from '@/features/roadmap/
 import { loadCertCatalog } from '@/lib/certifications';
 import { useApp } from '@/features/demo/appContext';
 import { ko } from '@/content/ko';
-import { Button, Card, Chip, FIELD, KindTag, Lead, Note, PageTitle, Tag } from '@/components/ui';
+import { Button, Card, Chip, FIELD, KindTag, Note, PageTitle, Tag } from '@/components/ui';
 import { UnitPicker } from '@/features/units/components/UnitPicker';
 import { Basis } from '@/features/demo/Basis';
 
@@ -63,7 +63,6 @@ export function Shared() {
     log('roadmap_import_cell', { source: open?.id ?? '', n: r.added.length });
     showToast(ko.roadmapSheet.side.taken(r.added.length));
   };
-  const myReview = useMemo(() => reviewSummary({ student, roadmap: representative, cur }), [student, representative]);
 
   const adopt = (src: SharedRoadmap) => {
     try {
@@ -80,30 +79,6 @@ export function Shared() {
   return (
     <div>
       <PageTitle title={ko.roadmapTools.shared} sub={ko.roadmapTools.sharedSub} />
-      <Card className="mb-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-body">
-            <b className="text-deep">내 대표 로드맵 공개</b>
-            <span className="block text-caption text-muted">이름 없이 공개돼요. 공개하는 순간의 사본이 올라가고, 언제든 거둘 수 있어요.</span>
-            {myReview && (
-              <span data-review-publish className="mt-1 block text-caption text-ink">
-                <b>{ko.roadmapReview.shared.publishTitle}</b> · {myReview.summary}
-              </span>
-            )}
-          </p>
-          <Button
-            kind={representative.visibility === 'anonymous' ? 'secondary' : 'primary'}
-            onClick={() => {
-              const next = representative.visibility === 'anonymous' ? 'private' : 'anonymous';
-              updateRoadmap(representative.id, (r) => ({ ...r, visibility: next }));
-              if (next === 'anonymous') log('roadmap_share');
-              showToast(next === 'anonymous' ? '대표 로드맵을 익명으로 공개했어요' : '공개를 거뒀어요');
-            }}
-          >
-            {representative.visibility === 'anonymous' ? '공개 거두기' : '익명으로 공개하기'}
-          </Button>
-        </div>
-      </Card>
       {result && (
         <Note title={`‘${result.title}’을 만들었어요`} tone="info">
           선배 과목 가운데 {result.kept}개를 내 남은 학기에 다시 넣었고, 이미 들은 {result.passed}개는 뺐어요.
@@ -138,7 +113,6 @@ export function Shared() {
             >
               <span className="flex flex-wrap items-center gap-2">
                 <Tag tone={r.origin.type === 'alumni' ? 'strong' : r.origin.type === 'recommended' ? 'blue' : 'gray'}>{isMine(r.id) ? ORIGIN_TEXT[r.origin.type] : ko.roadmapTools.sampleTag(ORIGIN_TEXT[r.origin.type])}</Tag>
-                {r.stats.mentoring && <Tag tone="warn">멘토링 가능</Tag>}
               </span>
               <span className="mt-1 block text-section text-deep">{r.title}</span>
               <span className="block text-caption text-muted">
@@ -146,9 +120,6 @@ export function Shared() {
                 {r.origin.label}
               </span>
               <span className="mt-1 block text-caption text-ink">{comboText(r)}</span>
-              <span className="mt-1 block text-caption text-muted">
-                가져간 학생 {r.stats.imports}명 · 조회 {r.stats.views}(예시)
-              </span>
             </button>
           ))}
         </div>
@@ -218,11 +189,6 @@ export function Shared() {
                 <Button full onClick={() => adopt(open)}>
                   내 로드맵으로 가져오기
                 </Button>
-                {open.stats.mentoring && (
-                  <Button full kind="secondary" onClick={() => showToast('학교 멘토링 프로그램 신청 안내로 연결돼요(학교 연동 후)')}>
-                    이 선배에게 멘토링 신청
-                  </Button>
-                )}
               </div>
               <p className="mt-2 text-caption text-muted">그대로 복사하지 않고, 이미 들은 과목은 빼고 내 학번 교육과정과 남은 학기에 맞춰 다시 배치해요.</p>
             </Card>
@@ -233,9 +199,6 @@ export function Shared() {
           )}
         </div>
       </div>
-      <Lead tag="센터 운영 아이디어" detail="졸업 동문 로드맵은 센터가 동의를 받아 올리고, 학과는 추천 로드맵을 올려요. 가져오기가 많은 로드맵이 위로 올라와요.">
-        잘 짠 로드맵인지는 결국 <span className="text-blue">먼저 간 사람</span>이 보여 줘요
-      </Lead>
       <Basis>예시 로드맵의 사람·회사·과목 구성은 모두 가상이에요</Basis>
     </div>
   );

@@ -35,9 +35,9 @@ describe('시기별 할 일 카드 문장과 근거', () => {
     expect(v.action).toEqual({ label: '로드맵에서 고치기', to: 'roadmap' });
     expect(v.basis).toBe('근거: 학부 학사일정 2026~2027학년도 「4학년 수강신청」 2027.2.16');
   });
-  it('다음 학기 계획이 없으면 "질문 3개로 계획 만들기"', () => {
+  it('다음 학기 계획이 없으면 로드맵으로(AN-4: "질문 3개로 계획"을 내려 로드맵의 자동 배치가 대신한다)', () => {
     const v = card(kim, '2027-02-10', { terms: [] })!.view;
-    expect(v).toMatchObject({ title: '다음 학기 계획이 아직 없어요', action: { label: '질문 3개로 계획 만들기', to: 'plan-quick' }, courses: [], copyText: null });
+    expect(v).toMatchObject({ title: '다음 학기 계획이 아직 없어요', action: { label: '로드맵에서 고치기', to: 'roadmap' }, courses: [], copyText: null });
   });
   it('성적 발표 뒤(2026.12.22, 김상상): 이번 학기 3과목 표시 흐름 + 성적표 붙여넣기, 근거에 "성적 공개일은 학사일정에 없어요"', () => {
     const v = card(kim, '2026-12-22')!.view;
@@ -57,8 +57,8 @@ describe('시기별 할 일 카드 문장과 근거', () => {
   it('김상상은 같은 날 트랙변경 카드가 아니다(계획 없음)', () => {
     expect(card(kim, '2027-01-19')?.view.kind).not.toBe('track-change');
   });
-  it('학기 끝(2026.12.10): 학기 돌아보기, 학기 시작(2026.9.1): 이번 학기 목표', () => {
-    expect(card(kim, '2026-12-10')!.view).toMatchObject({ kind: 'term-end', title: '이번 학기를 돌아볼 때예요', lines: ['기말고사 2026.12.7 · 종강 2026.12.19'], action: { to: 'wrapped' } });
+  it('학기 끝(2026.12.10): 카드 없음(AN-4: 학기 돌아보기를 내림), 학기 시작(2026.9.1): 이번 학기 목표', () => {
+    expect(card(kim, '2026-12-10')).toBeNull();
     expect(card(kim, '2026-09-01')!.view).toMatchObject({ kind: 'term-start', title: '이번 학기 목표: 계획한 3과목 끝까지 듣기', lines: ['수강 포기는 2026.9.10까지예요. 그 전에 계획을 다시 봐요'] });
   });
   it('방학·학기 중에 맞는 비교과 모집이 있으면 비교과 카드(김상상: 부족한 역량 글로벌소통·글로벌시민), 근거는 모집 목록 기준일', () => {
