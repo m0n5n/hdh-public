@@ -36,6 +36,22 @@ PR과 CI: [#113](https://github.com/m0n5n/hdh/pull/113)(#83 연결). 커밋 `402
 - `/my-data`: 위 [서버와 데이터 보호](#서버와-데이터-보호) 표의 `/my-data` 항목.
 - 학교 연동: `docs/api`, `docs/db`, `src/lib/school`, `supabase`는 11-30 이후 바뀌지 않아 [학교 데이터 연동 보안 검토](school-integration-review.md)가 그대로 유효합니다.
 
+## Next.js 보안 업데이트와 바깥 전송 제한 (2026-12-24)
+
+**Next.js 16.4.6 → 16.5.3.** 2026-12-15에 공개된 [Next.js 권고 8건](https://github.com/vercel/next.js/security/advisories)(높음 5, 중간 3)의 영향 범위에 16.4.6이 모두 들어갑니다(16.5.2에서 고침). 이날 `npm audit`은 0건이어서 CI `security` 잡으로는 알 수 없었습니다. 지금 앱에서 실제로 닿는 경로는 찾지 못했지만, 학교 서버에서 직접 운영하면 해당하는 것이 있어 올렸습니다.
+
+| 권고 | 조건 | 우리 앱 |
+| --- | --- | --- |
+| [GHSA-v7pf](https://github.com/vercel/next.js/security/advisories/GHSA-v7pf-f7p7-pj9g) 링크 미리 받기로 스크립트 실행 | 바깥 입력이 `<Link>` 주소에 들어감 | `<Link>`를 쓰는 10개 파일의 주소는 모두 고정 값이나 앱 안의 id로 만든 경로 |
+| [GHSA-88fg](https://github.com/vercel/next.js/security/advisories/GHSA-88fg-wmqf-r2vf) HEAD 요청으로 서버 멈춤 | 직접 운영 + 흘려 보내는 GET 라우트 | 라우트는 고정 응답 `/version` 하나 |
+| [GHSA-7v27](https://github.com/vercel/next.js/security/advisories/GHSA-7v27-pfr2-q832) · [GHSA-8887](https://github.com/vercel/next.js/security/advisories/GHSA-8887-pcm3-cj28) 이미지 최적화로 서버 멈춤 | 공격자가 고른 이미지를 최적화 | `next/image`와 바깥 이미지 주소를 쓰지 않음 |
+| [GHSA-4f2j](https://github.com/vercel/next.js/security/advisories/GHSA-4f2j-f7g9-g3gf) 서버 함수 이동으로 자격 증명 노출 | Server Action | 없음 |
+| [GHSA-v3w4](https://github.com/vercel/next.js/security/advisories/GHSA-v3w4-h9c5-whmh) 미들웨어 권한 우회 | middleware(proxy)로 권한 확인 | 없음 |
+| [GHSA-rq6j](https://github.com/vercel/next.js/security/advisories/GHSA-rq6j-fh97-5944) 빌드 결과 노출 | `distDir`을 공개 폴더 안에 둠 | 기본값 |
+| [GHSA-ccxq](https://github.com/vercel/next.js/security/advisories/GHSA-ccxq-p9j9-rxm5) 글꼴 받기 | `next/font/google` | 쓰지 않음 |
+
+**CSP `connect-src`에서 `*.supabase.co`를 뺐습니다.** 이 줄의 목적은 화면에 스크립트가 끼어들어도 브라우저에 저장된 성적을 밖으로 보내지 못하게 하는 것인데, Supabase 프로젝트는 누구나 만들 수 있어 공격자의 프로젝트로도 보낼 수 있었습니다. 앱은 아직 Supabase를 부르지 않습니다. 로그인 서비스를 붙일 때는 우리 프로젝트 주소 하나만 별표 없이 더합니다. 확인: `e2e/security-headers.e2e.ts`의 "화면 안의 스크립트가 바깥 주소로 전송하지 못한다"는 고치기 전 `main`에서 `attacker.supabase.co`로 "보내짐", 고친 뒤 "막힘"입니다.
+
 ## 발견
 
 - Windows의 팀 체크아웃에서 `npm audit --package-lock-only`를 실행한 결과 알려진 취약점은 0건이었습니다(2026-11-30). 2026-12-02 재검증에서 새로 나온 `cross-spawn` 권고 때문에 잠금 파일의 그 항목 하나만 올렸습니다(위 정식 검증).
@@ -61,6 +77,7 @@ PR과 CI: [#113](https://github.com/m0n5n/hdh/pull/113)(#83 연결). 커밋 `402
 - 도배 제한(`20261202100422_write_limits.sql`)은 로그인하지 않은 사람을 브라우저가 정한 세션 id로 셉니다. 세션 id를 바꿔 가며 보내면 익명 피드백 제한을 피할 수 있습니다. 완전히 막으려면 서버 쪽 요청 제한(Edge Function 등)이 필요하고, 팀이 공사 규모 때문에 DB 트리거로 정했습니다. 로그인 학생은 세션을 바꿔도 계정으로 셉니다.
 - 오류 신고(`error_reports`)와 화면 보기 같은 사용 기록(`usage_events`의 `feedback` 밖)은 팀 기준에 없어 횟수를 제한하지 않았습니다. 크기 제한은 있습니다. 필요하면 같은 트리거 함수에 종류 하나를 더하면 됩니다.
 - 상담 체험 링크는 요약판을 링크 주소에 담고 "공유 끄기" 기록을 학생 브라우저에만 두므로, 공유를 꺼도 다른 브라우저에서는 계속 열립니다. 체험 모드 구조상 한계로 두고, 학교 로그인 뒤 실제 공유는 서버가 만료·취소를 확인하는 DB 토큰 경로(`consult_shares`)만 씁니다.
+- CSP는 스크립트가 데이터를 `fetch`로 보내는 것을 막지만, 주소창을 다른 사이트로 옮기면서 주소에 붙여 보내는 것은 막지 못합니다. 화면이 정적이라 인라인 스크립트도 허용합니다. 그래서 스크립트가 끼어들지 않게 하는 것(입력을 텍스트로만 그림)이 첫 번째 방어입니다.
 
 ## 서버와 데이터 보호
 
