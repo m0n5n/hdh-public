@@ -15,7 +15,7 @@ export function WelcomeNotice({ className = '' }: { className?: string }) {
       <Icon name="check" className="mt-0.5 flex-none text-blue" />
       <div className="min-w-0 flex-1">
         <p className="text-body font-bold text-deep">{welcomeText(welcome.courses, assessment.report)}</p>
-        <p className="mt-1 text-caption text-ink">{ko.entry.welcomeSub}</p>
+        <p className="mt-1 text-caption text-ink">{welcome.courses > 0 ? ko.entry.welcomeSub : ko.entry.welcomeFreshSub}</p>
       </div>
       <button type="button" onClick={dismissWelcome} aria-label={ko.entry.welcomeClose} className="-m-2 flex min-h-[44px] min-w-[44px] flex-none items-center justify-center text-muted">
         <Icon name="x" />

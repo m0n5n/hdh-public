@@ -824,6 +824,8 @@ export const ko = {
     brief: {
       goal: (job: string) => `목표 · ${job}`,
       noGoal: '목표 없음',
+      /** 신입생(AN-1) */
+      pickGoal: '관심 진로 고르기',
       review: (summary: string) => `잘 짰을까요? ${summary}`,
       open: '로드맵 열기',
     },
@@ -856,6 +858,10 @@ export const ko = {
       openTerm: '학기 열기',
       deadline: (title: string, period: string) => `${title} 기간은 ${period}`,
       calendar: '학사일정 보기',
+      confirm: (n: number) => `학과에 확인할 과목 ${n}개`,
+      confirmDetail: (names: string[]) => `최근 안 열렸거나 과목표에 없는 필수예요: ${names.join(', ')}`,
+      confirmSlot: (category: string) => `${category} 빈칸`,
+      confirmOpen: '첫 과목 보기',
       good: (n: number) => `좋아요 ${n}개`,
     },
     year: (n: number) => `${n}학년`,
@@ -886,6 +892,7 @@ export const ko = {
       label: (name: string) => `${name} 옮기기와 바꾸기`,
       year: (n: number) => `2026년 시간표의 이수 학년 ${n}학년`,
       only: (n: number) => `${n}학기에만 열려요`,
+      confirm: '최근 안 열린 과목 · 학과에 확인',
       terms: '옮길 학기',
       here: '지금 자리',
       go: '여기로 옮기기',
@@ -1689,6 +1696,7 @@ export const ko = {
         noCourseLeft
           ? `${unit} ${category} ${credits}학점은 남은 과목이 없어요. 이수구분 변경을 확인해요`
           : `${unit} ${category} ${credits}학점은 정해진 과목으로 바꿔 주세요`,
+      'required-confirm': (unit: string, category: string, credits: number) => `${unit} ${category} ${credits}학점은 과목표에 남은 과목이 없어요. 학과에 확인해요`,
       'abroad-course': (course: string) => `해외 학기라 ${eul(course)} 계산에서 뺐어요. 다른 학기로 옮겨요`,
       'abroad-credits': (credits: number) => `해외 학기라 본교 ${credits}학점은 뺐어요`,
       'abroad-activity': (points: number) => `해외 학기 비교과 ${points}점은 0점(규정 확인 필요)`,
@@ -3678,7 +3686,7 @@ export const ko = {
     /** 체험 시작(AK-2): 어떤 학생인가요? 카드 3장 */
     trial: {
       title: '어떤 학생인가요?',
-      lead: '비슷한 학생을 고르면 그 가상 학생으로 바로 홈을 열어요',
+      lead: '비슷한 학생을 고르면 그 가상 학생으로 바로 홈을 열어요. 2027년 1월 기준 예시예요',
       types: {
         freshman: { name: '1학년', line: '성적표가 거의 없어요. 4년 계획부터 봐요' },
         current: { name: '재학생', line: '트랙을 듣는 중이에요. 남은 것과 할 일을 봐요' },
@@ -3703,13 +3711,18 @@ export const ko = {
     storedHere: '이 브라우저에만 저장돼요',
     /** 신입생 시작(AK-2): 성적표 없이 입학연도 · 학부 · 관심 진로 세 가지 */
     freshman: {
-      toggle: '신입생이에요 · 성적표 없이 시작',
-      title: '세 가지만 넣어요',
-      sub: '입학연도 · 학부 · 관심 진로를 넣으면 4년 계획 초안을 만들어요',
-      primaryNote: (unit: string) => `제1트랙은 소속 학부 안에서 골라요. 초안은 ${ro(unit)} 두고, 트랙선택 신청 때 바꿀 수 있어요`,
-      job: '관심 진로',
+      toggle: '신입생이에요',
+      pageTitle: '4년 계획 만들기',
+      title: '입학연도와 트랙(전공)만 고르면 돼요',
+      sub: '제1트랙은 소속 학부에서, 제2트랙은 학교 전체에서 골라요. 나중에 바꿀 수 있어요',
+      subDept: '제2전공은 안 골라도 돼요. 나중에 바꿀 수 있어요',
+      pick: '골라 주세요',
+      slot: { primary: '제1트랙', secondary: '제2트랙' },
+      slotDept: { primary: '학과 전공', secondary: '제2전공' },
+      noSecond: '학과 전공만',
+      unsure: '아직 모르겠어요 · 트랙부터 맞춰 보기',
+      job: '관심 진로(골라도, 비워도 돼요)',
       finish: '4년 계획 만들기',
-      progress: '1 / 1 단계',
     },
     basic: {
       title: '입학년도와 소속을 골라 주세요',
@@ -3813,7 +3826,12 @@ export const ko = {
       interestOptions: ['취업', '대학원', '창업'],
     },
     welcome: (courses: number, remaining: number) => `성적표에서 ${courses}과목을 읽었어요. 남은 학점 ${remaining}`,
+    /** 신입생(AN-1): 들은 과목이 없으면 성적표 이야기를 하지 않는다 */
+    welcomeFresh: (credits: number) => `4년 계획을 만들었어요. 졸업까지 ${credits}학점이에요`,
+    welcomeFreshSub: '과목은 로드맵에서 언제든 바꿀 수 있어요 · 참고용',
     welcomeSub: '붙여 넣은 성적표로 계산했어요 · 참고용',
+    /** 규칙 자료에 아직 없는 학번 */
+    yearRuleNote: (year: number, from: number, known: number) => `${year}학번 요건이 나오면 바뀔 수 있어요. 지금은 ${from}~${known}학번 기준이에요`,
     welcomeClose: '알림 닫기',
     reenter: '내 정보 다시 입력',
     reenterSub: '마치면 내 정보를 새 값으로 바꿔요',

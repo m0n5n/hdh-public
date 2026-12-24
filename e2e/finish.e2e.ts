@@ -1,6 +1,6 @@
 // AF-4 마무리: 느린 연결 · 받지 못함 상태, 홈 화면에 추가 안내(닫으면 30일), 공유 미리보기(개인정보 없음), 상담 카드 A4 한 장.
 import { test, expect } from "@playwright/test";
-import { prepare, ready } from "./helpers";
+import { DEMO_NOW, prepare, ready } from "./helpers";
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -59,7 +59,7 @@ test("홈 화면에 추가 안내: 닫은 지 30일이 지나면 다시, 그 안
 }, info) => {
   test.skip(info.project.name !== "mobile", "휴대폰 한 번");
   const dayAgo = (n: number) =>
-    new Date(Date.now() + 9 * 3600_000 - n * 86_400_000)
+    new Date(DEMO_NOW.getTime() + 9 * 3600_000 - n * 86_400_000)
       .toISOString()
       .slice(0, 10);
   const open = async (dismissed: string) => {

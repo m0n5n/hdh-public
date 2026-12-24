@@ -11,7 +11,7 @@ import { kmoocEstimate } from './kmooc';
 import { SEASONAL_ELIGIBLE_TERMS, seasonalEligible } from './seasonal-rules';
 import { layoutOverseas, overseasData, type OverseasData } from './overseas-data';
 import type { PlanTerm, Roadmap } from './schema';
-import { isOffered, recentOfferingOf, recommendedPrerequisiteSource, semesterOf, unmetPrerequisites } from './terms';
+import { courseNameKey, isOffered, recentOfferingOf, recommendedPrerequisiteSource, semesterOf, unmetPrerequisites } from './terms';
 import { retakeCandidates, retakeLimitProblems, usedRetakeCredits, type TermRetake } from '../retake';
 
 export type PlanProblem =
@@ -41,6 +41,11 @@ export type PlanProblem =
    * noCourseLeft가 true면 그 전공에 아직 듣지도 계획하지도 않은 그 이수구분 과목이 없다(이수구분 변경을 확인할 때).
    */
   | { kind: 'required-placeholder'; term: number; area: Area; category: '전공기초' | '전공필수'; credits: number; noCourseLeft: boolean }
+  /**
+   * 과목표의 그 이수구분 과목을 다 계획해도 필요한 학점이 모자라 학점 칸으로 둠(두 트랙의 필수가 겹치거나 과목표가 비어 있음).
+   * 학생이 고칠 수 있는 것이 아니라 학과에 확인할 것이라 막지 않고 알린다(AN-1).
+   */
+  | { kind: 'required-confirm'; term: number; area: Area; category: '전공기초' | '전공필수'; credits: number }
   /** 해외에서 보내는 학기에 본교 과목을 계획함. 그 과목은 졸업 계산에 넣지 않는다(lib/roadmap/overseas.ts가 옮길 학기를 찾는다) */
   | { kind: 'abroad-course'; term: number; code: string }
   /** 해외에서 보내는 학기에 과목을 정하지 않은 본교 학점 칸을 둠. 계산에 넣지 않는다 */
@@ -84,6 +89,7 @@ export const ADVISORY_PROBLEMS: ReadonlySet<PlanProblem['kind']> = new Set<PlanP
   'under-credit-min',
   'source-over-limit',
   'source-condition',
+  'required-confirm',
 ]);
 
 export interface TermSummary {
@@ -274,6 +280,9 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
   const retakeTerms: TermRetake[] = [];
 
   const plannedAnywhere = new Set(roadmap.terms.flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' && i.status !== 'dropped' ? [i.code] : []))));
+  // 이름이 같은 과목은 한 번만 계획하므로(auto-plan) 코드가 다른 같은 이름은 남은 과목으로 보지 않는다
+  const nameKeyOf = (code: string) => courseNameKey(cur.catalog.get(code)?.name ?? code);
+  const plannedNames = new Set([...plannedAnywhere].map(nameKeyOf));
   const plannedRecords: CourseRecord[] = [];
   const adjustments: CreditAdjustment[] = [];
   const seen = new Set<string>();
@@ -359,8 +368,11 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
           adjustments.push({ area: item.area, category: item.category, credits: item.credits, liberalArea: item.liberalArea, ...(mine ? { source: 'my-semester' as const } : {}) });
           if ((item.category === '전공기초' || item.category === '전공필수') && item.area !== 'liberal' && item.area !== 'free') {
             const category = item.category;
-            const left = (versionOf(item.area)?.courses ?? []).filter((c) => c.category === category && !hasPassed(cur, passed, c.code) && !plannedAnywhere.has(c.code));
-            problems.push({ kind: 'required-placeholder', term: pt.term, area: item.area, category, credits: item.credits, noCourseLeft: left.length === 0 });
+            const listed = (versionOf(item.area)?.courses ?? []).filter((c) => c.category === category);
+            const left = listed.filter((c) => !hasPassed(cur, passed, c.code) && !plannedAnywhere.has(c.code) && !plannedNames.has(nameKeyOf(c.code)));
+            // 이미 들은 과목이 다른 자리에 들어가 있으면 이수구분 변경으로 풀 수 있다. 하나도 듣지 않았는데 모자라면 과목표 자체가 모자란 것이다
+            if (left.length === 0 && !listed.some((c) => hasPassed(cur, passed, c.code))) problems.push({ kind: 'required-confirm', term: pt.term, area: item.area, category, credits: item.credits });
+            else problems.push({ kind: 'required-placeholder', term: pt.term, area: item.area, category, credits: item.credits, noCourseLeft: left.length === 0 });
           }
           continue;
         }

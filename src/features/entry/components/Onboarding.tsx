@@ -12,6 +12,9 @@ import { loadJobs } from '@/lib/career';
 import { useApp, type MyInfo } from '@/features/demo/appContext';
 import {
   admissionYears,
+  freshmanProgram,
+  freshmanYear,
+  yearRuleNote,
   affiliationOptions,
   buildSchoolCompare,
   buildTranscriptView,
@@ -41,7 +44,7 @@ const omit = <T,>(o: Record<string, T>, key: string): Record<string, T> => Objec
 const JOBS = loadJobs();
 
 export function Onboarding() {
-  const { saveMe, me, clearMe } = useApp();
+  const { saveMe, me, clearMe, go } = useApp();
   const thisYear = Number(todayIso().slice(0, 4));
   const nowTerm = thisSemester();
   const affiliations = useMemo(() => affiliationOptions(directory, cur), []);
@@ -75,13 +78,14 @@ export function Onboarding() {
   const [error, setError] = useState<string | null>(null);
 
   const roles = programs.find((p) => p.id === program)?.roles ?? ['primary'];
+  const isDept = cur.units.get(slots.primary)?.kind === 'department';
   const profile: Profile = {
     displayName: t.meName,
     admissionYear: year,
     affiliation,
     college: collegeOfUnit(directory, slots.primary),
-    program,
-    slots: { primary: slots.primary, ...(roles.includes('secondary') && slots.secondary ? { secondary: slots.secondary } : {}), ...(roles.includes('minor') && slots.minor ? { minor: slots.minor } : {}) },
+    program: freshman ? freshmanProgram(slots.secondary) : program,
+    slots: { primary: slots.primary, ...((freshman || roles.includes('secondary')) && slots.secondary ? { secondary: slots.secondary } : {}), ...(!freshman && roles.includes('minor') && slots.minor ? { minor: slots.minor } : {}) },
     leaveTerms: leave === '' ? undefined : Math.max(0, Math.min(12, Number(leave) || 0)),
     extracurricularPoints: points === '' ? undefined : Math.max(0, Math.floor(Number(points) || 0)),
     targetJob: jobId === 'own' ? jobText.trim() || undefined : JOBS.find((j) => j.id === jobId)?.name,
@@ -94,11 +98,12 @@ export function Onboarding() {
       return null;
     }
   })();
-  const isDept = cur.units.get(slots.primary)?.kind === 'department';
 
   const pickAffiliation = (a: string) => {
     setAffiliation(a);
     const list = unitsOfAffiliation(directory, cur, a);
+    // 신입생(AN-1): 트랙을 저절로 고르지 않는다. 고를 것이 하나뿐인 학과만 그 학과로 둔다
+    if (freshman) return setSlots({ primary: list.length === 1 ? list[0].id : '', secondary: '', minor: '' });
     setSlots((s) => ({ ...s, primary: list[0]?.id ?? '', secondary: list[1]?.id ?? s.secondary }));
   };
   const read = () => {
@@ -135,20 +140,30 @@ export function Onboarding() {
   };
   const next = () => (step === 3 || freshman ? finish() : setStep(step + 1));
   const f = t.freshman;
+  // 트랙은 두 개를 골라야 4년 계획을 만든다. 학과는 학과 전공만으로도 된다(심화전공)
+  const freshmanReady = !!slots.primary && (isDept || !!slots.secondary);
+  const yearNote = yearRuleNote(cur, year);
   const toggleFreshman = () => {
     const on = !freshman;
     setFreshman(on);
     if (on) {
-      // 신입생은 올해 입학 · 첫 이수 과정(제1트랙만 있는 과정이 아니어도 제1트랙만 고른다)
-      setYear(Math.min(thisYear, Math.max(...admissionYears(cur, thisYear))));
+      setYear(freshmanYear(todayIso()));
       setParse(null);
+      setAffiliation('');
+      setSlots({ primary: '', secondary: '', minor: '' });
+    } else {
+      setYear(Math.min(thisYear, 2024));
+      const first = affiliations[0]?.id ?? '';
+      const list = unitsOfAffiliation(directory, cur, first);
+      setAffiliation(first);
+      setSlots({ primary: list[0]?.id ?? '', secondary: list[1]?.id ?? '', minor: '' });
     }
   };
 
   return (
     <div>
       <div className="flex items-start justify-between gap-4">
-        <PageTitle title={t.title} sub={freshman ? `${f.progress} · ${f.title}` : `${t.progress(step + 1, 4)} · ${t.steps[step]}`} />
+        <PageTitle title={freshman ? f.pageTitle : t.title} sub={freshman ? f.title : `${t.progress(step + 1, 4)} · ${t.steps[step]}`} />
         {/* 온보딩 단계 머리의 일러스트 자리(D-014, 한 화면에 하나). 휴대폰에서는 자리를 아끼려고 숨긴다 */}
         <Illustration name={ILLUSTRATION_SLOT.onboarding} size={88} className="hidden flex-none md:block" />
       </div>
@@ -189,12 +204,12 @@ export function Onboarding() {
         <Card>
           <div data-freshman-form>
             <p className="text-section text-deep">{f.title}</p>
-            <p className="mb-4 text-caption text-muted">{f.sub}</p>
+            <p className="mb-4 text-caption text-muted">{isDept ? f.subDept : f.sub}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-caption text-muted">
                 {t.basic.year}
                 <Select label={t.basic.year} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 w-full">
-                  {admissionYears(cur, thisYear).map((y) => (
+                  {admissionYears(cur, Math.max(thisYear, freshmanYear(todayIso()))).map((y) => (
                     <option key={y} value={y}>
                       {t.basic.yearOption(y)}
                     </option>
@@ -204,6 +219,7 @@ export function Onboarding() {
               <label className="text-caption text-muted">
                 {t.basic.affiliation}
                 <Select label={t.basic.affiliation} value={affiliation} onChange={pickAffiliation} className="mt-1 w-full">
+                  <option value="">{f.pick}</option>
                   {affiliations.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.label}
@@ -212,8 +228,36 @@ export function Onboarding() {
                 </Select>
               </label>
             </div>
-            {units[0] && <p className="mt-2 text-caption text-muted">{f.primaryNote(units[0].label)}</p>}
-            {!units[0] && <p className="mt-2 text-caption text-muted">{t.basic.noUnits}</p>}
+            {yearNote && (
+              <p className="mt-2 text-caption text-muted" data-year-note>
+                {yearNote}
+              </p>
+            )}
+            {affiliation && units.length === 0 && <p className="mt-2 text-caption text-muted">{t.basic.noUnits}</p>}
+            {affiliation && units.length > 0 && (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2" data-freshman-tracks>
+                {(['primary', 'secondary'] as const).map((role) => {
+                  const options = role === 'primary' ? units : majors.filter((m) => m.id !== slots.primary);
+                  return (
+                    <label key={role} className="text-caption text-muted">
+                      {(isDept ? f.slotDept : f.slot)[role]}
+                      <Select label={(isDept ? f.slotDept : f.slot)[role]} value={slots[role]} onChange={(v) => setSlots((s) => ({ ...s, [role]: v, ...(role === 'primary' && s.secondary === v ? { secondary: '' } : {}) }))} className="mt-1 w-full">
+                        <option value="">{role === 'secondary' && isDept ? f.noSecond : f.pick}</option>
+                        {options.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+            <button type="button" data-freshman-unsure onClick={() => go('explore')} className="hdh-press mt-2 inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
+              {f.unsure}
+              <Icon name="chevron-right" size={16} />
+            </button>
             <p className="mt-4 text-body font-bold text-deep">{f.job}</p>
             <div className="mt-1 flex flex-wrap gap-2">
               {JOBS.map((j) => (
@@ -232,6 +276,7 @@ export function Onboarding() {
           <p className="text-section text-deep">{t.basic.title}</p>
           <p className="mb-4 text-caption text-muted">{t.basic.sub}</p>
           {prefilled && <p className="mb-2 text-caption font-semibold text-blue">{t.basic.fromTranscript}</p>}
+          {yearNote && <p className="mb-2 text-caption text-muted" data-year-note>{yearNote}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-caption text-muted">
               {t.basic.year}
@@ -400,7 +445,7 @@ export function Onboarding() {
               {t.skip}
             </Button>
           )}
-          <Button onClick={next} disabled={step === 0 && !slots.primary} guide="entry-next">
+          <Button onClick={next} disabled={freshman ? !freshmanReady : step === 0 && !slots.primary} guide="entry-next">
             {freshman ? f.finish : step === 3 ? t.finish : t.next} {step < 3 && !freshman && <Icon name="chevron-right" size={16} />}
           </Button>
         </div>

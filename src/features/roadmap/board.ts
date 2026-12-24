@@ -360,8 +360,19 @@ export function buildNext({ roadmap, cur, check, review, view, notices, current 
       };
     }),
     ...REVIEW_AFTER.flatMap(cardIssue),
+    ...confirmIssue(cur, check, current, openCourse),
   ];
   return { issues, good: view.cards.filter((c) => c.status === 'good').map((c) => ({ name: c.name, text: c.text })) };
+}
+
+/** 학과에 확인할 과목(AN-1): 최근 시간표에 없는 과목과, 과목표의 필수가 모자라 비워 둔 칸. 졸업 판정을 막지 않는다 */
+function confirmIssue(cur: Curriculum, check: RoadmapCheck, current: number, openCourse: (term: number, code: string) => NextRun | null): NextIssue[] {
+  const list = check.problems.filter((p): p is Extract<PlanProblem, { kind: 'not-recently-offered' | 'required-confirm' }> => p.term >= current && (p.kind === 'not-recently-offered' || p.kind === 'required-confirm'));
+  if (list.length === 0) return [];
+  const names = list.map((p) => (p.kind === 'required-confirm' ? b.next.confirmSlot(p.category) : courseLabel(cur, p.code)));
+  const first = list.find((p) => p.kind === 'not-recently-offered');
+  const run = first && first.kind === 'not-recently-offered' ? openCourse(first.term, first.code) : null;
+  return [{ id: 'confirm', text: b.next.confirm(list.length), detail: b.next.confirmDetail([...new Set(names)]), action: run ? { label: b.next.confirmOpen, run } : null }];
 }
 
 // ---------- 옮기기 ----------
@@ -500,5 +511,5 @@ export function courseFacts(item: PlanItem, place: ItemPlace | undefined, cur: C
   if (item.kind !== 'course') return [place?.place, 'credits' in item ? b.credits(item.credits as number) : null].filter(Boolean).join(' · ');
   const c = cur.catalog.get(item.code);
   const year = courseYearOf(item.code);
-  return [place?.place, c ? b.credits(c.credits) : null, year ? b.sheet.year(year) : null, c && c.offered.length === 1 ? b.sheet.only(c.offered[0]) : null].filter(Boolean).join(' · ');
+  return [place?.place, c ? b.credits(c.credits) : null, year ? b.sheet.year(year) : null, c && c.offered.length === 1 ? b.sheet.only(c.offered[0]) : null, c?.recentOffering ? b.sheet.confirm : null].filter(Boolean).join(' · ');
 }

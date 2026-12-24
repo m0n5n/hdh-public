@@ -23,7 +23,7 @@ export function Basis({ children }: { children?: ReactNode }) {
           </p>
         ))}
         {children && <p>{children}</p>}
-        <p className="text-muted">{ko.basis(assessment.report.admissionYear, y, m, d)}</p>
+        <p className="text-muted">{ko.basis(Math.min(assessment.report.admissionYear, y), y, m, d)}</p>
       </div>
     </PageInfoPortal>
   );

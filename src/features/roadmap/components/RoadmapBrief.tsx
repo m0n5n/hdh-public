@@ -29,7 +29,7 @@ export function RoadmapBrief() {
     const review = panel.check.combinationError ? null : reviewSummary({ student, roadmap: panel.roadmap, cur, check: panel.check, links });
     // AC-1: 목표 준비는 로드맵 머리와 같은 세 숫자(전체 = 마침 + 로드맵에 있음 + 없음)
     const prep = links && links.total > 0 ? prepLine(links) : null;
-    return { title: name ? b.goal(name) : b.noGoal, sub: prep ?? (review ? b.review(review.summary) : null) };
+    return { title: name ? b.goal(name) : student.completedTerms === 0 ? b.pickGoal : b.noGoal, sub: prep ?? (review ? b.review(review.summary) : null) };
   }, [student, studentId, representative, me, data, failed]);
   // AC-2: 홈 결론 카드 안의 한 줄(따로 띠를 두지 않는다)
   return (

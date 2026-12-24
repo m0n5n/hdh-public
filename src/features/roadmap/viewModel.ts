@@ -76,6 +76,8 @@ export function problemText(p: PlanProblem, cur: Curriculum, roadmap: Pick<Roadm
       return ko.plan.problem['over-point-cap'](p.points, p.cap, p.carried, p.lost, p.noNextTerm);
     case 'required-placeholder':
       return ko.plan.problem['required-placeholder'](areaName(cur, roadmap, p.area), p.category, p.credits, p.noCourseLeft);
+    case 'required-confirm':
+      return ko.plan.problem['required-confirm'](areaName(cur, roadmap, p.area), p.category, p.credits);
     case 'abroad-course':
       return ko.plan.problem['abroad-course'](n(p.code));
     case 'abroad-credits':

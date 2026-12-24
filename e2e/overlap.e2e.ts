@@ -2,11 +2,12 @@
 // ② 머리가 불투명해 아래로 지나가는 글자가 메뉴와 섞여 보이지 않는지 ③ 떠 있는 것(맨 위로 버튼·알림·코치 말풍선·홈 화면에 추가 안내)이
 // 화면 맨 위와 맨 아래에서 내용 버튼을 가리지 않는지 본다. PC·휴대폰 두 크기에서 돈다.
 import { test, expect, type Page } from '@playwright/test';
-import { ready } from './helpers';
+import { DEMO_NOW, ready } from './helpers';
 
 const SCREENS = ['/', '/roadmap', '/status', '/status?tab=requirements', '/navigate', '/change', '/activities', '/consult', '/todo', '/career', '/notices', '/compare', '/settings', '/help', '/how-to-use', '/roadmap/compare', '/whatif', '/lab', '/retake'];
 
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(DEMO_NOW);
   // 홈 화면에 추가 안내가 뜨는 조건(두 번째 방문)을 만들어 둔다: 예전에는 모든 화면 오른쪽 아래에 떠서 내용을 가렸다
   await page.addInitScript(() => {
     try {

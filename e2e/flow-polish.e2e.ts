@@ -72,18 +72,31 @@ test('체험 시작: 다른 학생 보기는 접혀 있고, 펴면 나머지 체
   expect(await axe(page)).toEqual([]);
 });
 
-test('신입생 시작: 세 가지만 넣으면 4년 계획 초안이 홈에', async ({ page }) => {
+test('신입생 시작: 트랙을 직접 고르면 4년 계획이 홈에. 성적표 이야기는 하지 않는다', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/input');
   await ready(page);
   await page.locator('[data-freshman-toggle]').click();
   const form = page.locator('[data-freshman-form]');
   await expect(form).toBeVisible();
-  await expect(form.locator('select')).toHaveCount(2);
+  // 트랙은 저절로 고르지 않는다(AN-1): 소속을 고른 뒤 두 칸을 직접 고를 때까지 단추가 잠긴다
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('4년 계획 만들기');
+  // 숨긴 단계 막대(재학생 입력용)는 빼고 보이는 글자만 본다
+  expect(await page.locator('main').innerText()).not.toContain('성적표');
+  await expect(form.locator('[data-year-note]')).toHaveText('2027학번 요건이 나오면 바뀔 수 있어요. 지금은 2024~2026학번 기준이에요');
+  const finish = page.getByRole('button', { name: '4년 계획 만들기' });
+  await expect(finish).toBeDisabled();
+  await form.getByLabel('소속 학부·학과').selectOption('IT융합공학부');
+  await expect(form.getByLabel('제1트랙')).toHaveValue('');
+  await form.getByLabel('제1트랙').selectOption({ label: '지능시스템트랙' });
+  await expect(finish).toBeDisabled();
+  await form.getByLabel('제2트랙').selectOption({ label: '사이버보안트랙' });
   await form.getByRole('button', { name: '침해사고 대응 담당자' }).click();
-  await page.getByRole('button', { name: '4년 계획 만들기' }).click();
+  await finish.click();
   await expect(page).toHaveURL(/\/$/);
   await ready(page);
+  await expect(page.locator('main')).not.toContainText(/성적표|0과목|목표 없음/);
+  await expect(page.locator('[data-plan-summary] [data-year-note]')).toHaveCount(1);
   await expect(page.locator('[data-home-card="now"] [data-now-row]').first()).toBeVisible();
   await expect(page.locator('[data-plan-summary]')).toContainText(/\d{4}년 \d{1,2}월/);
   await page.goto('/roadmap');

@@ -2,7 +2,7 @@
 // 과목을 더하거나 빼지 않고 처음 배치가 쓴 마지막 학기를 넘기지 않으므로, 졸업 시기와 남은 학점은 처음 배치와 같다.
 //
 // 꼭 지킬 것: 개설 학기, 학기 한도, 공식 선수과목(부르는 쪽이 allowed · requires로 넘긴다), 학생이 고른 과목(fixed)은 그 학기에 그대로.
-// 지키려고 애쓸 것(앞의 것이 먼저): ③ 한 학기 전공기초·전공필수 4과목 이하 ④ 이수 학년보다 두 학년 이상 이르지 않게 ⑤ 학기 학점을 고르게.
+// 지키려고 애쓸 것(앞의 것이 먼저): ③ 한 학기 전공기초·전공필수 4과목 이하 ④ 이수 학년보다 두 학년 이상 이르지 않게 ⑤ 이어지는 과목은 앞 편부터(AN-1) ⑥ 학기 학점을 고르게.
 // 그다음은 마지막 학기에 필수를 남기지 않기, 이수 학년에 가깝게, 처음 배치에서 덜 움직이기. 같은 입력이면 늘 같은 결과(난수 없음).
 import { EARLY_YEARS, gradeOfTerm } from '../curriculum/course-year';
 
@@ -21,6 +21,8 @@ export interface Unit {
   allowed: readonly number[];
   /** 이 과목보다 앞 학기에 있어야 하는 다른 칸(배열 순번) */
   requires: readonly number[];
+  /** 되도록 이 과목보다 앞 학기에 둘 칸(Ⅰ → Ⅱ, 수업계획서의 권장 선수과목). 지키지 못해도 배치는 된다 */
+  after?: readonly number[];
 }
 
 export interface BalanceTerm {
@@ -31,6 +33,7 @@ export interface BalanceTerm {
 // 앞 조건 하나를 어기는 값이 뒤 조건을 모두 어긴 값보다 크게 둔다(과목 40개 · 학기 12개 · 학기 21학점 안에서)
 const W_HEAVY = 1e9;
 const W_EARLY = 1e7;
+const W_ORDER = 1e6;
 const W_LEVEL = 1e3;
 const W_LAST_REQUIRED = 5e3;
 const W_YEAR = 20;
@@ -60,6 +63,16 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
     const where = (k: number) => (swap && k === swap.j ? swap.term : at[k]);
     return units[i].requires.every((r) => where(r) < term) && waiting[i].every((w) => where(w) > term);
   };
+  /** 권장 순서(after)의 짝: [앞에 둘 칸, 뒤에 둘 칸] */
+  const pairs = units.flatMap((u, i) => (u.after ?? []).filter((a) => a !== i).map((a) => [a, i] as const));
+  const pairsOf = units.map((_, i) => pairs.filter((p) => p.includes(i)));
+  /** i(와 맞바꿀 j)를 옮기면 줄어드는 권장 순서 어긋남의 값 */
+  const orderGain = (i: number, to: number, j: number | null) => {
+    const mine = j === null ? pairsOf[i] : [...pairsOf[i], ...pairsOf[j].filter((p) => !p.includes(i))];
+    if (mine.length === 0) return 0;
+    const next = (k: number) => (k === i ? to : k === j ? at[i] : at[k]);
+    return mine.reduce((a, [x, y]) => a + (at[x] >= at[y] ? 1 : 0) - (next(x) >= next(y) ? 1 : 0), 0) * W_ORDER;
+  };
   const can = (i: number, term: number) => units[i].allowed.includes(term);
 
   // 가장 많이 나아지는 한 걸음을 되풀이한다. 값이 걸음마다 줄어들어 반드시 끝난다(걸음 수 한도는 안전장치)
@@ -81,7 +94,7 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
         const rTo = required.get(to)!;
         const before = now + termCost(to, cTo, rTo);
         if (cTo + u.credits <= capOf.get(to)! && ordered(i, to)) {
-          consider(before - termCost(from, cFrom - u.credits, rFrom - ru) - termCost(to, cTo + u.credits, rTo + ru) - unitCost(u, to), i, to, null);
+          consider(before - termCost(from, cFrom - u.credits, rFrom - ru) - termCost(to, cTo + u.credits, rTo + ru) - unitCost(u, to) + orderGain(i, to, null), i, to, null);
         }
         for (let j = i + 1; j < units.length; j++) {
           const v = units[j];
@@ -89,7 +102,7 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
           const d = u.credits - v.credits;
           if (cTo + d > capOf.get(to)! || cFrom - d > capOf.get(from)!) continue;
           const rd = ru - (v.required ? 1 : 0);
-          const gain = before + unitCost(v, to) - termCost(from, cFrom - d, rFrom - rd) - termCost(to, cTo + d, rTo + rd) - unitCost(u, to) - unitCost(v, from);
+          const gain = before + unitCost(v, to) - termCost(from, cFrom - d, rFrom - rd) - termCost(to, cTo + d, rTo + rd) - unitCost(u, to) - unitCost(v, from) + orderGain(i, to, j);
           if (gain <= 0 || (best && gain <= (best as { gain: number }).gain)) continue;
           if (ordered(i, to, { j, term: from }) && ordered(j, from, { j: i, term: to })) consider(gain, i, to, j);
         }
