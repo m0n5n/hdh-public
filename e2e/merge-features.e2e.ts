@@ -58,10 +58,10 @@ test('옛 바로가기(#kim/requirements)와 검색어 붙은 옛 주소도 새 
     await expect(page, id).toHaveURL(new RegExp(`/${MERGED[id].screen}\\?tab=${id}$`));
     await expect(page.locator('main h1').first(), id).toBeVisible({ timeout: 20_000 });
   }
-  // 옛 질문으로 찾기 주소(검색어 포함) → 상담 › 질문으로 찾기, 검색어가 그대로 들어간다
+  // 옛 질문으로 찾기 주소(검색어 포함) → 상담 › 물어보기, 검색어가 그대로 들어간다
   await page.goto('/questions?q=' + encodeURIComponent('휴학'));
   await expect(page).toHaveURL(/\/consult\?.*tab=questions/);
-  await expect(page.locator('#qa-input')).toHaveValue('휴학');
+  await expect(page.locator('#ask-input')).toHaveValue('휴학');
 });
 
 test('탭을 누르면 주소가 바뀌고 뒤로 가기로 앞 탭에 돌아온다', async ({ page }) => {

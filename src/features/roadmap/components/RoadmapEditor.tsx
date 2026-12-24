@@ -36,6 +36,7 @@ import { Sheet, useSheetState } from '@/components/sheet';
 import { Button, Chip, STATUS_TEXT, Tag } from '@/components/ui';
 import { takeAutoPlanRequest } from '../autoPlanRequest';
 import { buildBoard, buildMove, buildNext, buildPick, courseFacts, itemName, needBars, partnerName, type MoveChoice, type NextIssue, type PickChoice } from '../board';
+import { courseName } from '@/features/names';
 import { buildCheckPanel, itemPlaces, type RoadmapBasis } from '../checkPanel';
 import { buildGoalHead } from '../goal';
 import { takeGoalSheetRequest } from '../goalRequest';
@@ -347,6 +348,7 @@ export function RoadmapEditor() {
               done: item.kind === 'course' ? passed.has(item.code) : null,
               code: item.kind === 'course' ? item.code : null,
               checks,
+              lookup: item.kind === 'course' && checks.length > 0 && !past ? ko.ask.lookup.course(courseName(cur, item.code)) : null,
             }}
             status={item.kind === 'credits' ? null : item.status}
             statusOptions={(item.kind === 'course' ? (['planned', 'enrolled', 'dropped'] as const) : (['planned', 'enrolled', 'done', 'dropped'] as const)).map((s) => ({ id: s, label: item.kind === 'course' && s === 'enrolled' ? ko.inProgressTag : STATUS_TEXT[s] }))}

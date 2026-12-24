@@ -1,11 +1,10 @@
-// 학교 원문 근거 찾기: 색인 만들기(scripts/qa-index.mts), 검색(lib/qa), 화면 값(features/questions/viewModel.ts).
+// 학교 원문 근거 찾기: 색인 만들기(scripts/qa-index.mts), 검색(lib/qa). 화면 값은 물어보기(tests/ask.test.ts)가 대신한다(AN-5)
 // 자주 묻는 질문 20개는 검색 결과를 사람이 읽어 보고 "상위 3개 안에 이 문장이 있어야 한다"를 정했다. 엉뚱한 질문에는 답을 만들지 않아야 한다.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildIndex, indexText, mask, OUT } from '../scripts/qa-index.mjs';
 import { buildQaIndex, highlight, MIN_SCORE, queryTerms, searchQa, termVariants, type QaIndexRaw } from '../src/lib/qa';
-import { buildQaViewModel, myAnswerFor, topicForQuery, type MyAnswer } from '../src/features/questions/viewModel';
 import rawJson from '../src/data/qa/qa-index.json';
 
 const root = join(__dirname, '..');
@@ -123,52 +122,5 @@ describe('원문에 없는 질문에는 답을 만들지 않는다', () => {
     const r = top(q);
     expect(r.found).toBe(false);
     expect(r.hits[0]?.score ?? 0).toBeLessThan(MIN_SCORE);
-  });
-});
-
-const ANSWERS: MyAnswer[] = [
-  { id: 'remaining', q: '졸업하려면 뭐가 남았나요?', a: '45학점, 비교과 300점', to: 'requirements' },
-  { id: 'track-change-how', q: '트랙 바꾸려면 어떤 조건이 필요해요?', a: '재학 학기, 신청 시기, 인정 학점을 한 화면에', to: 'change' },
-  { id: 'extracurricular', q: '비교과는 얼마나 남았죠?', a: '300점', to: 'activities' },
-  { id: 'minor-md', q: '부전공이나 MD도 할 수 있나요?', a: '부전공 21학점, MD 9학점이에요', to: 'change' },
-];
-
-describe('화면 값', () => {
-  it('찾으면 원문 문단(강조)과 출처·쪽, 내 숫자 답을 위에 함께', () => {
-    const q = '비교과 포인트 이월';
-    const vm = buildQaViewModel(ix, q, top(q), ANSWERS);
-    expect(vm.state).toBe('found');
-    expect(vm.mine?.id).toBe('extracurricular');
-    expect(vm.results).toHaveLength(3);
-    expect(vm.results.every((r) => r.segments.some((s) => s.hit))).toBe(true);
-    expect(vm.results.every((r) => r.url.startsWith('https://'))).toBe(true);
-    // 문단 글을 고치지 않는다
-    expect(vm.results[0].segments.map((s) => s.text).join('')).toBe(top(q).hits[0].paragraph.text);
-    const pdf = buildQaViewModel(ix, '재수강 한도는 몇 학점인가요', top('재수강 한도는 몇 학점인가요'), ANSWERS).results[0];
-    expect(pdf.page).toBe('PDF 13쪽');
-    expect(pdf.where).toContain('2026-1학기 수강신청 안내 및 학업이수가이드');
-  });
-
-  it('못 찾으면 결과 없이 상담 길찾기 주제로', () => {
-    const vm = buildQaViewModel(ix, '기숙사 룸메이트 바꾸기', top('기숙사 룸메이트 바꾸기'), ANSWERS);
-    expect(vm).toMatchObject({ state: 'not-found', results: [], topic: 'course-plan' });
-    expect(buildQaViewModel(ix, '휴학 상담 받고 싶어요 ㅠㅠ', { terms: [], hits: [], found: false }, ANSWERS).topic).toBe('leave');
-  });
-
-  it('검색어 → 상담 주제, 내 숫자 답', () => {
-    expect(topicForQuery('전과 하려면')).toBe('transfer');
-    expect(topicForQuery('부전공 신청')).toBe('multi');
-    expect(topicForQuery('트랙 변경')).toBe('track');
-    expect(topicForQuery('조기졸업')).toBe('graduation');
-    expect(topicForQuery('계절학기')).toBe('registration');
-    expect(topicForQuery('교환학생')).toBe('exchange');
-    expect(myAnswerFor('트랙 바꾸려면', ANSWERS)?.id).toBe('track-change-how');
-    expect(myAnswerFor('졸업까지 몇 학점 더', ANSWERS)?.id).toBe('remaining');
-    expect(myAnswerFor('MD 이수 학점', ANSWERS)?.id).toBe('minor-md');
-    expect(myAnswerFor('기숙사', ANSWERS)).toBeNull();
-  });
-
-  it('빈 검색어는 아무것도 보이지 않는다', () => {
-    expect(buildQaViewModel(ix, '  ', { terms: [], hits: [], found: false }, ANSWERS).state).toBe('empty');
   });
 });

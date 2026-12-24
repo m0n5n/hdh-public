@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { Button, Card, Chip, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { ko } from '@/content/ko';
+import { AskLink } from '@/features/ask/components/AskLink';
 import { cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { consultCardOf } from '@/features/consult/card';
@@ -102,6 +103,7 @@ export function GapList({ report, attending, nav, recruits }: { report: Report; 
                       {r.urgent && <Tag tone="warn">{g.urgent}</Tag>}
                     </p>
                     {r.line && <p className="text-caption text-muted">{r.line}</p>}
+                    {r.lookup && <AskLink question={r.lookup} />}
                   </div>
                   <span className="-mr-3 flex-none sm:mr-0" data-gap-action>
                     <Button size="sm" kind={r.kind === 'put' ? 'primary' : 'secondary'} icon={r.kind === 'put' ? 'plus' : undefined} onClick={() => act(r)}>

@@ -6,7 +6,7 @@ import { PageInfoPortal } from '@/components/pageInfo';
 import { useEffect, useMemo, useState } from 'react';
 import { guideFor, TOPIC_IDS, type TopicId } from '@/lib/consult';
 import { ko } from '@/content/ko';
-import { Button, Card, Chip, IconBadge, Note, PageTitle, SectionTitle, SURFACE } from '@/components/ui';
+import { Button, Card, Chip, IconBadge, Note, SectionTitle, SURFACE } from '@/components/ui';
 import { SourceBadge } from '@/components/source';
 import { datasetHref } from '@/features/sources/viewModel';
 import { Icon, type IconName } from '@/components/icons';
@@ -65,8 +65,7 @@ export function ConsultFinder() {
   };
   return (
     <div>
-      <PageTitle title={c.finderTitle} sub={c.finderSub} />
-      <SectionTitle className="mb-2">{c.finderPick}</SectionTitle>
+      <SectionTitle className="mb-2">{c.finderTitle}</SectionTitle>
       {/* D-016 P-5: 고민 카드 12장 → 면 하나 안의 한 줄 목록(아이콘·이름·언제). 고른 줄은 옅은 파랑 */}
       {/* AF-2(휴대폰): 큰 단추 두 칸(아이콘 위, 이름 아래) */}
       <ul className={`grid grid-cols-2 gap-1 rounded-card p-2 sm:gap-x-4 lg:grid-cols-3 ${SURFACE[1]}`} data-guide="consult-topics">

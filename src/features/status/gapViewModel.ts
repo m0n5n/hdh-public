@@ -23,6 +23,8 @@ export interface GapRow {
   picks: GapPickView[];
   /** 상담 카드에 더할 질문(학교 확인이 필요한 줄) */
   question: string | null;
+  /** 학교에 확인할 것이면 물어보기에 적어 둘 질문(AN-5) */
+  lookup: string | null;
 }
 
 export function buildGapRows(gaps: readonly RequirementGap[], student: Student, roadmap: Roadmap, cur: Curriculum, recruits: number): GapRow[] {
@@ -86,6 +88,7 @@ export function buildGapRows(gaps: readonly RequirementGap[], student: Student, 
       button,
       kind: a.kind,
       picks,
+      lookup: a.kind === 'ask' ? (x.kind === 'exam' ? ko.ask.lookup.exam : x.kind === 'gpa' ? ko.ask.lookup.gpa : ko.ask.lookup.course(titleOf(x))) : null,
       question: a.kind === 'ask' ? (x.kind === 'exam' ? g.ask.exam : x.kind === 'gpa' ? g.ask.gpa : g.ask.course(titleOf(x))) : null,
     };
   });

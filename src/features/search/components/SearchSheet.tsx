@@ -12,7 +12,7 @@ import { FIELD } from '@/components/ui';
 import { useFeatureGroups } from '@/features/demo/FeatureMap';
 import { pathOf, useApp, withQuery, type Destination } from '@/features/demo/appContext';
 import { whereOf } from '@/features/hub/wayfinding';
-import { loadIndex as loadQa } from '@/features/questions/components/QaSearch';
+import { loadIndex as loadQa } from '@/features/ask/loadIndex';
 import { moveActive, pushRecent, type SearchDoc } from '@/lib/search';
 import type { QaIndex } from '@/lib/qa';
 import { buildSearchIndex, buildSearchSections, screenDocs, type SearchRow } from '../viewModel';

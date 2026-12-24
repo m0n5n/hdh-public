@@ -21,7 +21,7 @@ test('위 메뉴의 탭: 로드맵 셋 · 졸업요건 셋 · 비교과 없음 �
     ['/roadmap', ['내 로드맵', '트랙 조합', '트랙 바꾸면?']],
     ['/status?tab=requirements', ['졸업요건', '졸업 내비', '재수강']],
     ['/activities', []],
-    ['/consult', ['물어볼 곳', '상담 카드']],
+    ['/consult', ['물어보기', '상담 카드']],
   ] as const) {
     await page.goto(path);
     await ready(page);
@@ -43,7 +43,7 @@ test('옛 탭 주소는 404 없이 열리고 새 자리의 탭이 켜진다', as
   }
 });
 
-test('이수 현황은 졸업요건 아래 펼침, 질문 찾기는 물어볼 곳 아래 검색(예전 주소는 펼친 채로)', async ({ page }) => {
+test('이수 현황은 졸업요건 아래 펼침, 예전 질문 찾기 주소는 물어보기로(AN-5)', async ({ page }) => {
   await asSong(page);
   await page.goto('/status');
   await ready(page);
@@ -53,7 +53,8 @@ test('이수 현황은 졸업요건 아래 펼침, 질문 찾기는 물어볼 �
   await expect(page.locator('[data-status-fold] button[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'false');
   await page.goto('/consult?tab=questions');
   await ready(page);
-  await expect(page.locator('[data-questions-fold] button[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'true');
+  // AN-5: 접힌 검색 대신 물어보기가 화면 맨 위에 있다
+  await expect(page.locator('#ask-input')).toBeVisible();
 });
 
 test('내린 화면(AN-4)의 옛 주소는 대신 여는 곳으로, 어디에도 단추가 없다', async ({ page }) => {

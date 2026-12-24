@@ -156,8 +156,8 @@ export const OLD_TAB_MOVES: readonly { from: string; to: string; tab: Destinatio
   { from: '/explore', to: '로드맵 › 트랙 조합', tab: 'explore' },
   { from: '/career', to: '로드맵 › 내 로드맵의 목표 줄', tab: 'roadmap' },
   { from: '/portfolio', to: '로드맵 › 내보내기 › 포트폴리오 PDF', tab: 'roadmap' },
-  { from: '/consult?tab=questions', to: '상담 › 물어볼 곳 안 질문 찾기', tab: 'consult' },
-  { from: '/community', to: '상담 › 물어볼 곳 › 같은 조합 학생에게 묻기', tab: 'consult' },
+  { from: '/consult?tab=questions', to: '상담 › 물어보기', tab: 'consult' },
+  { from: '/community', to: '상담 › 물어보기 › 같은 조합 학생에게 묻기', tab: 'consult' },
 ];
 
 export interface WayItem {
