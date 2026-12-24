@@ -153,11 +153,11 @@
       "files": [
         "src/data/curriculum/catalog.json"
       ],
-      "count": 2155,
+      "count": 2167,
       "unit": "과목",
       "checkedAt": "2026-11-26",
       "estimate": 0,
-      "unverified": 37,
+      "unverified": 38,
       "refresh": "term",
       "dueAt": "2027-03-01",
       "links": [
@@ -215,7 +215,7 @@
       "files": [
         "src/data/curriculum/course-style.json"
       ],
-      "count": 1304,
+      "count": 1313,
       "unit": "과목",
       "checkedAt": "2026-11-27",
       "estimate": 0,
