@@ -1,6 +1,6 @@
 'use client';
 
-// 트랙 추천(트랙제 학부 학생), 전공 설계(학과 소속 학생)
+// 내 기록으로 보면(트랙 조합 화면 맨 아래, 트랙제 학부 학생), 전공 설계(학과 소속 학생)
 // 트랙 추천의 점수와 이유는 lib/recommend가 센 값이다(AL-1, 손으로 적은 점수 없음).
 // 전공 설계의 학점과 졸업 시기는 계산 엔진의 assess 결과를 그대로 쓴다. 조합 바꾸기는 트랙 바꾸면?(Change.tsx)으로 옮겼다.
 import { useMemo, useState } from 'react';
@@ -24,23 +24,6 @@ const cellsOf = (s: SlotReport) =>
     text: `${s.byCategory[c].earned} / ${s.byCategory[c].required}`,
     done: s.byCategory[c].earned >= s.byCategory[c].required,
   }));
-
-function KimOnly({ title }: { title: string }) {
-  const { go } = useApp();
-  return (
-    <div>
-      <PageTitle title={title} />
-      <Note title="트랙제 학부 학생에게 보이는 화면이에요">
-        학과 소속 학생은 같은 자리에서 <b>전공 설계</b>를 보여 드려요.
-        <div className="mt-2">
-          <Button kind="secondary" onClick={() => go('design')}>
-            전공 설계 보기
-          </Button>
-        </div>
-      </Note>
-    </div>
-  );
-}
 
 function Tags({ tags }: { tags: RecommendTag[] }) {
   return tags.map((x) => (
@@ -80,7 +63,8 @@ function TrackRow({ row, first }: { row: RecommendRow; first: boolean }) {
   );
 }
 
-export function Recommend() {
+/** 내 기록으로 센 제2트랙 순서(AL-1). AN-3부터 트랙 조합 화면 맨 아래에 접어 둔다. 학과 소속이면 그리지 않는다 */
+export function RecommendBody() {
   const { isDept, go, student, representative, studentId, me } = useApp();
   const [w, setW] = useState<RecWeights>(REC_WEIGHTS);
   const [more, setMore] = useState(false);
@@ -90,11 +74,10 @@ export function Recommend() {
     [isDept, student, representative, studentId, me],
   );
   const view = useMemo(() => (base ? buildRecommend(base, w, student, representative, cur) : null), [base, w, student, representative]);
-  if (!view) return <KimOnly title={r.title} />;
+  if (!view) return null;
   if (view.kind === 'starter')
     return (
       <div data-recommend="starter">
-        <PageTitle title={r.title} sub={r.sub} />
         <Lead detail={view.basis}>{view.title}</Lead>
         <div className="grid gap-4 lg:grid-cols-3">
           {view.rows.map((t) => (
@@ -111,12 +94,10 @@ export function Recommend() {
         <div className="mt-4">
           <Button onClick={() => go('career')}>{r.starter.go}</Button>
         </div>
-        <Basis />
       </div>
     );
   return (
     <div data-recommend="ranked">
-      <PageTitle title={r.title} sub={r.sub} />
       <Lead detail={[view.gap, view.basis].filter(Boolean).join(' · ')}>
         <Em>{view.best}</Em> {r.best}
       </Lead>
@@ -158,7 +139,7 @@ export function Recommend() {
           </Button>
         </div>
       </div>
-      <Basis>{r.note}</Basis>
+      <p className="mt-4 text-caption text-muted">{r.note}</p>
     </div>
   );
 }

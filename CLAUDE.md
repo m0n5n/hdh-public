@@ -36,7 +36,7 @@ src/data/extracurricular/   비교과 프로그램 목록(programs.json, 2026학
 src/data/certifications/    트랙 관련 자격증과 시험 일정(학교 소개 페이지·시행기관 공지 기준, 손으로 고치지 않음. docs/certifications-import.md)
 src/data/notices/           학교 게시판 공지(현장실습·IPP·추천채용·교환학생·해외연수). scripts/notices로 CSV에서 만든다(docs/notices-import.md)
 src/data/overseas/          해외 프로그램(학교 CSV 그대로 + 계산용 규칙)과 교류대학. scripts/overseas로 만든다(docs/overseas.md)
-src/data/career/            직무 → 키워드 대응표(jobs.json. HDH 추천, 학교 공식 아님. 직무별 필요 역량은 적지 않는다)와 트랙가이드북의 진로·추천 조합(track-careers.json. 책자 글 그대로, docs/measure/track-careers.md)
+src/data/career/            조합 화면이 진로와 과목 이름을 맞춰 보는 낱말(topic-words.json, HDH가 고름), 직무 → 키워드 대응표(jobs.json. HDH 추천, 학교 공식 아님. 직무별 필요 역량은 적지 않는다)와 트랙가이드북의 진로·추천 조합(track-careers.json. 책자 글 그대로, docs/measure/track-careers.md)
 src/data/scenarios/         가상 학생(검증 시나리오의 입력)
 src/data/dummy/             더미 학생 60명(모두 가상, _dummy). npm run dummy:generate -- --write로만 만든다(docs/dummy-data.md). 운영자 통계 체험·성능 시험용, 체험 학생 목록에는 넣지 않음
 src/data/roadmaps/          공개 로드맵 예시(가상의 졸업 동문·학과 추천·재학생)
@@ -59,6 +59,7 @@ src/lib/grad/               대학원 갈까?(K-3): 가까운 대학원 학과, 
 src/lib/search/             통합 검색(M-4): 화면·용어·과목·비교과·자격증 문서에서 찾기(학교 원문은 lib/qa)
 src/lib/timetable/          시간표 짜 보기(AF-6): 학교 강의시간 칸, 겹침, 좌표 → 칸 · 분반, 요약(학점 · 공강 · 연강), 판 비교, 로드맵 반영(reflect.ts), .ics. data · lib/curriculum · lib/calendar · lib/roadmap(반영만)을 가져온다(docs/timetable.md)
 src/lib/compare/            "만약에" 비교함: 판(plan variant) = 지금 로드맵 + 바꾼 것 목록. 바꾼 것마다 기존 화면 함수(lib/change·lib/roadmap)로 로드맵을 바꾸고 같은 점검으로 센다
+src/lib/pairs/              트랙 조합(AN-3): 트랙 두 개 → 책자의 진로, 4년 필수 과목, 가까운 선택 과목, 함께 들을 때, 재학생의 남은 학점. 점수를 만들지 않는다. lib/career/trackCareers · lib/change · lib/roadmap · lib/engine · lib/curriculum · data만 가져온다
 src/lib/career/             진로 목표 패키지: 직무 → 키워드 대응표(src/data/career/jobs.json, HDH 추천·학교 공식 아님)로 과목표·자격증·비교과·대학원 자료에서 고르고, 로드맵에 담을 자리를 정한다
 src/lib/backup/             내 데이터 내보내기·가져오기(형식 버전별 변환, 합치기/덮어쓰기 계획, 저장 키 목록 STORE_KEYS). 저장소를 직접 읽지 않는다(M-6)
 src/lib/history/            로드맵·비교함 되돌리기/다시하기 기록(최근 20개, 큰 변경은 한 묶음)(M-6)

@@ -26,14 +26,14 @@ describe('메뉴 구성 = groups.ts', () => {
   it('하위 메뉴(V-2): 계획 6 · 현황 3 · 활동 3 · 도움 2', () => {
     const labels = siteMenu(false).map((g) => g.items.map((i) => i.label));
     expect(labels).toEqual([
-      ['진로 로드맵', '질문 3개로 계획 만들기', '트랙 추천', '트랙 바꾸면?', '만약에 비교함', '로드맵의 목표'],
+      ['진로 로드맵', '질문 3개로 계획 만들기', '트랙 조합', '트랙 바꾸면?', '만약에 비교함', '로드맵의 목표'],
       ['이수 현황', '졸업 내비', '학기 체크리스트'],
       ['비교과·자격증', '공지', '해외 프로그램'],
       ['사용 가이드', '상담'],
     ]);
   });
 
-  it('학과 소속이면 트랙 추천 대신 전공 설계 화면(design)', () => {
+  it('학과 소속이면 트랙 조합 대신 전공 설계 화면(design)', () => {
     expect(siteMenu(true)[0].items.find((i) => i.key === 'explore')?.screen).toBe('design');
     expect(siteMenu(false)[0].items.find((i) => i.key === 'explore')?.screen).toBe('explore');
   });

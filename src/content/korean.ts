@@ -1,5 +1,5 @@
 // 이름 뒤에 붙는 조사를 받침에 맞게 고른다. 과목명·전공명처럼 데이터에서 오는 말 뒤에 쓴다.
-function hasFinalConsonant(word: string, forRo = false): boolean {
+export function hasFinalConsonant(word: string, forRo = false): boolean {
   // "캡스톤디자인(경제)"처럼 끝에 괄호가 붙으면 괄호 앞 말로 고른다.
   const ch = word.trim().replace(/\s*\([^)]*\)$/, '').slice(-1);
   const code = ch.charCodeAt(0) - 0xac00;

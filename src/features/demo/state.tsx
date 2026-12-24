@@ -145,6 +145,8 @@ function fromHash(): (Session & { screen: Destination }) | null {
 interface UndoSnap {
   roadmaps: Roadmap[];
   compare: CompareEntry | undefined;
+  /** 내 정보로 볼 때: 트랙 조합에서 계획을 다시 만들면 고른 트랙도 바뀌므로 로드맵과 함께 되돌린다(AN-3) */
+  me?: MyInfo;
 }
 
 /** 운영 기록을 넣으면 바뀌는 학생 값 */
@@ -233,7 +235,7 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
         g.n += 1;
       });
     }
-    const snap: UndoSnap = { roadmaps: list, compare: peekCompare(sid) };
+    const snap: UndoSnap = { roadmaps: list, compare: peekCompare(sid), ...(sid === 'me' && me ? { me } : {}) };
     setHistoryBy((all) => ({ ...all, [sid]: record(all[sid] ?? emptyHistory<UndoSnap>(), snap, { key, at: Date.now(), group: g.n }) }));
   };
   const rememberRef = useRef(remember);
@@ -249,8 +251,12 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
   const applySnap = (snap: UndoSnap) => {
     setRoadmapsBy((all) => ({ ...all, [studentId]: snap.roadmaps }));
     restoreCompare(studentId, snap.compare);
+    if (studentId === 'me' && snap.me) {
+      setMe(snap.me);
+      if (!scene) saveMine(snap.me);
+    }
   };
-  const current = (): UndoSnap => ({ roadmaps: stored, compare: peekCompare(studentId) });
+  const current = (): UndoSnap => ({ roadmaps: stored, compare: peekCompare(studentId), ...(studentId === 'me' && me ? { me } : {}) });
 
   // 바로가기(#kim/roadmap)로 들어왔거나 보는 중에 주소 끝을 바꾸면 그 학생, 그 화면으로 옮긴다.
   useEffect(() => {
@@ -356,14 +362,16 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
     },
     signOut: () => jumpTo('home', DEFAULT_SESSION),
     me,
-    saveMe: (info, to = 'plan-quick') => {
+    saveMe: (info, to = 'plan-quick', roadmap) => {
+      // 이미 내 정보로 보고 있었으면 바꾸기 전 계획으로 되돌릴 수 있게 남긴다
+      if (roadmap && me && studentId === 'me') remember('pair', 'me', stored);
       setMe(info);
       if (!scene) saveMine(info);
-      setRoadmapsBy((all) => ({ ...all, me: [buildInitialRoadmap('me', info.student, info.enrolled)] }));
+      setRoadmapsBy((all) => ({ ...all, me: [roadmap ? RoadmapSchema.parse({ ...roadmap, chosen: true }) : buildInitialRoadmap('me', info.student, info.enrolled)] }));
       setEnglishExemptBy((all) => ({ ...all, me: undefined }));
       setCustomBy((all) => ({ ...all, me: undefined }));
       setOperatedBy((all) => ({ ...all, me: undefined }));
-      setWelcome({ courses: info.readCourses, screen: 'home', seen: false });
+      if (!roadmap) setWelcome({ courses: info.readCourses, screen: 'home', seen: false });
       log('onboarding_done', { courses: info.readCourses });
       // 성적표 붙여넣기를 마치면 바로 질문 3개로 계획 만들기(T-1). 신입생 시작(AK-2)은 4년 초안이 바로 있는 홈으로. 홈 알림은 홈에 들어갈 때 한 번
       jumpTo(to, { studentId: 'me', signedIn: true, role: 'student' });
@@ -372,6 +380,8 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       setMe(null);
       if (!scene) saveMine(null);
       setRoadmapsBy((all) => ({ ...all, me: undefined }));
+      // 지운 내 정보가 되돌리기 기록에 남지 않게 한다
+      setHistoryBy((all) => ({ ...all, me: undefined }));
       setWelcome(null);
       jumpTo('input', DEFAULT_SESSION);
     },

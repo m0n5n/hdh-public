@@ -112,7 +112,7 @@ export interface Ctx {
   me: MyInfo | null;
   /** 온보딩을 마치면: 내 정보를 저장하고 내 정보로 들어가 질문 3개로 계획 만들기(T-1) → 홈 허브에서 알림을 한 번 보인다(M-2) */
   /** to: 저장한 뒤 갈 화면(기본 질문 3개로 계획, 신입생 시작은 홈) */
-  saveMe: (info: MyInfo, to?: 'plan-quick' | 'home') => void;
+  saveMe: (info: MyInfo, to?: 'plan-quick' | 'home' | 'roadmap', roadmap?: Roadmap) => void;
   /** 내 정보 다시 입력: 저장한 내 정보를 지우고 온보딩으로 간다 */
   clearMe: () => void;
   welcome: WelcomeNotice | null;

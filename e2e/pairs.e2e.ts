@@ -1,0 +1,63 @@
+// 트랙 조합(AN-3): 고르기 → 진로 → 과목 → 4년 계획 만들기 → 되돌리기. 고른 조합은 주소에 남고 학생 정보는 남지 않는다.
+import { expect, test, type Page } from '@playwright/test';
+import { axe, noHorizontalScroll, ready } from './helpers';
+
+const open = async (page: Page, path: string) => {
+  await page.goto(path);
+  await ready(page);
+};
+
+test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나오고, 바꾸면 주소에 남는다', async ({ page }) => {
+  await open(page, '/explore');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('어떤 트랙을 함께 할까요?');
+  await expect(page.locator('[data-pair-field]').first()).toHaveText('경영 데이터 분석가');
+  // 체험 학생의 기록이 내 것처럼 보이지 않는다
+  await expect(page.locator('[data-pair-mine]')).toHaveCount(0);
+  await expect(page.locator('[data-pair-record]')).toHaveCount(0);
+  await page.getByLabel('제1트랙', { exact: true }).selectOption({ label: '시각디자인트랙' });
+  await page.getByLabel('제2트랙', { exact: true }).selectOption({ label: '빅데이터트랙' });
+  await expect(page.locator('[data-pair-label]')).toContainText('학교 책자에 없는 조합이에요');
+  await expect(page).toHaveURL(/\/explore\?a=track-design-5147&b=track-bigdata$/);
+  await expect(page.locator('[data-pair-required] [data-pair-course]')).toHaveCount(12);
+  // 진로를 누르면 가까운 선택 과목이 바뀐다
+  await page.locator('[data-pair-jobs]').getByRole('button', { name: '데이터베이스 관리자' }).click();
+  await expect(page.locator('[data-pair-elective]').first()).toBeVisible();
+  await expect(page.locator('[data-pair-near]')).toContainText('데이터베이스 관리자');
+  await page.reload();
+  await ready(page);
+  await expect(page.getByLabel('제1트랙', { exact: true })).toHaveValue('track-design-5147');
+  await noHorizontalScroll(page);
+  expect(await axe(page)).toEqual([]);
+});
+
+test('진로 이름으로 찾고, 4년 계획을 만들면 보드가 채워진 채로 열린다', async ({ page }) => {
+  await open(page, '/explore');
+  await page.getByLabel('진로 이름으로 찾기').fill('게임');
+  await expect(page.locator('[data-pair-found]')).toContainText('게임그래픽디자인트랙');
+  await page.getByLabel('진로 이름으로 찾기').fill('없는직업');
+  await expect(page.locator('[data-pair-found]')).toContainText('그 이름이 적힌 진로가 없어요');
+  await page.getByLabel('진로 이름으로 찾기').fill('');
+  await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
+  await page.waitForURL(/\/roadmap/);
+  await ready(page);
+  await expect(page.locator('main')).toContainText('비즈니스 애널리틱스의 이해');
+  await expect(page.locator('main')).toContainText('컴퓨터프로그래밍');
+});
+
+test('재학생: 제1트랙은 소속 학부에서만, 내 학점이 트랙 바꾸면?과 같고, 만든 계획은 되돌릴 수 있다(#song)', async ({ page }) => {
+  await open(page, '/#song');
+  await open(page, '/explore');
+  await expect(page.locator('[data-pair-mine]')).toContainText('51학점 더 듣고 2028년 8월에 졸업해요');
+  await page.getByLabel('제2트랙', { exact: true }).selectOption('dept-convergence-security');
+  await expect(page.locator('[data-pair-mine]')).toContainText('42학점 더 듣고 2028년 8월에 졸업해요');
+  await expect(page.locator('[data-pair-facts]')).toContainText('졸업요건을 학과에 확인하세요');
+  await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
+  await page.waitForURL(/\/roadmap/);
+  await ready(page);
+  await expect(page.locator('[data-roadmap-conclusion]')).toContainText('2028년 8월');
+  const undo = page.getByRole('button', { name: '되돌리기' }).first();
+  await expect(undo).toBeEnabled();
+  await undo.click();
+  await open(page, '/explore');
+  await expect(page.locator('[data-pair-mine]')).toContainText('51학점');
+});
