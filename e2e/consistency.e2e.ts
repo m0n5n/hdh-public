@@ -123,9 +123,10 @@ for (const who of STUDENTS) {
   });
 }
 
-test('트랙 추천: 현재 제1 · 제2트랙이 학생의 트랙이고 숫자가 졸업요건과 같다(#song), 1학년은 순위 대신 안내(#lee)', async ({ page }) => {
+test('트랙 조합 맨 아래 "내 기록으로 보면": 현재 제1 · 제2트랙이 학생의 트랙이고 숫자가 졸업요건과 같다(#song), 1학년은 순위 대신 안내(#lee)', async ({ page }) => {
   await open(page, '/#song');
   await open(page, '/explore');
+  await page.locator('[data-pair-record] summary').first().click();
   const row = (id: string) => page.locator('[data-recommend="ranked"] div').filter({ has: page.locator(`[data-rec-track="${id}"]`) }).last().locator('..');
   await expect(row('track-sclscn-5290')).toContainText('현재 제1트랙');
   await expect(row('track-biz-econ')).toContainText('현재 제2트랙');
@@ -134,6 +135,7 @@ test('트랙 추천: 현재 제1 · 제2트랙이 학생의 트랙이고 숫자�
   await expect(row('dept-convergence-security')).toContainText('남은 42학점 · 2028년 8월');
   await open(page, '/#lee');
   await open(page, '/explore');
+  await page.locator('[data-pair-record] summary').first().click();
   await expect(page.locator('[data-recommend="starter"]')).toContainText('아직 비교할 기록이 없어요');
   await expect(page.locator('[data-rec-track]')).toHaveCount(3);
 });

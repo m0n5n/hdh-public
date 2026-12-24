@@ -20,7 +20,7 @@
 
 | 요구 | 화면 주소 | 확인하는 시험 | 상태 |
 |---|---|---|---|
-| 이수 내역 · 관심 분야로 트랙 추천 | `/explore` | `tests/recommend.test.ts`(27개), `e2e/consistency.e2e.ts` | 되는 것. 비중은 HDH가 정한 값 |
+| 이수 내역 · 관심 분야로 트랙 추천 | `/explore` 트랙 조합 | `tests/pairs.test.ts`, `tests/recommend.test.ts`(27개), `e2e/pairs.e2e.ts`, `e2e/consistency.e2e.ts` | 되는 것. 진로는 학교 책자의 글, 맨 아래 "내 기록으로 보면"의 비중은 HDH가 정한 값 |
 | 진로검사 결과나 비슷한 학생을 이용한 추천 | 없음 | 없음 | 안 되는 것: 자료가 없어 만들지 않음 |
 | 트랙을 바꾸면 어떻게 되는지 비교 | `/change`, `/compare`, `/roadmap/compare` | `tests/change.test.ts`, `tests/compare.test.ts`, `e2e/consistency.e2e.ts` | 되는 것. 이수구분 인정 여부는 학사운영팀 확인이 필요 |
 | 같은 조합 학생 커뮤니티 | `/consult` 물어볼 곳 › 같은 조합 학생에게 묻기, `/community` | `tests/community.test.ts`, `e2e/community-notices.e2e.ts` | 체험까지만: 예시 글은 가상, 쓴 글은 내 브라우저에만 남음 |

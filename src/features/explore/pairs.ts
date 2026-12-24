@@ -1,0 +1,268 @@
+// 트랙 조합(/explore, AN-3) 화면 값. 계산은 lib/pairs가 하고 여기서는 줄과 문장을 만든다. 상대 경로만 쓴다(테스트가 바로 가져온다).
+import { ko } from '../../content/ko';
+import type { PairRecommend, TrackCareers } from '../../lib/career/trackCareers';
+import { nearestUnitVersion, type Curriculum } from '../../lib/curriculum/load';
+import type { Student } from '../../lib/curriculum/schema';
+import { buildStudent } from '../../lib/entry/build-student';
+import type { TranscriptParse } from '../../lib/entry/parse-transcript';
+import {
+  freshPairPlan,
+  pairCareers,
+  pairElectives,
+  pairForStudent,
+  pairRoadmap,
+  partnersOf,
+  QUOTA_COLLEGE,
+  readPlan,
+  searchCareers,
+  sharedCourses,
+  type PairPlan,
+  type PairUnit,
+  type Partner,
+} from '../../lib/pairs';
+import { graduationCalendar, type Roadmap } from '../../lib/roadmap';
+
+const t = ko.pairs;
+const NO_TRANSCRIPT: TranscriptParse = { header: { admissionYear: null, affiliation: null, gradeYear: null }, terms: [], courses: [], ungraded: [], overall: null, schoolCategories: null, unitRows: [], unreadLines: [] };
+
+/** 처음 보여 줄 조합: 서로 다른 단과대이고 책자에 진로가 적힌 짝("경영 데이터 분석가") */
+export const FIRST_PAIR = ['track-sclscn-5338', 'track-bigdata'] as const;
+
+export type PlaceOf = (unitId: string) => { affiliation: string | null; college: string | null } | undefined;
+
+/** 기록이 없는 학생 값(이 조합으로 1학년부터 다닌다고 본다) */
+export function freshPairStudent(a: string, b: string, admissionYear: number, placeOf: PlaceOf): Student {
+  const place = placeOf(a);
+  return buildStudent(NO_TRANSCRIPT, { displayName: ko.entry.meName, admissionYear, affiliation: place?.affiliation || (place?.college ?? a), college: place?.college ?? null, program: 'convergence-1', slots: { primary: a, secondary: b } });
+}
+
+/** 과목을 한 번도 듣지 않은 학생(신입생 시작으로 만든 내 정보). 조합을 바꾸면 "바꾸기"가 아니라 처음부터 다시 짠다 */
+export const isFresh = (s: Student): boolean => s.completedTerms === 0 && s.records.length === 0;
+
+/** 내 학점으로 셀 수 있는 학생: 트랙제 융합전공(트랙 둘). 학과 소속은 전공 설계(/design)에서 본다 */
+export const countsByRecord = (s: Student, cur: Curriculum): boolean => s.program === 'convergence-1' && cur.units.get(s.slots.primary)?.kind === 'track' && !!s.slots.secondary;
+
+/** 제1트랙으로 고를 수 있는 트랙: 소속 학부가 있으면 그 학부 안에서, 없으면 전부. 제2트랙은 학교 전체 */
+export function firstTracks(units: readonly PairUnit[], affiliation: string | null, placeOf: PlaceOf): PairUnit[] {
+  const tracks = units.filter((u) => !u.needsCheck);
+  const mine = affiliation ? tracks.filter((u) => placeOf(u.id)?.affiliation === affiliation) : [];
+  return mine.length > 0 ? mine : tracks;
+}
+
+/** 학생의 지금 트랙이 2026 책자에 없는 옛 트랙이어도 고르기 칸에 남긴다(진로는 비어 있다고 말한다) */
+export function withOwnTracks(units: readonly PairUnit[], student: Student | null, cur: Curriculum, placeOf: PlaceOf): PairUnit[] {
+  if (!student) return [...units];
+  const own = [student.slots.primary, student.slots.secondary].flatMap((id): PairUnit[] => {
+    const u = id && !units.some((x) => x.id === id) ? cur.units.get(id) : undefined;
+    return u ? [{ id: u.id, name: u.name, college: placeOf(u.id)?.college ?? u.college ?? '', needsCheck: u.kind === 'department' }] : [];
+  });
+  return [...own, ...units];
+}
+
+/** 단과대 → 전공 묶음(고르기 칸) */
+export function groupByCollege(units: readonly PairUnit[]): { college: string; units: PairUnit[] }[] {
+  const out: { college: string; units: PairUnit[] }[] = [];
+  for (const u of units) {
+    const g = out.find((x) => x.college === u.college);
+    if (g) g.units.push(u);
+    else out.push({ college: u.college, units: [u] });
+  }
+  return out;
+}
+
+export interface CareerGroup {
+  title: string;
+  /** 누르면 가까운 선택 과목이 바뀌는 진로 */
+  jobs: string[];
+  /** 직업 이름 대신 적힌 진출 분야 */
+  places: string | null;
+  slot: 'primary' | 'secondary' | null;
+}
+
+export interface CourseLine {
+  code: string;
+  name: string;
+  slot: 'primary' | 'secondary';
+  track: string;
+  when: string;
+  note: string | null;
+}
+
+export interface PairView {
+  a: PairUnit;
+  b: PairUnit;
+  /** 책자에 있는 조합인지 */
+  inBook: boolean;
+  label: string;
+  /** 책자의 진로 분야(책자 글 그대로) */
+  fields: { text: string; source: string }[];
+  shared: string[];
+  groups: CareerGroup[];
+  careerSource: string;
+  career: string | null;
+  years: { title: string; items: CourseLine[] }[];
+  requiredNote: string;
+  electives: { slot: 'primary' | 'secondary'; track: string; items: { code: string; name: string; why: string; note: string | null }[] }[];
+  nearNone: string | null;
+  facts: { id: 'shared' | 'busiest' | 'finish'; title: string; text: string }[];
+  sharedNames: string[];
+  checks: string[];
+  mine: { title: string; text: string } | null;
+  plan: PairPlan;
+}
+
+const sourceOf = (r: PairRecommend, name: (id: string) => string) => t.bookSource(name(r.from), r.kind, r.rank, r.page);
+
+/** 처음 고를 진로: 책자의 진로 분야 → 두 트랙에 똑같이 있는 진로 → 트랙마다의 진로 가운데 가까운 전공선택이 있는 첫 번째. 하나도 없으면 맨 앞 */
+export function careerCandidates(careers: TrackCareers, a: string, b: string): string[] {
+  const c = pairCareers(careers, a, b);
+  return [...new Set([...c.recommends.map((r) => r.field), ...c.shared, ...c.jobs[a], ...c.jobs[b]])];
+}
+export function firstCareer(cur: Curriculum, careers: TrackCareers, year: number, a: string, b: string): string | null {
+  const all = careerCandidates(careers, a, b);
+  return all.find((x) => Object.values(pairElectives(cur, year, [a, b], x)).some((l) => l.length > 0)) ?? all[0] ?? null;
+}
+
+export interface PairInput {
+  cur: Curriculum;
+  careers: TrackCareers;
+  a: PairUnit;
+  b: PairUnit;
+  admissionYear: number;
+  /** 고른 진로. 이 조합에 없는 진로면 처음 진로 */
+  career: string | null;
+  placeOf: PlaceOf;
+  /** 내 학점으로 셀 학생과 대표 로드맵 */
+  mine: { student: Student; roadmap: Roadmap } | null;
+}
+
+export function buildPairView(input: PairInput): PairView {
+  const { cur, careers, a, b, mine } = input;
+  const year = mine?.student.admissionYear ?? input.admissionYear;
+  const name = (id: string) => cur.units.get(id)?.name ?? id;
+  const course = (code: string) => cur.catalog.get(code)?.name ?? code;
+  const c = pairCareers(careers, a.id, b.id);
+  const candidates = careerCandidates(careers, a.id, b.id);
+  const career = input.career && candidates.includes(input.career) ? input.career : firstCareer(cur, careers, year, a.id, b.id);
+  const near = pairElectives(cur, year, [a.id, b.id], career);
+  const prefer = [...near[a.id], ...near[b.id]].map((x) => x.code);
+  const made = mine ? pairRoadmap(mine.student, mine.roadmap, a.id, b.id, cur, { prefer }) : null;
+  const plan = readPlan(made?.plan ?? freshPairPlan(freshPairStudent(a.id, b.id, year, input.placeOf), cur, prefer));
+  // 두 자리를 맞바꿔 고른 조합은 학생의 자리 이름을 따른다
+  const slotUnit = mine && mine.student.slots.primary === b.id && mine.student.slots.secondary === a.id ? { primary: b.id, secondary: a.id } : { primary: a.id, secondary: b.id };
+  const line = (r: PairPlan['required'][number]): CourseLine => ({
+    code: r.code,
+    name: course(r.code),
+    slot: slotUnit[r.slot] === a.id ? 'primary' : 'secondary',
+    track: name(slotUnit[r.slot]),
+    when: t.semester(((r.term - 1) % 2) + 1, r.category),
+    note: r.stale ? t.stale : null,
+  });
+  const lastYear = Math.max(4, ...plan.required.map((r) => Math.ceil(r.term / 2)));
+  const years = Array.from({ length: lastYear }, (_, i) => ({ title: i < 4 ? t.year(i + 1) : t.extraYear, items: plan.required.filter((r) => Math.ceil(r.term / 2) === i + 1).map(line) }))
+    // 재학생은 이미 지난 학년(남은 필수가 없는 학년)을 빈 칸으로 두지 않는다
+    .filter((y) => !(mine && !isFresh(mine.student)) || y.items.length > 0);
+
+  const listed = (id: string) => nearestUnitVersion(cur.units.get(id)!, year).version.courses.filter((x) => x.category === '전공필수' && cur.catalog.has(x.code)).length;
+  const planned = (id: string) => plan.required.filter((r) => slotUnit[r.slot] === id && r.category === '전공필수').length;
+  const shared = sharedCourses(cur, year, a.id, b.id);
+
+  const count = mine ? pairForStudent(mine.student, mine.roadmap, a.id, b.id, cur) : null;
+  const checks = [
+    ...[a, b].filter((u) => u.needsCheck).map((u) => t.checkDept(u.name)),
+    ...(b.college === QUOTA_COLLEGE ? [t.checkQuota] : []),
+    ...[a, b].flatMap((u) => nearestUnitVersion(cur.units.get(u.id)!, year).version.entryConditions?.map((e) => `${u.name}: ${e.text}`) ?? []),
+  ];
+
+  return {
+    a,
+    b,
+    inBook: c.recommends.length > 0,
+    label: c.recommends.length > 0 ? t.inBook : t.notInBook,
+    fields: c.recommends.map((r) => ({ text: r.field, source: sourceOf(r, name) })),
+    shared: c.shared,
+    groups: [a, b].map((u, i) => ({
+      title: t.jobsOf(u.name),
+      jobs: c.jobs[u.id],
+      places: c.jobs[u.id].length === 0 ? (c.workplaces[u.id].length > 0 ? t.places(c.workplaces[u.id].join(' · ')) : t.noJobs) : null,
+      slot: i === 0 ? 'primary' : 'secondary',
+    })),
+    careerSource: t.careerSource([a, b].flatMap((u) => (c.pages[u.id] ? [`${u.name} ${c.pages[u.id]}쪽`] : [])).join(' · ')),
+    career,
+    years,
+    requiredNote: mine && !isFresh(mine.student) ? t.requiredLeft : t.requiredNote([a, b].map((u) => ({ name: u.name, listed: listed(u.id), planned: planned(u.id) }))),
+    electives: [a, b].map((u, i) => ({
+      slot: i === 0 ? 'primary' : 'secondary',
+      track: u.name,
+      items: near[u.id].map((x) => ({ code: x.code, name: course(x.code), why: t.why(x.words), note: x.stale ? t.stale : null })),
+    })),
+    nearNone: career === null ? t.noCareer : prefer.length === 0 ? t.nearNone(career) : null,
+    facts: [
+      { id: 'shared', title: shared.length > 0 ? t.sharedTitle(shared.length) : t.sharedNoneTitle, text: shared.length > 0 ? t.sharedText : t.sharedNoneText },
+      { id: 'busiest', title: plan.busiest ? t.busiestTitle(Math.ceil(plan.busiest.term / 2), ((plan.busiest.term - 1) % 2) + 1, plan.busiest.count) : t.busiestNone, text: plan.staleRequired.length > 0 ? t.staleText(plan.staleRequired.length) : t.staleNone },
+      { id: 'finish', title: plan.inEight ? t.inEight : t.later(plan.graduation.term), text: a.college === b.college ? t.sameCollege : t.otherCollege },
+    ],
+    sharedNames: shared.map(course),
+    checks,
+    mine:
+      count && !count.error && mine && !isFresh(mine.student)
+        ? {
+            title: t.mineTitle(count.remainingCredits, degreeOf(mine.student, count.graduationTerm)),
+            text: count.changes === 0 ? t.mineNow : t.mineDiff(count.remainingCredits - count.nowCredits, count.graduationTerm - count.nowTerm),
+          }
+        : null,
+    plan,
+  };
+}
+
+// ---------- 함께할 트랙 ----------
+export type PartnerFilter = 'book' | 'all' | 'other';
+export interface PartnerRow {
+  id: string;
+  name: string;
+  why: string;
+}
+export interface PartnerList {
+  counts: Record<PartnerFilter, number>;
+  rows: Record<PartnerFilter, PartnerRow[]>;
+}
+
+const whyOf = (p: Partner): string => {
+  const base = p.why.kind === 'book' ? (p.why.reverse ? t.whyReverse(p.why.recommend.field) : t.whyBook(p.why.recommend.kind, p.why.recommend.rank, p.why.recommend.field)) : p.why.kind === 'job' ? t.whyJob(p.why.job) : t.whyCollege(p.unit.college, p.sameCollege);
+  return p.unit.needsCheck ? `${base} · ${t.needsCheck}` : base;
+};
+
+export function buildPartners(careers: TrackCareers, units: readonly PairUnit[], a: PairUnit, career: string | null): PartnerList {
+  const all = partnersOf(careers, units, a.id, a.college, career);
+  const row = (p: Partner): PartnerRow => ({ id: p.unit.id, name: p.unit.name, why: whyOf(p) });
+  const rows = { book: all.filter((p) => p.why.kind === 'book').map(row), all: all.map(row), other: all.filter((p) => !p.sameCollege).map(row) };
+  return { rows, counts: { book: rows.book.length, all: rows.all.length, other: rows.other.length } };
+}
+
+export interface SearchRow {
+  key: string;
+  title: string;
+  why: string;
+  /** 조합이면 두 트랙, 트랙이면 하나 */
+  a: string | null;
+  b: string;
+}
+/** 진로 이름으로 찾기: 그 진로가 적힌 트랙과 조합. firsts: 제1트랙으로 고를 수 있는 트랙(조합은 한쪽이 여기에 있을 때만, 그쪽을 제1트랙으로) */
+export function buildCareerSearch(careers: TrackCareers, units: readonly PairUnit[], firsts: readonly PairUnit[], query: string): SearchRow[] {
+  const found = searchCareers(careers, units, query);
+  const name = new Map(units.map((u) => [u.id, u.name]));
+  const first = new Set(firsts.map((u) => u.id));
+  return [
+    ...found.tracks.map((x) => ({ key: x.unit.id, title: x.unit.name, why: x.jobs.join(' · '), a: null, b: x.unit.id })),
+    ...found.pairs.flatMap((r): SearchRow[] => {
+      const [a, b] = first.has(r.from) ? [r.from, r.to] : [r.to, r.from];
+      return first.has(a) ? [{ key: `${r.from}+${r.to}`, title: `${name.get(a)} + ${name.get(b)}`, why: r.field, a, b }] : [];
+    }),
+  ];
+}
+
+/** 졸업 연월(다른 화면과 같은 "2028년 8월" 꼴) */
+function degreeOf(student: Student, term: number): string {
+  const { year, month } = graduationCalendar(student, term).degree;
+  return ko.nav.degree(year, month);
+}

@@ -44,7 +44,7 @@ const omit = <T,>(o: Record<string, T>, key: string): Record<string, T> => Objec
 const JOBS = loadJobs();
 
 export function Onboarding() {
-  const { saveMe, me, clearMe } = useApp();
+  const { saveMe, me, clearMe, go } = useApp();
   const thisYear = Number(todayIso().slice(0, 4));
   const nowTerm = thisSemester();
   const affiliations = useMemo(() => affiliationOptions(directory, cur), []);
@@ -254,6 +254,9 @@ export function Onboarding() {
                 })}
               </div>
             )}
+            <button type="button" data-freshman-unsure onClick={() => go('explore')} className="mt-2 min-h-[44px] text-left text-caption font-bold text-blue">
+              {f.unsure}
+            </button>
             <p className="mt-4 text-body font-bold text-deep">{f.job}</p>
             <div className="mt-1 flex flex-wrap gap-2">
               {JOBS.map((j) => (

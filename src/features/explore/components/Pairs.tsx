@@ -1,0 +1,412 @@
+'use client';
+
+// 트랙 조합(/explore, AN-3): 트랙 두 개를 고르면 진로 → 4년 과목 → 함께 들을 때가 한 화면에 나온다.
+// 값과 문장은 features/explore/pairs.ts가 만들고 여기서는 그리기만 한다. 고른 조합은 주소(?a=…&b=…)에만 남기고 학생 정보는 넣지 않는다.
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import { Icon } from '@/components/icons';
+import { CATEGORY } from '@/components/palette';
+import { Button, Card, Chip, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
+import { ko } from '@/content/ko';
+import { useApp } from '@/features/demo/appContext';
+import { cur, directory, todayIso } from '@/features/demo/data';
+import { Basis } from '@/features/demo/Basis';
+import { buildInitialRoadmap } from '@/features/demo/data';
+import { admissionYears, freshmanYear, yearRuleNote } from '@/features/entry/viewModel';
+import {
+  buildCareerSearch,
+  buildPairView,
+  buildPartners,
+  countsByRecord,
+  FIRST_PAIR,
+  firstTracks,
+  freshPairStudent,
+  groupByCollege,
+  isFresh,
+  withOwnTracks,
+  type PartnerFilter,
+  type PlaceOf,
+} from '@/features/explore/pairs';
+import { loadTrackCareers } from '@/lib/career/trackCareers';
+import { pairRoadmap, pairUnits, type PairUnit } from '@/lib/pairs';
+import { RecommendBody } from './Plan';
+
+const t = ko.pairs;
+const careers = loadTrackCareers();
+const placeOf: PlaceOf = (id) => directory.byUnit.get(id);
+const UNITS = pairUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
+const SHOWN = 8;
+const JOBS_SHOWN = 6;
+/** 제1트랙 파랑, 제2트랙 호박색(AN 결정). 색만으로 나누지 않고 트랙 이름을 늘 함께 적는다 */
+const HUE = { primary: CATEGORY.blue, secondary: CATEGORY.amber } as const;
+
+function TrackSelect({ label, value, units, off, hue, onChange }: { label: string; value: string; units: readonly PairUnit[]; off: string; hue: keyof typeof HUE; onChange: (id: string) => void }) {
+  return (
+    <label className="block min-w-0">
+      <span className="flex items-center gap-2 text-caption font-bold text-deep">
+        <Dot className={HUE[hue].solid} />
+        {label}
+      </span>
+      <Select label={label} value={value} onChange={onChange} className="mt-1 w-full font-bold">
+        {groupByCollege(units).map((g) => (
+          <optgroup key={`${g.college}-${g.units[0].id}`} label={g.college}>
+            {g.units
+              .filter((u) => u.id !== off)
+              .map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.needsCheck ? `${u.name} (${t.needsCheck})` : u.name}
+                </option>
+              ))}
+          </optgroup>
+        ))}
+      </Select>
+    </label>
+  );
+}
+
+function Jobs({ title, jobs, places, slot, career, pick }: { title: string; jobs: string[]; places: string | null; slot: keyof typeof HUE | null; career: string | null; pick: (job: string) => void }) {
+  const [more, setMore] = useState(false);
+  // 고른 진로가 접힌 쪽에 있으면 함께 보인다
+  const shown = more ? jobs : jobs.filter((j, i) => i < JOBS_SHOWN || j === career);
+  return (
+    <div className="min-w-0">
+      <h3 className="flex items-center gap-2 text-body font-bold text-deep">
+        {slot && <Dot className={HUE[slot].solid} />}
+        {title}
+      </h3>
+      {places && <p className="mt-2 text-caption text-ink">{places}</p>}
+      {jobs.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2" data-pair-jobs>
+          {shown.map((j) => (
+            <Chip key={j} on={career === j} onClick={() => pick(j)}>
+              {j}
+            </Chip>
+          ))}
+          {jobs.length > shown.length || more ? (
+            <button type="button" aria-expanded={more} onClick={() => setMore((o) => !o)} className="min-h-[44px] px-2 text-caption font-bold text-blue">
+              {more ? t.less : t.more(jobs.length - shown.length)}
+            </button>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PartnerRows({ rows, picked, onPick }: { rows: { key: string; title: string; why: string; on: boolean; pick: () => void }[]; picked: string; onPick?: () => void }) {
+  const [more, setMore] = useState(false);
+  const shown = more ? rows : rows.filter((r, i) => i < SHOWN || r.on);
+  return (
+    <>
+      <ul className="divide-y divide-line-soft">
+        {shown.map((r) => (
+          <li key={r.key}>
+            <button
+              type="button"
+              aria-pressed={r.on}
+              data-partner={r.key}
+              onClick={() => {
+                r.pick();
+                onPick?.();
+              }}
+              className={`flex min-h-[56px] w-full items-center gap-2 px-2 py-2 text-left ${r.on ? 'rounded-box bg-tint' : ''}`}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-bold text-deep [overflow-wrap:anywhere]">{r.title}</span>
+                <span className="block text-caption text-muted [overflow-wrap:anywhere]">{r.why}</span>
+              </span>
+              {r.on && (
+                <span className="flex flex-none items-center gap-1 text-caption font-bold text-blue">
+                  <Icon name="check" size={16} />
+                  {picked}
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {rows.length > SHOWN && (
+        <button type="button" aria-expanded={more} onClick={() => setMore((o) => !o)} className="min-h-[44px] w-full text-caption font-bold text-blue">
+          {more ? t.less : t.more(rows.length - shown.length)}
+        </button>
+      )}
+    </>
+  );
+}
+
+export function Pairs() {
+  const app = useApp();
+  const { signedIn, role, student, representative, me, saveMe, updateRoadmap, go, showToast, signIn, isDept, inScene } = app;
+  const query = useSearchParams();
+  // 로그인하지 않았으면 학생 기록을 쓰지 않는다(체험 학생의 숫자가 내 것처럼 보이지 않게)
+  const person = signedIn && role === 'student' ? student : null;
+  const counted = person && countsByRecord(person, cur) ? person : null;
+  const units = useMemo(() => withOwnTracks(UNITS, counted, cur, placeOf), [counted]);
+  const firsts = useMemo(() => {
+    const own = counted ? units.filter((u) => u.id === counted.slots.primary) : [];
+    const list = firstTracks(units, counted?.affiliation ?? null, placeOf);
+    return [...own.filter((o) => !list.includes(o)), ...list];
+  }, [units, counted]);
+
+  const [picked, setPicked] = useState<{ a: string | null; b: string | null }>(() => (inScene ? { a: null, b: null } : { a: query.get('a'), b: query.get('b') }));
+  const [career, setCareer] = useState<string | null>(null);
+  const [filter, setFilter] = useState<PartnerFilter>('book');
+  const [text, setText] = useState('');
+  const [year, setYear] = useState(() => freshmanYear(todayIso()));
+
+  const has = (list: readonly PairUnit[], id: string | null | undefined) => list.find((u) => u.id === id);
+  const a = has(firsts, picked.a) ?? has(firsts, counted?.slots.primary) ?? has(firsts, FIRST_PAIR[0]) ?? firsts[0];
+  const b = [picked.b, counted?.slots.secondary, FIRST_PAIR[1], FIRST_PAIR[0]].map((id) => has(units, id)).find((u) => u && u.id !== a.id) ?? units.find((u) => u.id !== a.id)!;
+
+  const choose = (next: { a?: string; b?: string }) => {
+    const to = { a: next.a ?? a.id, b: next.b ?? b.id };
+    // 같은 트랙을 두 자리에 고르면 나머지 자리와 맞바꾼다(제1트랙으로 고를 수 있을 때만)
+    if (to.a === to.b) {
+      if (next.b && has(firsts, b.id)) to.a = b.id;
+      else to.b = a.id;
+    }
+    setPicked(to);
+  };
+  useEffect(() => {
+    if (inScene || !picked.a || !picked.b) return;
+    window.history.replaceState(null, '', `${window.location.pathname}?a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}`);
+  }, [inScene, picked, a.id, b.id]);
+
+  const view = useMemo(
+    () => buildPairView({ cur, careers, a, b, admissionYear: year, career, placeOf, mine: counted ? { student: counted, roadmap: representative } : null }),
+    [a, b, year, career, counted, representative],
+  );
+  const partners = useMemo(() => buildPartners(careers, units, a, view.career), [units, a, view.career]);
+  const found = useMemo(() => (text.trim() ? buildCareerSearch(careers, units, firsts, text) : null), [units, firsts, text]);
+  const shownFilter: PartnerFilter = filter === 'book' && partners.counts.book === 0 ? 'all' : filter;
+
+  // 기록이 있는 내 정보를 저장해 둔 채 로그인하지 않았으면 덮어쓰지 않고, 이어서 보기를 먼저 권한다
+  const savedMine = !signedIn && me && !isFresh(me.student);
+  const deptOnly = !!person && !counted && isDept && !isFresh(person);
+  const make = () => {
+    const prefer = view.electives.flatMap((e) => e.items.map((x) => x.code));
+    const labels = ko.autoPlan.customName;
+    if (counted && !isFresh(counted)) {
+      const made = pairRoadmap(counted, representative, a.id, b.id, cur, { prefer, labels });
+      if (!made) return showToast(t.failed);
+      updateRoadmap(representative.id, () => made.roadmap);
+      showToast(t.made(a.name, b.name));
+      return go('roadmap');
+    }
+    const fresh = freshPairStudent(a.id, b.id, counted?.admissionYear ?? year, placeOf);
+    const made = pairRoadmap(fresh, buildInitialRoadmap('me', fresh, []), a.id, b.id, cur, { prefer, labels });
+    if (!made) return showToast(t.failed);
+    saveMe({ student: fresh, enrolled: [], goals: me?.goals ?? { interests: [] }, readCourses: 0 }, 'roadmap', made.roadmap);
+    showToast(t.madeNew);
+  };
+
+  const yearNote = counted ? null : yearRuleNote(cur, year);
+  return (
+    <div data-pairs>
+      <PageTitle title={t.title} sub={t.sub} crumb={t.page} />
+      <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
+        <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
+        <TrackSelect label={t.second} hue="secondary" value={b.id} units={units} off={a.id} onChange={(id) => choose({ b: id })} />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
+          <section aria-label={t.career} data-pair-career>
+            <Card>
+              <p className={`text-caption font-bold ${view.inBook ? 'text-blue' : 'text-muted'}`} data-pair-label>
+                {view.label}
+              </p>
+              {view.fields.map((f) => (
+                <div key={f.source} className="mt-1">
+                  <button type="button" aria-pressed={view.career === f.text} onClick={() => setCareer(f.text)} className="block min-h-[44px] text-left text-section text-deep [overflow-wrap:anywhere]" data-pair-field>
+                    {f.text}
+                  </button>
+                  <p className="text-caption text-muted">{f.source}</p>
+                </div>
+              ))}
+              {view.shared.length > 0 && (
+                <div className="mt-4" data-pair-shared-jobs>
+                  <Jobs key={`${a.id}-${b.id}-shared`} title={t.sharedJobs} jobs={view.shared} places={null} slot={null} career={view.career} pick={setCareer} />
+                </div>
+              )}
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                {view.groups.map((g, i) => (
+                  <Jobs key={`${i === 0 ? a.id : b.id}-${g.slot}`} title={g.title} jobs={g.jobs} places={g.places} slot={g.slot} career={view.career} pick={setCareer} />
+                ))}
+              </div>
+              <p className="mt-4 text-caption text-muted">
+                {view.careerSource}
+                {view.career ? ` · ${t.careerHint}` : ''}
+              </p>
+            </Card>
+          </section>
+
+          <section data-pair-required>
+            <SectionTitle>{t.required}</SectionTitle>
+            <p className="mb-3 text-caption text-muted">{view.requiredNote}</p>
+            <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {view.years.map((y) => (
+                <li key={y.title} className="hdh-card min-w-0 rounded-card border border-edge bg-raised px-3 py-3">
+                  <h3 className="text-body font-bold text-deep">{y.title}</h3>
+                  {y.items.length === 0 && <p className="mt-2 text-caption text-muted">{t.none}</p>}
+                  <ul className="mt-2 space-y-3">
+                    {y.items.map((c) => (
+                      <li key={c.code} className={`border-l-4 pl-2 ${HUE[c.slot].stripe}`} data-pair-course={c.code}>
+                        <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
+                        <span className="block text-caption text-muted">
+                          {c.when} · {c.track}
+                        </span>
+                        {c.note && <span className="block text-caption font-semibold text-warn">{c.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section data-pair-near>
+            <SectionTitle>{t.near}</SectionTitle>
+            {view.career && !view.nearNone && <p className="mb-3 text-caption text-muted">{t.nearFor(view.career)}</p>}
+            {view.nearNone ? (
+              <p className="text-body text-ink" data-pair-near-none>
+                {view.nearNone}
+              </p>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {view.electives.map((e) => (
+                  <div key={e.slot} className="min-w-0">
+                    <h3 className="flex items-center gap-2 text-caption font-bold text-deep">
+                      <Dot className={HUE[e.slot].solid} />
+                      {e.track}
+                    </h3>
+                    {e.items.length === 0 && <p className="mt-2 text-caption text-muted">{t.nearNoneTrack}</p>}
+                    <ul className="mt-2 space-y-2">
+                      {e.items.map((c) => (
+                        <li key={c.code} data-pair-elective={c.code}>
+                          <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
+                          <span className="block text-caption text-muted">{c.why}</span>
+                          {c.note && <span className="block text-caption font-semibold text-warn">{c.note}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section data-pair-facts>
+            <SectionTitle>{t.together}</SectionTitle>
+            <dl className="grid gap-4 md:grid-cols-3">
+              {view.facts.map((f) => (
+                <div key={f.id} data-pair-fact={f.id}>
+                  <dt className="text-body font-bold text-deep">{f.title}</dt>
+                  <dd className="text-caption text-muted">{f.text}</dd>
+                </div>
+              ))}
+            </dl>
+            {view.sharedNames.length > 0 && (
+              <details className="mt-2">
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-caption font-bold text-blue">{t.sharedList}</summary>
+                <p className="text-caption text-ink">{view.sharedNames.join(' · ')}</p>
+              </details>
+            )}
+            {view.checks.map((c) => (
+              <p key={c} className="mt-2 flex items-start gap-1 text-caption text-ink">
+                <Icon name="alert" size={16} className="mt-1 flex-none text-warn" />
+                {c}
+              </p>
+            ))}
+          </section>
+
+          {view.mine && (
+            <Card>
+              <div data-pair-mine>
+                <p className="text-caption font-bold text-muted">{t.mine}</p>
+                <p className="text-section text-deep">{view.mine.title}</p>
+                <p className="text-caption text-muted">{view.mine.text}</p>
+              </div>
+            </Card>
+          )}
+
+          <div className="flex flex-wrap items-end gap-3" data-pair-make>
+            {savedMine ? (
+              <>
+                <p className="w-full text-caption text-muted">{t.saved}</p>
+                <Button onClick={() => signIn('me', 'explore')}>{t.savedGo}</Button>
+              </>
+            ) : deptOnly ? (
+              <Button onClick={() => go('design')}>{t.deptGo}</Button>
+            ) : (
+              <>
+                {!counted && (
+                  <label className="text-caption text-muted">
+                    {t.makeYear}
+                    <Select label={t.makeYear} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 block">
+                      {admissionYears(cur, freshmanYear(todayIso())).map((y) => (
+                        <option key={y} value={y}>
+                          {ko.entry.basic.yearOption(y)}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                )}
+                <Button onClick={make}>{t.make}</Button>
+                {yearNote && <p className="w-full text-caption text-muted">{yearNote}</p>}
+              </>
+            )}
+          </div>
+        </div>
+
+        <aside aria-label={t.partners} className="min-w-0 lg:col-start-1 lg:row-start-1" data-pair-partners>
+          <SectionTitle>{t.partners}</SectionTitle>
+          <label className="block text-caption text-muted">
+            {t.search}
+            <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t.searchHint} className={`mt-1 w-full ${FIELD}`} />
+          </label>
+          {found ? (
+            <div className="mt-3" data-pair-found>
+              <p role="status" className="px-2 text-caption font-bold text-deep">
+                {found.length > 0 ? t.searchFound(found.length) : t.searchNone}
+              </p>
+              <PartnerRows
+                key={text}
+                picked={ko.pairs.picked}
+                rows={found.map((r) => ({ key: r.key, title: r.title, why: r.why, on: r.a ? (r.a === a.id && r.b === b.id) || (r.a === b.id && r.b === a.id) : r.b === a.id || r.b === b.id, pick: () => choose(r.a ? { a: r.a, b: r.b } : r.b === a.id ? {} : { b: r.b }) }))}
+              />
+            </div>
+          ) : (
+            <>
+              <div className="my-3 flex flex-wrap gap-2">
+                {(['book', 'all', 'other'] as const).map((id) => (
+                  <Chip key={id} on={shownFilter === id} onClick={() => setFilter(id)}>
+                    {t.filter[id](partners.counts[id])}
+                  </Chip>
+                ))}
+              </div>
+              {partners.counts.book === 0 && <p className="mb-2 px-2 text-caption text-muted">{t.noBook}</p>}
+              <PartnerRows key={`${a.id}-${shownFilter}`} picked={ko.pairs.picked} rows={partners.rows[shownFilter].map((r) => ({ key: r.id, title: r.name, why: r.why, on: r.id === b.id, pick: () => choose({ b: r.id }) }))} />
+            </>
+          )}
+          <button type="button" onClick={() => go('career')} className="mt-2 min-h-[44px] px-2 text-left text-caption font-bold text-blue">
+            {t.prepare}
+          </button>
+        </aside>
+      </div>
+
+      {counted && (
+        <details className="mt-10 border-t border-line pt-4" data-pair-record>
+          <summary className="flex min-h-[44px] cursor-pointer flex-wrap items-center gap-x-2 text-body font-bold text-deep">
+            {t.byRecord}
+            <span className="text-caption font-normal text-muted">{t.byRecordSub}</span>
+          </summary>
+          <div className="mt-4">
+            <RecommendBody />
+          </div>
+        </details>
+      )}
+      <Basis>{t.basis}</Basis>
+    </div>
+  );
+}

@@ -175,7 +175,7 @@ export const OLD_TAB_MOVES: readonly { from: string; to: string; tab: Destinatio
   { from: '/roadmap?tab=shared', to: '로드맵 › 비교하기 › 선배 로드맵', tab: 'roadmap-compare' },
   { from: '/roadmap?tab=roadmaps', to: '로드맵 › 이름 고르기 › 전체 관리', tab: 'roadmap' },
   { from: '/change', to: '로드맵 › 비교하기 › 트랙 바꾸면?', tab: 'roadmap-compare' },
-  { from: '/explore', to: '로드맵 › 비교하기 › 트랙 추천', tab: 'roadmap-compare' },
+  { from: '/explore', to: '로드맵 › 비교하기 › 트랙 조합', tab: 'roadmap-compare' },
   { from: '/plan/quick', to: '로드맵 › 비교하기 › 질문 3개로 만들기', tab: 'roadmap-compare' },
   { from: '/compare', to: '전체 메뉴 › 더 보기 › 비교함', tab: null },
   { from: '/career', to: '로드맵 › 내 로드맵의 목표 줄', tab: 'roadmap' },
