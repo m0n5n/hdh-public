@@ -5,7 +5,11 @@ import { expect, type Page } from '@playwright/test';
 
 const AXE = readFileSync(join(process.cwd(), 'node_modules/axe-core/axe.min.js'), 'utf8');
 
+/** 시연 날(경진대회 2027-01-11 14:00 한국 시각). 할 일 · 마감 · 시기별 안내가 돌린 날에 따라 달라지지 않게 화면의 시각을 여기에 맞춘다(AN-1). 다른 날을 보는 시험은 prepare 뒤에 다시 정한다 */
+export const DEMO_NOW = new Date('2027-01-11T14:00:00+09:00');
+
 export async function prepare(page: Page) {
+  await page.clock.setFixedTime(DEMO_NOW);
   await page.addInitScript(() => {
     try {
       if (!localStorage.getItem('hdh-intro-seen')) localStorage.setItem('hdh-intro-seen', '1');

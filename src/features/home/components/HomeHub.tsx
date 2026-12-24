@@ -10,9 +10,11 @@ import { RoadmapBrief } from '@/features/roadmap/components/RoadmapBrief';
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { pathOf, useApp } from '@/features/demo/appContext';
+import { cur } from '@/features/demo/data';
 import { useRouter } from 'next/navigation';
 import { FirstGuide } from './FirstGuide';
 import { InstallLine } from '@/features/app/install';
+import { yearRuleNote } from '@/features/entry/viewModel';
 import { WelcomeNotice } from '@/features/entry/components/WelcomeNotice';
 import { Basis } from '@/features/demo/Basis';
 import { Chip } from '@/components/ui';
@@ -258,6 +260,7 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
   const whyId = useId();
   const stars = useFirstTime(`grad-ready:${studentId}:${student.completedTerms}`, hero.allDone);
   const warn = plan.when.tone === 'warn';
+  const yearNote = yearRuleNote(cur, student.admissionYear);
   const drum = useGradShift(studentId, plan.when.lateTerms);
   return (
     <section aria-label={m.label} data-tour="home-hero" data-guide="home-plan" data-plan-summary data-contest-home className="hdh-wash relative -mx-4 px-4 py-8 sm:mx-0 sm:rounded-panel sm:px-8 lg:px-12 lg:py-14">
@@ -335,6 +338,7 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
           <span aria-hidden>{m.whyShort}</span>
         </button>
         <p className="ml-auto text-small text-muted" data-basis>{plan.basisText}</p>
+        {yearNote && <p className="w-full text-small text-muted" data-year-note>{yearNote}</p>}
       </div>
       {/* 글 줄이기(D-023): 늦는 이유와 총학점 줄은 "왜 이렇게 나왔나요?"를 눌러야 보인다 */}
       <div id={whyId} hidden={!open} className="flex flex-wrap items-center gap-2 pt-1">

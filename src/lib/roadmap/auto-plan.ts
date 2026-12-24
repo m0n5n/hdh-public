@@ -6,10 +6,11 @@
 // 다 채운 뒤에는 과목 묶음을 그대로 두고 학기만 고른다(AM-1, balance.ts): 한 학기 전공기초·전공필수 4과목 이하, 2026년 시간표의 이수 학년보다 두 학년 이상
 // 이르지 않게, 학기 학점을 고르게. 지킬 수 없으면 풀고 까닭을 relaxed에 남긴다.
 // 지킬 것: 학기 한도, 개설 학기(1학기만/2학기만), 공식 선수과목 순서, 이미 들었거나 수강 중인 과목 제외, 같은 과목 중복 금지, 고정 과목은 그대로.
+// 최근에 안 열린 과목과 이수 학년 자료가 없는 고학년 과목은 앞 학년에 넣지 않고(earliestAutoTerm), 코드가 달라도 이름이 같은 과목은 한 번만 넣는다(AN-1).
 // 계절학기·학점교류·K-MOOC는 켰을 때만 쓰고, 그 학기에 무엇이 열릴지 자료가 없어 과목을 정하지 않은 학점 칸으로만 넣는다.
 // 판정은 만든 계획을 로드맵 점검(checkRoadmap)에 넣어 졸업요건 엔진으로 센다. 문장은 만들지 않는다(features/roadmap/autoPlanViewModel.ts).
 import { seasonalEligible } from './seasonal-rules';
-import { courseYearOf, EARLY_YEARS, yearsEarly } from '../curriculum/course-year';
+import { courseYearOf, EARLY_YEARS, earliestAutoTerm, yearsEarly } from '../curriculum/course-year';
 import { BundleError, matchInVersion, selectBundle, type Bundle, type Curriculum } from '../curriculum/load';
 import type { Area, Category, CourseRecord, Student, UnitVersion } from '../curriculum/schema';
 import { kmoocLimits } from '../engine/credit-sources';
@@ -19,7 +20,7 @@ import { balanceUnits, REQUIRED_PER_TERM, type Unit } from './balance';
 import { ADVISORY_PROBLEMS, checkRoadmap, termCreditCapOf, type RoadmapCheck } from './check';
 import { graduationCalendar, type GraduationCalendar } from './critical-path';
 import type { PlanItem, PlanTerm, Roadmap } from './schema';
-import { calendarOf, isOffered, recentOfferingOf, semesterOf, unmetPrerequisites, type CalendarTerm } from './terms';
+import { calendarOf, courseNameKey, isEarlierPart, isOffered, recentOfferingOf, semesterOf, unmetPrerequisites, type CalendarTerm } from './terms';
 
 /** 과목이 그 자리에 들어간 이유(문장은 화면이 만든다) */
 export type AutoReason =
@@ -313,7 +314,9 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
   const placedAt = new Map<string, number>();
   for (const f of fixed) placedAt.set(f.code, f.term);
   const before = (term: number) => new Set([...placedAt].filter(([, t]) => t < term).map(([c]) => c));
-  const ready = (code: string, term: number) => isOffered(cur, code, semesterOf(student, term)) && unmetPrerequisites(cur, versions, code, passed, before(term)).length === 0;
+  /** 자동 배치가 이 과목을 넣는 가장 이른 학기(AN-1). 그 학기까지 다니지 않는 계획이면 목표 학기로 */
+  const earliest = (code: string) => Math.min(targetTerm, earliestAutoTerm(cur.catalog.get(code)!, ownerOf(cur, bundle, code)?.category ?? null, !!recentOfferingOf(cur, code)));
+  const ready = (code: string, term: number) => term >= earliest(code) && isOffered(cur, code, semesterOf(student, term)) && unmetPrerequisites(cur, versions, code, passed, before(term)).length === 0;
   let pending = tasks;
   for (let term = first; term <= targetTerm; term++) {
     const cap = capOf(term);
@@ -408,7 +411,7 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
   }
 
   // 학기 고르기(AM-1): 넣은 과목은 그대로 두고 학기만 옮긴다. 처음 배치가 쓴 마지막 학기까지만 써서 졸업이 늦어지지 않는다
-  const relaxed = balance(terms, (code, term) => isOffered(cur, code, semesterOf(student, term)), (code) => unmetPrerequisites(cur, versions, code, passed, new Set()));
+  const relaxed = balance(terms, (code, term) => term >= earliest(code) && isOffered(cur, code, semesterOf(student, term)), (code) => unmetPrerequisites(cur, versions, code, passed, new Set()), (code) => unmetPrerequisites(cur, versions, code, passed, new Set(), 'recommended'), (code) => cur.catalog.get(code)?.name ?? code);
   for (const t of terms) for (const i of t.items) if (i.code) placedAt.set(i.code, t.term);
 
   // K-MOOC(학기 한도 밖, 자율교양): 남은 교양 칸(영역 칸 제외)만
@@ -518,7 +521,7 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
 const isRequired = (i: Pick<AutoItem, 'category'>) => i.category === '전공기초' || i.category === '전공필수';
 
 /** 정규 학기에 넣은 칸의 학기를 고르고(terms를 바꾼다) 지키지 못한 권장 조건을 돌려준다 */
-function balance(terms: AutoTerm[], opens: (code: string, term: number) => boolean, prerequisites: (code: string) => string[]): AutoRelaxed[] {
+function balance(terms: AutoTerm[], opens: (code: string, term: number) => boolean, prerequisites: (code: string) => string[], recommended: (code: string) => string[], nameOf: (code: string) => string): AutoRelaxed[] {
   const used = terms.slice(0, terms.findLastIndex((t) => t.items.length > 0) + 1);
   const items = used.flatMap((t) => t.items.map((item) => ({ item, term: t.term })));
   const indexOf = new Map(items.flatMap(({ item }, i) => (item.code ? [[item.code, i] as const] : [])));
@@ -529,9 +532,11 @@ function balance(terms: AutoTerm[], opens: (code: string, term: number) => boole
       term,
       credits: item.credits,
       required: isRequired(item),
-      year: item.code ? courseYearOf(item.code) : null,
+      // 교양필수는 이수 학년 자료가 없어 1학년으로 본다(자료가 없어 정한 배치 규칙, docs/decisions.md 64)
+      year: item.code ? (courseYearOf(item.code) ?? (item.reason.kind === 'liberal-required' || (item.area === 'liberal' && item.reason.kind === 'one-semester') ? 1 : null)) : null,
       allowed: item.fixed || term > NORMAL_TERMS ? [term] : item.code ? all.filter((t) => opens(item.code!, t)) : all,
       requires: item.code ? prerequisites(item.code).flatMap((c) => indexOf.get(c) ?? []) : [],
+      after: item.code ? [...new Set([...recommended(item.code).flatMap((c) => indexOf.get(c) ?? []), ...items.flatMap(({ item: x }, i) => (x.code && isEarlierPart(nameOf(item.code!), nameOf(x.code)) ? [i] : []))])] : [],
     }),
   );
   const at = balanceUnits(units, used);
@@ -565,7 +570,11 @@ function collectTasks(cur: Curriculum, bundle: Bundle, report: Report, taken: Re
   const tasks: Task[] = [];
   const chosen = new Set<string>();
   const creditsOf = (code: string) => cur.catalog.get(code)?.credits ?? PLACEHOLDER;
-  const avail = (code: string) => !hasPassed(cur, taken, code) && !chosen.has(code) && !exclude.has(code);
+  // 코드가 달라도 이름이 같으면 같은 과목으로 보고 한 번만 넣는다(AN-1: 두 트랙의 선형대수 등). 이미 들은 과목의 이름도 다시 넣지 않는다
+  const nameOf = (code: string) => courseNameKey(cur.catalog.get(code)?.name ?? code);
+  const titleOf = (code: string) => cur.catalog.get(code)?.name ?? code;
+  const names = new Set([...taken].map(nameOf));
+  const avail = (code: string) => !hasPassed(cur, taken, code) && !chosen.has(code) && !exclude.has(code) && !names.has(nameOf(code));
   const preferRank = (code: string) => (prefer.includes(code) ? prefer.indexOf(code) : prefer.length);
   const offered = (code: string) => cur.catalog.get(code)?.offered ?? [];
   const usable = (code: string) => {
@@ -574,6 +583,7 @@ function collectTasks(cur: Curriculum, bundle: Bundle, report: Report, taken: Re
   };
   const take = (code: string, area: Area, category: Category | null, rank: number, reason: AutoReason) => {
     chosen.add(code);
+    names.add(nameOf(code));
     tasks.push({ code, credits: creditsOf(code), area, category, liberalArea: null, rank, reason, splittable: false });
   };
   const placeholder = (credits: number, area: Area, category: Category | null, rank: number, reason: AutoReason, liberalArea: string | null = null, splittable = false) => {
@@ -673,7 +683,9 @@ function collectTasks(cur: Curriculum, bundle: Bundle, report: Report, taken: Re
     const list = b.version.courses
       .filter((c) => c.category === '전공선택' && avail(c.code) && usable(c.code))
       .sort((x, y) => preferRank(x.code) - preferRank(y.code) || stale(x.code) - stale(y.code) || offered(y.code).length - offered(x.code).length);
-    for (const c of list) {
+    // 앞 편(Ⅰ)을 아직 안 들었으면 뒤 편(Ⅱ)보다 앞 편을 먼저 고른다
+    const inOrder = list.flatMap((c) => [...list.filter((x) => isEarlierPart(titleOf(c.code), titleOf(x.code))).sort((x, y) => (isEarlierPart(titleOf(y.code), titleOf(x.code)) ? -1 : 1)), c]);
+    for (const c of inOrder) {
       if (gaps[i]['전공선택'] <= 0) break;
       if (!avail(c.code)) continue;
       gaps[i]['전공선택'] -= creditsOf(c.code);

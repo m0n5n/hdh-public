@@ -27,6 +27,9 @@ for (const id of STUDENT_ORDER) {
     await page.locator('[data-build]').click();
     await expect(page).toHaveURL(/\/roadmap$/);
     await ready(page);
+    // 트랙변경 신청 기간이 먼저인 학기(1월 · 7월)에는 못 고른 칸이 "다른 점" 안에 있다
+    const more = page.getByRole('button', { name: /^다른 점 \d+개/ });
+    if (await more.count()) await more.click();
     const board = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     if (n) expect(board).toContain(`고르지 않은 칸 ${n}개`);
     else expect(board).not.toMatch(/고르지 않은 칸 \d+개/);

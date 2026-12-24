@@ -200,6 +200,25 @@ export function admissionYears(cur: Curriculum, thisYear: number): number[] {
   return Array.from({ length: thisYear - from + 1 }, (_, i) => thisYear - i);
 }
 
+/** 신입생이 고를 입학연도의 처음 값(AN-1): 12월부터는 다음 해 입학(합격자 발표 뒤), 그 전에는 올해 */
+export function freshmanYear(today: string): number {
+  return Number(today.slice(0, 4)) + (today.slice(5, 7) === '12' ? 1 : 0);
+}
+
+/** 신입생의 이수 과정: 두 번째 전공을 골랐으면 융합전공 I, 학과 전공만이면 심화전공 */
+export const freshmanProgram = (secondary: string | undefined): string => (secondary ? 'convergence-1' : 'deep');
+
+/**
+ * 규칙 자료를 확인한 해보다 뒤에 입학하는 학번이면 어느 학번의 기준으로 셌는지 한 줄(AN-1). 자료에 새 학번 줄을 지어내지 않고, 가장 최근 판을 그대로 쓴다는 것을 알린다.
+ * 확인한 학번이면 null
+ */
+export function yearRuleNote(cur: Curriculum, year: number): string | null {
+  const known = Number(cur.updatedAt.slice(0, 4));
+  if (year <= known) return null;
+  const common = cur.commons.find((c) => c.years.from <= year && (c.years.to === undefined || year <= c.years.to));
+  return common ? ko.entry.yearRuleNote(year, common.years.from, known) : null;
+}
+
 /** 이수 과정 선택지와 자리(제1트랙·제2트랙·부전공) */
 export function programOptions(cur: Curriculum, year: number): (Option & { roles: ('primary' | 'secondary' | 'minor')[] })[] {
   return cur.programs.filter((p) => p.years.from <= year && (p.years.to === undefined || year <= p.years.to)).map((p) => ({ id: p.id, label: p.name, roles: p.slots.map((s) => s.role) }));
@@ -261,6 +280,7 @@ export function targetTerms(nextTerm: string, count = 8): Option[] {
 
 /** "성적표에서 27과목을 읽었어요. 남은 학점 55" — 남은 학점은 졸업 학점(130) − 이수 학점(엔진 판정) */
 export function welcomeText(courses: number, report: Report): string {
+  if (courses === 0) return ko.entry.welcomeFresh(Math.max(0, report.total.required - report.total.earned));
   return ko.entry.welcome(courses, Math.max(0, report.total.required - report.total.earned));
 }
 

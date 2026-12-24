@@ -94,3 +94,23 @@ export function recommendedPrerequisiteSource(versions: UnitVersion[], code: str
 export function recentOfferingOf(cur: Curriculum, code: string): RecentOffering | null {
   return cur.catalog.get(code)?.recentOffering ?? null;
 }
+
+/** 과목 이름 비교용 열쇠(띄어쓰기 · 가운뎃점 무시). 코드가 달라도 이름이 같으면 같은 과목을 두 번 넣지 않는 데 쓴다 */
+export const courseNameKey = (name: string): string => name.replace(/[\s·ㆍ・]/g, '').toLowerCase();
+
+const PART = /(Ⅳ|Ⅲ|Ⅱ|Ⅰ|IV|III|II|I|[1-4])$/;
+const PART_NO: Readonly<Record<string, number>> = { Ⅰ: 1, Ⅱ: 2, Ⅲ: 3, Ⅳ: 4, I: 1, II: 2, III: 3, IV: 4 };
+/** 이어지는 과목(회로이론 Ⅰ · Ⅱ)의 이름과 번호. 번호로 끝나지 않으면 null */
+export function coursePart(name: string): { base: string; no: number } | null {
+  const text = name.trim();
+  const hit = PART.exec(text);
+  if (!hit) return null;
+  const base = courseNameKey(text.slice(0, hit.index));
+  return base.length < 2 ? null : { base, no: PART_NO[hit[1]] ?? Number(hit[1]) };
+}
+/** b가 a의 앞 편인지(회로이론 Ⅰ은 회로이론 Ⅱ의 앞 편) */
+export function isEarlierPart(a: string, b: string): boolean {
+  const x = coursePart(a);
+  const y = coursePart(b);
+  return !!x && !!y && x.base === y.base && y.no < x.no;
+}
