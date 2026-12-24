@@ -1,6 +1,6 @@
 // 성적표 붙여넣기·온보딩 화면에 보일 값. 계산은 lib/entry(인식·검산)와 lib/engine(판정)이 하고, 여기서는 문장과 줄을 만든다.
 import { ko } from '../../content/ko';
-import type { Directory } from '../../lib/curriculum/directory';
+import { affiliationReform, unitReform, type Directory } from '../../lib/curriculum/directory';
 import { selectBundle, type Curriculum } from '../../lib/curriculum/load';
 import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { assess, type Report } from '../../lib/engine';
@@ -179,14 +179,22 @@ export function affiliationOptions(dir: Directory, cur: Curriculum): Option[] {
   for (const e of dir.entries) {
     if (!e.unitId || !cur.units.has(e.unitId) || seen.has(e.affiliation)) continue;
     seen.add(e.affiliation);
-    out.push({ id: e.affiliation, label: e.affiliation === '학과소개' ? `${e.college}` : e.affiliation });
+    const label = e.affiliation === '학과소개' ? `${e.college}` : e.affiliation;
+    // 신입생은 새 이름만 알 수 있어 함께 보인다. 고르는 값(id)은 지금 이름 그대로다
+    const next = affiliationReform(dir, e.college, e.affiliation);
+    out.push({ id: e.affiliation, label: next ? (next.kind === 'belongs' ? ko.units.joins(label, next.when, next.to) : ko.units.renamed(label, next.when, [next.to])) : label });
   }
   return out;
 }
 
 /** 그 소속의 트랙·학과(제1트랙 고르기) */
 export function unitsOfAffiliation(dir: Directory, cur: Curriculum, affiliation: string): Option[] {
-  return dir.entries.filter((x) => x.unitId && x.affiliation === affiliation && cur.units.has(x.unitId)).map((x) => ({ id: x.unitId!, label: x.name }));
+  return dir.entries
+    .filter((x) => x.unitId && x.affiliation === affiliation && cur.units.has(x.unitId))
+    .map((x) => {
+      const next = unitReform(dir, x);
+      return { id: x.unitId!, label: next ? ko.units.renamed(x.name, next.when, [next.to]) : x.name };
+    });
 }
 
 /** 소속의 단과대학(창의융합대학 심화전공처럼 단과대학에 따라 학점이 다른 규칙에 쓴다). 모르면 null */

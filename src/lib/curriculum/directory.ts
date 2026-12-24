@@ -2,6 +2,7 @@
 // 고를 수 있는 단위는 units/*.json에 있는 것뿐이고, 과목코드가 없어 넣지 못한 단위는 "아직 지원하지 않음"으로 따로 돌려준다.
 import { z } from 'zod';
 import directoryJson from '../../data/curriculum/directory.json';
+import reformsJson from '../../data/curriculum/reforms.json';
 
 export const DirectoryEntrySchema = z.object({
   college: z.string().min(1),
@@ -19,17 +20,47 @@ export const DirectoryEntrySchema = z.object({
 export type DirectoryEntry = z.infer<typeof DirectoryEntrySchema>;
 export const DirectorySchema = z.object({ units: z.array(DirectoryEntrySchema).min(1) });
 
+/**
+ * 학사 개편(reforms.json, docs/reforms.md). 새 이름은 보여 주기와 찾기에만 쓴다.
+ * 트랙 변경 기준과 재학생 소속이 옛 이름으로 적혀 있어 계산에 쓰는 college·affiliation은 바꾸지 않는다.
+ */
+export const ReformSchema = z.object({
+  /** college 단과대학 이름 · affiliation 학부(과) 이름 · belongs 학과가 들어갈 새 학부 · unit 트랙·학과 이름 · added 새로 생기는 학과 */
+  kind: z.enum(['college', 'affiliation', 'belongs', 'unit', 'added']),
+  college: z.string().min(1),
+  from: z.string().min(1),
+  to: z.string().min(1),
+  when: z.string().min(1),
+  checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  source: z.string().url(),
+});
+export type Reform = z.infer<typeof ReformSchema>;
+export const ReformsSchema = z.object({ reforms: z.array(ReformSchema) });
+
 export interface Directory {
   entries: DirectoryEntry[];
   byUnit: Map<string, DirectoryEntry>;
+  reforms: Reform[];
 }
 
-export function loadDirectory(raw: unknown = directoryJson): Directory {
+export function loadDirectory(raw: unknown = directoryJson, rawReforms: unknown = reformsJson): Directory {
   const { units } = DirectorySchema.parse(raw);
   const byUnit = new Map<string, DirectoryEntry>();
   for (const e of units) if (e.unitId) byUnit.set(e.unitId, e);
-  return { entries: units, byUnit };
+  return { entries: units, byUnit, reforms: ReformsSchema.parse(rawReforms).reforms };
 }
+
+/** 이 단과대학의 새 이름. 바뀌지 않으면 null */
+export const collegeReform = (dir: Directory, college: string | null): Reform | null => dir.reforms.find((r) => r.kind === 'college' && r.from === college) ?? null;
+/** 이 학부(과)의 새 이름(affiliation)이나 이 학과가 들어갈 새 학부(belongs). 바뀌지 않으면 null */
+export const affiliationReform = (dir: Directory, college: string | null, affiliation: string | null): Reform | null =>
+  dir.reforms.find((r) => (r.kind === 'affiliation' || r.kind === 'belongs') && r.college === college && r.from === affiliation) ?? null;
+/** 이 트랙·학과의 새 이름. 바뀌지 않으면 null */
+export const unitReform = (dir: Directory, e: DirectoryEntry | null): Reform | null => (e ? (dir.reforms.find((r) => r.kind === 'unit' && r.college === e.college && r.from === e.name) ?? null) : null);
+
+/** 찾기에 쓰는 새 이름들 */
+const newNames = (dir: Directory, e: DirectoryEntry | null): string[] =>
+  e ? [collegeReform(dir, e.college), affiliationReform(dir, e.college, e.affiliation), unitReform(dir, e)].flatMap((r) => (r ? [r.to] : [])) : [];
 
 /** 이름 찾기용: 띄어쓰기와 가운뎃점(ㆍ·)을 무시하고, 영문은 대소문자를 가리지 않는다 */
 export const nameKey = (s: string) => s.normalize('NFC').replace(/[\sㆍ·‧・&]/g, '').toLowerCase();
@@ -62,7 +93,7 @@ export function groupUnits(dir: Directory, choices: UnitChoice[], query = '', ke
   const sorted = [...choices].sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
   for (const u of sorted) {
     const e = dir.byUnit.get(u.id) ?? null;
-    if (!keep.includes(u.id) && !matches(query, u.name, e?.affiliation ?? '', e?.college ?? '')) continue;
+    if (!keep.includes(u.id) && !matches(query, u.name, e?.affiliation ?? '', e?.college ?? '', ...newNames(dir, e))) continue;
     const college = e?.college ?? null;
     const affiliation = e?.affiliation ?? null;
     let g = groups.find((x) => x.college === college && x.affiliation === affiliation);
@@ -76,12 +107,17 @@ export function groupUnits(dir: Directory, choices: UnitChoice[], query = '', ke
 export function unsupportedUnits(dir: Directory, query = ''): { college: string; units: DirectoryEntry[] }[] {
   const out: { college: string; units: DirectoryEntry[] }[] = [];
   for (const e of dir.entries) {
-    if (e.unitId || !matches(query, e.name, e.affiliation, e.college)) continue;
+    if (e.unitId || !matches(query, e.name, e.affiliation, e.college, ...newNames(dir, e))) continue;
     let g = out.find((x) => x.college === e.college);
     if (!g) out.push((g = { college: e.college, units: [] }));
     g.units.push(e);
   }
   return out;
+}
+
+/** 새로 생기는 학과. 교육과정을 확인하기 전이라 고를 수 없다 */
+export function addedUnits(dir: Directory, query = ''): Reform[] {
+  return dir.reforms.filter((r) => r.kind === 'added' && matches(query, r.to, r.from, r.college, collegeReform(dir, r.college)?.to ?? ''));
 }
 
 export const needsGraduationCheck = (dir: Directory, unitId: string | undefined | null): boolean => !!unitId && (dir.byUnit.get(unitId)?.graduationCheck ?? false);
