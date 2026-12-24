@@ -107,7 +107,7 @@
 | Storage | 쓰지 않음 | — |
 | Realtime, Edge Functions | 쓰지 않음(결정 31·32: 익명 쓰기 건수 제한은 고도화 때) | 앱 서버의 요청 제한으로 |
 | `supabase gen types`(`database.types.ts`) | 아직 만들지 않음 | 앱 서버 API의 zod 스키마(S-1 `schema.ts`와 같은 방식) |
-| CSP `connect-src *.supabase.co` | `next.config.ts` | 앱 서버 주소로 바꾼다 |
+| CSP `connect-src 'self'`(Supabase를 붙이면 프로젝트 주소 하나를 더함) | `next.config.ts` | 앱 서버가 같은 주소면 그대로, 다르면 그 주소를 더한다 |
 
 ## 옮기는 순서(제안)
 

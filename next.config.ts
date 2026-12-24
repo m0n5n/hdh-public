@@ -11,7 +11,8 @@ process.env.HDH_BUILD = BUILD;
 // 모든 화면이 빌드 때 만들어지는 정적 페이지라 요청마다 nonce를 넣을 수 없다. 그래서 Next.js 안내(node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md
 // "Without Nonces")처럼 인라인 스크립트는 허용하되, 다른 사이트의 스크립트·이미지·전송·끼워 넣기를 막는다.
 // 체험 모드는 성적을 브라우저에 저장하므로, 혹시 화면에 스크립트가 끼어들어도 바깥 주소로 보내지 못하게 하는 것이 목적이다.
-// connect-src의 Supabase는 로그인 서비스를 붙일 때를 위해 미리 연다. 새 바깥 주소가 필요하면 여기에 한 줄을 더한다.
+// connect-src는 이 사이트만 연다. 앱이 아직 Supabase를 부르지 않고, *.supabase.co처럼 열면 누구나 만든 다른 프로젝트로도 보낼 수 있다.
+// 로그인 서비스를 붙일 때는 우리 프로젝트 주소 하나만 더한다(https://<프로젝트>.supabase.co와 wss://<프로젝트>.supabase.co, 별표 없이).
 const isDev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'",
@@ -19,7 +20,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isDev ? " ws:" : ""}`,
+  `connect-src 'self'${isDev ? " ws:" : ""}`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

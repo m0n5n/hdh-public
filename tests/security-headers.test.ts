@@ -26,16 +26,19 @@ describe('보안 헤더', () => {
     expect(get('X-Content-Type-Options')).toBe('nosniff');
   });
 
-  it('스크립트·이미지·전송은 이 사이트와 정한 곳(Supabase)으로만 간다', () => {
+  it('스크립트·이미지·전송은 이 사이트로만 간다', () => {
     const d = directives();
     expect(d.get('default-src')).toEqual(["'self'"]);
     // 개발 서버가 아니면 eval을 허용하지 않는다
     expect(d.get('script-src')).toEqual(["'self'", "'unsafe-inline'"]);
     expect(d.get('img-src')).toEqual(["'self'", 'blob:', 'data:']);
-    expect(d.get('connect-src')).toEqual(["'self'", 'https://*.supabase.co', 'wss://*.supabase.co']);
-    // 아무 곳이나 허용하는 값(*, http:, https:)이 없다
+    expect(d.get('connect-src')).toEqual(["'self'"]);
+    // 아무 곳이나 허용하는 값(*, http:, https:)과 별표 주소(*.supabase.co처럼 남이 만든 프로젝트도 맞는 것)가 없다
     for (const [, values] of directives()) {
-      for (const v of values) expect(['*', 'http:', 'https:']).not.toContain(v);
+      for (const v of values) {
+        expect(['*', 'http:', 'https:']).not.toContain(v);
+        expect(v).not.toContain('*');
+      }
     }
   });
 
