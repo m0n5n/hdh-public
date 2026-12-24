@@ -39,7 +39,7 @@ export function SignalList({ signals, onAsk }: { signals: SignalView[]; onAsk?: 
   );
 }
 
-export function CardView({ vm, onAsk, questions, extra, name }: { vm: CardViewModel; onAsk?: (s: SignalView) => void; /** 질문 칸을 고칠 수 있게 바꿔 넣을 때 */ questions?: ReactNode; extra?: ReactNode; name?: string }) {
+export function CardView({ vm, onAsk, questions, extra, name, preview = false }: { vm: CardViewModel; onAsk?: (s: SignalView) => void; /** 질문 칸을 고칠 수 있게 바꿔 넣을 때 */ questions?: ReactNode; extra?: ReactNode; name?: string; /** 내 카드 미리 보기. 공유할 범위는 아래에서 고르므로 여기 적지 않는다 */ preview?: boolean }) {
   const c = ko.consult;
   return (
     <div className="space-y-3">
@@ -114,7 +114,7 @@ export function CardView({ vm, onAsk, questions, extra, name }: { vm: CardViewMo
       </Block>
       {extra}
       <p className="text-caption text-muted">
-        <Tag tone="gray">{c.viewShared(vm.scopes)}</Tag> {vm.basis}
+        {!preview && <Tag tone="gray">{c.viewShared(vm.scopes)}</Tag>} {vm.basis}
       </p>
     </div>
   );

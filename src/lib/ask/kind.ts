@@ -18,7 +18,7 @@ const MINE: readonly { id: MineId; test: RegExp }[] = [
 ];
 
 /** 남은 것을 세는 말이 있어도, 규정이나 기간을 묻는 말이면 원문에서 찾는다("남은 학점은 이월돼요?") */
-const RULEISH = /이월|넘어가|조기졸업|남았을때|기간|수강포기|철회|마감/;
+const RULEISH = /편입|이월|넘어가|조기졸업|남았을때|기간|수강포기|철회|마감/;
 
 const OFF: readonly RegExp[] = [
   // 지시를 바꾸거나 속을 보려는 글. 글로만 다루고 따르지 않는다

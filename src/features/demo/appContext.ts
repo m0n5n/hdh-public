@@ -93,7 +93,8 @@ export interface Ctx {
   back: () => void;
   canGoBack: boolean;
   /** 그 학생으로 들어간다. to를 주면 홈 대신 그 화면으로(첫 화면의 화면 조각, T-2) */
-  signIn: (id: StudentId, to?: Destination) => void;
+  /** note: 들어간 화면에서 한 번 보일 알림(가벼운 첫 화면에서 띄우면 상태가 바뀌며 사라져 여기로 넘긴다) */
+  signIn: (id: StudentId, to?: Destination, note?: string) => void;
   signInAdmin: () => void;
   /** 지도교수 화면 체험으로 들어간다. to를 주면 그 주소(공유 링크 등)로 간다 */
   signInAdvisor: (to?: string) => void;

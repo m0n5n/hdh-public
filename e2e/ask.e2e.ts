@@ -70,3 +70,21 @@ test('서버 길: 열쇠가 없으면 off, 다른 출처는 막는다', async ({
   expect(await (await request.post('/api/ask', { data: body, headers: { origin: baseURL! } })).json()).toEqual({ ok: false, reason: 'off' });
   expect((await request.post('/api/ask', { data: body, headers: { origin: 'https://evil.example' } })).status()).toBe(403);
 });
+
+test('내 정보가 없으면 체험 학생의 값으로 답하지 않는다', async ({ page }) => {
+  await page.goto('/consult');
+  await expect(page.locator('#ask-input')).toBeVisible();
+  const mine = await ask(page, '졸업하려면 뭐가 남았어요?');
+  await expect(mine.locator('[data-ask-headline]')).toHaveText('성적표를 넣으면 내 숫자로 답해요');
+  const none = await ask(page, '노동경제학은 두 트랙 다 인정돼요?');
+  await expect(none.locator('[data-ask-draft]')).not.toContainText('학번');
+});
+
+test('성적표 없이 지난 학번으로는 끝내지 못한다(졸업 시기가 지난 날짜로 나오지 않게)', async ({ page }) => {
+  await page.goto('/input');
+  await page.getByLabel('입학년도').selectOption({ label: '2022학번(2022 입학)' });
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '다음', exact: true }).click();
+  await page.getByRole('button', { name: '다 했어요' }).click();
+  await expect(page.getByText(/성적표를 넣어야 졸업 시기를 셀 수 있어요/)).toBeVisible();
+  await expect(page).toHaveURL(/\/input$/);
+});

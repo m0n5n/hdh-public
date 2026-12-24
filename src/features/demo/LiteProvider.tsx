@@ -70,7 +70,7 @@ export function LiteProvider({ children, upgrade }: { children: ReactNode; upgra
     },
     back: () => router.back(),
     canGoBack: pushes > 0,
-    signIn: (id, to) => upgrade((c) => c.signIn(id, to)),
+    signIn: (id, to, note) => upgrade((c) => c.signIn(id, to, note)),
     signInAdmin: () => upgrade((c) => c.signInAdmin()),
     signInAdvisor: (to) => upgrade((c) => c.signInAdvisor(to)),
     signOut: () => {},

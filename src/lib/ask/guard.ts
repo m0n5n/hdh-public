@@ -39,7 +39,6 @@ export interface AiAnswer {
 export type RejectReason = 'shape' | 'empty' | 'long' | 'cite' | 'number' | 'latin' | 'course' | 'word' | 'scope' | 'polarity';
 
 const squash = (s: string) => s.replace(/\s/g, '').toLowerCase();
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** 숫자 · 날짜와 뒤에 붙은 단위 */
 const NUMBER = /(\d+(?:[.,:/~\-]\d+)*)\s*(학점|학기|학년|학번|포인트|퍼센트|만원|과목|점|월|일|년|회|번|주|개|원|명|%|급|시|분|차)?/g;

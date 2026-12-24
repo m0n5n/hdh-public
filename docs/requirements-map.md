@@ -23,7 +23,7 @@
 | 이수 내역 · 관심 분야로 트랙 추천 | `/explore` 트랙 조합 | `tests/pairs.test.ts`, `tests/recommend.test.ts`(27개), `e2e/pairs.e2e.ts`, `e2e/consistency.e2e.ts` | 되는 것. 진로는 학교 책자의 글, 맨 아래 "내 기록으로 보면"의 비중은 HDH가 정한 값 |
 | 진로검사 결과나 비슷한 학생을 이용한 추천 | 없음 | 없음 | 안 되는 것: 자료가 없어 만들지 않음 |
 | 트랙을 바꾸면 어떻게 되는지 비교 | `/change` | `tests/change.test.ts`, `tests/change-screen.test.ts`, `e2e/consistency.e2e.ts` | 되는 것. 이수구분 인정 여부는 학사운영팀 확인이 필요 |
-| 같은 조합 학생 커뮤니티 | `/consult` 물어볼 곳 › 같은 조합 학생에게 묻기, `/community` | `tests/community.test.ts`, `e2e/community-notices.e2e.ts` | 체험까지만: 상담 화면의 한 줄로 들어감. 예시 글은 가상이고, 쓴 글은 내 브라우저에만 남아 다른 학생이 볼 수 없음 |
+| 같은 조합 학생 커뮤니티 | `/consult` 물어보기 › 같은 조합 학생에게 묻기, `/community` | `tests/community.test.ts`, `e2e/community-notices.e2e.ts` | 체험까지만: 상담 화면의 한 줄로 들어감. 예시 글은 가상이고, 쓴 글은 내 브라우저에만 남아 다른 학생이 볼 수 없음 |
 
 ## 3순위 · 운영자 대시보드
 
@@ -39,6 +39,7 @@
 | 한성대 통합 로그인 | `/login`에 "학교 연동 뒤 열려요" 한 줄 | 안 되는 것: 학교 승인과 연동 규격이 필요 |
 | 성적 · 비교과 자동 불러오기 | 성적표 붙여넣기(`/input`)와 체험 학생 | 체험까지만: 연결 자리(`src/lib/school`)와 요청할 API 명세(`docs/api`)만 있음 |
 | 여러 기기에서 이어 보기 | 이 브라우저에만 저장, 파일로 내보내기 · 가져오기(`/my-data`) | 체험까지만: 서버 저장은 켜지 않음 |
+| 학사 질문에 답하기 | `/consult` 물어보기(`tests/ask.test.ts`, `e2e/ask.e2e.ts`) | 체험까지만: 학교 원문에 있는 줄만 보여 주고, 처음 보는 질문은 33개 가운데 13개만 앞 세 문단 안에 있었음(`docs/measure/ask.md`). 원문에 없으면 보낼 글을 써 줌. AI는 꺼져 있음 |
 | 휴대폰에서 쓰기 | 모든 화면 | 되는 것(390 · 360px 자동 확인, `e2e/mobile-layout.e2e.ts`) |
 
 표를 고칠 때: 화면 주소나 시험 파일 이름이 바뀌면 함께 고쳐요. 파일이 실제로 있는지는 `tests/requirements-map.test.ts`가 확인해요.

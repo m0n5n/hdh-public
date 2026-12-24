@@ -1,4 +1,4 @@
-// 결과보고서 사진 8장(AL-6, AN-5에서 처음 화면과 트랙 조합을 더함): design/report/에 2880×1800 PNG. 모두 가상 학생이고, 화면 위에 떠 있는 것(맨 위로 · 설치 안내 · 알림 글)은 숨긴다.
+// 결과보고서 사진 9장(AL-6, AN-6에서 물어보기를 더함): design/report/에 2880×1800 PNG. 모두 가상 학생이고, 화면 위에 떠 있는 것(맨 위로 · 설치 안내 · 알림 글)은 숨긴다.
 //   npm run build && (npx next start -p 3100 &)
 //   node --experimental-strip-types scripts/report-shots.mts --base http://localhost:3100
 import { mkdirSync } from 'node:fs';
@@ -72,8 +72,21 @@ const PC: { name: string; student: string; path: string; act?: (page: Page) => P
       await page.locator('main select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
     },
   },
-  { name: '6-timetable', student: 'song', path: '/timetable', act: (page) => page.getByRole('button', { name: '이대로 쓰기' }).click() },
-  { name: '7-admin-demand', student: 'admin', path: '/admin#admin' },
+  {
+    name: '6-ask',
+    student: 'song',
+    path: '/consult',
+    act: async (page) => {
+      await page.getByRole('button', { name: '재수강은 몇 학점까지 돼요?' }).click();
+      await page.locator('[data-ask-answer="source"]').waitFor();
+      await page.locator('#ask-input').fill('노동경제학은 두 트랙 다 인정돼요?');
+      await page.getByRole('button', { name: '보내기' }).click();
+      await page.locator('[data-ask-answer="none"] [data-ask-draft]').waitFor();
+      await toTop(page, '[data-ask-turn]');
+    },
+  },
+  { name: '7-timetable', student: 'song', path: '/timetable', act: (page) => page.getByRole('button', { name: '이대로 쓰기' }).click() },
+  { name: '8-admin-demand', student: 'admin', path: '/admin#admin' },
 ];
 
 for (const s of PC) {
@@ -104,6 +117,6 @@ await sheet.setContent(
     .join('')}</body>`,
 );
 await sheet.waitForTimeout(300);
-await sheet.screenshot({ path: `${out}/8-phone.png` });
-console.log('8-phone');
+await sheet.screenshot({ path: `${out}/9-phone.png` });
+console.log('9-phone');
 await browser.close();

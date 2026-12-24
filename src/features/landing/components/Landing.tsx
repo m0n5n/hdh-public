@@ -67,6 +67,7 @@ const CARD = 'hdh-press hdh-landing-card group flex h-full w-full flex-col round
 /** 카드 네 장. 학생 값이 있어야 열리는 화면은 내 정보가 있으면 내 것으로, 없으면 가상의 체험 학생으로 연다 */
 function Cards() {
   const { me, signIn } = useApp();
+  const open = (to: (typeof LANDING_CARDS)[number]['to']) => (me ? signIn('me', to) : signIn(LANDING_STUDENT, to, l.trial));
   return (
     <section aria-label={l.cardsLabel} className="hdh-landing-cards relative mx-auto max-w-wide" data-landing-cards>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -81,7 +82,7 @@ function Cards() {
           return (
             <li key={c.id}>
               {c.needsStudent ? (
-                <button type="button" onClick={() => signIn(me ? 'me' : LANDING_STUDENT, c.to)} className={CARD} data-landing-card={c.id}>
+                <button type="button" onClick={() => open(c.to)} className={CARD} data-landing-card={c.id}>
                   {body}
                 </button>
               ) : (

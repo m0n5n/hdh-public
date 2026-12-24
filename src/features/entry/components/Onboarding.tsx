@@ -132,6 +132,12 @@ export function Onboarding() {
       setStep(0);
       return;
     }
+    // 성적표 없이 지난 학번으로 끝내면 입학한 학기부터 계획이 놓여 졸업 시기가 지난 날짜로 나온다
+    if (!freshman && year < thisYear && student.records.length + student.customRecords.length === 0) {
+      setError(t.basic.noRecords);
+      setStep(1);
+      return;
+    }
     const info: MyInfo = {
       student,
       enrolled: enrolled.map((c) => ({ code: c.code, area: c.area })),

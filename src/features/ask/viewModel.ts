@@ -74,7 +74,8 @@ export interface SourceView {
 }
 
 export interface Student {
-  admissionYear: number;
+  /** 내 정보를 넣지 않았으면 null. 체험 학생의 학번을 대신 쓰지 않는다 */
+  admissionYear: number | null;
   /** "금융·데이터분석트랙과 기업ㆍ경제분석트랙" */
   units: string[];
 }
@@ -98,10 +99,10 @@ export interface AskAnswer {
 /** 학업이수가이드는 한 학기짜리 책자라 날짜가 지난 학기 것이다 */
 const TERM_OF: Record<string, string> = { guide: t.termBasis };
 
-function sourceView(ix: QaIndex, h: AskHit, year: number): SourceView {
+function sourceView(ix: QaIndex, h: AskHit, year: number | null): SourceView {
   const src = ix.raw.sources[h.paragraph.s];
   const path = h.paragraph.path.filter((p) => !/^\d+쪽$/.test(p));
-  const basis = [TERM_OF[src.id], h.year === 'mine' ? t.yearMine(year) : h.year === 'other' ? t.yearOther : null].filter(Boolean).join(' · ');
+  const basis = [TERM_OF[src.id], h.year === 'mine' && year !== null ? t.yearMine(year) : h.year === 'other' ? t.yearOther : null].filter(Boolean).join(' · ');
   return {
     index: h.index,
     line: plainLine(joinLine(h.line, joiner(ix))),
@@ -133,6 +134,8 @@ function joiner(ix: QaIndex) {
 export function plainLine(line: string): string {
   return line
     .replace(/^\s*[‣※▪•○●◦■□◆▶*\-–]\s*/, '')
+    // 항목 번호가 붙어 버린 줄("1통산 5회의"). 학년 · 학기처럼 뜻이 있는 숫자는 둔다
+    .replace(/^\d(?=(?:통산|학사경고|재입학|각서)[가-힣 ])/, '')
     .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
     .replace(/\s*\|\s*/g, ' · ')
     .trim();
@@ -147,24 +150,27 @@ function helpOf(question: string, s: Student, desks: ReadonlyMap<TopicId, Consul
   return { line: desk ? t.askDesk(desk) : t.askUnknown, draft: draftOf(question, s) };
 }
 
-export function buildAnswer(ix: QaIndex, question: string, student: Student, mine: MineAnswers, desks: ReadonlyMap<TopicId, ConsultDesk>): AskAnswer {
+export function buildAnswer(ix: QaIndex, question: string, student: Student, mine: MineAnswers | null, desks: ReadonlyMap<TopicId, ConsultDesk>): AskAnswer {
   const hard = careOf(question);
   const care = hard ? [...(hard === 'crisis' ? [t.crisis] : []), t.care] : null;
   const base: AskAnswer = { kind: 'off', care, headline: t.off, lines: [], tag: null, sources: [], near: [], to: null, ask: null };
   const kind = kindOf(question);
+  if (kind.kind === 'mine' && !mine) return { ...base, kind: 'mine', headline: t.mineNeeded, to: { to: 'input', label: ko.landing.mine } };
   if (kind.kind === 'mine') {
-    const m = mine[kind.id];
+    const m = mine![kind.id];
     return { ...base, kind: 'mine', headline: m.headline, lines: m.lines, tag: t.tagMine, to: { to: m.to, label: m.button } };
   }
   if (kind.kind === 'off') return base;
   // 질문에 학번을 적었으면 그 학번으로 고르고, 화면에도 그 학번을 적는다
   const year = readQuestion(ix, question).year ?? student.admissionYear;
+  // 편입생이라고 적었으면 계산이 없다는 것을 먼저 말한다
+  const transfer = /편입/.test(question) ? [t.transfer] : [];
   const found = findAnswer(ix, question, student.admissionYear);
   if (found.found) {
     const top = found.hits[0];
     const sources = found.hits.map((h) => sourceView(ix, h, year));
     const claims = claimsMissing(question, `${top.paragraph.path.join(' ')}\n${top.paragraph.text}`);
-    const lines = [...claims.map((c) => t.claim(c)), ...(found.left ? [t.left(found.left)] : [])];
+    const lines = [...transfer, ...claims.map((c) => t.claim(c)), ...(found.left ? [t.left(found.left)] : [])];
     return { ...base, kind: 'source', headline: sources[0].line, lines, tag: t.tagSource, sources, ask: helpOf(question, student, desks) };
   }
   if (hard) return { ...base, kind: 'none', headline: t.careTitle };
@@ -173,6 +179,7 @@ export function buildAnswer(ix: QaIndex, question: string, student: Student, min
     ...base,
     kind: 'none',
     headline: t.none,
+    lines: transfer,
     ask: helpOf(question, student, desks),
     // 답이라고 하지 않고 접어서 둔다
     near: findNear(ix, question, student.admissionYear).map((h) => sourceView(ix, h, year)),
