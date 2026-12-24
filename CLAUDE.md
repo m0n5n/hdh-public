@@ -36,7 +36,7 @@ src/data/extracurricular/   비교과 프로그램 목록(programs.json, 2026학
 src/data/certifications/    트랙 관련 자격증과 시험 일정(학교 소개 페이지·시행기관 공지 기준, 손으로 고치지 않음. docs/certifications-import.md)
 src/data/notices/           학교 게시판 공지(현장실습·IPP·추천채용·교환학생·해외연수). scripts/notices로 CSV에서 만든다(docs/notices-import.md)
 src/data/overseas/          해외 프로그램(학교 CSV 그대로 + 계산용 규칙)과 교류대학. scripts/overseas로 만든다(docs/overseas.md)
-src/data/career/            직무 → 키워드 대응표(HDH 추천, 학교 공식 아님. 직무별 필요 역량은 적지 않는다)
+src/data/career/            직무 → 키워드 대응표(jobs.json. HDH 추천, 학교 공식 아님. 직무별 필요 역량은 적지 않는다)와 트랙가이드북의 진로·추천 조합(track-careers.json. 책자 글 그대로, docs/measure/track-careers.md)
 src/data/scenarios/         가상 학생(검증 시나리오의 입력)
 src/data/dummy/             더미 학생 60명(모두 가상, _dummy). npm run dummy:generate -- --write로만 만든다(docs/dummy-data.md). 운영자 통계 체험·성능 시험용, 체험 학생 목록에는 넣지 않음
 src/data/roadmaps/          공개 로드맵 예시(가상의 졸업 동문·학과 추천·재학생)
