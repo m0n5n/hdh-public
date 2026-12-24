@@ -1177,7 +1177,7 @@ html[data-motion='reduce'] .hdh-aurora > i {
   }
 }
 
-/* ---------- W-2 첫 화면(D-022): 로드맵 그림 · 첫 장면 카드 · 학기 복도 ---------- */
+/* ---------- W-2 첫 화면(D-022): 로드맵 그림 · 첫 장면 카드 ---------- */
 /* 로드맵 그림: 처음 열릴 때 길이 그려지고 표지판이 1-1부터 차례로 켜진다(한 번) */
 [data-roadmap-art][data-animate] .hdh-road {
   stroke-dasharray: 1;
@@ -1192,133 +1192,10 @@ html[data-js] .hdh-hero-card {
   animation: hdh-lift var(--duration-slow) var(--ease-standard) both;
   animation-delay: var(--card-delay, 0ms);
 }
-/* 첫 화면 카드(AN-4): 트랙을 바꾸면 진로 글자가 짧게 한 번 올라온다. 움직임 줄이기면 없다 */
-html[data-js]:not([data-motion='reduce']) .hdh-job-in {
-  animation: hdh-lift var(--duration-base) var(--ease-standard) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  html[data-js] .hdh-job-in {
-    animation: none;
-  }
-}
-/* 학기 복도(AD-1). 스크롤을 붙잡지 않는다: 한 화면 안의 한 줄.
-   기본(1280px 미만): 옆으로 넘기는 한 줄(가로 스크롤 스냅). 1280px 이상: 카드 9장이 원근감 있는 한 줄(perspective + 줄 전체 rotateY, 3D는 이것뿐).
-   켜짐: 스크립트가 도는 화면에서만 처음에 흐리게 두었다가 화면에 들어오면(data-lit) 왼쪽부터 차례로 한 번 켠다(opacity만, 약 1초). 마지막에 졸업 문.
-   움직임 줄이기·스크립트 없음: 다 켜진 채로. 앞으로 꺼내기(마우스·초점·누름): 그 카드만 transform으로 조금 앞으로, 과목 수·학점이 보인다 */
-.hdh-corridor-wait {
-  min-height: 200px;
-}
-.hdh-corridor-track {
-  display: flex;
-  gap: var(--space-mobile-card-pad);
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  /* 화면 가장자리까지 넘기게: 장면 좌우 여백(.hdh-bleed, 휴대폰 = card-pad)만큼 밖으로 */
-  scroll-padding-inline: var(--space-mobile-card-pad);
-  padding: var(--space-mobile-card-pad);
-  margin-inline: calc(var(--space-mobile-card-pad) * -1);
-  scrollbar-width: thin;
-}
-.hdh-corridor-item {
-  flex: 0 0 152px;
-  min-width: 0;
-  scroll-snap-align: start;
-  display: flex;
-}
-.hdh-corridor-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-  width: 100%;
-  min-height: 148px;
-  border-radius: var(--radius-box);
-  background: var(--color-card);
-  padding: var(--space-mobile-card-pad);
-  text-align: left;
-  /* AD-2: 과목 이름 끝 낱말 하나만 다음 줄로 떨어지지 않게 */
-  text-wrap: pretty;
-  box-shadow: var(--shadow-e1);
-  /* 움직이는 것은 transform 하나. 그림자는 바로 바뀐다(초점 테두리가 서서히 나타나지 않게) */
-  transition: transform var(--duration-base) var(--ease-standard);
-}
-.hdh-corridor-door {
-  align-items: center;
-  justify-content: center;
-  background: var(--color-night);
-  text-align: center;
-}
-/* 과목 수·학점: 꺼냈을 때만 보인다(자리는 늘 잡아 두어 줄 높이가 흔들리지 않게). 화면 낭독기는 늘 읽는다 */
-.hdh-corridor-detail {
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-button.hdh-corridor-card:focus-visible,
-button.hdh-corridor-card[data-open] {
-  transform: translateY(-6px) scale(1.04);
-  box-shadow: var(--shadow-e2);
-}
-button.hdh-corridor-card:focus-visible .hdh-corridor-detail,
-button.hdh-corridor-card[data-open] .hdh-corridor-detail {
-  opacity: 1;
-}
-/* 마우스가 있는 기기만 올려 두기로 꺼낸다(AD-2: 손가락으로 누른 뒤 꺼낸 채 남지 않게) */
 @media (hover: hover) {
-  button.hdh-corridor-card:hover {
-    transform: translateY(-6px) scale(1.04);
-    box-shadow: var(--shadow-e2);
-  }
-  button.hdh-corridor-card:hover .hdh-corridor-detail {
-    opacity: 1;
-  }
-  button.hdh-corridor-card:hover .line-clamp-2 {
-    -webkit-line-clamp: unset;
-  }
   .hdh-cta a:hover svg,
   .hdh-cta button:hover svg {
     transform: translateX(4px);
-  }
-}
-/* 켜짐(스크립트 + 움직임 허용일 때만): 카드 위에 바탕색 막을 덮어 두었다가 걷는다. 카드 글자 자체의 투명도는 바꾸지 않는다
-   (글자를 흐리게 두면 화면에 들어오기 전 상태가 대비 검사에 걸린다). 막은 장식이라 누르기를 막지 않는다 */
-.hdh-corridor-item {
-  position: relative;
-}
-.hdh-corridor-item::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-box);
-  background: var(--color-wash-to);
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* AK-2: 복도 카드는 처음부터 보인다(흐리게 덮었다가 켜는 연출은 뺐다). 켜짐은 선 그리기와 졸업 문만 */
-}
-/* 꺼낸 카드는 과목 이름을 끝까지 */
-button.hdh-corridor-card:is(:focus-visible, [data-open]) .line-clamp-2 {
-  -webkit-line-clamp: unset;
-}
-@media (min-width: 1280px) {
-  .hdh-corridor {
-    perspective: 1800px;
-    perspective-origin: 50% 50%;
-  }
-  .hdh-corridor-track {
-    display: grid;
-    grid-template-columns: repeat(calc(var(--n) + 1), minmax(0, 1fr));
-    overflow: visible;
-    padding: var(--space-mobile-card-pad) 0 0;
-    margin: 0;
-    /* 오른쪽(졸업 문 쪽)이 멀어지는 한 줄 */
-    transform: rotateY(3deg);
-    transform-origin: 0 50%;
-  }
-  .hdh-corridor-card {
-    min-height: 0;
   }
 }
 
@@ -1547,80 +1424,12 @@ button.hdh-corridor-card:is(:focus-visible, [data-open]) .line-clamp-2 {
   }
 }
 
-/* 학기 복도 선: 1280px 이상(카드 한 줄 격자)에서만 카드 가운데 높이에 한 줄. 켜지면 왼쪽부터 졸업 문까지 그려진다 */
-.hdh-corridor {
-  position: relative;
-}
-.hdh-ae-corridor-line {
-  display: none;
-}
-@media (min-width: 1280px) {
-  .hdh-ae-corridor-line {
-    display: block;
-    position: absolute;
-    left: 4%;
-    right: 4%;
-    top: calc(var(--space-mobile-card-pad) + 74px);
-    width: 92%;
-    height: 2px;
-    overflow: visible;
-    pointer-events: none;
-    transform: rotateY(3deg);
-    transform-origin: 0 50%;
-  }
-  .hdh-ae-corridor-line path {
-    fill: none;
-    stroke: var(--color-blue);
-    stroke-width: 2;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    opacity: 0.35;
-  }
-}
-@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
-  html[data-js]:not([data-motion='reduce']) .hdh-corridor:not([data-lit]) .hdh-ae-corridor-line path {
-    stroke-dashoffset: 1;
-  }
-  html[data-js]:not([data-motion='reduce']) .hdh-corridor[data-lit] .hdh-ae-corridor-line path {
-    animation: hdh-ae-dash var(--duration-draw) var(--ease-standard) both;
-  }
-}
 @keyframes hdh-ae-dash {
   from {
     stroke-dashoffset: 1;
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-/* 졸업 문이 선이 닿을 때 한 번 빛난다(빛 층의 투명도만) */
-.hdh-corridor-door {
-  position: relative;
-}
-.hdh-corridor-door::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: inherit;
-  box-shadow: 0 0 0 3px var(--color-needle);
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  html[data-js]:not([data-motion='reduce']) .hdh-corridor[data-lit] .hdh-corridor-door::before {
-    animation: hdh-ae-glow var(--duration-draw) var(--ease-standard) both;
-    animation-delay: var(--duration-draw);
-  }
-}
-@keyframes hdh-ae-glow {
-  0% {
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
@@ -1686,16 +1495,14 @@ button.hdh-corridor-card:is(:focus-visible, [data-open]) .line-clamp-2 {
 }
 
 /* 탭이 숨겨진 동안 멈춘다 */
-html[data-hidden] :is(.hdh-ae-drum-d, .hdh-ae-step, .hdh-ae-corridor-line, .hdh-corridor-door, .hdh-ae-fill, .hdh-ae-path, .hdh-ae-notice),
-html[data-hidden] :is(.hdh-ae-drum-d, .hdh-ae-corridor-line, .hdh-ae-path) *,
-html[data-hidden] .hdh-corridor-door::before {
+html[data-hidden] :is(.hdh-ae-drum-d, .hdh-ae-step, .hdh-ae-fill, .hdh-ae-path, .hdh-ae-notice),
+html[data-hidden] :is(.hdh-ae-drum-d, .hdh-ae-path) * {
   animation-play-state: paused;
 }
 @media print {
   .hdh-ae-drum-d > span,
   .hdh-ae-fill,
-  .hdh-ae-path-fill,
-  .hdh-ae-corridor-line path {
+  .hdh-ae-path-fill {
     animation: none;
     transform: none;
     stroke-dashoffset: 0;

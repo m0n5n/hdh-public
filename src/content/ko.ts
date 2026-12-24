@@ -237,7 +237,6 @@ export const ko = {
     wordmark: 'Hansung Direction Helper',
     footerVersion: (build: string) => `버전 ${build}`,
     footerLinks: { about: '소개', howTo: '사용법', glossary: '용어 사전', settings: '설정' },
-    footerContest: 'HSU 진로로드맵 e-Advisor 웹앱 개발 공모전 출품작',
     /** 로그인 전 위 메뉴(D-022): 가운데 메뉴와 오른쪽 알약 버튼 */
     guestNav: '둘러보기',
     guestMenu: { about: '소개', howTo: '사용법' },
@@ -606,8 +605,6 @@ export const ko = {
   },
   /** 한 장 지도(RM-1): 1-1부터 졸업, 졸업 후 5년, 목표까지 가로로 이어지는 길과 줄 4개 */
   roadmapMap: {
-    /** AD-2: 과목 앞 색 점의 뜻(화면 낭독기용, 색만으로 알리지 않게) */
-    dotName: { 'major-basic': '전공기초', 'major-required': '전공필수', 'major-elective': '전공선택', 'liberal-required': '교양필수', 'liberal-elective': '교양선택', liberal: '교양', free: '일반선택', source: '다른 곳에서 인정' } as Record<string, string>,
     title: '한 장 지도',
     sub: '학기를 누르면 그 학기 계획이 아래에 열려요',
     lanes: { course: '교과', activity: '비교과·자격증', program: '학사제도', external: '교외활동·취업 준비' } as Record<string, string>,
@@ -637,7 +634,6 @@ export const ko = {
     plannedChange: (unit: string) => `${ro(unit)} 바꾸기 신청`,
     asTable: '표로 보기',
     asMap: '지도로 보기',
-    tableCaption: '학기별 진로 로드맵(교과, 비교과·자격증, 학사제도, 교외활동·취업 준비)',
     tableTerm: '학기',
     yearCard: (n: number) => `${n}학년`,
     extraCard: '추가 학기',
@@ -675,7 +671,6 @@ export const ko = {
         ? `${total}개 모두 좋아요`
         : `${total}개 중 ${[good > 0 ? `${good}개는 좋아요` : '', look > 0 ? `${look}개는 살펴봐요` : '', fix > 0 ? `${fix}개는 고쳐야 해요` : ''].filter(Boolean).join(' · ')}`,
     short: (total: number, good: number, look: number, fix: number) => `진단 ${total}개: 좋아요 ${good} · 살펴봐요 ${look} · 고쳐야 해요 ${fix}`,
-    goodFold: (n: number) => `좋아요 ${n}개 보기`,
     off: (names: string[]) => `자료가 없어 보지 않은 항목: ${names.join(', ')}`,
     show: (name: string) => `${name}: 지도에서 보기`,
     name: { graduation: '졸업요건', load: '학기 부담', early: '이수 학년', open: '고르지 않은 과목', critical: '놓치면 밀리는 과목', points: '비교과', goal: '목표 연결', timing: '학사제도 시기', after: '졸업 뒤' } as Record<string, string>,
@@ -741,7 +736,6 @@ export const ko = {
     shared: {
       adoptTitle: '내 기준으로 가져오면',
       adoptNote: '내 학번 교육과정과 남은 학기에 맞춰 다시 놓은 로드맵을 같은 규칙으로 봤어요',
-      publishTitle: '공개하기 전에: 내 대표 로드맵 진단',
       none: '이 조합은 내 기준으로 계산할 수 없어 진단하지 못했어요',
     },
     /** 목표에서 거꾸로 채우기 */
@@ -964,13 +958,10 @@ export const ko = {
     representativeTag: '대표',
     refill: '남은 학기 초안 다시 채우기',
     portfolio: '포트폴리오로 보기',
-    pastShow: (n: number) => `지난 학기 ${n}개 보기`,
     pastHide: '지난 학기 접기',
-    pastRow: (n: number) => `지난 학기 ${n}개`,
     legend: '색 안내',
     filter: '보이는 항목',
     filterAll: '전체 보기',
-    filterOnly: (kind: string) => `${kind}만 보기`,
     addCourse: '과목 넣기',
     addTitle: '과목 넣기',
     addTerm: '넣을 학기',
@@ -984,7 +975,6 @@ export const ko = {
       planned: '계획',
       check: (n: number) => `확인 ${n}`,
       guide: '안내',
-      checkAria: (visible: string, term: string) => `${visible} · ${term} 안내 펼치기`,
       goalPlaceholder: '이번 학기 목표 한 줄',
       empty: '여기로 끌어 놓거나 더하세요',
       emptyPast: '기록 없음',
@@ -1001,9 +991,7 @@ export const ko = {
       notDone: '이수하지 않음',
       status: '상태',
       move: '학기 옮기기',
-      moveAria: (name: string) => `${name} 옮기기`,
       remove: '로드맵에서 빼기',
-      removeAria: (name: string) => `${name} 빼기`,
       removed: (name: string) => `${eul(name)} 뺐어요`,
       moved: (term: string) => `${ro(term)} 옮겼어요`,
       style: '수업 스타일',
@@ -1033,22 +1021,15 @@ export const ko = {
     sub: '성적표 넣으면 졸업까지 한 장',
     mine: '내 성적표로 시작',
     findPair: '내 트랙 조합 찾기',
-    /** 오른쪽 카드(AN-4): 진로 글은 책자 그대로 */
-    pair: {
-      title: '트랙 두 개 골라 보기',
-      inBook: '학교가 추천한 조합이에요',
-      notInBook: '두 트랙에서 이어지는 진로예요',
-      first: '먼저 들을 과목',
-      when: (year: number, semester: number) => `${year}학년 ${semester}학기`,
-      all: '4년 과목 모두 보기',
+    /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
+    art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문과 그 너머 도시로 이어지는 그림' },
+    cardsLabel: '바로 해 보기',
+    cards: {
+      pairs: { title: '트랙 조합', line: '트랙 두 개를 고르면 갈 수 있는 진로와 과목이 나와요.' },
+      roadmap: { title: '맞춤 진로 로드맵', line: '과목을 옮기는 순간 졸업이 되는지 다시 계산해요.' },
+      change: { title: '트랙 바꾸면?', line: '남은 학점과 졸업 시기를 신청 전에 봐요.' },
+      ask: { title: '물어보기', line: '학과 사무실에 전화하기 전에 물어봐요.' },
     },
-    strengthsLabel: 'HDH가 다른 점',
-    /** 숫자는 빌드 때 센 값(landing/pairs.server.ts) */
-    strengths: (tracks: number, pairs: number) => [
-      { title: `학부와 상관없이 ${pairs.toLocaleString()}가지 조합`, line: `${tracks}개 트랙을 서로 모두 맞춰 봐요. 학교가 추천한 조합은 따로 표시해요.` },
-      { title: '옮기는 순간 졸업이 다시 계산돼요', line: '열리는 학기, 학점 한도, 졸업요건을 규칙으로 확인해요. AI가 숫자를 만들지 않아요.' },
-      { title: '트랙을 바꾸기 전에 결과부터', line: '남은 학점과 졸업 시기가 어떻게 달라지는지 신청 전에 봐요.' },
-    ],
     resume: '내 졸업 계획 보기',
     demo: '체험해 보기',
     tour: '3분 둘러보기',
@@ -1072,7 +1053,6 @@ export const ko = {
     trustNote: '배포할 때 직접 센 숫자예요',
     /** 테스트 수가 무엇인지 드러내는 작은 줄(AA, 정의는 docs/measure/numbers.md): 끝-끝 테스트는 넣지 않은 수 */
     testsNote: '자동 테스트는 배포할 때 실제로 돌려 통과한 테스트 수예요(계산, 데이터, 화면 값)',
-    howTitle: '어떻게 시작해요',
     steps: [
       { title: '성적 화면 복사', line: '종합정보시스템에서 복사해요', art: 'books' },
       { title: '붙여넣기', line: '과목을 알아서 읽어요', art: 'checklist' },
@@ -1110,9 +1090,6 @@ export const ko = {
       stepsLabel: '하는 일 세 단계',
       loading: '학기 복도를 불러오는 중이에요',
     },
-    coreHeading: '이런 걸 대신 해 줘요',
-    statsName: '숫자로 보면',
-    statsTitle: '지어낸 숫자는 없어요',
     stats: { sources: { label: '학교 공개 자료', unit: '종' }, rules: { label: '교육과정 규칙', unit: '개' }, tests: { label: '자동 테스트', unit: '개' }, students: { label: '체험 학생', unit: '명' } },
     differName: '다른 점',
     differTitle: '다른 곳과 다른 점 세 가지',
@@ -1130,7 +1107,6 @@ export const ko = {
     ],
     trustLink: '자료 신뢰 보기',
     moreName: '기능',
-    faqName: '자주 묻는 질문',
     faqTitle: '시작하기 전에 궁금한 것',
     faq: [
       { q: '로그인해야 쓸 수 있나요?', a: '아니요. 바로 써요.' },
@@ -1139,7 +1115,6 @@ export const ko = {
       { q: '결과를 그대로 믿어도 되나요?', a: '참고용이에요. 최종 확인은 학사 안내에서 해요.' },
       { q: '우리 학과도 되나요?', a: '트랙·학과 71개 단위가 들어 있어요.' },
     ],
-    finalTitle: { soft: '성적표 한 번이면,', strong: '졸업까지 보여요' },
     finalLine: '학생을 고르면 바로 보여요',
   },
   /** K-MOOC·외부 강좌 빠른 입력(Y-1, 졸업요건 화면). 규칙은 K-1 그대로 */
@@ -3749,7 +3724,6 @@ export const ko = {
     title: '이 로드맵대로 하면',
     /** RM-1: 지도 옆(PC)·아래(휴대폰) 점검 구역의 제목. 졸업 판정 문장은 목표 머리에 하나만 */
     railTitle: '졸업까지 점검',
-    railEmpty: '남은 전공기초·전공필수가 없어요',
     label: '로드맵 졸업 점검판',
     date: (year: number, month: number) => `${year}년 ${month}월`,
     ok: (date: string) => `${date} 졸업 가능`,
@@ -3973,9 +3947,6 @@ export const ko = {
     clearMine: '저장한 내 정보 지우기',
     loginMine: '내 정보',
     loginMineSub: '성적표로 만든 내 이수 현황',
-    /** 통합 로그인 단추(학교 데이터 연결 자리 AuthProvider, src/lib/school). HDH는 비밀번호를 받지 않는다 */
-    ssoButton: '한성대 통합 로그인으로 계속하기',
-    ssoNoPassword: '학교 로그인 화면으로 이동해요. 비밀번호는 HDH에 전달되지 않아요.',
     ssoNotConnected: {
       demo: '학교 계정 연동은 준비 중이에요. 가상 학생으로 체험해 보세요.',
       'awaiting-adoption': '학교 통합 로그인은 학교와 연결한 뒤에 열려요. 지금은 가상 학생으로 체험해 보세요.',
@@ -4395,9 +4366,6 @@ export const ko = {
     inPlan: '로드맵에 있어요',
     matchName: (k: string) => `이름에 "${k}"`,
     matchTag: (tag: string) => `수업 스타일 ${tag}`,
-    previewButton: '패키지 담기',
-    previewTitle: '이렇게 들어가요',
-    previewSub: '대표 로드맵에 넣기 전에 확인해요',
     placeCourse: (course: string, term: string) => `${course} → ${term}`,
     placeCourseNone: (course: string) => `${course}: 들을 수 있는 학기를 찾지 못해 넣지 않아요`,
     placeCert: (cert: string, round: string, date: string, term: string) => `${cert} ${round}(${date}) → ${term}`,

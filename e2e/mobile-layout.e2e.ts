@@ -178,7 +178,7 @@ test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 본문이 3�
   await page.goto('/');
   await ready(page);
   for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 900);
-  await expect(page.locator('[data-strengths]')).toBeVisible();
+  await expect(page.locator('[data-landing-card]')).toHaveCount(4);
   const h = await page.evaluate(() => document.querySelector('[data-landing]')!.getBoundingClientRect().height);
   expect(h / 844).toBeLessThanOrEqual(3);
 });

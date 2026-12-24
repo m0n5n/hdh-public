@@ -1,7 +1,7 @@
 import { HomePage } from '@/features/home/components/HomePage';
-import { pairTable } from '@/features/landing/pairs.server';
+import { landingStats } from '@/features/landing/stats.server';
 
-// 첫 화면의 트랙 두 개 고르기 카드가 읽는 표는 빌드 때 만든다(AN-4, features/landing/pairs.server.ts)
+// 첫 화면의 믿을 수 있는 까닭 한 줄(시험 수 · 학교 자료 수)은 빌드 때 센다(features/landing/stats.server.ts)
 export default function Page() {
-  return <HomePage pairs={pairTable()} />;
+  return <HomePage stats={landingStats()} />;
 }

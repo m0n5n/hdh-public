@@ -22,6 +22,16 @@
   box-shadow: var(--contest-shadow);
 }
 
+/* D-050 첫 화면: 그림 카드와, 그라데이션 아래에 반쯤 걸친 카드 네 장 */
+.hdh-landing-art { max-width: 28rem; padding: 1rem 1.25rem 0.5rem; box-shadow: var(--shadow-e2); }
+.hdh-landing-card { padding: 1rem; box-shadow: var(--shadow-e1); }
+.hdh-landing-cards { margin-top: -3rem; }
+
+/* 첫 화면은 바닥까지 1440×900에서 한 장 반 안: 본문의 최소 높이와 바닥의 큰 장식 글자를 두지 않는다 */
+div:has(> main [data-landing]) > main { min-height: 0; padding-bottom: 2rem; }
+div:has(> main [data-landing]) [data-footer-mark] { display: none; }
+@media (min-width: 64rem) { div:has(> main [data-landing]) [data-footer-body] { padding-top: 3rem; } }
+
 /* AL-5: 첫 화면 길이는 1440×900에서 다섯 장 안. 구역 여백을 한 단계 줄인다 */
 @media (min-width: 64rem) { [data-landing] .hdh-scene:not(.hdh-scene-join) { padding-block: 2.5rem; } [data-landing] .hdh-scene.hdh-scene-join { padding-bottom: 2.5rem; } }
 
@@ -56,14 +66,17 @@
   .contest-home-answers { padding-right: 10rem; }
 }
 @media (min-width: 64rem) {
-  [data-contest-hero] > .relative { padding-block: 3.5rem; }
+  [data-contest-hero] > .relative { padding-block: 2.75rem 6.5rem; }
+  .hdh-landing-art { margin-right: 0; max-width: 33rem; padding: 1.25rem 1.5rem 0.75rem; }
+  .hdh-landing-card { padding: 1.25rem; }
+  .hdh-landing-cards { margin-top: -4rem; }
   .contest-home-cards { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
   .contest-timetable-layout { grid-template-columns: minmax(11rem, 0.95fr) minmax(0, 2.3fr) minmax(12rem, 1fr); }
 }
 @media (max-width: 47.99rem) {
   [data-landing] section.hdh-scene { padding-block: 1.25rem; }
   [data-landing] section.hdh-scene.hdh-scene-join { padding-top: 0; }
-  [data-contest-hero] > .relative { padding-block: 1.25rem 1.75rem; gap: 1rem; }
+  [data-contest-hero] > .relative { padding-block: 1.25rem 4.5rem; gap: 1.25rem; }
     .contest-home-answers [data-answer="now"] > button:last-child { width: 100%; justify-content: center; }
 }
 

@@ -11,6 +11,14 @@ import { HUB_GROUPS, groupFeatures, type HubGroupId } from '../hub/groups';
  */
 export const LANDING_STUDENT = 'song' as const;
 
+/** 첫 화면 카드 네 장(D-050). needsStudent: 학생 값이 있어야 열리는 화면(내 정보가 없으면 체험 학생으로 연다) */
+export const LANDING_CARDS = [
+  { id: 'pairs', to: 'explore', needsStudent: false },
+  { id: 'roadmap', to: 'roadmap', needsStudent: true },
+  { id: 'change', to: 'change', needsStudent: true },
+  { id: 'ask', to: 'consult', needsStudent: false },
+] as const satisfies readonly { id: keyof typeof ko.landing.cards; to: Destination; needsStudent: boolean }[];
+
 /** 핵심 기능 5개. to는 조각을 누르면 체험으로 여는 화면, feature는 "더 있어요"에서 뺄 기능 이름 키(ko.hub.features) */
 export const CORE_FEATURES = [
   { id: 'plan', to: 'roadmap', feature: 'roadmap', icon: 'roadmap' },

@@ -1,6 +1,5 @@
-// 로그인 전 첫 화면(AN-4): 약속 한 문장 + 단추 둘 + 트랙 두 개 고르기 카드, 학기 띠, 강점 셋. 화면 조각 5개 · 더 있어요는 사용법, 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
+// 로그인 전 첫 화면(D-050): 약속 한 문장 + 단추 둘 + 로드맵 그림, 카드 네 장, 믿을 수 있는 까닭 한 줄. 화면 조각 5개 · 더 있어요는 사용법, 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
 import { test, expect, type Page } from '@playwright/test';
-import { FIRST_PAIR } from '../src/features/explore/pairs';
 import { axe, noHorizontalScroll, openFooterLink, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
@@ -29,31 +28,46 @@ test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인
   await noHorizontalScroll(page);
 });
 
-test('트랙 두 개 고르기: 바꾸면 진로와 먼저 들을 과목이 바로 바뀌고, 4년 과목 모두 보기는 같은 조합을 연다', async ({ page }) => {
+test('첫 화면(D-050): 그림 카드 하나, 걸친 카드 네 장, 까닭 한 줄뿐. 고르기 칸 · 학기 띠 · 기능 카드 · 숫자 띠 · 자주 묻는 질문은 없다', async ({ page }) => {
   await page.goto('/');
   await ready(page);
-  const card = page.locator('[data-pair-card]');
-  await expect(card.getByLabel('제1트랙')).toHaveValue(FIRST_PAIR[0]);
-  await expect(card.getByLabel('제2트랙')).toHaveValue(FIRST_PAIR[1]);
-  const job = card.locator('[data-pair-job]');
-  await expect(job).toHaveText('경영 데이터 분석가');
-  await expect(card.locator('[data-pair-first] li')).toHaveCount(4);
-  const before = await card.locator('[data-pair-first]').innerText();
-  // 다른 단과대 트랙으로
-  const other = await card.getByLabel('제2트랙').locator('option').filter({ hasText: /^패션마케팅트랙$/ }).getAttribute('value');
-  await card.getByLabel('제2트랙').selectOption(other!);
-  await expect(job).not.toHaveText('경영 데이터 분석가');
-  await expect(card.locator('[data-pair-first] li')).toHaveCount(4);
-  expect(await card.locator('[data-pair-first]').innerText()).not.toBe(before);
-  const first = (await card.locator('[data-pair-first] li').first().innerText()).split('\n')[0].trim();
-  await noHorizontalScroll(page);
-  expect(await axe(page)).toEqual([]);
-  await card.locator('[data-pair-all]').click();
-  await expect(page).toHaveURL(/\/explore/);
+  const art = page.locator('[data-hero-art]');
+  await expect(art.getByRole('heading', { name: '학기별 진로 로드맵' })).toBeVisible();
+  await expect(art.getByRole('img', { name: /캠퍼스에서 시작한 길/ })).toBeVisible();
+  await expect(page.locator('main select')).toHaveCount(0);
+  await expect(page.locator('[data-landing-card]')).toHaveText([/^트랙 조합/, /^맞춤 진로 로드맵/, /^트랙 바꾸면\?/, /^물어보기/]);
+  await expect(page.locator('[data-landing-proof]')).toHaveText(/학교 공개 자료 \d+종 기준/);
+  for (const gone of ['[data-pair-card]', '[data-scene]', '[data-strengths]', '[data-core]', '[data-trust]', '[data-faq]', '[data-more-toggle]', '#landing-final']) await expect(page.locator(gone), gone).toHaveCount(0);
+  // 카드가 그라데이션 아래에 걸쳐 있다
+  const hero = (await page.locator('[data-landing-hero]').boundingBox())!;
+  const cards = (await page.locator('[data-landing-cards]').boundingBox())!;
+  expect(cards.y).toBeLessThan(hero.y + hero.height);
+  expect(cards.y + cards.height).toBeGreaterThan(hero.y + hero.height);
+  // 걸친 카드가 그림 카드를 덮지 않는다
+  const artBox = (await art.boundingBox())!;
+  expect(cards.y).toBeGreaterThanOrEqual(artBox.y + artBox.height);
+  await page.goto('/about');
   await ready(page);
-  await expect(page.locator('main')).toContainText('패션마케팅트랙');
-  await expect(page.locator('main')).toContainText(first);
+  await expect(page.locator('[data-faq] li')).toHaveCount(5);
+  await expect(page.locator('[data-trust-chips] li')).toHaveCount(4);
 });
+
+for (const [id, url] of [
+  ['pairs', /\/explore$/],
+  ['roadmap', /\/roadmap$/],
+  ['change', /\/change$/],
+  ['ask', /\/consult$/],
+] as const)
+  test(`첫 화면 카드 "${id}"를 누르면 그 기능이 바로 열린다`, async ({ page }) => {
+    await page.goto('/');
+    await ready(page);
+    await page.locator(`[data-landing-card="${id}"]`).click();
+    await expect(page).toHaveURL(url, { timeout: 20_000 });
+    await ready(page);
+    await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
+    // 학생 값이 있어야 하는 화면은 가상의 체험 학생으로 연다
+    if (id === 'roadmap' || id === 'change') await expect(page.getByRole('banner').getByText(/송바름/).first()).toBeVisible();
+  });
 
 test('사용법의 화면 조각은 보일 때 불러온다(AN-4: 첫 화면에서 옮김)', async ({ page }) => {
   await page.goto('/how-to-use');
@@ -167,7 +181,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
   await expect(page.locator('[data-boot-landing]')).toBeHidden();
 });
 
-// W-2 웹사이트형 첫 화면(D-022): 체험해 보기 → 체험 학생 고르기 → 홈, 서비스 소개, 학기 복도, 움직임 줄이기
+// 체험해 보기 → 체험 학생 고르기 → 홈, 서비스 소개, 움직임 줄이기
 test('체험해 보기 → 체험 학생 고르기 → 홈까지', async ({ page }) => {
   await page.goto('/');
   await ready(page);
@@ -176,30 +190,6 @@ test('체험해 보기 → 체험 학생 고르기 → 홈까지', async ({ page
   await page.locator('main').getByRole('button', { name: /김상상/ }).first().click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('[data-answer="when"]').getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
-});
-
-test('첫 화면 장면(AN-4): 학기 복도(체험 학생의 학기 카드와 졸업 문)와 강점 셋뿐. 숫자 띠 · 자주 묻는 질문은 소개에', async ({ page }) => {
-  await page.goto('/');
-  await ready(page);
-  await expect(page.locator('[data-strengths] li')).toHaveCount(3);
-  await expect(page.locator('[data-strengths]')).toContainText('703가지 조합');
-  for (const gone of ['[data-core]', '[data-trust]', '[data-faq]', '[data-more-toggle]', '#landing-final']) await expect(page.locator(gone), gone).toHaveCount(0);
-  const corridor = page.locator('[data-scene="corridor"]');
-  await corridor.scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-corridor]')).toBeAttached({ timeout: 15_000 });
-  // AD-1: 학기 카드 1-1 … 4-2(체험 학생은 추가 학기 하나가 더 있다)와 졸업 문
-  const cards = page.locator('[data-corridor] [data-corridor-card]');
-  await expect(cards).toHaveCount(9);
-  expect(await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-corridor-card')))).toEqual(['1-1', '1-2', '2-1', '2-2', '3-1', '3-2', '4-1', '4-2', '추가 학기']);
-  await expect(page.locator('[data-corridor-door]')).toContainText('졸업 2028년 8월');
-  // 고정(sticky) 스크롤이 없고, 구역 전체가 화면 한 장 안(휴대폰은 카드 줄을 옆으로 넘긴다)
-  expect(await corridor.evaluate((el) => [el, ...el.querySelectorAll('*')].some((e) => getComputedStyle(e).position === 'sticky'))).toBe(false);
-  expect((await corridor.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
-  await noHorizontalScroll(page);
-  await page.goto('/about');
-  await ready(page);
-  await expect(page.locator('[data-faq] li')).toHaveCount(5);
-  await expect(page.locator('[data-trust-chips] li')).toHaveCount(4);
 });
 
 test('서비스 소개(/about): 열리고, 위 메뉴·바닥에서 갈 수 있고, 연표와 만든 사람들(역할만)이 보인다', async ({ page }) => {
@@ -227,48 +217,19 @@ test('움직임 줄이기: 스크롤하지 않아도 모든 장면의 내용이 
   // 스크롤 등장(hdh-reveal)이 숨긴 요소가 없다
   const hidden = await page.evaluate(() => [...document.querySelectorAll('.hdh-reveal')].filter((el) => getComputedStyle(el).opacity !== '1').length);
   expect(hidden).toBe(0);
-  await expect(page.locator('#landing-corridor')).toBeAttached();
-  await expect(page.locator('[data-strengths]')).toBeVisible();
-  await expect(page.locator('[data-pair-job]')).toBeVisible();
-  // 학기 복도는 처음부터 다 켜진 채로(흐린 카드가 없다)
-  await page.locator('[data-scene="corridor"]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-corridor] [data-corridor-card]').first()).toBeVisible({ timeout: 15_000 });
-  const dim = await page.locator('[data-corridor] li').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length);
-  expect(dim).toBe(0);
+  await expect(page.locator('[data-hero-art]')).toBeVisible();
+  // 그림의 표지판과 길이 처음부터 다 켜져 있다
+  expect(await page.locator('[data-roadmap-art] .hdh-sign').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length)).toBe(0);
+  await expect(page.locator('[data-landing-card]')).toHaveCount(4);
   await noHorizontalScroll(page);
 });
 
-test('학기 복도(AD-1): 노트북 화면(1366×768) 한 장 안, 카드를 누르면 그 카드만 앞으로 나오며 과목 수·학점이 보인다', async ({ page }, info) => {
-  test.skip(info.project.name !== 'pc', 'PC 화면 크기만');
-  await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto('/');
-  await ready(page);
-  const corridor = page.locator('[data-scene="corridor"]');
-  await corridor.scrollIntoViewIfNeeded();
-  const cards = page.locator('[data-corridor] [data-corridor-card]');
-  await expect(cards).toHaveCount(9, { timeout: 15_000 });
-  expect((await corridor.boundingBox())!.height).toBeLessThanOrEqual(768);
-  // 카드 줄은 한 줄(가로 스크롤 없음)이고 졸업 문까지 화면 폭 안
-  const door = await page.locator('[data-corridor-door]').boundingBox();
-  expect(door!.x + door!.width).toBeLessThanOrEqual(1366);
-  const third = cards.nth(2);
-  const detail = third.locator('[data-corridor-detail]');
-  await expect(detail).toHaveText(/^\d+과목 · \d+학점$/);
-  // 켜짐 연출이 붙은 뒤(화면이 움직일 준비가 된 뒤)에 누른다
-  await expect(page.locator('[data-corridor]')).toHaveAttribute('data-lit', '');
-  await third.click();
-  await expect(third).toHaveAttribute('aria-expanded', 'true');
-  await expect(detail).toHaveCSS('opacity', '1');
-  await expect(cards.nth(3).locator('[data-corridor-detail]')).toHaveCSS('opacity', '0');
-  await noHorizontalScroll(page);
-});
-
-test('첫 화면 길이(AN-4): 1440×900에서 본문이 두 장 안팎', async ({ page }, info) => {
+test('첫 화면 길이(D-050): 1440×900에서 바닥까지 한 장 반 안', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'PC 화면 크기만');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await ready(page);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900 * 2.2);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900 * 1.5);
 });
 
 test('옛 체험 주소(/?demo=1)는 체험 학생 고르기로 넘어간다', async ({ page }) => {

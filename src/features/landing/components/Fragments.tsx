@@ -3,7 +3,7 @@
 // 첫 화면 "이런 걸 대신 해 줘요"의 실제 화면 조각(T-2). Landing.tsx가 조각이 화면에 들어올 때 이 파일을 따로 불러온다(next/dynamic).
 // 값은 ../viewModel.ts buildLandingFragments(체험 학생 한 명의 실제 계산)이고, 여기서는 그리기만 한다.
 // 상담 카드의 확인할 점 목록은 상담 준비 화면의 부품(SignalList)을 그대로 쓴다.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { Tag } from '@/components/ui';
@@ -151,84 +151,6 @@ export default function Fragment({ id, fallback }: { id: CoreId; /** 값을 세�
         {ko.landing.open(ko.hub.features[core.feature].name)}
         <Icon name="chevron-right" size={16} />
       </button>
-    </div>
-  );
-}
-
-/**
- * 학기 복도(AD-1): 한 화면 안에 학기 카드(1-1 … 4-2)가 원근감 있는 한 줄로 늘어서고 맨 끝에 졸업 문.
- * 구역이 화면에 들어오면 카드가 왼쪽부터 차례로 한 번 켜지고(약 1초) 마지막에 졸업 문이 밝아진다. 스크롤을 붙잡지 않는다.
- * 카드에 마우스를 올리거나(키보드 초점) 누르면 그 카드만 살짝 앞으로 나오며 과목 수·학점이 보인다.
- * 1280px 미만(휴대폰·태블릿·좁은 노트북)은 옆으로 넘기는 한 줄(가로 스크롤 스냅). 과목 이름은 두 줄까지(1280px 이상은 한 줄, 카드를 꺼내면 끝까지). 움직임 줄이기·스크립트 없음은 다 켜진 채로.
- * CSS transform·opacity와 perspective만 쓴다(globals.css hdh-corridor). 카드는 체험 학생의 기준 계획 그대로다(viewModel corridorTerms)
- */
-export function Corridor() {
-  const c = ko.landing.corridor;
-  const view = useLandingView()?.corridor;
-  const ref = useRef<HTMLDivElement>(null);
-  const [lit, setLit] = useState(false);
-  const [open, setOpen] = useState<number | null>(null);
-  const ready = view !== undefined && view !== null;
-  // 카드 줄이 화면에 절반쯤 들어오면 한 번 켠다
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !ready || lit) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      const id = requestAnimationFrame(() => setLit(true));
-      return () => cancelAnimationFrame(id);
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setLit(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ready, lit]);
-  if (!view) return <div className="hdh-corridor-wait" role="status" aria-label={c.loading} />;
-  const n = view.terms.length;
-  return (
-    <div ref={ref} className="hdh-corridor" data-corridor data-lit={lit ? '' : undefined} style={{ '--n': n } as CSSProperties}>
-      {/* AE-3: 카드 사이를 잇는 선(1280px 이상 한 줄일 때만). 켜지면 왼쪽부터 졸업 문까지 한 번 그려진다(stroke-dashoffset) */}
-      <svg aria-hidden className="hdh-ae-corridor-line" viewBox="0 0 100 2" preserveAspectRatio="none" focusable="false">
-        <path d="M0 1H100" pathLength={1} vectorEffect="non-scaling-stroke" />
-      </svg>
-      <ol className="hdh-corridor-track">
-        {view.terms.map((t, i) => (
-          <li key={t.term} className="hdh-corridor-item" style={{ '--i': i } as CSSProperties}>
-            <button
-              type="button"
-              className="hdh-corridor-card"
-              data-corridor-card={t.short}
-              data-state={t.state}
-              data-open={open === i ? '' : undefined}
-              aria-expanded={open === i}
-              onClick={() => setOpen(open === i ? null : i)}
-            >
-              <span className="block font-display text-section tabular-nums text-deep">{t.short}</span>
-              <span className={`mt-1 self-start whitespace-nowrap rounded-chip px-2 py-0.5 text-small font-bold ${t.state === 'done' ? 'bg-success-bg text-success' : t.state === 'now' ? 'bg-info-bg text-info' : 'bg-band text-muted'}`}>{c.state[t.state]}</span>
-              {t.names.map((name, k) => (
-                <span key={`${name}-${k}`} data-course-name className="mt-1 line-clamp-2 break-keep text-caption text-ink xl:line-clamp-1" title={name}>
-                  {name}
-                </span>
-              ))}
-              <span className="hdh-corridor-detail mt-2 block text-small font-bold tabular-nums text-blue" data-corridor-detail>
-                {t.detail}
-              </span>
-            </button>
-          </li>
-        ))}
-        <li className="hdh-corridor-item" style={{ '--i': n } as CSSProperties}>
-          <div className="hdh-corridor-card hdh-corridor-door" data-corridor-door>
-            <Icon name="award" size={24} className="self-center text-needle" />
-            <span className="mt-2 block break-keep font-display text-section tabular-nums text-on-night">{view.door}</span>
-          </div>
-        </li>
-      </ol>
     </div>
   );
 }
