@@ -53,7 +53,7 @@ describe('화면 안 탭 한 줄', () => {
 
   it('AN-4: 카드만 있던 첫 화면(비교하기 · 만약에) 대신 실제 화면이 바로 탭이다. 비교과의 공지 탭은 내렸다', () => {
     const labels = TOP_IDS.flatMap((id) => sectionTabs(id, false)?.main.map((t) => t.label) ?? []);
-    expect(labels).toEqual(['내 로드맵', '트랙 조합', '트랙 바꾸면?', '졸업요건', '졸업 내비', '재수강', '물어볼 곳', '상담 카드']);
+    expect(labels).toEqual(['내 로드맵', '트랙 조합', '트랙 바꾸면?', '졸업요건', '졸업 내비', '재수강', '물어보기', '상담 카드']);
     // 재학생이 가끔 쓰는 두 화면만 더 보기에 둔다
     expect(TOP_IDS.flatMap((id) => sectionTabs(id, false)?.more.map((t) => t.label) ?? [])).toEqual(['선배 로드맵', '휴학하면?']);
     expect(sectionTabs('roadmap', true)?.main.map((t) => t.label)).toEqual(['내 로드맵', '전공 설계', '전공 바꾸면?']);
@@ -100,7 +100,7 @@ describe('전체 메뉴와 길', () => {
     expect(whereOf('liberal-bingo', false)).toBeNull();
     expect(whereOf('roadmaps', false)).toBe('로드맵 > 내 로드맵');
     expect(whereOf('portfolio', false)).toBe('로드맵 > 내보내기');
-    expect(whereOf('community', false)).toBe('상담 > 물어볼 곳');
+    expect(whereOf('community', false)).toBe('상담 > 물어보기');
     expect(whereOf('timemachine', false)).toBe('졸업요건 > 더 보기');
     expect(whereOf('glossary', false)).toBe('전체 메뉴 > 도움·자료');
   });

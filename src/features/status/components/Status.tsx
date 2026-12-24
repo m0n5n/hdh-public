@@ -1,6 +1,6 @@
 'use client';
 
-// 이수 현황(트랙 이수 현황판 + 이번 학기 모니터링), 졸업요건, 비교과·자격증, 할 일 상세, 질문으로 찾기
+// 이수 현황(트랙 이수 현황판 + 이번 학기 모니터링), 졸업요건, 비교과·자격증, 할 일 상세
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useInViewOnce } from '@/components/motion';
 import { barRatio, buildStatusViewModel, statusSummary, statusTable, type StatusTableRow } from '@/features/status/viewModel';
@@ -29,14 +29,12 @@ import { PageInfoPortal } from '@/components/pageInfo';
 import { AutoPlanLink } from '@/features/roadmap/components/AutoPlanLink';
 import { usePrepare } from '@/features/consult/useConsult';
 import { SoonDeadlines } from '@/features/calendar/components/Calendar';
-import { QaSearch } from '@/features/questions/components/QaSearch';
 import { SourceChipRow, SourceSummary } from '@/features/creditSources/components/CreditSources';
 import { sourceChips } from '@/features/creditSources/viewModel';
 import { CompetencyPairsCard } from '@/features/courseStyle/components/CourseStyle';
 import { OptimizeCard } from '@/features/extracurricular/components/Optimize';
 import { OperatedLogCard, PointSummaryCard } from '@/features/extracurricular/components/OperatedLog';
 import { CertScheduleCard } from '@/features/calendar/components/CertSchedule';
-import type { MyAnswer } from '@/features/questions/viewModel';
 import { CycleChecklist } from '@/features/home/components/CycleChecklist';
 import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
@@ -727,43 +725,3 @@ export function TodoDetail() {
   );
 }
 
-/** embedded: 상담 › 물어볼 곳 안 검색(AK-1). 화면 제목·기준 시트 줄을 그리지 않는다 */
-const sumOf = (min: Partial<Record<string, number>> | undefined) => Object.values(min ?? {}).reduce<number>((n, x) => n + (x ?? 0), 0);
-
-export function Questions({ embedded = false }: { embedded?: boolean } = {}) {
-  const { student, representative, assessment, go, isDept, todos, studentId } = useStatus();
-  // 남은 학점은 홈·졸업요건과 같은 기준(이번 학기 포함, 결정 42)
-  const r = useMemo(() => basisAssessment(student, representative, cur).assessment.report, [student, representative]);
-  const trackChange = !isDept && r.slots[1] ? checkChangeWith(student, representative, plannedRequest(student) ?? { type: 'slot', role: 'secondary', unit: [student.slots.primary, student.slots.secondary].includes('track-bigdata') ? 'track-econ-fin' : 'track-bigdata' }, cur) : null;
-  const req = studentId === 'lee' ? [] : requiredForNextTerm(student, assessment);
-  const qs: MyAnswer[] = [
-    { id: 'remaining', q: '졸업하려면 뭐가 남았나요?', a: `${r.remaining.credits}학점, 비교과 ${r.extracurricular.remaining}점`, to: 'requirements' },
-    {
-      id: 'track-change-later',
-      q: isDept ? '전공을 바꾸면 어떻게 되나요?' : '트랙 바꾸면 졸업이 늦어지나요?',
-      a: trackChange?.graduation ? `${trackChange.toUnit.name}이면 ${trackChange.graduation.label} 졸업` : '바꿀 전공을 고르면 조건과 졸업 시기를 알려 드려요',
-      to: 'change',
-    },
-    { id: 'track-change-how', q: '트랙 바꾸려면 어떤 조건이 필요해요?', a: '재학 학기, 신청 시기, 인정 학점을 한 화면에', to: 'change' },
-    req.length > 0
-      ? { id: 'next-term', q: '다음 학기엔 뭘 들어야 하나요?', a: `${req.slice(0, 3).map((c) => courseName(c.code)).join(', ')}${req.length > 3 ? ' 등' : ''} 가운데에서`, to: 'todo' }
-      : { id: 'next-term', q: '1학년인데 뭘 먼저 해야 하나요?', a: todos[0].title, to: todos[0].to },
-    { id: 'alumni', q: '나랑 같은 조합 선배는 어떻게 했어요?', a: '졸업 동문·학과 추천 로드맵을 가져올 수 있어요', to: 'shared' },
-    { id: 'minor-md', q: '부전공이나 MD도 할 수 있나요?', a: ko.qa.minorMd(sumOf(cur.additions.minor?.min), cur.additions.md?.credits ?? 0), to: isDept ? 'design' : 'change' },
-    { id: 'rules-changed', q: '내 학번 졸업요건이 바뀌었나요?', a: `${r.admissionYear}학번 기준 그대로예요`, to: 'requirements' },
-    { id: 'extracurricular', q: '비교과는 얼마나 남았죠?', a: `${r.extracurricular.remaining}점, 한 학기에 ${r.extracurricular.perTermCap}점까지 인정(넘는 포인트는 ${r.extracurricular.carryOverCap}점까지 다음 학기로)`, to: 'activities' },
-  ];
-  return (
-    <div className="lg:max-w-[720px]">
-      {!embedded && <PageTitle title={ko.qa.title} sub={ko.qa.sub} />}
-      <QaSearch answers={qs} />
-      <SectionTitle className="mb-2">{ko.qa.listTitle}</SectionTitle>
-      <div className="space-y-2">
-        {qs.map((x) => (
-          <Row key={x.q} title={x.q} sub={<span className="font-bold tabular-nums text-blue">{x.a}</span>} onClick={() => go(x.to)} />
-        ))}
-      </div>
-      {!embedded && <Basis />}
-    </div>
-  );
-}

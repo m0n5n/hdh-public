@@ -53,6 +53,7 @@ src/lib/notices/            공지 읽기, 마감 해석(오늘 날짜는 인자
 src/lib/calendar/           학사일정 읽기, 학생에게 해당하는 일정 고르기(오늘 날짜·학기 정보는 인자), 캘린더 파일(.ics) 만들기, 학기 사이클 시기와 체크리스트(cycle.ts, src/data/cycle)
 src/lib/inbox/              알림함 모으기(곧 마감·상담 할 일·새 공지·비교과 모집·졸업 내비 경고·학기 시기)와 읽음 상태. 각 기능이 계산한 값만 받는다
 src/lib/qa/                 학교 원문 검색 색인(src/data/qa, scripts/qa-index.mts가 만든다)에서 문단 찾기(두 글자 단위, 동의어 표). 답을 지어내지 않는다
+src/lib/ask/                물어보기(AN-5): 질문 종류 가르기(kind.ts), 원문 줄 찾기(find.ts · words.ts), 개인정보 가리기와 AI 답 검사(guard.ts), AI 연결(llm.ts, 서버만). lib/qa만 가져온다(docs/ask.md)
 src/lib/change/             트랙 변경·전부(과)·전공 더하기 확인(조건, 학점 처리, 졸업 시기)
 src/lib/consult/            상담 연결(H-1): 위험 신호, 상담 준비 카드, 읽기 전용 공유 링크, 상담 기록 → 할 일
 src/lib/grad/               대학원 갈까?(K-3): 가까운 대학원 학과, 학석사연계과정 자격, 대학원 과목 칸
@@ -74,6 +75,7 @@ src/features/landing/       처음 화면(AN-4, D-050): 로드맵 그림(Roadmap
 src/features/change/        트랙 바꾸면?: 결과 · 전후 두 선 그림(line.ts) · 확인할 것 세 줄 · 단추 둘
 src/features/hub/groups.ts  내비게이션 다섯 묶음(홈·계획·현황·활동·도움)과 화면 → 묶음 표(탭·상단 메뉴·경로 표시·묶음 허브)
 src/features/roadmap/       짜는 보드(AM-2, D-045): 막대 · 고칠 점 · 보드 · 시트의 값은 board.ts, 그리기는 components(RoadmapEditor → RoadmapBoard · BoardSheet · TermSheet)
+src/features/ask/           물어보기 화면(상담의 첫 화면). 대화는 메모리에만. 서버 길은 src/app/api/ask/route.ts 하나
 src/features/home/          홈 "오늘 할 일" 허브·알림함·학기 사이클 화면 값
 src/features/mydata/        내 데이터(/my-data)·개인정보(/privacy) 화면(M-6)
 src/features/changes/       업데이트 노트(/changes). 데이터는 src/data/changes/changes.json, PR마다 한 줄(docs/data-refresh.md)

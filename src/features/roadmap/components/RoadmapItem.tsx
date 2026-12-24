@@ -4,6 +4,7 @@
 import { type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
+import { AskLink } from '@/features/ask/components/AskLink';
 import { CHIP_FACE } from '@/components/ui';
 import { StyleChips } from '@/features/courseStyle/components/CourseStyle';
 
@@ -20,6 +21,8 @@ export interface ItemSheetView {
   done: boolean | null;
   code: string | null;
   checks: string[];
+  /** 확인할 점이 있는 과목이면 물어보기에 적어 둘 질문(AN-5) */
+  lookup: string | null;
 }
 
 /** 과목 시트 아래쪽: 상태 · 수업 스타일 · 확인할 점(옮기기 · 바꾸기 · 빼기는 BoardSheet) */
@@ -105,6 +108,7 @@ export function ItemSheetBody({
             ))}
           </ul>
         )}
+        {view.lookup && <AskLink question={view.lookup} />}
       </div>
     </div>
   );
