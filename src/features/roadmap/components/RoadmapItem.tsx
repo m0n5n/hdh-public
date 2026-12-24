@@ -28,14 +28,12 @@ export function ItemSheetBody({
   status,
   statusOptions,
   onStatus,
-  onEclass,
   extra,
 }: {
   view: ItemSheetView;
   status: string | null;
   statusOptions: { id: string; label: string }[];
   onStatus: (s: string) => void;
-  onEclass: () => void;
   /** 상상더학기로 옮기기·학과 승인 같은 그 항목만의 칸 */
   extra?: ReactNode;
 }) {
@@ -58,11 +56,6 @@ export function ItemSheetBody({
               {q.link}
               <Icon name="external" size={16} />
             </a>
-          ) : view.isCourse ? (
-            <button type="button" onClick={onEclass} className="inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-              {q.eclass}
-              <Icon name="external" size={16} />
-            </button>
           ) : null}
         </div>
       </div>

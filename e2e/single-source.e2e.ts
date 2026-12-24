@@ -29,7 +29,7 @@ async function openHome(page: Page) {
 
 /** 홈 · 로드맵 · 졸업요건 · 비교과에서 숫자를 읽는다 */
 async function readScreens(page: Page) {
-  const home = await openHome(page);
+  await openHome(page);
   const roadmap = await open(page, '/roadmap');
   const req = await open(page, '/status?tab=requirements');
   const act = await open(page, '/activities');
@@ -40,7 +40,6 @@ async function readScreens(page: Page) {
       requirements: req.match(/(\d{4}년 \d{1,2}월) 졸업/)?.[1],
     },
     points: {
-      home: home.match(/비교과 (\d+)점 남음/)?.[1] ?? '0',
       requirements: String(Math.max(0, 800 - Number(req.match(/비교과 (\d+) \/ 800/)?.[1] ?? 800))),
       activities: act.match(/남은 비교과 (\d+) 점/)?.[1] ?? '0',
     },
@@ -65,7 +64,7 @@ test('옛 체험 저장값(경제 트랙 + 없는 과목코드)은 지금 시드
   expect(r.tracks.roadmap).not.toContain('기업ㆍ경제분석트랙');
   expect(r.tracks.roadmap).not.toContain('GE100');
   expect(r.tracks.requirements).toContain('제1트랙 빅데이터트랙');
-  expect(r.points).toEqual({ home: '330', requirements: '330', activities: '330' });
+  expect(r.points).toEqual({ requirements: '330', activities: '330' });
   // 다시 읽어도 그대로(버전을 저장했다)
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hdh-demo-v1') ?? '{}').seedVersion);
   expect(saved).toBeGreaterThanOrEqual(2);
@@ -80,28 +79,22 @@ for (const who of ['kim', 'han', 'song'] as const) {
     const r = await readScreens(page);
     expect(r.when.roadmap, '로드맵').toBe(r.when.home);
     expect(r.when.requirements, '졸업요건').toBe(r.when.home);
-    expect(r.points.requirements, '졸업요건 비교과').toBe(r.points.home);
-    expect(r.points.activities, '비교과 화면').toBe(r.points.home);
+    // AN-4: 홈 맨 아래 바로가기 줄을 지워 홈에는 비교과 점수가 없다
+    expect(r.points.activities, '비교과 화면').toBe(r.points.requirements);
   });
 }
 
-// AE-3: 첫 화면(로그인 전) 미리보기 카드와 학기 복도 졸업 문의 졸업 시기는 계산값이다 → 체험 학생(송바름) 홈의 졸업 시기와 같다
-test('첫 화면 미리보기 카드 · 졸업 문의 졸업 시기가 체험 학생 홈과 같다', async ({ page }, info) => {
+// AE-3: 첫 화면(로그인 전) 학기 복도 졸업 문의 졸업 시기는 계산값이다 → 체험 학생(송바름) 홈의 졸업 시기와 같다
+test('첫 화면 졸업 문의 졸업 시기가 체험 학생 홈과 같다', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'PC에서만(같은 값)');
   test.setTimeout(120_000);
   await page.goto('/');
   await ready(page);
-  // 미리보기 카드는 첫 손길(마우스 움직임·스크롤) 뒤에 그린다
-  await page.mouse.move(400, 300);
-  const card = page.locator('[data-hero-card="when"]');
-  await expect(card).toBeVisible();
-  const landingWhen = flat(await card.innerText()).match(DATE)?.[0];
   const door = page.locator('[data-corridor-door]');
   await door.scrollIntoViewIfNeeded();
   const doorWhen = flat(await door.innerText()).match(DATE)?.[0];
   await open(page, '/#song');
   const home = (await page.locator('[data-answer="when"]').getByRole('heading', { level: 1 }).innerText()).match(DATE)?.[0];
-  expect(landingWhen, '첫 화면 카드').toBeTruthy();
-  expect(landingWhen, '첫 화면 카드').toBe(home);
+  expect(doorWhen, '졸업 문').toBeTruthy();
   expect(doorWhen, '졸업 문').toBe(home);
 });

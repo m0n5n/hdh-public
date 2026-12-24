@@ -1,7 +1,7 @@
 'use client';
 
 // 이수 현황(트랙 이수 현황판 + 이번 학기 모니터링), 졸업요건, 비교과·자격증, 할 일 상세, 질문으로 찾기
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useInViewOnce } from '@/components/motion';
 import { barRatio, buildStatusViewModel, statusSummary, statusTable, type StatusTableRow } from '@/features/status/viewModel';
 import { checkChangeWith, plannedRequest } from '@/lib/change';
@@ -10,6 +10,7 @@ import { checkRoadmap } from '@/lib/roadmap';
 import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, offeredText, requiredForNextTerm, requiredGaps, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
+import { isRetired } from '@/features/demo/screens';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { selectBundle } from '@/lib/curriculum/load';
 import { retakeChip } from '@/features/retake/viewModel';
@@ -302,7 +303,11 @@ function MobileBar({ ratio }: { ratio: number }) {
   );
 }
 
-export function Requirements() {
+/**
+ * 졸업요건(AN-4): 세 덩어리만 — ① 졸업까지 할 일 ② 영역별 남은 학점 ③ "자세한 표" 펼침 하나.
+ * children: 자세한 표 맨 아래에 이어 붙이는 이수 현황. detailOpen: 옛 이수 현황 주소로 들어왔을 때 펼친 채로
+ */
+export function Requirements({ children, detailOpen = false }: { children?: ReactNode; detailOpen?: boolean } = {}) {
   const { student, representative, go, updateRoadmap, showToast } = useApp();
   const { graduation, nav, recruitsOpen } = useHub();
   const q = ko.requirementsScreen;
@@ -322,6 +327,30 @@ export function Requirements() {
   const kmooc = kmoocItems(representative);
   // 재수강 가능 칩(AK-3): C+ 이하 과목이 있으면 재수강 계산기로
   const retake = useMemo(() => retakeChip(cur, selectBundle(cur, student), student), [student]);
+  const kmoocList = kmooc.length > 0 && (
+    <section aria-label={k.listTitle} className="mt-4" data-kmooc-list>
+      <h2 className="text-caption font-bold text-muted">{k.listTitle}</h2>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {kmooc.map((x) => (
+          <li key={x.id} className="inline-flex items-center gap-1 rounded-chip bg-band pl-3 text-caption font-semibold text-ink">
+            {x.text}
+            <button
+              type="button"
+              aria-label={k.remove(x.text)}
+              onClick={() => {
+                updateRoadmap(representative.id, (rm) => withoutCustom(rm, x.id));
+                setAdded(null);
+                showToast(k.removed);
+              }}
+              className="hdh-press inline-flex h-11 w-11 items-center justify-center text-muted"
+            >
+              <Icon name="x" size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
   return (
     <div>
       <PageTitle title={q.title} right={<Tag>{r.programName}</Tag>} />
@@ -361,6 +390,8 @@ export function Requirements() {
           {added}
         </p>
       )}
+      {/* 방금 넣은 강좌는 바로 지울 수 있게 접힘 밖에 둔다 */}
+      {added !== null && kmoocList}
       <KmoocSheet sheet={sheet} onAdded={setAdded} />
       <PageInfoPortal>
         <TermsLine ids={['major-basic', 'major-required', 'major-elective', 'free-elective', 'selective-liberal']} />
@@ -370,6 +401,7 @@ export function Requirements() {
           {vm.bothRequired}
         </p>
       )}
+      <h2 className="mb-2 mt-8 text-section text-deep">{q.areasTitle}</h2>
       {/* AL-5: 총학점 줄은 위에 넓게, 두 트랙은 같은 높이로 나란히(휴대폰은 한 줄로 차례대로) */}
       <div className="grid gap-4 lg:grid-cols-2" data-req-grid>
         <Card className="lg:col-span-2">
@@ -444,30 +476,27 @@ export function Requirements() {
           </Card>
         ))}
       </div>
-      {kmooc.length > 0 && (
-        <section aria-label={k.listTitle} className="mt-4" data-kmooc-list>
-          <h2 className="text-caption font-bold text-muted">{k.listTitle}</h2>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {kmooc.map((x) => (
-              <li key={x.id} className="inline-flex items-center gap-1 rounded-chip bg-band pl-3 text-caption font-semibold text-ink">
-                {x.text}
-                <button
-                  type="button"
-                  aria-label={k.remove(x.text)}
-                  onClick={() => {
-                    updateRoadmap(representative.id, (rm) => withoutCustom(rm, x.id));
-                    setAdded(null);
-                    showToast(k.removed);
-                  }}
-                  className="hdh-press inline-flex h-11 w-11 items-center justify-center text-muted"
-                >
-                  <Icon name="x" size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {/* AF-2(휴대폰): 요건마다 한 줄 + 막대(채운 정도). PC는 세 칸(졸업시험은 AL-3부터 "졸업까지 할 일") */}
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" data-small-reqs>
+        <div className="relative">
+          <Stat label={q.small.extracurricular} value={ko.progress(vm.extracurricular.earned, vm.extracurricular.target)} onClick={() => go('activities')}>
+            <MobileBar ratio={barRatio(vm.extracurricular.earned, vm.extracurricular.target)} />
+          </Stat>
+          <span className="absolute right-10 top-2">
+            <Why view={why.extracurricular} />
+          </span>
+        </div>
+        <Stat label={q.small.gpa} value={vm.gpa.text} done={vm.gpa.ok === true} />
+        {/* 다 채운 교양은 위 "교양 세부 요건"이 이미 말한다(AL-3) */}
+        {!vm.liberalCredits.done && (
+          <Stat label={q.small.liberal} value={vm.liberalCredits.text}>
+            <MobileBar ratio={vm.liberalBar} />
+          </Stat>
+        )}
+      </div>
+      <div id="status-detail" className="mt-8 scroll-mt-24" data-status-fold>
+      <Section collapsible defaultOpen={detailOpen} title={q.detailTitle} summary={q.detailHint}>
+      {added === null && kmoocList}
       {/* D-044: 교양과 다른 곳 학점은 나란히(휴대폰은 한 줄) */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2" data-req-more>
       {vm.liberal && (
@@ -476,10 +505,12 @@ export function Requirements() {
             right={
               <span className="flex flex-wrap items-center gap-1">
                 <Tag tone={vm.liberal.done ? 'success' : 'warn'}>{vm.liberal.done ? q.liberalAllDone : vm.liberal.summary}</Tag>
-                <Chip tone="action" onClick={() => go('liberal-bingo')}>
-                  {ko.bingo.open}
-                  <Icon name="chevron-right" size={16} />
-                </Chip>
+                {!isRetired('liberal-bingo') && (
+                  <Chip tone="action" onClick={() => go('liberal-bingo')}>
+                    {ko.bingo.open}
+                    <Icon name="chevron-right" size={16} />
+                  </Chip>
+                )}
               </span>
             }
           >
@@ -552,24 +583,6 @@ export function Requirements() {
       )}
       <SourceSummary chips={sourceChips(r)} />
       </div>
-      {/* AF-2(휴대폰): 요건마다 한 줄 + 막대(채운 정도). PC는 세 칸(졸업시험은 AL-3부터 "졸업까지 할 일") */}
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" data-small-reqs>
-        <div className="relative">
-          <Stat label={q.small.extracurricular} value={ko.progress(vm.extracurricular.earned, vm.extracurricular.target)} onClick={() => go('activities')}>
-            <MobileBar ratio={barRatio(vm.extracurricular.earned, vm.extracurricular.target)} />
-          </Stat>
-          <span className="absolute right-10 top-2">
-            <Why view={why.extracurricular} />
-          </span>
-        </div>
-        <Stat label={q.small.gpa} value={vm.gpa.text} done={vm.gpa.ok === true} />
-        {/* 다 채운 교양은 위 "교양 세부 요건"이 이미 말한다(AL-3) */}
-        {!vm.liberalCredits.done && (
-          <Stat label={q.small.liberal} value={vm.liberalCredits.text}>
-            <MobileBar ratio={vm.liberalBar} />
-          </Stat>
-        )}
-      </div>
       {/* 졸업시험·논문은 "졸업까지 할 일"에 있다(AL-3). 트랙 진입 조건만 남긴다 */}
       {r.slots.some((s) => s.entryConditions.length > 0) && (
         <Details className="mt-2">
@@ -578,6 +591,9 @@ export function Requirements() {
       )}
       {/* 다른 방법: 계절학기 한눈에(AF-5) */}
       <SeasonalCard baseTerm={nav.path.graduation.term} className="mt-4" />
+      {children && <div className="mt-8">{children}</div>}
+      </Section>
+      </div>
       <Basis>{ko.statusScreen.basisNote}</Basis>
     </div>
   );
@@ -609,6 +625,16 @@ export function Activities() {
           {vm.pendingCarry && <p className="mt-1 text-caption text-muted">{vm.pendingCarry}</p>}
         </section>
         <PointSummaryCard planLost={vm.plan.lost} said={!!vm.doneLine} />
+        {/* AN-4: 공지 탭을 내리고 학교 게시판으로 바로 보낸다 */}
+        <p className="flex flex-wrap items-center gap-x-4 text-caption text-muted" data-school-boards>
+          {ko.boards.label}
+          {ko.boards.links.map((b) => (
+            <a key={b.url} href={b.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1 font-bold text-ink underline-offset-4 hover:underline">
+              {b.name}
+              <Icon name="external" size={16} />
+            </a>
+          ))}
+        </p>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Recruiting />
           <Recommendations vm={vm} />

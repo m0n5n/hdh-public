@@ -1,6 +1,7 @@
 // AK-1 간소화: 탭 8개 · 카드 화면(비교하기 · 만약에 · 더 보기) · 사용법 한 장 · 소개 한 페이지 · 옛 주소가 새 자리로 열리는지.
 // 리다이렉트 표는 src/features/hub/wayfinding.ts OLD_TAB_MOVES(문서 docs/measure/ia-before-after.md)
 import { expect, test } from '@playwright/test';
+import { isMerged, MERGED, ownPathOf, RETIRED, type Destination } from '../src/features/demo/screens';
 import { OLD_TAB_MOVES } from '../src/features/hub/wayfinding';
 import { axe, noHorizontalScroll, prepare, ready } from './helpers';
 
@@ -14,19 +15,18 @@ async function asSong(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => location.hash === '');
 }
 
-test('위 메뉴마다 탭 둘: 로드맵 · 졸업요건 · 비교과 · 상담', async ({ page }) => {
+test('위 메뉴의 탭: 로드맵 셋 · 졸업요건 셋 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
   await asSong(page);
   for (const [path, tabs] of [
-    ['/roadmap', ['내 로드맵', '비교하기']],
-    ['/status?tab=requirements', ['졸업요건', '만약에']],
-    ['/activities', ['비교과', '공지']],
+    ['/roadmap', ['내 로드맵', '트랙 조합', '트랙 바꾸면?']],
+    ['/status?tab=requirements', ['졸업요건', '졸업 내비', '재수강']],
+    ['/activities', []],
     ['/consult', ['물어볼 곳', '상담 카드']],
   ] as const) {
     await page.goto(path);
     await ready(page);
     const row = page.locator('[data-way-tabs]');
     await expect(row.locator('[data-way-tab]'), path).toHaveText([...tabs]);
-    await expect(row.locator('[data-way-more]'), path).toHaveCount(0);
   }
 });
 
@@ -37,9 +37,9 @@ test('옛 탭 주소는 404 없이 열리고 새 자리의 탭이 켜진다', as
     await page.goto(m.from);
     await ready(page);
     await expect(page.getByText('찾는 화면이 없어요'), m.from).toHaveCount(0);
-    const on = page.locator('[data-way-tab][aria-current="page"]');
-    if (m.tab) await expect(on, m.from).toHaveAttribute('data-way-tab', m.tab);
-    else await expect(on, m.from).toHaveCount(0);
+    // 더 보기 안의 화면(휴학하면? · 선배 로드맵)은 접힌 목록의 줄이 켜진다
+    const on = page.locator(`[data-way-tab="${m.tab}"][aria-current="page"], [data-way-more-item="${m.tab}"][aria-current="page"]`);
+    await expect(on, m.from).toHaveCount(1);
   }
 });
 
@@ -56,21 +56,15 @@ test('이수 현황은 졸업요건 아래 펼침, 질문 찾기는 물어볼 �
   await expect(page.locator('[data-questions-fold] button[aria-expanded]').first()).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('비교하기 카드 4장을 누르면 그 기능, 더 보기에서 교양 빙고', async ({ page }) => {
+test('내린 화면(AN-4)의 옛 주소는 대신 여는 곳으로, 어디에도 단추가 없다', async ({ page }) => {
+  test.setTimeout(120_000);
   await asSong(page);
-  await page.goto('/roadmap');
-  await ready(page);
-  await page.locator('[data-way-tab="roadmap-compare"]').click();
-  await expect(page).toHaveURL(/\/roadmap\/compare/);
-  await expect(page.locator('[data-card-item]')).toHaveCount(4);
-  await page.locator('[data-card-item="change"]').click();
-  await expect(page).toHaveURL(/\/change/);
-  await expect(page.locator('[data-way-tab="roadmap-compare"]')).toHaveAttribute('aria-current', 'page');
-  await page.goto('/lab');
-  await ready(page);
-  await expect(page.locator('[data-card-item]')).toHaveCount(4);
-  await page.locator('[data-card-item="liberal-bingo"]').click();
-  await expect(page).toHaveURL(/tab=liberal-bingo/);
+  for (const [id, to] of Object.entries(RETIRED) as [Destination, Destination][]) {
+    await page.goto(isMerged(id) ? MERGED[id].oldPath : ownPathOf(id));
+    await expect.poll(() => new URL(page.url()).pathname, { message: id }).toBe(new URL(ownPathOf(to), 'http://x').pathname);
+    await ready(page);
+    await expect(page.locator('main h1').first(), id).toBeVisible();
+  }
 });
 
 test('사용법 한 장: 3단계 · 그림 3장 · 추가 기능 2개. 가이드 · 기능 한눈에는 여기로 넘어온다', async ({ page }) => {
@@ -82,6 +76,9 @@ test('사용법 한 장: 3단계 · 그림 3장 · 추가 기능 2개. 가이드
   await expect(page.locator('[data-how-to-step]')).toHaveCount(3);
   for (const img of await page.locator('[data-how-to-step] img').all()) expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   await expect(page.locator('[data-how-to-extras] li')).toHaveCount(2);
+  // AN-4: 첫 화면에서 옮겨 온 기능 다섯과 더 있어요. 누르면 제자리로 돌아오는 단추(1분 가이드 · 사용 가이드)는 없다
+  await expect(page.locator('[data-core]')).toHaveCount(5);
+  await expect(page.locator('main [data-guide-link]')).toHaveCount(0);
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
 });

@@ -92,13 +92,12 @@ test.describe('날짜별 시기 카드(PC)', () => {
     await expect(card(page)).toContainText('시작까지 13일');
   });
 
-  test('학기 끝(2026.12.10): 학기 돌아보기 카드 → 할 일 › 학기 돌아보기 탭', async ({ page }) => {
+  test('학기 끝(2026.12.10): 카드 없음, 옛 주소는 할 일로(AN-4: 학기 돌아보기를 내림)', async ({ page }) => {
     await at(page, '2026-12-10');
     await home(page, 'kim');
-    await expect(card(page)).toHaveAttribute('data-moment', 'term-end');
-    await card(page).click();
-    await page.getByRole('dialog').getByRole('button', { name: '학기 돌아보기' }).click();
-    await expect(page).toHaveURL(/\/todo\?tab=wrapped$/);
+    await expect(card(page)).toHaveCount(0);
+    await page.goto('/wrapped');
+    await expect(page).toHaveURL(/\/todo$/);
   });
 });
 

@@ -1,10 +1,12 @@
 // 기능 합치기·덜어내기(V-2, docs/feature-audit.md): 체험 학생 8명으로 메뉴의 모든 화면과 합친 화면의 옛 주소를 열어
 // 오류·빈 화면이 없는지, 옛 주소가 품은 화면의 탭으로 가는지 본다. 화면 모양은 휴대폰에서도 같은 부품이라 PC에서만 돈다.
 import { test, expect, type Page } from '@playwright/test';
-import { MERGED, MERGED_IDS } from '../src/features/demo/screens';
+import { isRetired, MERGED, MERGED_IDS as ALL_MERGED } from '../src/features/demo/screens';
 import { siteMenu } from '../src/features/hub/siteMenu';
 import { prepare } from './helpers';
 
+/** 내린 기능(AN-4)의 옛 주소는 e2e/simplify-ia.e2e.ts가 본다 */
+const MERGED_IDS = ALL_MERGED.filter((id) => !isRetired(id));
 const STUDENTS = ['kim', 'park', 'lee', 'han', 'choi', 'song', 'oh', 'lim'] as const;
 const NESTED: Record<string, string> = { 'plan-quick': '/plan/quick', 'help-features': '/help/features' };
 const pathOf = (s: string) => NESTED[s] ?? (s === 'home' ? '/' : `/${s}`);
@@ -68,8 +70,8 @@ test('탭을 누르면 주소가 바뀌고 뒤로 가기로 앞 탭에 돌아온
   const tabs = page.getByRole('navigation', { name: '이 화면의 탭' });
   // AK-1: 이수 현황은 졸업요건 아래 펼침이라 옛 주소에서도 졸업요건 탭이 켜진다
   await expect(tabs.getByRole('link', { name: '졸업요건' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: '만약에' }).click();
-  await expect(page).toHaveURL(/\/whatif$/);
+  await tabs.getByRole('link', { name: '졸업 내비' }).click();
+  await expect(page).toHaveURL(/\/navigate$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/status$/);
   await expect(tabs.getByRole('link', { name: '졸업요건' })).toHaveAttribute('aria-current', 'page');

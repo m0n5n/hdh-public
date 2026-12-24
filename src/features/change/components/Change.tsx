@@ -3,28 +3,29 @@
 // 트랙 바꾸면 어떻게 돼? — 신청 조건, 학점 처리, 졸업 시기를 한 화면에
 // 계산은 lib/change의 checkChange, 문장은 features/change/viewModel이 만든다.
 import { useMemo, useState } from 'react';
-import { buildChangeImpact, buildChangeViewModel, buildOutlookViewModel, buildReassignViewModel, conditionCounts, type ChangeImpactRow, type OutlookViewModel } from '@/features/change/viewModel';
+import { buildChangeChecks, buildChangeImpact, buildChangeViewModel, buildOutlookViewModel, buildReassignViewModel, conditionCounts, seasonFigure, type ChangeImpactRow, type OutlookViewModel } from '@/features/change/viewModel';
 import { AddToCompare } from '@/features/compare/components/AddToCompare';
-import { changeTargets, checkChangeWith, graduationOutlook, type ChangeRequest } from '@/lib/change';
+import { changeRoadmap, changeTargets, checkChangeWith, graduationOutlook, type ChangeRequest } from '@/lib/change';
 import { inProgressOf } from '@/lib/roadmap';
 import { suggestReassignment } from '@/lib/engine';
-import { cur, directory, todayIso, unitName } from '@/features/demo/data';
+import { cur, directory, newId, ro, todayIso, unitName } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { ko } from '@/content/ko';
-import { Button, Card, Chip, CondIcon, Details, Dot, Lead, Note, SURFACE, Tag } from '@/components/ui';
+import { Button, Card, Chip, CondIcon, Dot, Lead, Tag } from '@/components/ui';
 
 const c3 = ko.change.screen;
-import { ListRow, PageHeader } from '@/components/page';
+import { PageHeader, Section } from '@/components/page';
 import { PageInfoPortal } from '@/components/pageInfo';
 import { TermsLine } from '@/features/glossary/components/Term';
 import { CATEGORY } from '@/components/palette';
 import { unitHues } from '@/lib/curriculum/hues';
 import { HueDot } from '@/features/status/components/Board';
 import { Basis } from '@/features/demo/Basis';
-import { GraduationCheckNote, UnitPicker, UnsupportedUnits } from '@/features/units/components/UnitPicker';
+import { UnitPicker, UnsupportedUnits } from '@/features/units/components/UnitPicker';
 import { graduationCheckNote } from '@/features/units/viewModel';
-import { PrepareButton, RiskPanel } from '@/features/consult/components/RiskPanel';
-import { AutoPlanLink } from '@/features/roadmap/components/AutoPlanLink';
+import { usePrepare } from '@/features/consult/useConsult';
+import { buildChangeLine } from '../line';
+import { ChangeLines } from './ChangeLines';
 
 type Mode = 'primary' | 'secondary' | 'minor' | 'md' | 'move';
 
@@ -35,7 +36,7 @@ function requestOf(mode: Exclude<Mode, 'move'>, unit: string): ChangeRequest {
 }
 
 export function Change() {
-  const { student, isDept, createRoadmap, go, showToast, log, representative } = useApp();
+  const { student, isDept, addRoadmap, go, showToast, log, representative } = useApp();
   // 바꾸려는 계획(plannedChange)이 있으면 그 자리와 대상을 먼저 골라 둔다
   const plan = student.plannedChange;
   // 이번 학기 수강 중인 과목(대표 로드맵의 지금 학기)을 마쳤다고 보고 학점과 졸업 시기를 센다(홈과 같은 기준, docs/decisions.md 42)
@@ -64,13 +65,31 @@ export function Change() {
   const vm = check ? buildChangeViewModel(check, cur, todayIso()) : null;
   const impact = check ? buildChangeImpact(check, student) : null;
   // 졸업 가능 여부(남은 학기·학기당 한도·계절학기): 지금과 바꾸면(자리 바꾸기일 때만)
-  const outlook = useMemo((): OutlookViewModel | null => {
+  const looked = useMemo((): { vm: OutlookViewModel; season: ReturnType<typeof seasonFigure> } | null => {
     if (!check || check.error || check.request.type !== 'slot') return null;
     const now = graduationOutlook(student, cur, { inProgress });
     const after = graduationOutlook(student, cur, { inProgress, request: check.request });
-    return buildOutlookViewModel({ student, cur, now, after, check, inProgress: inProgress.length });
+    return { vm: buildOutlookViewModel({ student, cur, now, after, check, inProgress: inProgress.length }), season: seasonFigure(after, check, student) };
   }, [student, check, inProgress]);
+  const outlook = looked?.vm ?? null;
+  const season = looked?.season ?? null;
   const checkNote = graduationCheckNote(directory, cur, [unit]);
+  // 전 · 후 그림과 "내 로드맵으로 만들기"가 같은 자동 배치 결과를 쓴다(졸업 시기도 위 결과와 같다)
+  const made = useMemo(() => (check && !check.error ? changeRoadmap(student, representative, check.request, cur, ko.autoPlan.customName) : null), [student, representative, check]);
+  const line = useMemo(
+    () => (check?.graduation && made ? buildChangeLine({ student, before: representative, after: made.roadmap, request: check.request, graduationTerm: check.graduation.after, cur }) : null),
+    [student, representative, check, made],
+  );
+  const checks = check && vm ? buildChangeChecks(check, vm, checkNote) : [];
+  const prepare = usePrepare();
+  const make = () => {
+    if (!check || !made) return showToast(ko.pairs.failed);
+    const title = (mode === 'minor' ? `부전공 ${check.toUnit.name} 더하기` : mode === 'md' ? `${check.toUnit.name} 더하기` : `${ro(check.toUnit.name)} 바꾸기`).replace(/트랙/g, '').slice(0, 50);
+    if (!addRoadmap({ ...made.roadmap, id: newId(), title, representative: false, visibility: 'private', origin: { type: 'self' } })) return;
+    log('roadmap_create', { mode, target: unit });
+    showToast('이 조합으로 남은 학기를 채운 로드맵을 만들었어요');
+    go('roadmap');
+  };
   // 대상마다 초안을 다시 만들어 보는 계산이라, 학생과 바꾸는 방식이 같으면 다시 하지 않는다.
   const overview = useMemo(() => {
     if (mode === 'move') return [];
@@ -85,7 +104,6 @@ export function Change() {
   const fromId = mode === 'primary' || mode === 'secondary' ? student.slots[mode] : undefined;
   const fromHue = fromId ? hues.get(fromId) : undefined;
   const from = mode === 'primary' || mode === 'secondary' ? unitName(student.slots[mode]) : '';
-  const verdictTone = vm?.verdict.tone === 'ok' ? 'normal' : 'warn';
 
   return (
     <div>
@@ -139,203 +157,179 @@ export function Change() {
       </Card>
       )}
 
-      {check && vm && (
+      {check && vm && vm.error && (
+        <Lead tone="warn" tag={`${vm.route} · ${vm.title}`}>
+          {vm.error}
+        </Lead>
+      )}
+      {check && vm && !vm.error && (
         <>
+          {/* AN-4: 처음엔 결과 → 전 · 후 그림 → 확인할 것(많아야 셋) → 단추 둘. 나머지는 "자세히" 하나에 */}
           <div data-tour="change-verdict" data-guide="change-verdict">
-            {impact && <Impact rows={impact} />}
-            {/* AL-1: 결과(졸업 시기 · 남은 학점)를 먼저 보이고, 확인하지 못한 것과 물어볼 곳은 바로 아래 한 줄로 */}
-            <GraduationCheckNote text={checkNote} />
-            <Lead tone={verdictTone} tag={`${vm.route} · ${vm.title}`} detail={vm.error ?? undefined}>
-              {vm.verdict.text}
-            </Lead>
+            {impact && <Impact rows={impact} season={season} />}
           </div>
-          <RiskPanel className="mb-4" change={check} request={check.request} prepare={false} />
-          {outlook && <OutlookCard vm={outlook} />}
-          {vm.numbers?.ifDenied && (
-            <div className="mb-4">
-              <Note title="이수구분 변경이 안 되면">{vm.numbers.ifDenied}</Note>
-            </div>
-          )}
-          {vm.numbers && (
-            <ul className={`mb-4 rounded-card p-2 ${SURFACE[1]}`} data-change-credits={`${check.credits?.pendingCredits ?? 0}/${check.credits?.convertedCredits ?? 0}`}>
-              {[
-                ['인정되는 학점', `${check.credits?.recognizedCredits ?? 0}학점${check.credits?.pendingCredits ? ` + 변경 시 ${check.credits.pendingCredits}` : ''}`, false],
-                ['일반선택으로 바뀌는 학점', `${check.credits?.convertedCredits ?? 0}학점`, (check.credits?.convertedCredits ?? 0) > 0],
-              ].map(([k, v, warn]) => (
-                <ListRow key={k as string} as="li" icon={warn ? 'alert' : undefined} tone={warn ? 'warn' : undefined} title={k as string} value={v as string} />
-              ))}
-            </ul>
-          )}
-          <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
-            <Card>
-              <p className="mb-2 text-section text-deep">신청 조건</p>
-              {vm.nextWindow && (
-                <p className="mb-2">
-                  <Tag tone="blue">{vm.nextWindow}</Tag>
-                </p>
-              )}
-              {/* AC-3: 낱말 + 숫자 한 줄("충족 3 · 본인 확인 1"), 조건 문장은 "자세히" 안 */}
-              <p className="flex flex-wrap gap-x-3 gap-y-1 text-body font-bold text-ink" data-condition-counts>
-                {conditionCounts(vm.conditions).map((x) => (
-                  <span key={x.status} className="inline-flex items-center gap-1 tabular-nums">
-                    <CondIcon status={x.status} /> {c3.status[x.status]} {x.count}
-                  </span>
-                ))}
-              </p>
-              <Details className="mt-1" data-conditions>
-              <ul className="space-y-2">
-                {vm.conditions.map((c, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CondIcon status={c.status} />
-                    <span className="min-w-0 flex-1 pt-1 text-body">
-                      {c.text}
-                      {c.source && (
-                        <a href={c.source} target="_blank" rel="noopener noreferrer" className="-my-2 ml-2 inline-flex min-h-[44px] items-center text-caption font-semibold text-blue underline underline-offset-2">
-                          학교 안내
-                        </a>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              </Details>
-            </Card>
-            <Card>
-              <p className="mb-2 text-section text-deep">{c3.creditsTitle}</p>
-              {vm.credits ? (
-                <>
-                  <ul className="space-y-2 text-body">
-                    {vm.credits.lines.map((l) => (
-                      <li key={l}>· {l}</li>
-                    ))}
-                  </ul>
-                  <Details className="mt-1" data-credit-courses>
-                  {vm.credits.convertedCourses.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-caption font-bold text-muted">일반선택으로 바뀌는 과목</p>
-                      <div className="mt-1 flex flex-wrap gap-2">
-                        {vm.credits.convertedCourses.map((c) => (
-                          <Tag key={c} tone="warn">
-                            {c}
-                          </Tag>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {vm.credits.pendingCourses.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-caption font-bold text-blue">이수구분 변경이 받아들여지면 인정되는 과목</p>
-                      <div className="mt-1 flex flex-wrap gap-2">
-                        {vm.credits.pendingCourses.map((c) => (
-                          <Tag key={c}>{c}</Tag>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {vm.credits.newRequiredCourses.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-caption font-bold text-deep">새로 들어야 할 전공기초·전공필수</p>
-                      <div className="mt-1 flex flex-wrap gap-2">
-                        {vm.credits.newRequiredCourses.map((c) => (
-                          <Tag key={c}>{c}</Tag>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  </Details>
-                </>
-              ) : (
-                <p className="text-caption text-muted">{vm.error}</p>
-              )}
-              <div className="mt-4 space-y-2">
-                <Button guide="change-roadmap"
-                  full
-                  disabled={!!vm.error}
-                  onClick={() => {
-                    const change = mode === 'minor' || mode === 'md' ? { additions: [...student.additions, { type: mode as 'minor' | 'md', unit }] } : { slots: { [mode]: unit } };
-                    const r = createRoadmap(change, (mode === 'minor' ? `부전공 ${check.toUnit.name} 더하기` : mode === 'md' ? `${check.toUnit.name} 더하기` : `${check.toUnit.name}으로 바꾸기`).replace(/트랙/g, '').slice(0, 50));
-                    if (r) {
-                      showToast('이 조합으로 남은 학기를 채운 로드맵을 만들었어요');
-                      go('roadmap');
-                    }
-                  }}
-                >
-                  {c3.makeRoadmap}
-                </Button>
-                <Button full kind="secondary" onClick={() => go('community')}>
-                  {c3.askPeers}
-                </Button>
-              </div>
-            </Card>
+          {line && check.graduation && <ChangeLines line={line} goal={ko.change.line.goal(impact?.find((r) => r.id === 'graduation')?.after ?? check.graduation.label)} />}
+          <ul aria-label={ko.change.checks.title} className="mb-6 grid gap-x-8 lg:grid-cols-3" data-change-credits={`${check.credits?.pendingCredits ?? 0}/${check.credits?.convertedCredits ?? 0}`}>
+            {checks.map((x) => (
+              <li key={x.id} className="border-b border-line-soft py-3" data-change-check={x.id}>
+                <p className="text-body font-bold text-ink">{x.title}</p>
+                {x.text && <p className="mt-1 text-caption text-muted">{x.text}</p>}
+              </li>
+            ))}
+          </ul>
+          <div className="mb-6 flex flex-wrap gap-2" data-change-actions>
+            <Button guide="change-roadmap" onClick={make}>
+              {c3.makeRoadmap}
+            </Button>
+            <Button kind="secondary" onClick={() => prepare(check.request)}>
+              {c3.ask}
+            </Button>
           </div>
         </>
       )}
 
       {mode !== 'move' && (
-      <Card className="mt-4">
-        {/* AC-3: 모든 대상의 표는 접어 둔다(고른 대상의 답은 위에 있다) */}
-        <p className="text-section text-deep">{c3.overview(overview.length)}</p>
-        <Details data-change-overview>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[32rem] text-caption">
-            <thead>
-              <tr className="bg-tint text-left text-deep">
-                <th className="p-2">대상</th>
-                <th className="p-2">판정</th>
-                <th className="p-2">졸업 시기</th>
-                <th className="p-2 text-right">남은 학점 변화</th>
-              </tr>
-            </thead>
-            <tbody>
-              {overview.map((o) => (
-                <tr key={o.id} className={`h-12 border-b border-line-soft ${o.id === unit ? 'bg-tint2' : ''}`}>
-                  <td className="p-2">
-                    <button onClick={() => setTarget(o.id)} className="min-h-[44px] text-left font-semibold text-blue underline-offset-2 hover:underline">
-                      {hues.get(o.id) && <HueDot hue={hues.get(o.id)!} />}
-                      {o.name}
-                    </button>
-                  </td>
-                  <td className="p-2">
-                    <Tag tone={o.verdict === 'possible' ? 'blue' : o.verdict === 'not-now' ? 'gray' : 'warn'}>{{ possible: '가능', 'possible-later': '늦어짐', 'needs-check': '확인 필요', 'not-now': '지금은 안 됨' }[o.verdict]}</Tag>
-                  </td>
-                  <td className="p-2">{o.label}</td>
-                  <td className="p-2 text-right tabular-nums">{o.extra === null ? '-' : o.extra > 0 ? `+${o.extra}학점` : o.extra < 0 ? `${o.extra}학점` : '같음'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        </Details>
-      </Card>
+        <Section key={`${mode}-${vm?.error ? 'error' : 'ok'}`} collapsible title={c3.more} summary={c3.moreHint}>
+          <div className="space-y-6" data-change-more>
+            {check && vm && !vm.error && (
+              <>
+                {outlook && <OutlookCard vm={outlook} />}
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <Card>
+                    <p className="mb-2 text-section text-deep">신청 조건</p>
+                    {vm.nextWindow && (
+                      <p className="mb-2">
+                        <Tag tone="blue">{vm.nextWindow}</Tag>
+                      </p>
+                    )}
+                    <p className="flex flex-wrap gap-x-3 gap-y-1 text-body font-bold text-ink" data-condition-counts>
+                      {conditionCounts(vm.conditions).map((x) => (
+                        <span key={x.status} className="inline-flex items-center gap-1 tabular-nums">
+                          <CondIcon status={x.status} /> {c3.status[x.status]} {x.count}
+                        </span>
+                      ))}
+                    </p>
+                    <ul className="mt-2 space-y-2" data-conditions>
+                      {vm.conditions.map((c, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <CondIcon status={c.status} />
+                          <span className="min-w-0 flex-1 pt-1 text-body">
+                            {c.text}
+                            {c.source && (
+                              <a href={c.source} target="_blank" rel="noopener noreferrer" className="-my-2 ml-2 inline-flex min-h-[44px] items-center text-caption font-semibold text-blue underline underline-offset-2">
+                                학교 안내
+                              </a>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                  {vm.credits && (
+                    <Card>
+                      <p className="mb-2 text-section text-deep">{c3.creditsTitle}</p>
+                      <ul className="space-y-2 text-body">
+                        {vm.credits.lines.map((l) => (
+                          <li key={l}>· {l}</li>
+                        ))}
+                      </ul>
+                      <div data-credit-courses>
+                        {[
+                          { title: '일반선택으로 바뀌는 과목', list: vm.credits.convertedCourses, tone: 'warn' as const },
+                          { title: '이수구분 변경이 받아들여지면 인정되는 과목', list: vm.credits.pendingCourses, tone: undefined },
+                          { title: '새로 들어야 할 전공기초·전공필수', list: vm.credits.newRequiredCourses, tone: undefined },
+                        ]
+                          .filter((g) => g.list.length > 0)
+                          .map((g) => (
+                            <div key={g.title} className="mt-4">
+                              <p className="text-caption font-bold text-muted">{g.title}</p>
+                              <div className="mt-1 flex flex-wrap gap-2">
+                                {g.list.map((c) => (
+                                  <Tag key={c} tone={g.tone}>
+                                    {c}
+                                  </Tag>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </Card>
+                  )}
+                </div>
+              </>
+            )}
+            <Card>
+              <p className="mb-2 text-section text-deep">{c3.overview(overview.length)}</p>
+              <div className="overflow-x-auto" data-change-overview>
+                <table className="w-full min-w-[32rem] text-caption">
+                  <thead>
+                    <tr className="bg-tint text-left text-deep">
+                      <th className="p-2">대상</th>
+                      <th className="p-2">판정</th>
+                      <th className="p-2">졸업 시기</th>
+                      <th className="p-2 text-right">남은 학점 변화</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overview.map((o) => (
+                      <tr key={o.id} className={`h-12 border-b border-line-soft ${o.id === unit ? 'bg-tint2' : ''}`}>
+                        <td className="p-2">
+                          <button onClick={() => setTarget(o.id)} className="min-h-[44px] text-left font-semibold text-blue underline-offset-2 hover:underline">
+                            {hues.get(o.id) && <HueDot hue={hues.get(o.id)!} />}
+                            {o.name}
+                          </button>
+                        </td>
+                        <td className="p-2">
+                          <Tag tone={o.verdict === 'possible' ? 'blue' : o.verdict === 'not-now' ? 'gray' : 'warn'}>{{ possible: '가능', 'possible-later': '늦어짐', 'needs-check': '확인 필요', 'not-now': '지금은 안 됨' }[o.verdict]}</Tag>
+                        </td>
+                        <td className="p-2">{o.label}</td>
+                        <td className="p-2 text-right tabular-nums">{o.extra === null ? '-' : o.extra > 0 ? `+${o.extra}학점` : o.extra < 0 ? `${o.extra}학점` : '같음'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+            {mode !== 'md' && <UnsupportedUnits />}
+          </div>
+        </Section>
       )}
-      {check && !check.error && check.request.type === 'slot' && check.request.role !== 'minor' && <AutoPlanLink basis="change" request={check.request} className="mt-4" />}
-      <div className="mt-4">
-        <PrepareButton change={check?.request ?? null} />
-      </div>
-      {mode !== 'move' && mode !== 'md' && <UnsupportedUnits />}
       <Basis>조건은 학교 학사 안내 페이지 기준이에요 · 신청 전에 학사공지를 꼭 확인하세요</Basis>
     </div>
   );
 }
 
-/** 맨 위 결론: 졸업 시기와 남은 학점을 지금 → 바꾸면으로 크게 */
-function Impact({ rows }: { rows: ChangeImpactRow[] }) {
+/** 맨 위 결론: 졸업 시기와 남은 학점을 지금 → 바꾸면으로 크게. 계절학기를 더하면 빨라지는 때만 셋째 칸 */
+function Impact({ rows, season }: { rows: ChangeImpactRow[]; season: { label: string; value: string } | null }) {
   const m = ko.change.impact;
+  const cell = 'border-t-2 border-ink pt-3';
   return (
-    <dl aria-label={m.label} className="mb-4 grid gap-3 sm:grid-cols-2" data-change-impact>
+    <dl aria-label={m.label} className={`mb-6 grid gap-4 ${season ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} sm:gap-8`} data-change-impact>
       {rows.map((r) => (
-        <div key={r.id} className="rounded-panel bg-tint p-5" data-impact={r.id}>
+        <div key={r.id} className={cell} data-impact={r.id}>
           <dt className="text-caption font-bold text-muted">{r.label}</dt>
           <dd className="mt-1">
-            <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
-              <span className="text-body text-muted"><span className="sr-only">{m.now} </span>{r.before}</span>
-              <span aria-hidden className="text-muted">→</span>
-              <span className="font-display text-heading text-deep"><span className="sr-only">{m.after} </span>{r.after}</span>
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 tabular-nums">
+              {r.tone === 'same' ? (
+                <span className="font-display text-heading text-deep">{r.after}</span>
+              ) : (
+                <>
+                  <span className="text-body text-muted"><span className="sr-only">{m.now} </span>{r.before}</span>
+                  <span aria-hidden className="text-muted">→</span>
+                  <span className="font-display text-heading text-deep"><span className="sr-only">{m.after} </span>{r.after}</span>
+                </>
+              )}
             </span>
-            <span className={`mt-1 block text-body font-bold ${r.tone === 'warn' ? 'text-warn' : r.tone === 'ok' ? 'text-blue' : 'text-ink'}`}>{r.delta}</span>
+            <span className={`mt-1 block text-caption font-bold ${r.tone === 'warn' ? 'text-warn' : r.tone === 'ok' ? 'text-blue' : 'text-ink'}`}>{r.delta}</span>
           </dd>
         </div>
       ))}
+      {season && (
+        <div className={cell} data-impact="season">
+          <dt className="text-caption font-bold text-muted">{season.label}</dt>
+          <dd className="mt-1 font-display text-heading tabular-nums text-deep">{season.value}</dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -403,7 +397,7 @@ function OutlookCard({ vm }: { vm: OutlookViewModel }) {
   const o = ko.change.outlook;
   const toneClass = (tone: 'ok' | 'warn' | 'stop') => (tone === 'ok' ? 'text-deep' : tone === 'warn' ? 'text-warn' : 'text-danger');
   return (
-    <Card className="mb-4">
+    <Card>
       <p className="mb-2 text-section text-deep">{vm.title}</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[30rem] text-caption">
@@ -446,8 +440,7 @@ function OutlookCard({ vm }: { vm: OutlookViewModel }) {
       {vm.required.length > 0 && (
         <div className="mt-2">
           <p className="text-caption font-bold text-deep">{o.requiredTitle}</p>
-          <Details data-outlook-required>
-          <ul className="mt-1 space-y-1 text-caption">
+          <ul className="mt-1 space-y-1 text-caption" data-outlook-required>
             {vm.required.map((u) => (
               <li key={u.unitName}>
                 <b>{u.unitName}</b>{' '}
@@ -459,7 +452,6 @@ function OutlookCard({ vm }: { vm: OutlookViewModel }) {
               </li>
             ))}
           </ul>
-          </Details>
         </div>
       )}
       <PageInfoPortal><p>{vm.basis}</p></PageInfoPortal>

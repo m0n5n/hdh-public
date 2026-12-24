@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { MERGED, MERGED_IDS } from "./src/features/demo/screens";
+import { MERGED, MERGED_IDS, RETIRED, isMerged, isRetired, ownPathOf, type Destination } from "./src/features/demo/screens";
 
 // 서비스 워커 등록 주소의 버전(M-6). 바뀌면 브라우저가 새 버전을 받는다. 비밀 값이 아니다(커밋 해시 또는 빌드 시각)
 // 빌드 안의 여러 작업 프로세스가 같은 값을 쓰도록 처음 정한 값을 환경 변수(HDH_BUILD)에 남긴다(화면 묶음과 /version 값이 같아야 한다, T-4)
@@ -42,9 +42,21 @@ export const securityHeaders = [
 
 // 합친 화면의 옛 주소(V-2, docs/decisions.md D-020): /requirements → /status?tab=requirements.
 // 임시 이동(307)으로 둔다: 합치기를 되돌리면 이 줄만 지우면 된다. 주소 끝 #(바로가기·상담 카드)은 브라우저가 그대로 붙여 간다
-export const mergedRedirects = MERGED_IDS.map((id) => {
+export const mergedRedirects = MERGED_IDS.filter((id) => !isRetired(id)).map((id) => {
   const host = MERGED[id].screen;
   return { source: MERGED[id].oldPath, destination: `/${host}?tab=${id}`, permanent: false };
+});
+
+// 내린 기능(AN-4, docs/decisions.md 66)의 주소는 대신 여는 곳으로 넘긴다. 되살릴 때는 screens.ts RETIRED에서 한 줄을 지운다.
+// 탭이던 기능은 옛 주소(/liberal-bingo)와 탭 주소(/status?tab=liberal-bingo)를 함께 넘긴다
+export const retiredRedirects = (Object.entries(RETIRED) as [Destination, Destination][]).flatMap(([id, to]) => {
+  const destination = ownPathOf(to);
+  if (!isMerged(id)) return [{ source: ownPathOf(id), destination, permanent: false }];
+  const host = MERGED[id].screen;
+  return [
+    { source: MERGED[id].oldPath, destination, permanent: false },
+    { source: `/${host}`, has: [{ type: "query" as const, key: "tab", value: id }], destination: destination.includes("?") ? destination : `${destination}?tab=${to}`, permanent: false },
+  ];
 });
 
 // AK-1 안내 하나로: 사용 가이드 9장(/guide)과 기능 한눈에(/help/features)는 사용법 한 장(/how-to-use)으로 넘긴다.
@@ -60,7 +72,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [...mergedRedirects, ...howToRedirects, demoRedirect];
+    return [...retiredRedirects, ...mergedRedirects, ...howToRedirects, demoRedirect];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

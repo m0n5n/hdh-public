@@ -12,23 +12,13 @@ import type { OperatedLog } from '@/lib/extracurricular/operated';
 import type { InProgressCourse, Roadmap } from '@/lib/roadmap';
 import type { ReferencePlan } from '@/lib/change';
 import type { BasisView } from '@/features/status/basisViewModel';
-import { MERGED, SCREEN_IDS, isMerged, type Destination, type ScreenId, type TabId } from './screens';
-export { SCREEN_IDS, type Destination, type ScreenId };
+import { NESTED, SCREEN_IDS, isMerged, liveOf, pathOf, type Destination, type ScreenId, type TabId } from './screens';
+export { SCREEN_IDS, pathOf, type Destination, type ScreenId };
 
-/** 한 단계 아래 주소를 쓰는 화면(공유받은 카드 보기, 질문 3개로 계획 만들기, 기능 한눈에) */
-const NESTED: Partial<Record<ScreenId, string>> = { 'consult-view': '/consult/view', 'plan-quick': '/plan/quick', 'help-features': '/help/features', 'roadmap-compare': '/roadmap/compare' };
-/**
- * 화면 → 주소. home만 "/"이고 나머지는 "/<화면>"이다(src/app/<화면>/page.tsx).
- * 합친 화면(V-2)은 품은 화면의 탭 주소(/status?tab=requirements)
- */
-export const pathOf = (d: Destination): string => {
-  if (isMerged(d)) return `${pathOf(MERGED[d].screen)}?tab=${d}`;
-  return NESTED[d] ?? (d === 'home' ? '/' : `/${d}`);
-};
 /** 주소 뒤에 검색어(?q=)를 붙인다. 탭 주소(?tab=)면 &로 잇는다 */
 export const withQuery = (path: string, key: string, value: string): string => `${path}${path.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`;
-/** 바로가기(#kim/requirements)의 화면 이름 → 옮겨 갈 곳. 합친 화면의 옛 이름도 받는다 */
-export const destinationOf = (name: string): Destination => (isMerged(name) ? name : screenOf(name));
+/** 바로가기(#kim/requirements)의 화면 이름 → 옮겨 갈 곳. 합친 화면의 옛 이름도 받고, 내린 기능(AN-4)은 대신 여는 곳으로 */
+export const destinationOf = (name: string): Destination => liveOf(isMerged(name) ? name : screenOf(name));
 export const screenOf = (pathname: string): ScreenId => {
   const clean = `/${pathname.replace(/^\/+|\/+$/g, '')}`;
   const nested = (Object.keys(NESTED) as ScreenId[]).find((k) => NESTED[k] === clean);

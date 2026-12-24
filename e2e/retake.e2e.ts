@@ -32,12 +32,12 @@ test('졸업요건 칩 → 재수강 계산기 → 평점 오름 · 고른 과�
   await expect(cell).toBeVisible();
 });
 
-test('졸업요건 › 만약에 카드에 재수강 계산기가 있다', async ({ page }) => {
+test('졸업요건의 탭에 재수강 계산기가 있다(AN-4: 만약에 카드 화면 대신)', async ({ page }) => {
   await page.goto('/#oh');
   await page.waitForFunction(() => location.hash === '');
-  await page.goto('/whatif');
+  await page.goto('/status?tab=requirements');
   await ready(page);
-  await page.locator('[data-card-item="retake"]').click();
+  await page.locator('[data-way-tab="retake"]').click();
   await expect(page).toHaveURL(/\/retake$/);
   await expect(page.locator('[data-retake-list]')).toBeVisible();
 });

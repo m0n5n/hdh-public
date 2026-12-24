@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
-import { DESTINATIONS, MERGED, MERGED_IDS, SCREEN_IDS, SCREEN_TABS, isMerged, screenOfDestination, tabOf, type TabHost } from '../src/features/demo/screens';
+import { DESTINATIONS, MERGED, MERGED_IDS, SCREEN_IDS, SCREEN_TABS, isMerged, isRetired, screenOfDestination, tabOf, type TabHost } from '../src/features/demo/screens';
 import { groupFeatures } from '../src/features/hub/groups';
 import { FOOTER_LINKS, siteMenu } from '../src/features/hub/siteMenu';
 import { mergedRedirects } from '../next.config';
@@ -64,7 +64,8 @@ describe('합친 화면 = 품은 화면의 탭', () => {
 
   it('합친 화면의 기능은 기능 목록(묶음 첫 화면·기능 한눈에·첫 화면 "더 있어요")에 남는다', () => {
     const listed = new Set(Object.values(groupFeatures(false)).flatMap((list) => list.map((f) => f.screen)));
-    for (const id of MERGED_IDS) expect(listed.has(id), id).toBe(true);
+    // AN-4: 내린 기능은 목록에서도 빠진다(tests/retired.test.ts)
+    for (const id of MERGED_IDS) expect(listed.has(id), id).toBe(!isRetired(id));
     for (const list of Object.values(groupFeatures(false))) for (const f of list) if (f.screen) expect(DESTINATIONS).toContain(f.screen);
   });
 });
@@ -75,11 +76,8 @@ describe('옛 주소 → 새 주소(next.config.ts redirects)', () => {
       ['/roadmaps', '/roadmap?tab=roadmaps'],
       ['/shared', '/roadmap?tab=shared'],
       ['/requirements', '/status?tab=requirements'],
-      ['/liberal-bingo', '/status?tab=liberal-bingo'],
       ['/timemachine', '/navigate?tab=timemachine'],
-      ['/diploma-preview', '/navigate?tab=diploma-preview'],
       ['/calendar', '/todo?tab=calendar'],
-      ['/wrapped', '/todo?tab=wrapped'],
       ['/grad', '/career?tab=grad'],
       ['/consult/card', '/consult?tab=consult-card'],
       ['/questions', '/consult?tab=questions'],

@@ -21,7 +21,8 @@ describe('더보기 시트: 옛 자리의 기능이 모두 있다', () => {
   });
 
   it('머리 버튼(대표로 정하기·포트폴리오·상담 준비), 도구 8개, 초안 다시 채우기, 짜는 보드(AM-2)로 자리를 잃은 여덟 가지가 모두 있다', () => {
-    const old = ['representative', 'portfolio', 'prepare', 'roadmaps', 'explore', 'change', 'shared', 'overseas', 'navigate', 'timemachine', 'diploma-preview', 'refill', 'compare', 'export', 'after', 'create', 'add', 'timetable', 'check', 'basis'];
+    // AN-4: 해외 프로그램 · 졸업장 미리보기 · 비교함은 기능을 내려 여기서도 빠졌다(tests/retired.test.ts)
+    const old = ['representative', 'portfolio', 'prepare', 'roadmaps', 'explore', 'change', 'shared', 'navigate', 'timemachine', 'refill', 'export', 'after', 'create', 'add', 'timetable', 'check', 'basis'];
     expect([...ids].sort()).toEqual([...old].sort());
     expect(new Set(ids).size).toBe(ids.length);
   });

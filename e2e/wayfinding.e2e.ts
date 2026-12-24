@@ -58,17 +58,16 @@ test('과제 2 · 다음 학기 과목 넣기: 3번(로드맵 → 학기 ⋯ →
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
 });
 
-test('과제 3 · 트랙 바꾸면 졸업 시기 보기: 3번(로드맵 → 비교하기 → 트랙 바꾸면?)', async ({ page }) => {
+test('과제 3 · 트랙 바꾸면 졸업 시기 보기: 2번(로드맵 → 트랙 바꾸면?, AN-4에서 카드 화면 하나를 뺐다)', async ({ page }) => {
   await home(page);
   const c = counter(page);
   await c.top('로드맵');
-  await c.tab('비교하기');
-  await c.press(page.locator('[data-card-item="change"]'));
+  await c.tab('트랙 바꾸면?');
   await expect(page).toHaveURL(/\/change$/);
   await ready(page);
   await expect(page.locator('main')).toContainText(/\d{4}년 \d{1,2}월/);
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
-  expect(c.count()).toBe(3);
+  expect(c.count()).toBe(2);
 });
 
 test('과제 4 · 비교과 남은 점수 보기: 1번', async ({ page }) => {
@@ -99,9 +98,9 @@ test('못 찾을 때: 검색 결과에 위치가 보이고, 옛 이름으로도 
   await page.getByRole('banner').getByRole('button', { name: /검색/ }).first().click();
   const sheet = page.getByRole('dialog', { name: '통합 검색' });
   const box = sheet.getByRole('searchbox').or(sheet.getByRole('combobox')).or(sheet.getByRole('textbox')).first();
-  await box.fill('빙고');
-  await expect(sheet).toContainText('교양 빙고');
-  await expect(sheet).toContainText('전체 메뉴 > 더 보기');
+  await box.fill('휴학');
+  await expect(sheet).toContainText('휴학 타임머신');
+  await expect(sheet).toContainText('졸업요건 > 더 보기');
   await box.fill('학점');
   await expect(sheet).toContainText('이수 현황');
   await box.fill('zzqqxx');
@@ -119,7 +118,8 @@ test('옛 주소는 그대로 열린다: 묶음 허브(/plan · /check · /act �
     ['help', /\/help$/],
     ['status', /\/status$/],
     ['navigate', /\/navigate$/],
-    ['compare', /\/compare$/],
+    // AN-4: 내린 화면은 대신 여는 곳으로 옮겨 간다
+    ['compare', /\/change$/],
   ] as const) {
     await page.goto(`/${path}#kim/${path}`);
     await ready(page);

@@ -75,7 +75,7 @@ for (const who of STUDENTS) {
     // 트랙 바꾸면?의 "지금"(D-037): 졸업 연월과 남은 학점이 홈과 같다
     await open(page, '/change');
     const mode = page.getByRole('button', { name: /^(제2트랙|학과 전공) 바꾸기$/ });
-    if ((await page.locator('[data-change-impact]').count()) === 0) await mode.click();
+    if ((await page.locator('[data-impact]').count()) === 0) await mode.click();
     seen.change = (await page.locator('[data-impact="graduation"]').innerText()).match(DATE)?.[0] ?? '';
     const changeLeft = Number((await page.locator('[data-impact="remaining"]').innerText()).match(/(\d+)학점/)?.[1]);
     const homeLeft = [...left.split('남았어요')[0].matchAll(/(\d+)학점/g)].reduce((n, m) => n + Number(m[1]), 0);
@@ -86,7 +86,7 @@ for (const who of STUDENTS) {
   });
 }
 
-// AL-1(결정 56): 트랙 바꾸면? · 상담 카드 · 비교함이 말하는 "변경 확인 학점 · 일반선택으로 넘어가는 학점"이 같다(이번 학기 포함)
+// AL-1(결정 56): 트랙 바꾸면? · 상담 카드가 말하는 "변경 확인 학점 · 일반선택으로 넘어가는 학점"이 같다(이번 학기 포함)
 const CHANGE: Record<(typeof STUDENTS)[number], { mode: RegExp; unit: string }> = {
   kim: { mode: /^제2트랙 바꾸기$/, unit: 'track-bigdata' },
   park: { mode: /^부전공 더하기$/, unit: 'track-bigdata' },
@@ -98,28 +98,26 @@ const CHANGE: Record<(typeof STUDENTS)[number], { mode: RegExp; unit: string }> 
   lim: { mode: /^부전공 더하기$/, unit: 'track-econ-fin' },
 };
 for (const who of STUDENTS) {
-  test(`#${who}: 바꿀 때 자리가 바뀌는 학점이 트랙 바꾸면? · 상담 카드 · 비교함에서 같다`, async ({ page }, info) => {
+  test(`#${who}: 바꿀 때 자리가 바뀌는 학점이 트랙 바꾸면? · 상담 카드에서 같다`, async ({ page }, info) => {
     test.skip(info.project.name === 'mobile' && who !== 'song', '휴대폰은 1명만');
     test.setTimeout(90_000);
     await open(page, `/#${who}`);
     await open(page, '/change');
     await page.locator('[data-guide="change-kind"]').getByRole('button', { name: CHANGE[who].mode }).click();
     await page.getByLabel('대상', { exact: true }).selectOption(CHANGE[who].unit);
-    const [pending, converted] = ((await page.locator('[data-change-credits]').getAttribute('data-change-credits')) ?? '').split('/').map(Number);
+    const credits = page.locator('[data-change-credits]').first();
+    await expect(credits).toBeAttached();
+    const [pending, converted] = ((await credits.getAttribute('data-change-credits')) ?? '').split('/').map(Number);
     // 손으로 센 값(docs/decisions.md 56)
     if (who === 'song') expect([pending, converted]).toEqual([15, 6]);
-    await page.getByRole('button', { name: '비교함에 담기' }).click();
-    await page.getByRole('button', { name: '상담 준비' }).last().click();
+    // AN-4: 비교함은 내렸다. 단추는 "내 로드맵으로 만들기"와 "상담 질문에 담기" 둘
+    await page.locator('[data-change-actions]').getByRole('button', { name: '상담 질문에 담기' }).click();
     await expect(page).toHaveURL(/consult/);
     const main = page.locator('main').first();
     const text = async () => flat(await main.innerText());
     if (pending > 0) await expect.poll(text).toMatch(new RegExp(`과목 ${pending}학점의 전공 인정`));
     if (converted > 0) await expect.poll(text).toMatch(new RegExp(`${converted}학점이 일반선택으로`));
     if (pending === 0 && converted === 0) await expect.poll(text).not.toMatch(/학점이 일반선택으로|학점의 전공 인정/);
-    await open(page, '/compare');
-    const more = main.getByRole('button', { name: '자세히' }).first();
-    if (await more.isVisible()) await more.click();
-    await expect(main).toContainText(`전공 인정 확인 ${pending} · 일반선택으로 ${converted}`);
   });
 }
 

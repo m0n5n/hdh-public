@@ -6,19 +6,25 @@
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { AuroraBackdrop, ArrowButton, CallToAction, Panel, PillButton, Reveal, Scene } from '@/components/site';
+import { isRetired } from '@/features/demo/screens';
 import { useApp } from '@/features/demo/appContext';
 import { aboutTimeline } from '../viewModel';
 import { Illustration, type IllustrationName } from '@/components/illustrations/Isometric';
 import { RoadmapArt } from '@/features/landing/components/RoadmapArt';
+import type { LandingStats } from '@/features/landing/stats';
 import dynamic from 'next/dynamic';
 
 // AK-1: 소개 = 서비스 소개 + 자료 신뢰(#sources) + 개인정보(#privacy). 아래 두 구역은 처음 그리기 뒤에 불러온다(첫 화면 성능, 결정 48)
 const Sources = dynamic(() => import('@/features/sources/components/Sources').then((m) => m.Sources), { ssr: false });
 const Privacy = dynamic(() => import('@/features/mydata/components/Privacy').then((m) => m.Privacy), { ssr: false });
 
+// AN-4: 첫 화면에 있던 믿을 수 있는 이유(숫자 띠)와 자주 묻는 질문
+const Trust = dynamic(() => import('@/features/landing/components/Sections').then((m) => m.Trust), { ssr: false });
+const Faq = dynamic(() => import('@/features/landing/components/Sections').then((m) => m.Faq), { ssr: false });
+
 const a = ko.about;
 
-export function About() {
+export function About({ stats }: { stats?: LandingStats }) {
   const { go, signedIn } = useApp();
   const timeline = aboutTimeline();
   return (
@@ -104,9 +110,11 @@ export function About() {
             </Reveal>
           ))}
         </ol>
-        <ArrowButton onClick={() => go('changes')} className="mt-4">
-          {a.history.link}
-        </ArrowButton>
+        {!isRetired('changes') && (
+          <ArrowButton onClick={() => go('changes')} className="mt-4">
+            {a.history.link}
+          </ArrowButton>
+        )}
       </Scene>
 
       <Scene name={a.team.name} title={a.team.title} lead={a.team.lead} tone="page" bleed headingId="about-team" width="wide">
@@ -125,6 +133,13 @@ export function About() {
         </ul>
         <p className="mt-6 text-caption text-muted">{a.team.contest}</p>
       </Scene>
+
+      <Trust stats={stats} />
+      <div className="hdh-bleed hdh-scene bg-page">
+        <div className="mx-auto max-w-wide">
+          <Faq />
+        </div>
+      </div>
 
       {/* AK-1: 자료 신뢰 · 개인정보를 소개 한 페이지의 구역으로(바닥 링크 "소개" 하나). 옛 주소 /sources · /privacy도 그대로 열린다 */}
       <div id="sources" className="scroll-mt-24" data-about-sources>

@@ -13,6 +13,7 @@ import { Sheet, useSheetState } from '@/components/sheet';
 import { adoptAutoPlan, type AutoBasisId } from '@/lib/change';
 import { ALL_EXTRAS, type AutoExtras, type Roadmap } from '@/lib/roadmap';
 import { cur } from '@/features/demo/data';
+import { isRetired } from '@/features/demo/screens';
 import { useApp } from '@/features/demo/appContext';
 import { BACKUP_VARIANT_ID, compareActions } from '@/features/compare/store';
 import { useCompareEntry } from '@/features/compare/useCompare';
@@ -188,7 +189,7 @@ export function AutoPlanSection({ roadmap, outcome, pageBasis, onPageBasis, star
           {a.conditions}
         </Button>
       </div>
-      {screen.other && (
+      {screen.other && !isRetired('compare') && (
         <button type="button" onClick={() => go('compare')} className="hdh-press mt-2 flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 text-left text-caption font-semibold text-blue">
           <span className="min-w-0 flex-1 truncate">{screen.other.text}</span>
           <Icon name="chevron-right" size={16} className="flex-none" />
@@ -196,10 +197,12 @@ export function AutoPlanSection({ roadmap, outcome, pageBasis, onPageBasis, star
       )}
       <p className="px-2 text-small text-muted">{screen.diff.text}</p>
       {/* T-1: 조건을 질문 3개로 고르는 빠른 계획 */}
-      <button type="button" onClick={() => go('plan-quick')} className="hdh-press mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 text-left text-caption font-semibold text-blue">
-        <span className="min-w-0 flex-1 truncate">{ko.quickPlan.entry}</span>
-        <Icon name="chevron-right" size={16} className="flex-none" />
-      </button>
+      {!isRetired('plan-quick') && (
+        <button type="button" onClick={() => go('plan-quick')} className="hdh-press mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 text-left text-caption font-semibold text-blue">
+          <span className="min-w-0 flex-1 truncate">{ko.quickPlan.entry}</span>
+          <Icon name="chevron-right" size={16} className="flex-none" />
+        </button>
+      )}
 
       <Sheet open={swapSheet.open} onClose={swapSheet.close} title={picked ? a.swapTitle(picked.name) : ''} closeLabel={a.close}>
         <div className="p-4">

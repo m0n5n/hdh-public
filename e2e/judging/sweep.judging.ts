@@ -9,7 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
-import { DESTINATIONS, type Destination } from '../../src/features/demo/screens';
+import { DESTINATIONS, isRetired, type Destination } from '../../src/features/demo/screens';
 
 const STUDENTS = ['kim', 'park', 'lee', 'han', 'choi', 'song', 'oh', 'lim'] as const;
 /** 학생이 아니어도 여는 화면(로그인 전) */
@@ -17,7 +17,7 @@ const GUEST: Destination[] = ['home', 'input', 'login', 'privacy', 'changes', 'g
 /** 역할이 다른 화면: 관리자·지도교수는 주소 끝 #admin·#advisor로 연다. 공유받은 카드 보기는 받은 주소가 있어야 해서 빈 안내만 본다 */
 const ROLE_PATH: Partial<Record<Destination, string>> = { admin: '/admin#admin', advisor: '/advisor#advisor' };
 /** 나머지 학생은 주요 화면만(모든 화면 × 8명은 시간이 너무 든다). 합친 화면(V-2)은 옛 이름 바로가기로 품은 화면의 탭을 연다 */
-const KEY_SCREENS: Destination[] = ['home', 'status', 'requirements', 'roadmap', 'navigate', 'change', 'plan-quick', 'compare', 'consult-card', 'activities', 'todo', 'wrapped'];
+const KEY_SCREENS: Destination[] = ['home', 'status', 'requirements', 'roadmap', 'navigate', 'change', 'explore', 'consult-card', 'activities', 'todo', 'timetable'];
 
 interface Row {
   student: string;
@@ -145,7 +145,7 @@ for (const group of ['none', 'song', 'kim', 'park', 'others'] as const) {
     await prepare(page);
     // 시연 학생 셋은 모든 화면과 합친 화면의 탭 전부(DESTINATIONS)
     const plan: [string, readonly Destination[]][] =
-      group === 'none' ? [['none', GUEST]] : group === 'others' ? STUDENTS.filter((s) => !['song', 'kim', 'park'].includes(s)).map((s) => [s, KEY_SCREENS]) : [[group, DESTINATIONS]];
+      group === 'none' ? [['none', GUEST]] : group === 'others' ? STUDENTS.filter((s) => !['song', 'kim', 'park'].includes(s)).map((s) => [s, KEY_SCREENS]) : [[group, DESTINATIONS.filter((d) => !isRetired(d))]];
     const rows: Row[] = [];
     const links = new Set<string>();
     for (const [student, screens] of plan) {

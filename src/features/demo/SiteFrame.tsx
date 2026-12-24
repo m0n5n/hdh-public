@@ -461,7 +461,7 @@ function RoleLink({ screen, label, on }: { screen: ScreenId; label: string; on: 
  * 탭은 주소로 바뀐다(새 탭 열기 · 주소 복사 · 뒤로 가기 그대로). "더 보기" 안의 화면에 있으면 단추에 그 이름이 보인다
  */
 export function WayTabsRow() {
-  const { screen, tab, signedIn, role } = useApp();
+  const { screen, tab, signedIn, role, isDept } = useApp();
   const link = useGoLink();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -486,7 +486,7 @@ export function WayTabsRow() {
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
-  const tabs = signedIn && role === 'student' ? tabsOf(screen) : null;
+  const tabs = signedIn && role === 'student' ? tabsOf(screen, isDept) : null;
   if (!tabs) return null;
   // AK-1: 카드 화면 안의 기능 · 옛 탭 주소에서는 새 자리의 탭이 켜진다(wayfinding.ts activeTabOf)
   const active = activeTabOf(screen, tab);

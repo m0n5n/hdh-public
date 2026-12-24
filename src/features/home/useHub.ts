@@ -7,6 +7,7 @@ import { ko } from '@/content/ko';
 import { checklistFor, cycleNow, loadChecklist } from '@/lib/calendar';
 import { consultTodos } from '@/lib/consult';
 import { loadExCatalog, openRecruiting } from '@/lib/extracurricular';
+import { isRetired } from '@/features/demo/screens';
 import { loadNotices, recentNotices } from '@/lib/notices';
 import { criticalPath, regularTerms, withCombination } from '@/lib/roadmap';
 import { basisAssessment } from '@/features/status/basis';
@@ -72,7 +73,8 @@ export function useHub() {
         certs: certView.ics.filter((i) => i.id.endsWith('|apply')).map((i) => ({ id: i.id, title: i.title, start: i.start, end: i.end })),
         recruits,
         consult: cTodos.flatMap((t) => (t.due ? [{ id: `${t.noteId}|${t.decisionId}`, title: t.text, due: t.due, to: LINK_SCREEN[t.link.kind] }] : [])),
-        notices: recentNotices(notices.notices, { today, days: 7, categories: SUMMARY_CATEGORIES }).map((n) => ({ id: n.id, title: n.title, postedAt: n.postedAt })),
+        // AN-4: 공지 화면을 내려 새 공지 알림도 넣지 않는다(학교 게시판은 비교과 화면의 링크)
+        notices: isRetired('notices') ? [] : recentNotices(notices.notices, { today, days: 7, categories: SUMMARY_CATEGORIES }).map((n) => ({ id: n.id, title: n.title, postedAt: n.postedAt })),
         navWarnings: warnings.map((w) => ({ ...w, firstSeen: hub.seen[w.id] ?? today })),
         phase: cycle.phaseId && cycle.start ? { id: cycle.phaseId, title: ko.inbox.phase(cycle.title), start: cycle.start } : null,
       },
@@ -125,7 +127,7 @@ export function useHub() {
     representative,
     report,
     recruitsOpen: openRecruiting(exCatalog, today).length,
-    noticesNew: recentNotices(notices.notices, { today, days: 7, categories: SUMMARY_CATEGORIES }).length,
+    noticesNew: isRetired('notices') ? 0 : recentNotices(notices.notices, { today, days: 7, categories: SUMMARY_CATEGORIES }).length,
   };
 }
 

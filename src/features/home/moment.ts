@@ -9,7 +9,7 @@ import { termLabel } from '../../lib/engine/graduation';
 import type { ExCatalog, MatchedRecruit } from '../../lib/extracurricular';
 import type { PlanItem, Roadmap } from '../../lib/roadmap';
 import { calendarProfile, myRecruits } from '../calendar/viewModel';
-import type { Destination } from '../demo/screens';
+import { isRetired, type Destination } from '../demo/screens';
 
 const m = ko.comeBack.moment;
 
@@ -87,7 +87,7 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
   switch (moment.kind) {
     case 'registration': {
       const when = m.registrationWhen(b.name, dotted(b.start), moment.daysToStart);
-      if (moment.courses === 0) return { moment, view: { ...base, title: m.registrationNone, row: m.registrationNone, lines: [when], action: { label: m.toQuick, to: 'plan-quick' } } };
+      if (moment.courses === 0) return { moment, view: { ...base, title: m.registrationNone, row: m.registrationNone, lines: [when], action: { label: m.toRoadmap, to: 'roadmap' } } };
       const courses = termCourses(roadmap, moment.term, cur);
       return {
         moment,
@@ -118,6 +118,8 @@ export function buildMomentCard(input: MomentInput): { moment: Moment; view: Mom
       };
     }
     case 'term-end':
+      // AN-4: 학기 돌아보기를 내린 동안에는 이 시기의 카드를 만들지 않는다
+      if (isRetired('wrapped')) return null;
       return { moment, view: { ...base, title: m.termEnd, row: m.termEnd, lines: [m.termEndWhen(period(b.start, b.start), dotted(moment.until))], action: { label: m.toWrapped, to: 'wrapped' } } };
     case 'term-start':
       return { moment, view: { ...base, title: m.termStart(moment.courses), row: m.termStart(moment.courses), lines: [m.termStartWhen(dotted(moment.until))], action: { label: m.toTerm, to: 'roadmap' } } };

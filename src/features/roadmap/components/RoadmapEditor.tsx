@@ -354,7 +354,6 @@ export function RoadmapEditor() {
               if (item.kind !== 'course' && s === 'done') haptic();
               editItem(term, index, (it) => (it.kind === 'credits' ? it : ({ ...it, status: s } as PlanItem)));
             }}
-            onEclass={() => showToast('이클래스 강의실로 연결돼요(학교 연동 후)')}
             extra={
               <>
                 {item.kind === 'course' && imagineOpen.has(term) && semesterOf(student, term) === 2 && (

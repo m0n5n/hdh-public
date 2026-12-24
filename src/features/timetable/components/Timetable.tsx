@@ -604,6 +604,9 @@ export function Timetable() {
   };
   const plans = PLAN_IDS.map((id) => ({ id, entries: board.plans[id] }));
   const comparison = compareView(plans, limit, nameOf);
+  // AN-4: 판 B · C는 두 번째 판을 만들었을 때만 보인다(과목이 있거나 지금 보고 있는 판)
+  const shownPlans = comparison.filter((r) => r.id === PLAN_IDS[0] || !r.empty || r.id === board.active);
+  const copyTargets = PLAN_IDS.filter((id) => id !== board.active);
   // 놓은 과목이 있는 판이 하나라도 있거나 방금 반영했을 때만 비교·반영·내보내기를 보인다(D-044)
   const hasReview = reflected || comparison.some((r) => !r.empty);
   /** 추천으로 채우기 바로 전의 판(되돌리기)과 결과 한 줄. 그 뒤 손으로 고치면 사라진다 */
@@ -926,8 +929,9 @@ export function Timetable() {
 
       {/* 판 고르기는 여기 한 곳(판마다 학점 · 공강). 비교 표와 로드맵 반영은 오른쪽(휴대폰은 격자 아래) */}
       <div className="mb-4" data-guide="timetable-plans" data-contest-plans>
+        {shownPlans.length > 1 && (
         <div role="group" aria-label={t.plans} className="contest-plan-cards">
-          {comparison.map((r) => (
+          {shownPlans.map((r) => (
             <button
               key={r.id}
               type="button"
@@ -952,6 +956,7 @@ export function Timetable() {
             </button>
           ))}
         </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           {preview ? (
             <>
@@ -986,7 +991,20 @@ export function Timetable() {
               {t.fillUndo}
             </Button>
           )}
-          {!preview && PLAN_IDS.filter((id) => id !== board.active).map((id) => (
+          {!preview && shownPlans.length === 1 && entries.length > 0 && (
+            <Button
+              kind="ghost"
+              size="sm"
+              onClick={() => {
+                const next = PLAN_IDS[1];
+                boardActions.set(key, (b) => ({ ...b, active: next, plans: { ...b.plans, [next]: b.plans[b.active] } }));
+                showToast(t.secondMade);
+              }}
+            >
+              {t.makeSecond}
+            </Button>
+          )}
+          {!preview && shownPlans.length > 1 && copyTargets.map((id) => (
             <Button
               key={id}
               kind="ghost"
@@ -1198,7 +1216,7 @@ export function Timetable() {
             {t.planNow(board.active, comparison.find((r) => r.id === board.active)!.credits)}
           </p>
           {/* AL-5: 모든 판이 비었으면 비교할 것이 없어 표를 두지 않는다 */}
-          {comparison.some((r) => !r.empty) && (
+          {shownPlans.length > 1 && (
           <Section
             title={t.compare}
             collapsible
@@ -1229,7 +1247,7 @@ export function Timetable() {
                   </tr>
                 </thead>
                 <tbody>
-                  {comparison.map((r) => (
+                  {shownPlans.map((r) => (
                     <tr
                       key={r.id}
                       className={`border-t border-line-soft ${r.id === board.active ? "font-bold" : ""}`}

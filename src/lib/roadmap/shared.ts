@@ -17,10 +17,9 @@ export interface SharedQuery {
   origin?: SharedOrigin;
   /** 이 전공이 제1·제2전공이나 더하기에 들어 있는 로드맵 */
   unit?: string;
-  sort?: 'imports' | 'views';
 }
 
-/** 검색어와 조건으로 고르고, 많이 가져간 순서로 늘어놓는다. 졸업 동문과 전공 추천 로드맵이 같은 점수면 앞에 온다. */
+/** 검색어와 조건으로 골라 졸업 동문 → 전공 추천 → 재학생, 그 안에서는 자료 순서로 늘어놓는다. 조회 · 가져간 수는 지어낸 값이라 쓰지 않는다(AN-4). */
 export function searchShared(list: SharedRoadmap[], q: SharedQuery, cur?: Curriculum): SharedRoadmap[] {
   const text = q.text?.trim().toLowerCase();
   const unitName = (id?: string) => (id && cur?.units.get(id)?.name) || '';
@@ -33,5 +32,5 @@ export function searchShared(list: SharedRoadmap[], q: SharedQuery, cur?: Curric
       const hay = [r.title, r.targetJob ?? '', r.origin.label ?? '', ...r.keywords, ...Object.values(r.slots).map(unitName)].join(' ').toLowerCase();
       return text.split(/\s+/).every((w) => hay.includes(w));
     })
-    .sort((a, b) => b.stats[q.sort ?? 'imports'] - a.stats[q.sort ?? 'imports'] || originRank[a.origin.type] - originRank[b.origin.type]);
+    .sort((a, b) => originRank[a.origin.type] - originRank[b.origin.type]);
 }

@@ -1,8 +1,7 @@
 import { HomePage } from '@/features/home/components/HomePage';
-import { landingHero } from '@/features/landing/hero.server';
-import { landingStats } from '@/features/landing/stats.server';
+import { pairTable } from '@/features/landing/pairs.server';
 
-// 첫 화면의 신뢰 숫자(자료·규칙·테스트 수)는 빌드 때 센다(T-2, features/landing/stats.server.ts). 첫 장면의 실제 로드맵도 빌드 때 센다(AL-5, hero.server.ts)
+// 첫 화면의 트랙 두 개 고르기 카드가 읽는 표는 빌드 때 만든다(AN-4, features/landing/pairs.server.ts)
 export default function Page() {
-  return <HomePage stats={landingStats()} hero={landingHero()} />;
+  return <HomePage pairs={pairTable()} />;
 }

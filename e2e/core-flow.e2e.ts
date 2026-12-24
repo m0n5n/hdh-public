@@ -77,9 +77,8 @@ for (const s of STUDENTS) {
 
     // 4. 트랙 바꾸면?: 제2트랙(학과 소속은 학과 전공) 자리를 기본 대상으로 바꿔 본다
     await openTop(page, '로드맵');
-    // AK-1: 로드맵 › 비교하기 카드에서(카드 이름은 소속에 따라 트랙 바꾸면? / 전공 바꾸면?)
-    await page.locator('[data-way-tab="roadmap-compare"]').click();
-    await page.locator('[data-card-item="change"]').click();
+    // AN-4: 로드맵의 탭에서 바로(이름은 소속에 따라 트랙 바꾸면? / 전공 바꾸면?)
+    await page.locator('[data-way-tab="change"]').click();
     await expect(page).toHaveURL(/\/change$/);
     await ready(page);
     await page.getByRole('button', { name: dept ? '학과 전공 바꾸기' : '제2트랙 바꾸기', exact: true }).click();
@@ -87,29 +86,26 @@ for (const s of STUDENTS) {
     expect(target, '바꿀 대상이 하나는 골라져 있어야 한다').not.toBe('');
     await noHorizontalScroll(page);
 
-    // 5. 남은 학기 자동 배치: 결과 끝의 "이 기준으로 남은 학기 배치 보기" → 로드맵의 자동 배치(바꾸면 기준)
-    await page.locator('[data-auto-plan="link"]').click();
-    await expect(page).toHaveURL(/\/roadmap$/);
-    const auto = page.locator('[data-auto-plan="roadmap"]');
-    await expect(auto).toBeVisible();
-    await expect(auto.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
-    const headline = auto.locator('p[aria-live="polite"]');
+    // 5. 바꾼 조합으로 남은 학기를 채운 새 로드맵(AN-4: "내 로드맵으로 만들기" 한 번). 이름 고르기에서 대표로 정해야 홈이 바뀐다
     const known = KNOWN_NO_DEGREE[s.id];
-    let planned: string | null = null;
-    if (known) await expect(headline).toHaveText(known);
-    else planned = await degreeIn(page, headline);
-    await auto.getByRole('button', { name: '이 계획을 내 로드맵으로' }).click();
-    await expect(page.getByText(/자동 배치를 내 로드맵으로 옮겼어요/)).toBeVisible();
-    // 옮긴 로드맵의 조합이 고른 대상으로 바뀌었다(AM-2: 남은 학점 막대의 이름)
+    // "지금 2028년 2월 → 바꾸면 2028년 8월"의 뒤 값(같으면 하나만 적는다)
+    const impact = page.locator('[data-impact="graduation"]');
+    await expect(impact).toContainText(DEGREE);
+    const planned = known ? null : (await impact.innerText()).match(new RegExp(DEGREE, 'g'))!.at(-1)!;
+    await page.locator('[data-change-actions]').getByRole('button', { name: '내 로드맵으로 만들기' }).click();
+    await expect(page).toHaveURL(/\/roadmap$/);
     for (const name of dept ? [unitName(target)] : [unitName(slots.primary), unitName(target)]) await expect(page.locator('[data-needs]').getByText(name, { exact: true })).toBeVisible();
+    await page.locator('[data-roadmap-picker]').click();
+    await page.locator('[data-picker="representative"]').click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await noHorizontalScroll(page);
 
-    // 6. 졸업 판정 확인: 옮긴 계획으로 홈 "언제 졸업"이 자동 배치 결론과 같은 연월이다(기준 계획 하나, T-1).
+    // 6. 졸업 판정 확인: 옮긴 계획으로 홈 "언제 졸업"이 트랙 바꾸면?이 말한 연월과 같다(기준 계획 하나, T-1).
     // 결론에 연월이 없는 알려진 학생은 홈에 연월이 나오는지만 본다
     await page.goto('/');
     await ready(page);
     const home = await degreeIn(page, page.locator('[data-answer="when"]').getByRole('heading', { level: 1 }));
-    if (planned) expect(home, `홈 예상 졸업(${home})이 자동 배치 결론(${planned})과 같아야 한다`).toBe(planned);
+    if (planned) expect(home, `홈 예상 졸업(${home})이 트랙 바꾸면?의 졸업 시기(${planned})과 같아야 한다`).toBe(planned);
 
     // 7. 상담 공유 링크 만들기 → 다른 탭에서 열기
     // 상담 준비 카드는 V-2에서 상담 화면의 탭이 됐다(옛 주소 /consult/card는 이 탭으로 넘어간다, D-020)

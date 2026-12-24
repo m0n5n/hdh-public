@@ -9,14 +9,14 @@ import sources from '../src/data/sources/sources.json';
 import { plannedChangeTodo } from '../src/features/calendar/viewModel';
 import { buildCardViewModel, defaultQuestions, questionText } from '../src/features/consult/viewModel';
 import { buildInitialRoadmap } from '../src/features/demo/data';
-import { DESTINATIONS } from '../src/features/demo/screens';
+import { DESTINATIONS, isRetired } from '../src/features/demo/screens';
 import { HOW_TO_STEPS } from '../src/features/howto/steps';
 import { HUB_GROUPS, SCREEN_GROUP, groupFeatures } from '../src/features/hub/groups';
 import { siteMenu } from '../src/features/hub/siteMenu';
 import { featureUses, filterUses, usesFeatureCount } from '../src/features/hub/uses';
 import { landingStatsOf, passedTests, sourceNumbers } from '../src/features/landing/stats';
 import { TEST_COUNT_FILE, landingStats, readPassedTests } from '../src/features/landing/stats.server';
-import { CORE_FEATURES, CORRIDOR_NAMES, LANDING_STUDENT, MORE_TOP, buildLandingFragments, featureCount, heroCurve, heroRoadmapOf, moreFeatures, moreFolded, peekTerm, type LandingInput } from '../src/features/landing/viewModel';
+import { CORE_FEATURES, HOW_TO_SELF, CORRIDOR_NAMES, LANDING_STUDENT, MORE_TOP, buildLandingFragments, featureCount, heroCurve, moreFeatures, moreFolded, peekTerm, type LandingInput } from '../src/features/landing/viewModel';
 import { buildNavViewModel } from '../src/features/navigate/viewModel';
 import { buildCreditsBoard } from '../src/features/status/boardViewModel';
 import { statusTable } from '../src/features/status/viewModel';
@@ -128,18 +128,19 @@ describe('더 있어요 · 신뢰 숫자', () => {
     const core = new Set<string>(CORE_FEATURES.map((c) => c.feature));
     const all = groupFeatures(false);
     for (const g of more) {
-      const items = all[g.id].filter((i) => i.screen && !core.has(i.key));
+      const items = all[g.id].filter((i) => i.screen && !core.has(i.key) && !HOW_TO_SELF.includes(i.key));
       expect(g.items.map((i) => i.key)).toEqual(items.map((i) => i.key));
       for (const i of g.items) expect(i.desc).toBe(ko.hub.features[i.key as keyof typeof ko.hub.features].desc);
     }
-    // 핵심 5개 + 나머지 = 전체 기능 수
-    expect(more.reduce((n, g) => n + g.items.length, 0) + core.size).toBe(featureCount());
+    // 핵심 5개 + 나머지 + 사용법으로 넘어가는 둘(AN-4: 목록이 사용법 안으로 옮겨 와 제자리 단추가 되므로 뺐다) = 전체 기능 수
+    expect(more.reduce((n, g) => n + g.items.length, 0) + core.size + HOW_TO_SELF.length).toBe(featureCount());
   });
 
-  it('전체 기능 수 = 묶음 첫 화면 목록의 기능 이름 수(같은 기능은 한 번). 화면을 합쳐도(V-2) 기능은 줄지 않는다', () => {
+  it('전체 기능 수 = 묶음 첫 화면 목록의 기능 이름 수(같은 기능은 한 번). 화면을 합쳐도(V-2) 줄지 않고, 내린 기능(AN-4)만 빠진다', () => {
     const keys = new Set(Object.values(groupFeatures(false)).flatMap((list) => list.filter((f) => f.screen).map((f) => f.key)));
     expect(featureCount()).toBe(keys.size);
-    expect(featureCount()).toBeGreaterThanOrEqual(35);
+    // AN-4: 여덟 기능을 내려 39 → 31개(내린 것은 docs/feature-audit.md "AN-4")
+    expect(featureCount()).toBe(31);
   });
 
   it('학교 공개 자료 = 자료 신뢰 목록에서 학교 출처 주소가 있는 자료, 규칙 = 규칙 판 + 교육과정 단위', () => {
@@ -209,9 +210,9 @@ describe('더 있어요 · 신뢰 숫자', () => {
       expect([...g.top, ...g.rest].map((f) => f.key)).toEqual(more[i].items.map((f) => f.key));
     });
     // n = 전체 기능(기능 목록 데이터 src/data/guide/features.json의 메뉴·묶음 기능) − 핵심 5개 − 대표 8개
-    const hub = GUIDE_FEATURES.list.filter((f) => f.hub).length;
+    const hub = GUIDE_FEATURES.list.filter((f) => f.hub && !(f.screen && isRetired(f.screen))).length;
     expect(hub).toBe(featureCount());
-    expect(folded.restCount).toBe(hub - CORE_FEATURES.length - folded.groups.length * MORE_TOP);
+    expect(folded.restCount).toBe(hub - HOW_TO_SELF.length - CORE_FEATURES.length - folded.groups.reduce((n, g) => n + g.top.length, 0));
     expect(ko.landing.moreAll(folded.restCount)).toBe(`그 밖에 ${folded.restCount}개 기능 모두 보기`);
     // 제목은 숫자를 앞세우지 않는다
     expect(ko.landing.moreTitle).not.toMatch(/\d/);
@@ -236,7 +237,8 @@ describe('도움 › 기능 한눈에(이럴 때 써요)', () => {
       const hit = filterUses(groups, q).flatMap((g) => g.rows);
       expect(hit[0], q).toMatchObject({ key: 'timemachine', screen: 'timemachine', name: '휴학 타임머신' });
     }
-    expect(filterUses(groups, '교환학생').flatMap((g) => g.rows)[0].key).toBe('overseas');
+    // AN-4: 해외 프로그램 화면은 내렸다. 상담의 공식 링크가 대신한다
+    expect(filterUses(groups, '교환학생').flatMap((g) => g.rows).map((r) => r.key)).not.toContain('overseas');
     expect(filterUses(groups, '자격증').flatMap((g) => g.rows).map((r) => r.key)).toContain('activities');
     expect(filterUses(groups, '없는말없는말')).toEqual([]);
     expect(filterUses(groups, '  ')).toEqual(groups);
@@ -266,10 +268,10 @@ describe('W-2 첫 장면 카드와 학기 복도 = 기준 계획 그대로', () 
     expect(view.hero.courses).toEqual(home.terms[0].courses);
   });
 
-  it('첫 장면의 실제 로드맵(AL-5)은 오늘 날짜가 달라도 같다(빌드 때 한 번 센다), 학기 줄은 학기 복도와 같은 값', () => {
-    const at = (today: string) => heroRoadmapOf(buildLandingFragments({ ...input, today, inSession: sessionTermOf(calendar, today) }, '3학년'));
+  it('학기 복도와 졸업 시기는 오늘 날짜가 달라도 같다(첫 장면의 로드맵 카드는 AN-4에서 트랙 두 개 고르기로 바뀌었다)', () => {
+    const at = (today: string) => buildLandingFragments({ ...input, today, inSession: sessionTermOf(calendar, today) }, '3학년').corridor;
     expect(at('2027-01-04')).toEqual(at('2026-12-04'));
-    expect(at('2026-12-04').terms.map((t) => [t.short, t.state, t.credits])).toEqual(view.corridor.terms.map((t) => [t.short, t.state, t.credits]));
+    expect(at('2026-12-04')).toEqual(view.corridor);
   });
 
   it('AE-3 미리보기 선 그래프: 학기 복도 학기마다 쌓인 학점, 끝은 학기 학점의 합, 졸업 선은 학교 공통 130학점', () => {

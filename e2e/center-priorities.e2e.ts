@@ -52,13 +52,16 @@ test('상담 › 물어볼 곳에서 같은 조합 학생에게 묻기, 1학년 
   await expect(page).toHaveURL(/\/community$/);
 });
 
-test('비교하기 · 만약에 카드에 내 결과 한 줄', async ({ page }) => {
+test('트랙 바꾸면? · 졸업 내비 · 재수강이 바로 탭이고 내 결과가 먼저 보인다(AN-4: 카드만 있던 첫 화면을 내림)', async ({ page }) => {
   await page.goto('/#song');
   await ready(page);
   await page.goto('/roadmap/compare');
-  await expect(page.locator('[data-card-result="change"]')).toContainText(/남은 학점 \d+학점 → \d+학점/);
+  await expect(page).toHaveURL(/\/change$/);
+  await expect(page.locator('[data-impact="remaining"]')).toContainText(/\d+학점/);
   await page.goto('/whatif');
-  await expect(page.locator('[data-card-result="navigate"]')).toContainText(/놓치면 1년 밀리는 과목/);
-  await expect(page.locator('[data-card-result="retake"]')).toContainText(/평점/);
+  await expect(page).toHaveURL(/\/navigate$/);
+  await expect(page.locator('main')).toContainText(/\d{4}년 \d{1,2}월/);
+  await page.locator('[data-way-tab="retake"]').click();
+  await expect(page).toHaveURL(/\/retake$/);
   await noHorizontalScroll(page);
 });

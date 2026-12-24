@@ -42,6 +42,8 @@ test('K-MOOC 칸: 예상 1학점(심의 전) → 750분이면 2학점 → 인정
 
 test('졸업요건: 계절학기 카드(겨울 수강신청 시기 · 12학점이면 1학기 당겨짐 · 링크 · 빈 공지 안내)', async ({ page }) => {
   await start(page, '/status?tab=requirements');
+  // AN-4: 계절학기는 "자세한 표" 안
+  await page.locator('[data-status-fold] button[aria-expanded]').first().click();
   const card = page.locator('[data-seasonal-card]');
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator('[data-seasonal-now]')).toHaveText('겨울 계절학기 수강신청 시기 · 학사공지 확인(12월 21일 개강)');
@@ -51,12 +53,6 @@ test('졸업요건: 계절학기 카드(겨울 수강신청 시기 · 12학점�
   await noHorizontalScroll(page);
   const v = await axe(page);
   expect(v.map((x) => x.id)).toEqual([]);
-});
-
-test('공지 탭: "계절학기" 칩을 누르면 빈 안내와 기준일', async ({ page }) => {
-  await start(page, '/notices');
-  await page.getByRole('button', { name: /^계절학기/ }).click();
-  await expect(page.getByText('2026-11-26까지 모은 공지에는 계절학기 · K-MOOC · 학점교류 공지가 없어요')).toBeVisible();
 });
 
 test('홈: 12월은 K-MOOC 2학기분 제출 달이라 할 일에 "이수증을 받아 교학팀에 내요"', async ({ page }) => {

@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { DEMO_NOW, ready } from './helpers';
 
-const SCREENS = ['/', '/roadmap', '/status', '/status?tab=requirements', '/navigate', '/change', '/activities', '/consult', '/todo', '/career', '/notices', '/compare', '/settings', '/help', '/how-to-use', '/roadmap/compare', '/whatif', '/lab', '/retake'];
+const SCREENS = ['/', '/roadmap', '/status', '/status?tab=requirements', '/navigate', '/change', '/activities', '/consult', '/todo', '/career', '/explore', '/settings', '/help', '/how-to-use', '/retake'];
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(DEMO_NOW);
