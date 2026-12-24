@@ -262,7 +262,7 @@ export const ko = {
   /** 기준 학기(K-5): 숫자가 어느 학기까지를 센 것인지. cal은 달력 학기(예: "2026-1"), term은 재학 학기(예: "3학년 1학기") */
   termBasis: {
     graded: (cal: string, term: string) => `${cal}학기(${term})까지 성적`,
-    noGrade: '아직 성적이 나온 학기가 없어요',
+    noGrade: '아직 마친 학기가 없어요',
     enrolled: (credits: string) => `이번 학기 ${credits} 수강 중`,
     toGraduate: (credits: number) => (credits > 0 ? `졸업까지 ${credits}학점` : '졸업 학점을 다 채웠어요'),
     pointsLeft: (points: number) => `비교과 ${points}점 남음`,
@@ -1159,7 +1159,7 @@ export const ko = {
   requirementsBasis: {
     label: '졸업요건 기준',
     enrolledChip: '수강 중',
-    caption: { now: '성적이 나온 학기까지만 셌어요', current: '이번 학기 수강 중 과목을 이수한 것으로 셌어요', plan: '로드맵의 계획을 모두 이수한 것으로 셌어요' },
+    caption: { now: '마친 학기까지만 셌어요', current: '이번 학기 수강 중 과목을 이수한 것으로 셌어요', plan: '로드맵의 계획을 모두 이수한 것으로 셌어요' },
   },
   /** 서비스 소개(/about, W-2). docs/feature-plan.md·docs/architecture.md·docs/decisions.md·CLAUDE.md에 있는 사실만 */
   about: {
@@ -1696,7 +1696,8 @@ export const ko = {
         noCourseLeft
           ? `${unit} ${category} ${credits}학점은 남은 과목이 없어요. 이수구분 변경을 확인해요`
           : `${unit} ${category} ${credits}학점은 정해진 과목으로 바꿔 주세요`,
-      'required-confirm': (unit: string, category: string, credits: number) => `${unit} ${category} ${credits}학점은 과목표에 남은 과목이 없어요. 학과에 확인해요`,
+      'required-confirm': (unit: string, category: string, credits: number, sameName: string | null) =>
+        sameName ? `${unit} ${category} ${credits}학점은 이름이 같은 ${sameName}만 남았어요. 둘 다 인정되는지 학과에 확인해요` : `${unit} ${category} ${credits}학점은 과목표에 남은 과목이 없어요. 학과에 확인해요`,
       'abroad-course': (course: string) => `해외 학기라 ${eul(course)} 계산에서 뺐어요. 다른 학기로 옮겨요`,
       'abroad-credits': (credits: number) => `해외 학기라 본교 ${credits}학점은 뺐어요`,
       'abroad-activity': (points: number) => `해외 학기 비교과 ${points}점은 0점(규정 확인 필요)`,

@@ -77,7 +77,7 @@ export function problemText(p: PlanProblem, cur: Curriculum, roadmap: Pick<Roadm
     case 'required-placeholder':
       return ko.plan.problem['required-placeholder'](areaName(cur, roadmap, p.area), p.category, p.credits, p.noCourseLeft);
     case 'required-confirm':
-      return ko.plan.problem['required-confirm'](areaName(cur, roadmap, p.area), p.category, p.credits);
+      return ko.plan.problem['required-confirm'](areaName(cur, roadmap, p.area), p.category, p.credits, p.sameName ? n(p.sameName) : null);
     case 'abroad-course':
       return ko.plan.problem['abroad-course'](n(p.code));
     case 'abroad-credits':
@@ -121,7 +121,7 @@ export function buildRoadmapViewModel(check: RoadmapCheck, roadmap: Roadmap, cur
     ...(s.points > 0 ? [`비교과 ${s.points}점`] : []),
   ];
   // 권장 선수과목·최근 미개설은 안내만 하므로 고칠 곳으로 세지 않는다
-  const fixable = check.problems.filter((p) => p.kind !== 'missed' && p.kind !== 'recommended-prerequisite' && p.kind !== 'not-recently-offered' && p.kind !== 'under-credit-min').length;
+  const fixable = check.problems.filter((p) => p.kind !== 'missed' && p.kind !== 'recommended-prerequisite' && p.kind !== 'not-recently-offered' && p.kind !== 'required-confirm' && p.kind !== 'under-credit-min').length;
   const text =
     s.credits > 0 || s.points > 0
       ? ko.plan.result.short(s.credits, s.points)

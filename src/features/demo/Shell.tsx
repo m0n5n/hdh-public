@@ -30,8 +30,8 @@ function Frame({ children }: { children: ReactNode }) {
   const siteBasis = useSiteBasis();
   // ⓘ 시트 맨 위 한 줄: 이 화면이 무엇을 해 주는지(기능 목록 src/data/guide/features.json, G-1)
   const feature = featureOfScreen(tab);
-  const [, m, d] = siteBasis.updatedAt.split('-').map(Number);
-  const headBasis = useMemo(() => ({ text: ko.ui.headBasis(admissionYear, m, d), go: () => go('sources') }), [admissionYear, m, d, go]);
+  const [y, m, d] = siteBasis.updatedAt.split('-').map(Number);
+  const headBasis = useMemo(() => ({ text: ko.ui.headBasis(Math.min(admissionYear, y), m, d), go: () => go('sources') }), [admissionYear, y, m, d, go]);
   // 길 안내는 두 겹(AC-2): 위 메뉴 한 줄(휴대폰은 아래 고정 탭) + 화면 제목 아래 탭 한 줄. 왼쪽 하위 메뉴는 없다
   const student_ = signedIn && role === 'student';
   // 글자 단계(D-024): 로그인 뒤 화면은 촘촘한 단계(tokens.css [data-density='compact']). 로그인 전 화면과 서비스 소개·사용 가이드는 웹사이트 단계 그대로

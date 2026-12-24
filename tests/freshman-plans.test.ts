@@ -36,6 +36,27 @@ describe('신입생 자동 계획(AN-1)', () => {
     expect(check.problems.some((p) => p.kind === 'required-confirm')).toBe(true);
     expect(check.complete).toBe(true);
   });
+  it('놓친 필수는 학과에 확인할 것이 아니라 고칠 것이고, 과목표의 필수를 들어도 확인이 고칠 것으로 바뀌지 않는다', () => {
+    const s = { ...fresh('IT융합공학부', 'track-engineering-4966', 'track-engineering-4980'), completedTerms: 4 };
+    const required = cur.units.get('track-engineering-4980')!.versions.at(-1)!.courses.filter((c) => c.category === '전공필수');
+    const base = buildInitialRoadmap('me', s, [], '2027-01-11');
+    const missed = { ...base, terms: [{ term: 2, items: required.map((c) => ({ kind: 'course' as const, code: c.code, area: 'secondary' as const, status: 'planned' as const })) }, { term: 7, items: [{ kind: 'credits' as const, area: 'secondary' as const, category: '전공필수' as const, credits: 3 }] }] };
+    const kinds = checkRoadmap(s, missed, cur).problems.map((p) => p.kind);
+    expect(kinds).toContain('required-placeholder');
+    expect(kinds).not.toContain('required-confirm');
+    // 글로컬역사 + 역사문화큐레이션: 계획대로 1학기를 A0으로 마쳐도 막는 문제가 생기지 않는다
+    const t = fresh('크리에이티브인문학부', 'track-hmnart-5601', 'track-hmnart-5629');
+    const plan = buildInitialRoadmap('me', t, [], '2027-01-11');
+    const records = [1, 2].flatMap((n) => plan.terms.find((x) => x.term === n)!.items.flatMap((i) => (i.kind === 'course' ? [{ term: `2026-${n}`, code: i.code, grade: 'A0' as const, area: i.area }] : [])));
+    const after = checkRoadmap({ ...t, completedTerms: 2, records }, plan, cur);
+    expect(after.problems.some((p) => p.kind === 'required-confirm')).toBe(true);
+    expect(after.problems.some((p) => p.kind === 'required-placeholder')).toBe(false);
+  });
+  it('이름이 같은 필수가 두 과목표에 있으면 둘 다 인정되는지 확인하라고 말한다', () => {
+    const s = fresh('미래플러스대학', 'dept-futureplus-739', 'dept-design-5182');
+    const hit = checkRoadmap(s, buildInitialRoadmap('me', s, [], '2027-01-11'), cur).problems.find((p) => p.kind === 'required-confirm');
+    expect(hit?.kind === 'required-confirm' && hit.sameName && cur.catalog.get(hit.sameName)?.name).toBe('기초에스테틱');
+  });
   it('자료가 없어 정한 배치 규칙: 안 열린 과목 · 캡스톤 · 종합설계는 3학년부터, 전공필수는 2학년부터', () => {
     const c = (name: string) => ({ code: 'ZZZ0000', name });
     expect(earliestAutoTerm(c('패션유통관리'), '전공선택', true)).toBe(5);
