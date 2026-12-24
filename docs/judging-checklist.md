@@ -29,7 +29,7 @@ node --experimental-strip-types scripts/judging-table.mts  # 아래 표를 찍�
 발표 전날과 배포 직후에 아래 순서로 본다. 시연 순서 자체는 `docs/scenarios.md` "심사 시연 순서" 표 하나.
 
 1. `npm test` · `npm run typecheck` · `npm run lint` · `npm run build`
-2. `npm run e2e` — 시연 흐름과 axe(보고서 숫자는 `npm run report:numbers`, 사진 8장은 `npm run report:shots`). 그중 심사 시연에 직접 쓰는 것: `e2e/judging-demo.e2e.ts`(시연 순서), `e2e/demo-timetable.e2e.ts`(홈 → 시간표 판 A/B → 겹침 → 다른 자리 → 로드맵 반영 → 새로고침), `e2e/retake.e2e.ts`(졸업요건 칩 → 재수강 → 로드맵 "재수강"), `e2e/core-flow.e2e.ts`
+2. `npm run e2e` — 시연 흐름과 axe(보고서 숫자는 `npm run report:numbers`, 사진 9장은 `npm run report:shots`). 그중 심사 시연에 직접 쓰는 것: `e2e/judging-demo.e2e.ts`(시연 순서), `e2e/demo-timetable.e2e.ts`(홈 → 시간표 판 A/B → 겹침 → 다른 자리 → 로드맵 반영 → 새로고침), `e2e/retake.e2e.ts`(졸업요건 칩 → 재수강 → 로드맵 "재수강"), `e2e/core-flow.e2e.ts`
 3. `npm run judging` → 위 표 찍기
 4. `npm run perf-budget` · `npm run text-budget`
 5. 휴대폰 그림(`design/screens/AK-4/m-*.png`, 390×844)과 실제 화면을 눈으로 한 번 맞춰 본다

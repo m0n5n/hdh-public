@@ -95,7 +95,7 @@ function Answer({ a }: { a: AskAnswer }) {
           ))}
         </div>
       )}
-      <p className="whitespace-pre-line break-words text-section text-ink" data-ask-headline>
+      <p className={`whitespace-pre-line break-words text-ink ${a.headline.length > 90 ? 'text-body font-bold' : 'text-section'}`} data-ask-headline>
         {a.headline}
       </p>
       {a.lines.map((x) => (
@@ -133,7 +133,7 @@ function Answer({ a }: { a: AskAnswer }) {
 
 function TurnRow({ turn, onRetry }: { turn: Turn; onRetry: () => void }) {
   return (
-    <li data-ask-turn>
+    <li data-ask-turn className="scroll-mt-24">
       <p className="ml-auto w-fit max-w-[85%] break-words rounded-card bg-blue px-4 py-3 text-body font-semibold text-on-blue">
         <span className="sr-only">{t.you}: </span>
         {turn.q}
@@ -157,12 +157,14 @@ function TurnRow({ turn, onRetry }: { turn: Turn; onRetry: () => void }) {
 }
 
 export function Ask() {
-  const { student, studentId, admissionYear, log, inScene } = useApp();
+  const { student, studentId, admissionYear, log, inScene, signedIn, role } = useApp();
+  // 로그인 전 · 운영자 화면에도 체험 학생 값이 들어 있다. 그 값을 이 사람의 기록이라고 답하지 않는다
+  const known = inScene || (signedIn && role === 'student');
   const plan = usePlanSummary();
   const turns = useTurns(studentId);
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const form = useRef<HTMLFormElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   // 화면 안에서 넘어오면 첫 그림 때는 주소가 아직 앞 화면 것이라, 그린 뒤에 읽는다
   useEffect(() => {
     if (inScene) return;
@@ -171,9 +173,9 @@ export function Ask() {
   }, [inScene]);
   const count = turns.length;
   const settled = turns.at(-1)?.a;
-  // 답이 붙으면 입력 줄까지 보이게(가장 새 답이 입력 줄 바로 위에 있다)
+  // 새 질문이 위 메뉴 바로 아래에 오게(긴 답도 첫 줄부터 읽는다)
   useEffect(() => {
-    if (count > 0) form.current?.scrollIntoView({ block: 'nearest' });
+    if (count > 0) list.current?.lastElementChild?.scrollIntoView({ block: 'start' });
   }, [count, settled]);
 
   const ask = async (raw: string) => {
@@ -184,7 +186,7 @@ export function Ask() {
     try {
       const ix = await loadIndex();
       const units = [student.slots.primary, student.slots.secondary].filter((x): x is string => !!x).map((x) => unitName(cur, x));
-      const a = buildAnswer(ix, q, { admissionYear, units }, buildMineAnswers(plan), consultData.desks);
+      const a = buildAnswer(ix, q, known ? { admissionYear, units } : { admissionYear: null, units: [] }, known ? buildMineAnswers(plan) : null, consultData.desks);
       log('qa_search', { found: a.kind === 'source' || a.kind === 'mine' });
       askStore.settle(id, { a: inScene ? a : await summarized(q, a) });
     } catch {
@@ -202,7 +204,7 @@ export function Ask() {
       <PageTitle title={t.title} sub={t.sub} subClass="block" />
       <div aria-live="polite" data-ask-log>
         {turns.length > 0 && (
-          <ol className="mb-6 space-y-6">
+          <ol ref={list} className="mb-6 space-y-6">
             {turns.map((x) => (
               <TurnRow
                 key={x.id}
@@ -225,7 +227,7 @@ export function Ask() {
           ))}
         </div>
       )}
-      <form ref={form} onSubmit={submit} className="flex scroll-mb-28 gap-2">
+      <form onSubmit={submit} className="flex gap-2">
         <input
           ref={input}
           id="ask-input"

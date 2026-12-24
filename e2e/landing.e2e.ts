@@ -63,6 +63,8 @@ for (const [id, url] of [
     await ready(page);
     await page.locator(`[data-landing-card="${id}"]`).click();
     await expect(page).toHaveURL(url, { timeout: 20_000 });
+    // D-052: 남의 화면이라는 것을 들어간 자리에서 알린다
+    if (id === 'roadmap' || id === 'change') await expect(page.getByText('가상 학생 화면이에요')).toBeVisible();
     await ready(page);
     await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
     // 학생 값이 있어야 하는 화면은 가상의 체험 학생으로 연다

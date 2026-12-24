@@ -110,6 +110,8 @@ export function textLines(body: string, pdf: boolean): string[] {
 export function yearsOf(text: string): [number, number][] {
   const out: [number, number][] = [];
   const full = (s: string) => (s.length === 2 ? 2000 + Number(s) : Number(s));
+  // "2017학년도 이후에 입학하여"도 학번을 말한다
+  for (const m of text.matchAll(/(20\d{2})학년도\s*이후에?\s*입학/g)) out.push([Number(m[1]), 9999]);
   for (const m of text.matchAll(/(\d{4}|\d{2})\s*(?:[~\-–]\s*(\d{4}|\d{2}))?\s*학번\s*(이후|이전|부터|까지)?/g)) {
     const a = full(m[1]);
     const b = m[2] ? full(m[2]) : a;
@@ -259,7 +261,7 @@ function search(ix: QaIndex, query: AskQuery, terms: Term[], y: number | null, l
       const aside = odd.filter((x) => x.p.test(plain)).length;
       // 숫자를 묻는데 다른 경우(편입생 · 교환학생 …)의 숫자면 답이 아니다
       if (STRICT.has(query.want) && odd.some((x) => x.p.test(d.path))) return;
-      s -= aside * 2.5;
+      s -= aside * 3.2;
       // 숫자만 늘어선 표 조각은 무슨 숫자인지 알 수 없다
       if (l.flat.replace(/[\d+]|학점|포인트|point|pt/g, '').length < 4) s -= 4;
       // 바뀌기 전 규정을 견주어 적은 줄은 지금의 답이 아니다
@@ -278,7 +280,7 @@ function search(ix: QaIndex, query: AskQuery, terms: Term[], y: number | null, l
     const src = ix.raw.sources[ix.raw.paragraphs[i].s];
     // 같은 답이면 학교 홈페이지 글을 앞에(PDF는 글자가 깨진 곳이 있다)
     const prefer = src.kind === 'web' ? 0.8 : 0;
-    for (const x of odd) if (x.p.test(d.path)) base -= 3;
+    for (const x of odd) if (x.p.test(d.path)) base -= 6;
     const score = base + b.score + prefer + (mine === 'mine' ? 1.5 : mine === 'other' ? -5 : 0) - Math.min(1.5, d.body.length / 1500);
     hits.push({ index: i, paragraph: ix.raw.paragraphs[i], line: b.text, score: Math.round(score * 1000) / 1000, year: mine });
   });

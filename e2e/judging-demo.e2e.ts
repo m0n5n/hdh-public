@@ -44,7 +44,14 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
       await main.getByLabel('제2트랙', { exact: true }).selectOption({ label: '산업공학트랙' });
     }
     if (r.path === '/change') await main.locator('select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
-    if (r.path === '/timetable') await main.getByRole('button', { name: '이대로 쓰기' }).click();
+    if (r.path === '/consult') {
+      // 원문에 있는 질문 하나, 없는 질문 하나
+      await main.getByRole('button', { name: '재수강은 몇 학점까지 돼요?' }).click();
+      await expect(main.locator('[data-ask-answer="source"]')).toBeVisible();
+      await main.locator('#ask-input').fill('노동경제학은 두 트랙 다 인정돼요?');
+      await main.getByRole('button', { name: '보내기' }).click();
+      await expect(main.locator('[data-ask-answer="none"] [data-ask-draft]')).toBeVisible();
+    }
     if (r.path === '/#lee/roadmap') {
       // 로드맵 차례(AM-4): 고칠 점 한 줄 → 단추 한 번 → 못 고른 칸 하나 채우기 → 막대가 찬다. 표의 "할 일" 칸에 적은 전 값부터 본다
       const text = async () => (await main.innerText()).replace(/\s+/g, ' ');
@@ -57,4 +64,12 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
     // 화면에 보이는 글(innerText, 칸 사이 띄어쓰기 포함)로 본다
     for (const v of r.values) await expect.poll(async () => (await main.innerText()).replace(/\s+/g, ' '), { message: `${r.order}. ${r.path}: ${v}` }).toContain(v);
   }
+});
+
+test('시간이 남으면: 시간표 추천을 그대로 쓰면 6과목 18학점', async ({ page }) => {
+  await page.goto('/#song/timetable');
+  await ready(page);
+  const main = page.locator('main').first();
+  await main.getByRole('button', { name: '이대로 쓰기' }).click();
+  await expect(main).toContainText('6과목 18학점을 놓았어요');
 });

@@ -241,7 +241,7 @@ export const ko = {
     guestMenu: { about: '소개', howTo: '사용법' },
     tryDemo: '체험해 보기',
     /** 대학 사이트식 기본 구성(D-023): 맨 위 얇은 바로가기 줄 · 사이트맵 · 관련 사이트 · 맨 위로 */
-    utility: { label: '바로가기', about: '한성대 재학생용 진로 로드맵 도구', sitemapClose: '사이트맵 닫기' },
+    utility: { label: '바로가기', about: '한성대 재학생용 진로 로드맵 도구' },
     related: { title: '관련 사이트', links: { haksa: '학사 안내(졸업 및 학위)', timetable: '시간표 조회', portal: '비교과(스마트자기관리시스템)' }, newWindow: '새 창' },
     toTop: '맨 위로',
     /** 큰 바닥 4단(D-022) */
@@ -1002,6 +1002,8 @@ export const ko = {
     /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
     art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문과 그 너머 도시로 이어지는 그림' },
     cardsLabel: '바로 해 보기',
+    /** 내 정보 없이 카드를 누르면 뜨는 알림 */
+    trial: '가상 학생 화면이에요',
     cards: {
       pairs: { title: '트랙 조합', line: '트랙 두 개를 고르면 갈 수 있는 진로와 과목이 나와요.' },
       roadmap: { title: '맞춤 진로 로드맵', line: '과목을 옮기는 순간 졸업이 되는지 다시 계산해요.' },
@@ -2332,6 +2334,7 @@ export const ko = {
     // ---------- 상담 카드 ----------
     cardTitle: '상담 준비 카드',
     cardSub: '사이트 계산 결과 · 최종은 학사 안내',
+    cardSample: '가상 학생의 예시 카드',
     nameLabel: '이름(선택)',
     nameHint: '인쇄할 때만 들어가요. 공유 링크에는 담지 않아요',
     basicsTitle: '학생 기본',
@@ -2570,7 +2573,9 @@ export const ko = {
     loading: '학교 원문을 찾고 있어요',
     loadError: '학교 원문을 못 불러왔어요',
     you: '내 질문',
-    answer: '답',
+    /** 아직 내 정보를 넣지 않은 사람: 체험 학생의 값을 내 것처럼 답하지 않는다 */
+    mineNeeded: '성적표를 넣으면 내 숫자로 답해요',
+    transfer: '편입생의 남은 학점은 아직 계산하지 못해요',
     tagMine: '내 기록으로 계산한 값',
     tagSource: '학교 원문 그대로',
     tagAi: 'AI가 줄인 글 · 원문 확인',
@@ -2584,20 +2589,20 @@ export const ko = {
     moreSources: '함께 볼 원문',
     notThis: '찾던 답이 아니에요',
     near: (n: number) => `답은 아니지만 가까운 원문 ${n}개`,
-    claim: (value: string) => `질문에 적은 "${value}"은 이 원문에 없어요.`,
+    claim: (value: string) => `"${value}"은 이 원문에 없어요.`,
     left: (part: string) => `"${part}"의 답은 찾지 못했어요.`,
     none: '학교 원문에서 답을 찾지 못했어요',
-    askDesk: (desk: string) => `${desk}에 물어보면 돼요. 보낼 글을 써 두었어요.`,
-    askUnknown: '어느 부서가 맡는지는 확인하지 못했어요. 학과 사무실에 이 글을 보내 보세요.',
+    askDesk: (desk: string) => `${desk}에 이 글을 보내 보세요.`,
+    askUnknown: '맡은 부서는 확인하지 못했어요. 학과 사무실에 이 글을 보내 보세요.',
     draftTitle: '보낼 글',
-    draft: (year: number, units: readonly string[], question: string) =>
-      `안녕하세요. ${year}학번 ${units.join(', ')} 소속 학생입니다. 학교 안내에서 답을 찾지 못해 여쭤봅니다. "${question}" 확인해 주시면 감사하겠습니다.`,
+    draft: (year: number | null, units: readonly string[], question: string) =>
+      `안녕하세요. ${year === null ? '' : `${year}학번 ${units.join(', ')} 소속 학생입니다. `}학교 안내에서 답을 찾지 못해 여쭤봅니다. "${question}" 확인해 주시면 감사하겠습니다.`,
     copy: '글 복사하기',
     copied: '글을 복사했어요',
-    copyFail: '복사하지 못했어요. 글을 길게 눌러 복사해 주세요',
+    copyFail: '복사하지 못했어요. 길게 눌러 복사해 주세요',
     off: '학사 질문에만 답해요',
     careTitle: '혼자 견디지 않아도 돼요',
-    care: '학생생활상담센터에서 개인상담을 받을 수 있어요. 스마트자기관리시스템의 [교수·심리상담] 메뉴에서 신청해요.',
+    care: '학생생활상담센터에서 개인상담을 받을 수 있어요. 스마트자기관리시스템 [교수·심리상담]에서 신청해요.',
     crisis: '지금 많이 위험하다고 느끼면 자살예방 상담전화 109나 119에 바로 전화하세요. 24시간 받아요.',
     clear: '대화 지우기',
     basis: '학사 안내(2026-11-27 확인)·2026-1 학업이수가이드·2026 비교과 가이드북에서 찾아요 · 대화는 저장하지 않아요 · 최종은 학사 안내',
@@ -3826,6 +3831,7 @@ export const ko = {
       slot: { primary: '제1트랙(학과 전공)', secondary: '제2트랙(제2전공)', minor: '부전공' } as Record<string, string>,
       fromTranscript: '성적표에서 읽은 값 · 다르면 고쳐요',
       noUnits: '이 소속에는 아직 고를 수 있는 트랙·학과가 없어요.',
+      noRecords: '성적표를 넣어야 졸업 시기를 셀 수 있어요',
       bundleError: '이 조합은 계산할 수 없어요 · 다시 골라요',
     },
     paste: {

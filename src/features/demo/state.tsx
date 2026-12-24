@@ -352,7 +352,10 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       if (!scene) router.back();
     },
     canGoBack: pushes > 0,
-    signIn: (id, to = 'home') => jumpTo(to, { studentId: id, signedIn: true, role: 'student' }),
+    signIn: (id, to = 'home', note) => {
+      jumpTo(to, { studentId: id, signedIn: true, role: 'student' });
+      if (note) showToast(note);
+    },
     signInAdmin: () => jumpTo('admin', { studentId, signedIn: true, role: 'admin' }),
     signInAdvisor: (to) => {
       setSession({ studentId, signedIn: true, role: 'advisor' });

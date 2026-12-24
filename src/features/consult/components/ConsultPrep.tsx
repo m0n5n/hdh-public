@@ -39,7 +39,7 @@ const dateOf = isoOf;
 const dateText = monthDayOf;
 
 export function ConsultPrep() {
-  const { studentId, student, signInAdvisor, showToast, log, representative, updateRoadmap } = useApp();
+  const { studentId, student, signInAdvisor, showToast, log, representative, updateRoadmap, role, signedIn } = useApp();
   const { card, store } = useConsultCard();
   const saved = useConsultStore();
   const ask = useAsk();
@@ -85,7 +85,7 @@ export function ConsultPrep() {
     <div data-tour="consult-card" data-guide="consult-card" data-print-card>
       <PageTitle
         title={c.cardTitle}
-        sub={c.cardSub}
+        sub={role === 'student' && signedIn ? c.cardSub : c.cardSample}
         right={
           <span className="no-print">
             <Button kind="secondary" icon="download" onClick={() => window.print()}>
@@ -142,6 +142,7 @@ export function ConsultPrep() {
           </label>
           <CardView
             vm={fullVm}
+            preview
             name={name.trim() || undefined}
             onAsk={(s) => ask(s.topic)}
             questions={<QuestionsEditor questions={questions} onChange={setQuestions} signals={card.signals} />}

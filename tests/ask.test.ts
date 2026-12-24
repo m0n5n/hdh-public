@@ -170,6 +170,27 @@ describe('화면 값', () => {
     expect(ask('졸업하려면 뭐가 남았어요?')).toMatchObject({ kind: 'mine', headline: plan.left.text, to: { to: 'requirements' }, sources: [] });
   });
 
+  it('내 정보를 넣지 않은 사람: 체험 학생의 값 · 학번을 내 것처럼 쓰지 않는다', () => {
+    const anon = (q: string) => buildAnswer(ix, q, { admissionYear: null, units: [] }, null, desks);
+    expect(anon('졸업하려면 뭐가 남았어요?')).toMatchObject({ kind: 'mine', headline: ko.ask.mineNeeded, tag: null, to: { to: 'input' } });
+    expect(anon('노동경제학은 두 트랙 다 인정돼요?').ask!.draft).not.toMatch(/학번|소속/);
+    for (const g of gold as Q[]) expect(anon(g.q).sources.map((s) => s.basis ?? '').join()).not.toContain('null');
+  });
+
+  it('편입생이라고 적으면 계산하지 못한다고 먼저 말한다', () => {
+    for (const q of ['편입생인데 졸업하려면 뭐가 남았어요?', '저 편입생인데 몇 학점 더 들어야 해요?']) {
+      const a = ask(q);
+      expect(a.kind).not.toBe('mine');
+      expect(a.lines[0]).toBe(ko.ask.transfer);
+    }
+  });
+
+  it('검토에서 다른 줄을 보였던 질문', () => {
+    expect(ask('학사경고 몇 번이면 제적이에요?').headline).toContain('5회의 학사경고');
+    expect(ask('신입생은 몇 학점까지 신청할 수 있어요?').headline).toContain('18학점까지');
+    expect(ask('3학년도 전과할 수 있어요?').headline).toContain('7학기 재학');
+  });
+
   it('원문에 없음: 물어볼 곳과 보낼 글(학번 · 트랙 · 질문, 전화번호는 가림)', () => {
     const a = ask('노동경제학은 두 트랙 다 인정돼요?');
     expect(a.kind).toBe('none');
