@@ -8,7 +8,7 @@ import { loadDirectory } from '../src/lib/curriculum/directory';
 import { loadCurriculum, matchInVersion, nearestUnitVersion } from '../src/lib/curriculum/load';
 import { freshPairPlan, nearElectives, NEAR_MAX, pairCareers, pairElectives, pairForStudent, pairRequests, pairRoadmap, pairUnits, partnersOf, QUOTA_COLLEGE, readPlan, searchCareers, sharedCourses } from '../src/lib/pairs';
 import { checkRoadmap, inProgressOf } from '../src/lib/roadmap';
-import { buildCareerSearch, buildPairView, buildPartners, countsByRecord, FIRST_PAIR, firstTracks, freshPairStudent, isFresh, type PlaceOf } from '../src/features/explore/pairs';
+import { buildCareerSearch, buildPairView, buildPartners, countsByRecord, FIRST_PAIR, firstTracks, freshPairStudent, isFresh, withOwnTracks, type PlaceOf } from '../src/features/explore/pairs';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { STUDENTS } from '../src/features/demo/state';
 
@@ -169,6 +169,15 @@ describe('재학생', () => {
     const made = pairRoadmap(s, buildInitialRoadmap('me', s, []), a, b, cur, { prefer: v.electives.flatMap((e) => e.items.map((x) => x.code)) })!;
     const where = new Map(made.roadmap.terms.flatMap((x) => x.items.flatMap((i) => (i.kind === 'course' ? [[i.code, x.term] as const] : []))));
     for (const r of v.plan.required) expect(where.get(r.code), nameOf(r.code)).toBe(r.term);
+  });
+  it('책자에 없는 옛 트랙 둘이면 출처 줄이 없고, 한쪽만 책자에 있으면 그 트랙의 쪽수만 적는다', () => {
+    const old = { ...song, slots: { ...song.slots, primary: 'track-engineering-4966', secondary: 'track-engineering-4980' } };
+    const own = withOwnTracks(units, old, cur, placeOf);
+    const pick = (id: string) => own.find((u) => u.id === id)!;
+    const source = (a: string, b: string) => buildPairView({ cur, careers, a: pick(a), b: pick(b), admissionYear: 2024, career: null, placeOf, mine: null }).careerSource;
+    expect(source('track-engineering-4966', 'track-engineering-4980')).toBeNull();
+    const page = pairCareers(careers, 'track-econ-fin', 'track-econ-fin').pages['track-econ-fin'];
+    expect(source('track-econ-fin', 'track-engineering-4980')).toMatch(new RegExp(`트랙 ${page}쪽$`));
   });
   it('학과 소속 · 심화전공 학생은 트랙 둘로 세지 않는다', () => {
     expect(countsByRecord(STUDENTS.park, cur)).toBe(false);

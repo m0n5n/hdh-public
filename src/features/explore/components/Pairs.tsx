@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { CATEGORY } from '@/components/palette';
 import { Button, Card, Chip, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
+import { markGuideSeen } from '@/features/home/guide';
 import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
 import { cur, directory, todayIso } from '@/features/demo/data';
@@ -197,6 +198,7 @@ export function Pairs() {
     const made = pairRoadmap(fresh, buildInitialRoadmap('me', fresh, []), a.id, b.id, cur, { prefer, labels });
     if (!made) return showToast(t.failed);
     saveMe({ student: fresh, enrolled: [], goals: me?.goals ?? { interests: [] }, readCourses: 0 }, 'roadmap', made.roadmap);
+    markGuideSeen(); // 방금 계획을 만든 학생에게 "처음이에요" 안내를 또 보이지 않는다
     showToast(t.madeNew);
   };
 
@@ -234,10 +236,12 @@ export function Pairs() {
                   <Jobs key={`${i === 0 ? a.id : b.id}-${g.slot}`} title={g.title} jobs={g.jobs} places={g.places} slot={g.slot} career={view.career} pick={setCareer} />
                 ))}
               </div>
-              <p className="mt-4 text-caption text-muted">
-                {view.careerSource}
-                {view.career ? ` · ${t.careerHint}` : ''}
-              </p>
+              {view.careerSource && (
+                <p className="mt-4 text-caption text-muted">
+                  {view.careerSource}
+                  {view.career ? ` · ${t.careerHint}` : ''}
+                </p>
+              )}
             </Card>
           </section>
 

@@ -33,6 +33,7 @@ import { Illustration } from '@/components/illustrations/Isometric';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
 import { Icon } from '@/components/icons';
 import { ko } from '@/content/ko';
+import { markGuideSeen } from '@/features/home/guide';
 
 const t = ko.entry;
 const known = (code: string) => cur.catalog.has(code);
@@ -123,6 +124,7 @@ export function Onboarding() {
     setYearAnswered(true);
   };
   const finish = () => {
+    markGuideSeen();
     if (!student) return setError(t.basic.bundleError);
     const problem = bundleProblem(cur, student);
     if (problem) {
@@ -273,7 +275,8 @@ export function Onboarding() {
       {!freshman && step === 0 && (
         <Card>
           <p className="text-section text-deep">{t.basic.title}</p>
-          <p className="mb-4 text-caption text-muted">{t.basic.sub}</p>
+          <p className="text-caption text-muted">{t.basic.sub}</p>
+          <p className="mb-4 text-caption text-muted" data-transfer-note>{t.basic.transfer}</p>
           {prefilled && <p className="mb-2 text-caption font-semibold text-blue">{t.basic.fromTranscript}</p>}
           {yearNote && <p className="mb-2 text-caption text-muted" data-year-note>{yearNote}</p>}
           <div className="grid gap-4 sm:grid-cols-2">

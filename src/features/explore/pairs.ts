@@ -98,7 +98,8 @@ export interface PairView {
   fields: { text: string; source: string }[];
   shared: string[];
   groups: CareerGroup[];
-  careerSource: string;
+  /** 책자 쪽수. 두 트랙 모두 책자에 진로가 없으면 null */
+  careerSource: string | null;
   career: string | null;
   years: { title: string; items: CourseLine[] }[];
   requiredNote: string;
@@ -187,7 +188,7 @@ export function buildPairView(input: PairInput): PairView {
       places: c.jobs[u.id].length === 0 ? (c.workplaces[u.id].length > 0 ? t.places(c.workplaces[u.id].join(' · ')) : t.noJobs) : null,
       slot: i === 0 ? 'primary' : 'secondary',
     })),
-    careerSource: t.careerSource([a, b].flatMap((u) => (c.pages[u.id] ? [`${u.name} ${c.pages[u.id]}쪽`] : [])).join(' · ')),
+    careerSource: [a, b].some((u) => c.pages[u.id]) ? t.careerSource([a, b].flatMap((u) => (c.pages[u.id] ? [`${u.name} ${c.pages[u.id]}쪽`] : [])).join(' · ')) : null,
     career,
     years,
     requiredNote: mine && !isFresh(mine.student) ? t.requiredLeft : t.requiredNote([a, b].map((u) => ({ name: u.name, listed: listed(u.id), planned: planned(u.id) }))),
