@@ -1,6 +1,6 @@
 # HDH (Hansung Direction Helper)
 
-**한성대 학생이 성적표를 한 번 붙여 넣으면, 졸업까지 남은 것과 지금 할 일을 계산해 알려 주는 웹앱이에요.**
+**한성대 학생이 트랙 두 개를 고르면 갈 수 있는 진로와 4년 과목이 바로 나오고, 성적표를 붙여 넣으면 졸업까지 남은 것과 지금 할 일을 계산해 주는 웹앱이에요.**
 
 - 배포 주소: https://hdh-red.vercel.app
 - **체험 학생은 모두 가상 인물이에요.** 성적·이름은 지어낸 값이고, 실제 학생 기록은 저장소에 없어요(`docs/public-readiness.md`).
@@ -21,22 +21,22 @@
 
 ## 핵심 기능 5개
 
-화면은 모두 실제 앱에서 가상 체험 학생 송바름(#song)으로 찍었다(PC 1440, `design/screens/intro/`, 2026-12-04).
+화면은 모두 실제 앱에서 가상 학생으로 찍었다(`npm run report:shots`, 2027-01-11 시계, 2026-12-24).
 
 | 기능 | 이럴 때 | 화면 |
 |---|---|---|
-| ① 내 졸업 계획 3문장 | "언제 졸업해요? 뭐가 남았어요? 지금 뭐 해요?"를 홈 맨 위에서 바로. 숫자는 모두 계산 모듈 결과 | ![홈 3문장](design/screens/intro/intro-song-home-1440.png) |
-| ② 남은 학기 과목 자동 배치 | 개설 학기·전공필수·학기 학점 한도를 지켜 4학년 과목을 채우고, 학기 학점과 계절학기 조건을 바꿔요 | ![자동 배치](design/screens/intro/intro-song-roadmap-1440.png) |
-| ③ 졸업요건 한눈에 | 트랙·교양·일반선택·평점·비교과를 이수/기준·남음으로 | ![이수 현황](design/screens/intro/intro-song-status-1440.png) |
-| ④ 트랙 바꾸면? | 신청 조건, 일반선택으로 바뀌는 학점, 졸업 시기를 신청 전에 | ![트랙 바꾸면](design/screens/intro/intro-song-change-1440.png) |
-| ⑤ 놓치면 1년 밀리는 과목·상담 준비 카드 | 한 학기에만 열리는 과목과 마감을 미리 알리고, 교수님께 보여 줄 카드 한 장(QR·인쇄) | ![졸업 내비](design/screens/intro/intro-song-navigate-1440.png) ![상담 카드](design/screens/intro/intro-song-consult-card-1440.png) |
+| ① 트랙 조합 | 어떤 트랙을 함께 할지 모를 때. 고르면 책자의 진로와 4년 과목이 바로 바뀌어요 | ![트랙 조합](design/report/2-track-pair.png) |
+| ② 4년 계획 보드 | 1학년부터 졸업까지 한 판에서 옮기며 짜요. 못 가는 학기에는 까닭이 있어요 | ![보드](design/report/3-board.png) |
+| ③ 졸업까지 할 일 | 무엇이 왜 모자란지와 고칠 단추를 같이 봐요 | ![졸업요건](design/report/4-requirements.png) |
+| ④ 트랙 바꾸면? | 졸업 시기와 남은 학점이 어떻게 바뀌는지 신청 전에 | ![트랙 바꾸면](design/report/5-track-change.png) |
+| ⑤ 시간표 | 다음 학기를 겹치지 않게 놓고 로드맵에 넣어요 | ![시간표](design/report/6-timetable.png) |
 
-로그인 전 첫 화면: [PC](design/screens/intro/intro-none-home-1440.png) · [휴대폰](design/screens/intro/intro-none-home-375.png), 휴대폰 홈: [#song](design/screens/intro/intro-song-home-375.png). 기능은 모두 31개다(`src/features/landing/features.ts` featureCount. AN-4에서 여덟 개를 내렸다, `docs/feature-audit.md`. 사용법 "더 있어요"는 묶음마다 대표 2개만 보인다). 메뉴에는 그 가운데 14개 화면만 두고(전체 메뉴에 보이는 화면 20개), 같은 질문에 답하던 화면은 탭으로 합쳤다(`docs/feature-audit.md`, V-2).
+[처음 화면](design/report/1-landing.png) · [휴대폰](design/report/8-phone.png) · [운영자](design/report/7-admin-demand.png). 기능은 모두 31개다(`src/features/landing/features.ts` featureCount). AN-4에서 강점이 아닌 화면을 내렸고, 까닭과 되살리는 법은 `docs/feature-audit.md`에 있다.
 
 ## 기술 요약
 
 - **계산은 브라우저 안에서**: 졸업요건·졸업 시기·자동 배치·트랙 변경은 규칙 데이터(`src/data/curriculum`, 교과목 2,155개·교육과정 단위 파일 100개)와 계산 모듈(`src/lib/engine`, `src/lib/roadmap`, `src/lib/change`)이 한다. 같은 입력이면 같은 결과(날짜는 인자로 받음)이고, 생성형 AI는 숫자를 만들지 않는다. 체험 입력은 브라우저 저장소에만 둔다.
-- **테스트**: 계산·데이터·화면 값 1,950여 개(vitest, 90개 파일, `npm test`, 2026-12-01. 정확한 수는 PR마다 바뀌므로 빌드 때 실제로 돌려 센 값이 첫 화면 "숫자로 보면"에 나온다: `docs/measure/numbers.md`) + 끝-끝 166개(Playwright PC 1440·휴대폰 375, axe 접근성 포함, `npm run e2e`) + 심사 전 전체 점검(`npm run judging`, 모든 화면·탭 45곳 × 체험 학생, 2026-11-30 문제 0). GitHub Actions가 타입 검사·코드 규칙·테스트·빌드·끝-끝 테스트를 돈다.
+- **테스트**: 계산·데이터·화면 값(vitest, `npm test`) + 끝-끝(Playwright PC 1440·휴대폰 375, axe 접근성 포함, `npm run e2e`) + 심사 전 전체 점검(`npm run judging`). 센 수는 [docs/report-numbers.md](docs/report-numbers.md). GitHub Actions가 타입 검사·코드 규칙·테스트·빌드·끝-끝 테스트를 돈다.
 - **학교 연동 준비**: 학교 데이터가 들어올 연결 자리(`src/lib/school`: 체험 학생·더미 60명·학교 API 세 구현이 같은 읽기 전용 인터페이스), 학교에 요청할 API 명세([docs/api](docs/api/README.md), 6개 주소, 읽기 전용·본인 것만), 오라클로 옮길 때의 대응과 DDL 초안([docs/db/oracle](docs/db/oracle/README.md)). 채택되면 학교 API 주소만 꽂으면 된다.
 - **앱처럼**: 홈 화면에 추가, 오프라인에서 마지막 화면, 새 버전은 다음 화면 이동 때 자동 반영(`src/features/app/update.ts`).
 - Next.js 16(App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 · zod · Supabase(행 수준 보안, 로그인 서비스 준비).
@@ -67,9 +67,9 @@
 | 맞춤 비교과(`src/lib/extracurricular`) | 동작함. 트랙·희망 직무·부족한 역량으로 프로그램 추천(이유 포함), 800점까지 학기별 자동 계획(열리는 학기·학년·학기당 200점·이월 규정), 로드맵에 하나 넣기·채우기·다시 짜기. 프로그램 목록은 2026학년도 학교 목록(325개), 바꾸는 방법은 [docs/extracurricular-import.md](docs/extracurricular-import.md) |
 | 트랙 변경 확인(`src/lib/change`) | 동작함. 트랙 변경·전부(과)·전공 더하기·MD의 신청 조건, 인정·전환 학점, 선수과목까지 넣은 졸업 시기 |
 | 규칙 데이터(`src/data/curriculum`) | 트랙·학과 57개의 전공 과목은 학교 홈페이지 교육과정소개 표(2026-11-26, 적용 학번 2023은 가정), 교양은 학교 교양 교과목 표, 마이크로디그리 29개 과정(단위 파일 100개). 원자료는 `data-sources`. 트랙 변경 기준(`change-rules.json`)은 학교 안내 페이지 기준 |
-| 테스트(`tests/`) | 1,950여 개 통과(2026-12-01, 처음 적을 때는 182개. 지금 값은 첫 화면 "숫자로 보면"). 체험 학생 8명(모두 가상)의 정답, 경계 상황, 맞춤 비교과 추천·계획, 데이터 검사, 교육과정표 변환 도구 |
+| 테스트(`tests/`) | 센 수는 [docs/report-numbers.md](docs/report-numbers.md). 체험 학생 8명(모두 가상)의 정답, 경계 상황, 맞춤 비교과 추천·계획, 데이터 검사, 교육과정표 변환 도구 |
 | 화면 값(`src/features/*/viewModel.ts`) | 내 현황, 비교과와 역량, 트랙 변경 확인, 트랙 사이 과목 옮기기, 로드맵 점검 |
-| 화면(`src/features/*/components`, `src/app/*/page.tsx`) | 체험 모드 화면 35개(`src/app`의 `page.tsx` 기준, 첫 화면 포함) + 다른 화면의 탭으로 합친 화면 11개(옛 주소는 새 자리로 넘어감). 메뉴는 홈·계획·현황·활동·도움 다섯 묶음(`src/features/hub/groups.ts`), 하위 메뉴 14개. 입력은 브라우저(localStorage)에만 저장(`src/features/demo`) |
+| 화면(`src/features/*/components`, `src/app/*/page.tsx`) | 체험 모드 화면. 위 메뉴는 홈 · 로드맵 · 졸업요건 · 비교과 · 상담이고, 내린 화면의 옛 주소는 새 자리로 넘어간다(`src/features/demo/screens.ts`). 입력은 브라우저(localStorage)에만 저장(`src/features/demo`) |
 | 교육과정표 변환(`scripts/curriculum-csv.mts`) | 엑셀 CSV → `catalog.json`, `units/*.json`. 방법은 [docs/curriculum-import.md](docs/curriculum-import.md) |
 | Supabase(`supabase/migrations`) | 학생 데이터, 로드맵(10개·대표 1개), 공개 로드맵(공개자 숨김), 조합별 커뮤니티, 사용 기록, 관리자 통계 함수. Supabase 기본 권한을 흉내 낸 PostgreSQL 16에서 행 수준 보안 확인 |
 | 디자인 기준값(`design/tokens.json`, `src/styles/tokens.css`) | Tailwind v4에서 클래스가 만들어지는 것을 확인함 |

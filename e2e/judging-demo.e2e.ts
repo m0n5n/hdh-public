@@ -1,4 +1,4 @@
-// 심사 시연 순서(AF-4, D-038에서 발표 대본 하나로 합침): docs/scenarios.md "심사 시연 순서" 표를 읽어 그 순서대로 열고, 마지막 칸의 `값`이 모두 화면에 있는지 본다.
+// 심사 시연 순서(AF-4, D-038에서 발표 대본 하나로 합침): docs/scenarios.md "심사 시연 순서" 표를 읽어 그 순서대로 열고, "보이는 값" 칸의 `값`이 모두 화면에 있는지 본다.
 // 표가 엔진 결과와 어긋나면 여기서 실패한다(값은 표에서만 고친다).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,12 +30,20 @@ test.beforeEach(async ({ page }) => prepare(page));
 test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면에 보인다', async ({ page }) => {
   test.setTimeout(120_000);
   const rows = demoRows();
-  expect(rows.map((r) => r.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  expect(rows.map((r) => r.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   for (const r of rows) {
-    await page.goto(r.path);
+    // 1~3번은 한 흐름: 주소를 치지 않고 단추로 넘어간다(고른 두 트랙이 그대로 이어지는지 본다)
+    if (r.path === '/explore') await page.locator('[data-pair-all]').click();
+    else if (r.path === '/roadmap') await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
+    else await page.goto(r.path);
+    if (r.path === '/explore' || r.path === '/roadmap') await page.waitForURL(new RegExp(`${r.path}(\\?|$)`));
     await ready(page);
     const main = page.locator('main').first();
-    if (r.path === '/') await page.locator('[data-landing-hero]').waitFor();
+    if (r.path === '/') {
+      const card = page.locator('[data-pair-card]');
+      await card.getByLabel('제1트랙').selectOption({ label: '글로벌비즈니스트랙' });
+      await card.getByLabel('제2트랙').selectOption({ label: '산업공학트랙' });
+    }
     if (r.path === '/change') await main.locator('select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
     if (r.path === '/timetable') await main.getByRole('button', { name: '이대로 쓰기' }).click();
     if (r.path === '/#lee/roadmap') {

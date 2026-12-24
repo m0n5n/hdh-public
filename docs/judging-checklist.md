@@ -29,7 +29,7 @@ node --experimental-strip-types scripts/judging-table.mts  # 아래 표를 찍�
 발표 전날과 배포 직후에 아래 순서로 본다. 시연 순서 자체는 `docs/scenarios.md` "심사 시연 순서" 표 하나.
 
 1. `npm test` · `npm run typecheck` · `npm run lint` · `npm run build`
-2. `npm run e2e` — 시연 흐름과 axe(보고서 숫자는 `npm run report:numbers`, 사진 6장은 `npm run report:shots`). 그중 심사 시연에 직접 쓰는 것: `e2e/judging-demo.e2e.ts`(시연 순서), `e2e/demo-timetable.e2e.ts`(홈 → 시간표 판 A/B → 겹침 → 다른 자리 → 로드맵 반영 → 새로고침), `e2e/retake.e2e.ts`(졸업요건 칩 → 재수강 → 로드맵 "재수강"), `e2e/core-flow.e2e.ts`
+2. `npm run e2e` — 시연 흐름과 axe(보고서 숫자는 `npm run report:numbers`, 사진 8장은 `npm run report:shots`). 그중 심사 시연에 직접 쓰는 것: `e2e/judging-demo.e2e.ts`(시연 순서), `e2e/demo-timetable.e2e.ts`(홈 → 시간표 판 A/B → 겹침 → 다른 자리 → 로드맵 반영 → 새로고침), `e2e/retake.e2e.ts`(졸업요건 칩 → 재수강 → 로드맵 "재수강"), `e2e/core-flow.e2e.ts`
 3. `npm run judging` → 위 표 찍기
 4. `npm run perf-budget` · `npm run text-budget`
 5. 휴대폰 그림(`design/screens/AK-4/m-*.png`, 390×844)과 실제 화면을 눈으로 한 번 맞춰 본다
@@ -48,6 +48,23 @@ node --experimental-strip-types scripts/judging-table.mts  # 아래 표를 찍�
 | e2e 전체 | 373 통과 · 71 건너뜀(크기 하나에만 해당하는 시험) · 실패 0(PC · 휴대폰 합) | ← |
 
 실제 휴대폰 기기(사파리 · 삼성 인터넷)에서는 이 세션에서 열어 보지 못했다. 발표 전에 팀원 휴대폰으로 위 첫 세 줄을 손으로 한 번 본다.
+
+## 결과(2026-12-24, AN-5 빌드)
+
+크기 두 개 모두 문제 있는 화면 0, 죽은 링크 0, 체험 학생 8명 × 두 크기 예상 졸업 시기 모두 같음(12 통과). AN-4에서 화면을 내려 연 화면은 크기마다 190번(전 228번)이다.
+
+| 크기 | 묶음 | 연 화면 | 문제 있는 화면 | 모은 링크 | 죽은 링크 |
+|---|---|---|---|---|---|
+| 휴대폰 375 | kim | 42 | 0 | 32 | 0 |
+| 휴대폰 375 | none | 9 | 0 | 15 | 0 |
+| 휴대폰 375 | others | 55 | 0 | 18 | 0 |
+| 휴대폰 375 | park | 42 | 0 | 32 | 0 |
+| 휴대폰 375 | song | 42 | 0 | 32 | 0 |
+| PC 1440 | kim | 42 | 0 | 32 | 0 |
+| PC 1440 | none | 9 | 0 | 15 | 0 |
+| PC 1440 | others | 55 | 0 | 18 | 0 |
+| PC 1440 | park | 42 | 0 | 32 | 0 |
+| PC 1440 | song | 42 | 0 | 32 | 0 |
 
 ## 결과(2026-12-23, AL-6 빌드)
 

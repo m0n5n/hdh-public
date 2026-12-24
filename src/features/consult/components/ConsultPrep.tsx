@@ -28,7 +28,7 @@ import { Icon } from '@/components/icons';
 import { Basis } from '@/features/demo/Basis';
 import { courseName, cur, todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
-import { buildCardViewModel, defaultQuestions, questionText } from '../viewModel';
+import { buildCardViewModel, defaultQuestions, plainNotes, questionText } from '../viewModel';
 import { calendar, consultData, useAsk, useConsultCard } from '../useConsult';
 import { consultActions, useConsultStore, type ShareRecord } from '../store';
 import { isoOf, monthDayOf, nowMs, randomId } from '../time';
@@ -170,7 +170,7 @@ export function ConsultPrep() {
                   <h3 className="text-caption font-bold text-muted">{c.unverifiedCardTitle}</h3>
                   <p className="text-caption text-muted">{c.unverifiedCardSub}</p>
                   <ul className="mt-1 list-disc space-y-1 pl-6 text-caption text-ink">
-                    {card.unverified.map((u) => (
+                    {plainNotes(card.unverified).map((u) => (
                       <li key={u}>{u}</li>
                     ))}
                   </ul>

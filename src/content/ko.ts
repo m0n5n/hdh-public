@@ -1532,6 +1532,7 @@ export const ko = {
     /** 트랙 바꾸면? 화면 머리와 접힌 구역(AC-3: 설명은 ⓘ 안, 조건은 낱말 + 숫자 한 줄) */
     screen: {
       title: '트랙 바꾸면 어떻게 돼?',
+      titleDept: '전공 바꾸면 어떻게 돼?',
       sub: '신청 조건, 인정되는 학점, 졸업 시기를 한 번에 확인해요',
       status: { met: '충족', 'self-check': '본인 확인', unmet: '지금은 안 됨' },
       creditsTitle: '들은 과목은?',
@@ -3855,6 +3856,8 @@ export const ko = {
     basic: {
       title: '입학년도와 소속을 골라 주세요',
       sub: '이 값으로 적용할 교육과정과 졸업요건이 정해져요.',
+      /** 편입생의 교양 면제 · 인정 학점은 아직 계산하지 않는다(docs/verified-facts.md) */
+      transfer: '편입생의 인정 학점과 교양 면제는 아직 계산하지 못해요. 학과에 확인하세요.',
       year: '입학년도',
       yearOption: (y: number) => `${y}학번(${y} 입학)`,
       affiliation: '소속 학부·학과',

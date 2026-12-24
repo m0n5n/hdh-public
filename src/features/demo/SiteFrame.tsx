@@ -492,10 +492,10 @@ export function WayTabsRow() {
   const active = activeTabOf(screen, tab);
   const isOn = (x: WayTab) => x.to === active;
   const inMore = tabs.more.find(isOn);
-  const face = (on: boolean) => `hdh-pill flex min-h-[44px] items-center whitespace-nowrap px-4 text-caption lg:px-5 ${on ? 'bg-deep font-bold text-on-blue' : 'bg-band font-semibold text-ink hover:bg-tint'}`;
+  const face = (on: boolean) => `hdh-pill flex min-h-[44px] items-center whitespace-nowrap px-2.5 text-caption sm:px-4 lg:px-5 ${on ? 'bg-deep font-bold text-on-blue' : 'bg-band font-semibold text-ink hover:bg-tint'}`;
   return (
-    <nav aria-label={ko.tabs.label} className="no-print relative mt-3 flex items-start gap-2" data-screen-tabs data-way-tabs>
-      <ul className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label={ko.tabs.label} className="no-print relative mt-3 flex items-start gap-1.5 sm:gap-2" data-screen-tabs data-way-tabs>
+      <ul className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none] sm:gap-2">
         {tabs.main.map((x) => (
           <li key={x.to} className="flex-none">
             <a {...link(x.to)} aria-current={isOn(x) ? 'page' : undefined} className={face(isOn(x))} data-way-tab={x.to}>

@@ -39,7 +39,7 @@ import {
 } from '../src/lib/consult';
 import { assess } from '../src/lib/engine';
 import { checkRoadmap, draftPlan, type Roadmap } from '../src/lib/roadmap';
-import { buildCardViewModel, buildFinderViewModel, consultTodoViews, consultUsageByDay, defaultQuestions, questionText, signalQuestion, signalText, signalViews } from '../src/features/consult/viewModel';
+import { buildCardViewModel, buildFinderViewModel, consultTodoViews, consultUsageByDay, defaultQuestions, plainNotes, questionText, signalQuestion, signalText, signalViews } from '../src/features/consult/viewModel';
 import { assertNoIdentity, ConsultDbError, createShare, readShare, WRITE_LIMIT_CODE, type ConsultDb } from '../src/features/consult/remote';
 import { cur, kim, lee } from './fixtures';
 
@@ -184,6 +184,10 @@ describe('위험 신호 → 질문·물어볼 곳', () => {
     const notes = unverifiedFor(kim);
     expect(notes.some((n) => n.includes('2023'))).toBe(true);
     expect(notes.length).toBe(new Set(notes).size);
+    // 화면에는 파일 이름이나 과목코드를 내보이지 않는다(AN-5)
+    const plain = plainNotes(notes);
+    expect(plain).toContain('2023학번부터 적용된다고 보고 계산했다.');
+    for (const n of plain) expect(n).not.toMatch(/docs\/|data-sources\/|[A-Z]\d{6}/);
   });
 });
 

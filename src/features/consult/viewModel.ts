@@ -190,6 +190,17 @@ export function buildCardViewModel(cur: Curriculum, data: ConsultData, snap: Sha
   };
 }
 
+/** 확인할 항목(데이터의 _unverified)에서 저장소 파일 이름 · 과목코드 같은 작업 메모를 빼고 학생이 읽을 말만 남긴다 */
+export function plainNotes(notes: readonly string[]): string[] {
+  const plain = notes.map((n) =>
+    n
+      .replace(/\s*\([^()]*(?:docs\/|data-sources\/)[^()]*\)/g, '')
+      .replace(/\s*\((?:[A-Z]{1,3}\d{3,}\s*)+\)/g, '')
+      .replace(/적용학번시작 2023은 .*가정이다/, '2023학번부터 적용된다고 보고 계산했다'),
+  );
+  return [...new Set(plain)];
+}
+
 // ---------- 길찾기 ----------
 export interface FinderViewModel {
   title: string;

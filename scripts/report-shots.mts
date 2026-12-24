@@ -1,4 +1,4 @@
-// 결과보고서 사진 6장(AL-6): design/report/에 2880×1800 PNG. 모두 가상 학생이고, 화면 위에 떠 있는 것(맨 위로 · 설치 안내 · 알림 글)은 숨긴다.
+// 결과보고서 사진 8장(AL-6, AN-5에서 처음 화면과 트랙 조합을 더함): design/report/에 2880×1800 PNG. 모두 가상 학생이고, 화면 위에 떠 있는 것(맨 위로 · 설치 안내 · 알림 글)은 숨긴다.
 //   npm run build && (npx next start -p 3100 &)
 //   node --experimental-strip-types scripts/report-shots.mts --base http://localhost:3100
 import { mkdirSync } from 'node:fs';
@@ -13,17 +13,20 @@ const browser = await chromium.launch();
 const HIDE = '[data-top-button], [data-layout-fab], [data-install-hint], [data-toast], [role="status"][data-loading-slow] { display: none !important; }';
 
 async function open(page: Page, student: string, path: string) {
+  await page.clock.setFixedTime(new Date('2027-01-11T03:00:00Z')); // 경진대회 날. 찍는 날마다 달라지지 않게
   await page.addInitScript(() => {
     localStorage.setItem('hdh-intro-seen', '1');
     localStorage.setItem('hdh-install-hint', '1');
     localStorage.setItem('hdh-guide-seen', '1');
   });
-  await page.goto(`${base}/#${student}`);
-  await page.locator('[data-answer="when"], [data-admin-demand], main').first().waitFor();
-  await page.waitForTimeout(800);
-  if (path !== '/') await page.goto(`${base}${path}`);
+  if (student) {
+    await page.goto(`${base}/#${student}`);
+    await page.locator('[data-answer="when"], [data-admin-demand], main').first().waitFor();
+    await page.waitForTimeout(800);
+  }
+  if (path !== '/' || !student) await page.goto(`${base}${path}`);
   await page.locator('main').first().waitFor();
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => console.log('  (연결이 남아 있어 그대로 찍음)', path));
   await page.addStyleTag({ content: HIDE });
   await page.waitForTimeout(900);
 }
@@ -34,10 +37,23 @@ const toTop = (page: Page, selector: string) =>
     window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 96);
   });
 
+/** 시연 순서와 같은 조합: 글로벌비즈니스트랙 + 산업공학트랙 */
+const PAIR = '/explore?a=track-sclscn-5269&b=track-engineering-4994';
+
 const PC: { name: string; student: string; path: string; act?: (page: Page) => Promise<void> }[] = [
-  { name: '1-roadmap', student: 'song', path: '/roadmap' },
+  { name: '1-landing', student: '', path: '/' },
+  { name: '2-track-pair', student: '', path: PAIR },
   {
-    name: '2-requirements-fix',
+    name: '3-board',
+    student: '',
+    path: PAIR,
+    act: async (page) => {
+      await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
+      await page.locator('[data-roadmap-board]').waitFor();
+    },
+  },
+  {
+    name: '4-requirements',
     student: 'han',
     path: '/status?tab=requirements',
     act: async (page) => {
@@ -49,15 +65,15 @@ const PC: { name: string; student: string; path: string; act?: (page: Page) => P
     },
   },
   {
-    name: '3-track-change',
+    name: '5-track-change',
     student: 'song',
     path: '/change',
     act: async (page) => {
       await page.locator('main select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
     },
   },
-  { name: '4-timetable', student: 'song', path: '/timetable', act: (page) => page.getByRole('button', { name: '이대로 쓰기' }).click() },
-  { name: '5-admin-demand', student: 'admin', path: '/admin#admin' },
+  { name: '6-timetable', student: 'song', path: '/timetable', act: (page) => page.getByRole('button', { name: '이대로 쓰기' }).click() },
+  { name: '7-admin-demand', student: 'admin', path: '/admin#admin' },
 ];
 
 for (const s of PC) {
@@ -71,13 +87,13 @@ for (const s of PC) {
   await ctx.close();
 }
 
-// 휴대폰 홈: 휴대폰 화면(390×760) 세 장을 나란히. 복학생 홈 위 · 아래, 1학년 홈
+// 휴대폰: 휴대폰 화면(390×760) 세 장을 나란히. 처음 화면(트랙 고르기) · 1학년 로드맵 · 복학생 홈
 const phones: string[] = [];
-for (const [student, scroll] of [['song', 0], ['song', 640], ['lee', 0]] as const) {
+for (const [student, path] of [['', '/'], ['lee', '/roadmap'], ['song', '/']] as const) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  await open(page, student, '/');
-  await page.evaluate((y) => window.scrollTo(0, y), scroll);
+  await open(page, student, path);
+  if (!student) await toTop(page, '[data-pair-card]');
   await page.waitForTimeout(500);
   phones.push((await page.screenshot()).toString('base64'));
   await ctx.close();
@@ -89,6 +105,6 @@ await sheet.setContent(
     .join('')}</body>`,
 );
 await sheet.waitForTimeout(300);
-await sheet.screenshot({ path: `${out}/6-phone-home.png` });
-console.log('6-phone-home');
+await sheet.screenshot({ path: `${out}/8-phone.png` });
+console.log('8-phone');
 await browser.close();
