@@ -2163,6 +2163,9 @@ export const ko = {
     mdSearchPlaceholder: '예: AI, 웹툰, 창업, 데이터',
     group: (college: string, affiliation: string) => (college === affiliation ? college : `${college} · ${affiliation}`),
     department: ' (학과)',
+    /** 학사 개편(reforms.json): 지금 이름 → 새 이름 (언제부터). 휴대폰에서 끝이 잘려도 새 이름은 보이게 시기를 뒤에 둔다 */
+    renamed: (label: string, when: string, next: string[]) => `${label} → ${next.join(' · ')} (${when}부터)`,
+    joins: (label: string, when: string, next: string) => `${label} → ${next} 소속 (${when}부터)`,
     checkMark: ' · 졸업요건 확인 필요',
     noticeMark: ' · 최근 시간표에 없음',
     noticeTitle: '학교 시간표와 대조한 결과',
@@ -2175,6 +2178,7 @@ export const ko = {
       empty: '학교 페이지에 내용 없음',
       image: '과목표가 이미지로만 있음',
       newDept: '신설 학과라 과목이 일부만 열림',
+      added: (when: string) => `${when} 신설 · 교육과정 확인 전`,
       oldTrack: '전공필수가 조금만 열림(개편 전 트랙으로 보임)',
       notOffered: '2025~2026 시간표에 개설 과목 없음',
       partlyCoded: '과목코드를 일부만 찾음',

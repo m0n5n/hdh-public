@@ -108,7 +108,7 @@ describe('단위 고르기', () => {
 
   it('화면 값: 묶음 이름, 학과 표시, 졸업요건 확인 표시, 맞는 것이 없을 때 안내', () => {
     const vm = buildUnitPicker(dir, choices, '융합보안');
-    expect(vm.groups).toEqual([{ label: '창의융합대학 · 융합보안학과', options: [{ id: 'dept-convergence-security', label: '융합보안학과 · 졸업요건 확인 필요' }] }]);
+    expect(vm.groups).toEqual([{ label: '창의융합대학 · 융합보안학과 → AI융합대학 · AI학부 (2027학년도부터)', options: [{ id: 'dept-convergence-security', label: '융합보안학과 · 졸업요건 확인 필요' }] }]);
     const art = buildUnitPicker(dir, choices, '발레');
     expect(art.groups[0].options[0].label).toBe('발레전공 (학과) · 졸업요건 확인 필요');
     expect(buildUnitPicker(dir, choices, '없는트랙').noMatch).toBe(ko.units.noMatch);
@@ -117,8 +117,9 @@ describe('단위 고르기', () => {
 
   it('아직 지원하지 않는 단위는 단과대학별로 학교 링크와 짧은 이유를 보인다', () => {
     const vm = buildUnitPicker(dir, choices, '');
-    expect(vm.unsupportedCount).toBe(14);
-    expect(vm.unsupported.map((g) => g.college)).toEqual(['크리에이티브인문예술대학', 'IT공과대학', '창의융합대학', '미래플러스대학', '글로벌인재대학']);
+    // 학교 목록의 미지원 14개 + 2027학년도 신설 2개(학사개편.csv)
+    expect(vm.unsupportedCount).toBe(16);
+    expect(vm.unsupported.map((g) => g.college)).toEqual(['크리에이티브인문예술대학', 'IT공과대학', '창의융합대학 → AI융합대학 (2027학년도부터)', '미래플러스대학', '글로벌인재대학']);
     const sw = buildUnitPicker(dir, choices, 'SW융합').unsupported;
     expect(sw).toEqual([{ college: '글로벌인재대학', items: [{ name: 'SW융합', affiliation: '글로벌인재학부', reason: ko.units.reason.newDept, url: 'https://hansung.ac.kr/global/1533/subview.do' }] }]);
     const reasons = Object.fromEntries(vm.unsupported.flatMap((g) => g.items.map((i) => [i.name, i.reason])));

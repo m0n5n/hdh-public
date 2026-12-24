@@ -1,0 +1,21 @@
+{
+  "_note": "학교 홈페이지에 적힌 학사 개편 15건. data-sources/school/교육과정표/학사개편.csv를 scripts/curriculum-reforms.mts로 옮겼다. 손으로 고치지 않는다(docs/reforms.md).",
+  "_unverified": "지금 재학생의 소속 이름도 함께 바뀌는지, 바뀐 학부·신설 학과의 교육과정과 졸업요건은 학교 확인 전이다. 이름만 보여 주고 계산에는 쓰지 않는다.",
+  "reforms": [
+    {"kind":"college","college":"디자인대학","from":"디자인대학","to":"AI디자인대학","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"college","college":"창의융합대학","from":"창의융합대학","to":"AI융합대학","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"affiliation","college":"디자인대학","from":"글로벌패션산업학부","to":"AI패션학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"affiliation","college":"디자인대학","from":"ICT디자인학부","to":"AI융합디자인학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"affiliation","college":"디자인대학","from":"뷰티디자인매니지먼트학과","to":"AI뷰티디자인학과","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"affiliation","college":"IT공과대학","from":"기계전자공학부","to":"전기전자공학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"affiliation","college":"미래플러스대학","from":"학과소개","to":"AI디지털융합인재학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"belongs","college":"창의융합대학","from":"문학문화콘텐츠학과","to":"AI융합학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"belongs","college":"창의융합대학","from":"AI응용학과","to":"AI학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"belongs","college":"창의융합대학","from":"융합보안학과","to":"AI학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"belongs","college":"창의융합대학","from":"미래 모빌리티학과","to":"AI융합학부","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"unit","college":"IT공과대학","from":"디지털콘텐츠ㆍ가상현실트랙","to":"지능형실감미디어공학트랙","when":"2027학년도 11월 트랙 선택","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"unit","college":"글로벌인재대학","from":"영상엔터테인먼트","to":"K-영상콘텐츠학과","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"added","college":"창의융합대학","from":"AI융합학부","to":"AI기계로봇공학과","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"},
+    {"kind":"added","college":"글로벌인재대학","from":"글로벌인재학부","to":"글로벌정책학과","when":"2027학년도","checkedAt":"2026-12-24","source":"https://www.hansung.ac.kr/hansung/6081/subview.do"}
+  ]
+}

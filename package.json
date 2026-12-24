@@ -12,6 +12,7 @@
     "test:count": "node --experimental-strip-types scripts/test-count.mts",
     "typecheck": "tsc --noEmit",
     "curriculum:import": "node --experimental-strip-types scripts/curriculum-csv.mts",
+    "reforms:import": "node --experimental-strip-types scripts/curriculum-reforms.mts",
     "liberal:import": "node --experimental-strip-types scripts/liberal-import.mts",
     "style:import": "node --experimental-strip-types scripts/course-style.mts",
     "certifications:build": "node --experimental-strip-types scripts/certifications-build.mts",
