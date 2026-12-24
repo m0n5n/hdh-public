@@ -7,11 +7,11 @@
 | 트랙 | 49개 | `src/data/curriculum/units/*.json`의 `kind: track` | 2026-12-25 |
 | 학과 · 전공 | 22개 | 같은 폴더의 `kind: department` | 2026-12-25 |
 | 마이크로디그리 | 29개 | 같은 폴더의 `kind: md` | 2026-12-25 |
-| 과목 | 2,155개 | `src/data/curriculum/catalog.json`의 `courses` | 2026-12-25 |
+| 과목 | 2,167개 | `src/data/curriculum/catalog.json`의 `courses` | 2026-12-25 |
 | 비교과 프로그램 | 336개 | `src/data/extracurricular/programs.json`의 `programs` | 2026-12-25 |
 | 자격증 | 174개 | `src/data/certifications/certifications.json`의 `certifications` | 2026-12-25 |
 | 체험 학생(가상) | 8명 | `src/data/scenarios/*.json` | 2026-12-25 |
-| 계산 · 데이터 · 화면 값 시험 | 2,567개 통과 · 실패 0(파일 128개) | `npm run test:count` | 2026-12-25 |
+| 계산 · 데이터 · 화면 값 시험 | 2,570개 통과 · 실패 0(파일 129개) | `npm run test:count` | 2026-12-25 |
 | 끝-끝 시험(PC · 휴대폰 합) | 542개(파일 35개) | `npx playwright test --list`(목록 수, 통과 수는 PR의 GitHub Actions) | 2026-12-25 |
 | 화면 점검 PC 1440 | 190번 열어 문제 0 · 죽은 링크 0 | `npm run judging` | 2026-12-25 |
 | 화면 점검 휴대폰 375 | 190번 열어 문제 0 · 죽은 링크 0 | `npm run judging` | 2026-12-25 |

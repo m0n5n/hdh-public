@@ -35,7 +35,7 @@
 
 ## 기술 요약
 
-- **계산은 브라우저 안에서**: 졸업요건·졸업 시기·자동 배치·트랙 변경은 규칙 데이터(`src/data/curriculum`, 교과목 2,155개·교육과정 단위 파일 100개)와 계산 모듈(`src/lib/engine`, `src/lib/roadmap`, `src/lib/change`)이 한다. 같은 입력이면 같은 결과(날짜는 인자로 받음)이고, 생성형 AI는 숫자를 만들지 않는다. 물어보기에서 학교 원문을 줄이는 자리만 있고 지금은 꺼져 있다([docs/ask.md](docs/ask.md)). 체험 입력은 브라우저 저장소에만 둔다.
+- **계산은 브라우저 안에서**: 졸업요건·졸업 시기·자동 배치·트랙 변경은 규칙 데이터(`src/data/curriculum`, 교과목 2,167개·교육과정 단위 파일 100개)와 계산 모듈(`src/lib/engine`, `src/lib/roadmap`, `src/lib/change`)이 한다. 같은 입력이면 같은 결과(날짜는 인자로 받음)이고, 생성형 AI는 숫자를 만들지 않는다. 물어보기에서 학교 원문을 줄이는 자리만 있고 지금은 꺼져 있다([docs/ask.md](docs/ask.md)). 체험 입력은 브라우저 저장소에만 둔다.
 - **테스트**: 계산·데이터·화면 값(vitest, `npm test`) + 끝-끝(Playwright PC 1440·휴대폰 375, axe 접근성 포함, `npm run e2e`) + 심사 전 전체 점검(`npm run judging`). 센 수는 [docs/report-numbers.md](docs/report-numbers.md). GitHub Actions가 타입 검사·코드 규칙·테스트·빌드·끝-끝 테스트를 돈다.
 - **학교 연동 준비**: 학교 데이터가 들어올 연결 자리(`src/lib/school`: 체험 학생·더미 60명·학교 API 세 구현이 같은 읽기 전용 인터페이스), 학교에 요청할 API 명세([docs/api](docs/api/README.md), 6개 주소, 읽기 전용·본인 것만), 오라클로 옮길 때의 대응과 DDL 초안([docs/db/oracle](docs/db/oracle/README.md)). 채택되면 학교 API 주소만 꽂으면 된다.
 - **앱처럼**: 홈 화면에 추가, 오프라인에서 마지막 화면, 새 버전은 다음 화면 이동 때 자동 반영(`src/features/app/update.ts`).

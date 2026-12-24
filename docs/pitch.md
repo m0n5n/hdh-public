@@ -29,7 +29,7 @@
 | 화면 | 34개 + 다른 화면의 탭으로 합친 화면 8개(AN-4에서 11개를 내린 뒤) | `src/features/demo/screens.ts` SCREEN_IDS·MERGED, `docs/feature-audit.md` |
 | 학교 공개 자료 | 18종 | `src/data/sources/sources.json` 가운데 학교 출처 주소가 있는 자료(소개 화면 신뢰 숫자) |
 | 교육과정 규칙 | 107개 | 졸업요건·이수과정 규칙 판 + 교육과정 단위(같은 파일, 소개 화면 신뢰 숫자) |
-| 교과목 사전 | 2,155과목 | `src/data/curriculum/catalog.json` |
+| 교과목 사전 | 2,167과목 | `src/data/curriculum/catalog.json` |
 | 계산·데이터·화면 값 테스트 | [report-numbers.md](report-numbers.md) | `npm test`(vitest) 실행 결과. 빌드 때 실제로 돌려 통과한 수가 소개 화면 "자동 테스트"에 나온다 |
 | 끝-끝 테스트 | [report-numbers.md](report-numbers.md) | `npx playwright test --list` |
 | 전체 화면 자동 점검 | 화면·탭 42곳 × 체험 학생, 2크기 → 문제 0 | `npm run judging`(docs/judging-checklist.md) |

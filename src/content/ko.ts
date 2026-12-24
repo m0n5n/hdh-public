@@ -1000,7 +1000,7 @@ export const ko = {
     mine: '내 성적표로 시작',
     findPair: '내 트랙 조합 찾기',
     /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
-    art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문과 그 너머 도시로 이어지는 그림' },
+    art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문으로 이어지는 그림' },
     cardsLabel: '바로 해 보기',
     /** 내 정보 없이 카드를 누르면 뜨는 알림 */
     trial: '가상 학생 화면이에요',
@@ -1032,7 +1032,7 @@ export const ko = {
     },
     trustNote: '배포할 때 직접 센 숫자예요',
     /** 테스트 수가 무엇인지 드러내는 작은 줄(AA, 정의는 docs/measure/numbers.md): 끝-끝 테스트는 넣지 않은 수 */
-    testsNote: '자동 테스트는 배포할 때 실제로 돌려 통과한 테스트 수예요(계산, 데이터, 화면 값)',
+    testsNote: '배포할 때 돌려 통과한 계산 · 데이터 · 화면 값 테스트 수예요',
     steps: [
       { title: '성적 화면 복사', line: '종합정보시스템에서 복사해요', art: 'books' },
       { title: '붙여넣기', line: '과목을 알아서 읽어요', art: 'checklist' },
@@ -1236,7 +1236,7 @@ export const ko = {
       speed: (x: number) => `${x}×`,
       speedLabel: (x: number) => `${x}× 재생 속도, 누르면 바꿔요`,
       keys: '← → 로 넘기고 스페이스로 멈춰요',
-      keysReduced: '움직임 줄이기가 켜져 있어 단계마다 결과만 보여 줘요. ← → 로 넘겨요',
+      keysReduced: '움직임 줄이기: 단계마다 결과만 보여 줘요. ← → 로 넘겨요',
     },
   },
   /** 도움 › 기능 한눈에(/help/features, T-2): "이럴 때 써요" 문장으로 기능 찾기 */
@@ -2549,7 +2549,7 @@ export const ko = {
     month: (date: string) => `${Number(date.slice(5, 7))}월`,
     info: '안내',
     ongoing: '신청 기간',
-    noPush: '푸시 알림은 보내지 않아요. 캘린더 파일의 미리 알림으로 챙겨요',
+    noPush: '푸시 알림은 없어요. 캘린더 파일의 미리 알림으로 챙겨요',
     /** 바꾸려는 계획(plannedChange)이 있는 학생의 트랙변경 신청 */
     planned: {
       title: (period: string, lastChance: boolean) => `트랙변경 신청 ${period}${lastChance ? ' · 4-1 끝난 7월이 마지막 트랙변경 기회예요' : ''}`,
