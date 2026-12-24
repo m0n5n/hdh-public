@@ -84,17 +84,19 @@ for (const who of ['kim', 'han', 'song'] as const) {
   });
 }
 
-// AE-3: 첫 화면(로그인 전) 학기 복도 졸업 문의 졸업 시기는 계산값이다 → 체험 학생(송바름) 홈의 졸업 시기와 같다
-test('첫 화면 졸업 문의 졸업 시기가 체험 학생 홈과 같다', async ({ page }, info) => {
+// D-050: 첫 화면의 학기 띠를 내려, 같은 값(체험 학생의 졸업 시기)을 사용법의 화면 조각에서 본다
+test('사용법 화면 조각의 졸업 시기가 체험 학생 홈과 같다', async ({ page }, info) => {
   test.skip(info.project.name === 'mobile', 'PC에서만(같은 값)');
   test.setTimeout(120_000);
-  await page.goto('/');
+  await page.goto('/how-to-use');
   await ready(page);
-  const door = page.locator('[data-corridor-door]');
-  await door.scrollIntoViewIfNeeded();
-  const doorWhen = flat(await door.innerText()).match(DATE)?.[0];
+  const slot = page.locator('[data-fragment-slot="plan"]');
+  await slot.scrollIntoViewIfNeeded();
+  const peek = page.locator('[data-fragment="plan"]');
+  await expect(peek).toBeVisible({ timeout: 15_000 });
+  const peekWhen = flat(await peek.innerText()).match(DATE)?.[0];
   await open(page, '/#song');
   const home = (await page.locator('[data-answer="when"]').getByRole('heading', { level: 1 }).innerText()).match(DATE)?.[0];
-  expect(doorWhen, '졸업 문').toBeTruthy();
-  expect(doorWhen, '졸업 문').toBe(home);
+  expect(peekWhen, '화면 조각').toBeTruthy();
+  expect(peekWhen, '화면 조각').toBe(home);
 });

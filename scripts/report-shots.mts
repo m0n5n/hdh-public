@@ -87,13 +87,12 @@ for (const s of PC) {
   await ctx.close();
 }
 
-// 휴대폰: 휴대폰 화면(390×760) 세 장을 나란히. 처음 화면(트랙 고르기) · 1학년 로드맵 · 복학생 홈
+// 휴대폰: 휴대폰 화면(390×760) 세 장을 나란히. 처음 화면 · 1학년 로드맵 · 복학생 홈
 const phones: string[] = [];
 for (const [student, path] of [['', '/'], ['lee', '/roadmap'], ['song', '/']] as const) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'ko-KR', timezoneId: 'Asia/Seoul', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await open(page, student, path);
-  if (!student) await toTop(page, '[data-pair-card]');
   await page.waitForTimeout(500);
   phones.push((await page.screenshot()).toString('base64'));
   await ctx.close();

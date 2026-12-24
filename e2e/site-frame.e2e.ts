@@ -233,7 +233,8 @@ test.describe('바로가기 줄 · 관련 사이트 · 맨 위로', () => {
 
   test('맨 위로: 내려가면 나타나고 누르면 맨 위로', async ({ page }) => {
     await prepare(page);
-    await page.goto('/');
+    // 처음 화면은 D-050부터 화면 1.4장이라 내려갈 곳이 거의 없다. 길게 이어지는 소개에서 확인한다
+    await page.goto('/about');
     await ready(page);
     await expect(page.locator('[data-top-button]')).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 2000));

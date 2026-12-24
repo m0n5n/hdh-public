@@ -1,32 +1,29 @@
 'use client';
 
-// 로그인 전 첫 화면(/). AN-4: 말로 설명하지 않고 바로 고르게 한다.
-// ① 첫 장면: 왼쪽 제목 · 한 줄 · 단추 둘(체험 학생은 작은 글자 링크), 오른쪽 트랙 두 개 고르기 카드(./PairCard.tsx, 값은 빌드 때 센 표)
-// ② "남은 학기가 이렇게 채워져요" 학기 복도 한 줄(체험 학생의 실제 계획) ③ 강점 셋. 그 아래는 전체 틀의 바닥.
-// 기능 카드 다섯 · 숫자 띠 · 자주 묻는 질문은 ./Sections.tsx로 옮겨 소개와 사용법에서 쓴다.
-// 학기 복도는 계산 모듈을 쓰므로 따로 불러온다(next/dynamic, node_modules/next/dist/docs/01-app/02-guides/lazy-loading.md).
-import dynamic from 'next/dynamic';
+// 로그인 전 첫 화면(/). AN-4(D-050): 예전 첫 화면처럼 그림 하나와 카드 네 장만.
+// ① 첫 장면: 왼쪽 제목 · 한 줄 · 단추 둘(체험 학생은 작은 글자 링크), 오른쪽 흰 카드에 학기별 진로 로드맵 그림(./RoadmapArt.tsx)
+// ② 그라데이션 아래에 반쯤 걸친 카드 네 장(누르면 그 기능이 바로 열린다) ③ 믿을 수 있는 까닭 한 줄. 그 아래는 전체 틀의 바닥.
+// 기능 조각 · 숫자 띠 · 자주 묻는 질문은 소개와 사용법에 있다(./Sections.tsx). 이 화면은 계산 모듈도 교육과정 자료도 받지 않는다.
 import Link from 'next/link';
-import { startTransition, useEffect, useState } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { Magnet } from '@/components/depth';
 import { AuroraBackdrop } from '@/components/site';
 import { useApp } from '@/features/demo/appContext';
-import type { PairTable } from '../pairs';
-import { PairCard } from './PairCard';
+import { pathOf } from '@/features/demo/screens';
+import { LANDING_CARDS, LANDING_STUDENT } from '../features';
+import type { LandingStats } from '../stats';
+import { RoadmapArt } from './RoadmapArt';
 
 const l = ko.landing;
 
-const Corridor = dynamic(() => import('./Fragments').then((m) => m.Corridor), { ssr: false, loading: () => <div className="min-h-[60vh]" role="status" aria-label={l.corridor.loading} /> });
-
-/** 첫 장면: 한 문장 + 단추 둘, 오른쪽(PC) · 아래(휴대폰)에 트랙 두 개 고르기 */
-function Hero({ pairs }: { pairs: PairTable }) {
+/** 첫 장면: 한 문장 + 단추 둘, 오른쪽(PC) · 아래(휴대폰)에 로드맵 그림 */
+function Hero() {
   const { go, me, signIn } = useApp();
   return (
-    <section aria-labelledby="landing-promise" data-landing-hero data-contest-hero data-tour="landing-hero" className="hdh-bleed relative -mt-6 overflow-hidden bg-wash-to lg:-mt-8 lg:flex lg:min-h-[calc(100svh-72px)] lg:items-center">
+    <section aria-labelledby="landing-promise" data-landing-hero data-contest-hero data-tour="landing-hero" className="hdh-bleed relative -mt-6 overflow-hidden bg-wash-to lg:-mt-8">
       <AuroraBackdrop />
-      <div className="relative mx-auto grid w-full max-w-wide items-center gap-8 pb-10 pt-8 lg:grid-cols-2 lg:gap-12 lg:py-12">
+      <div className="relative mx-auto grid w-full max-w-wide items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div className="min-w-0 text-center lg:text-left">
           <h1 id="landing-promise" className="font-display text-scene">
             {ko.contestDesign.title} <span className="text-blue">HDH</span>
@@ -55,84 +52,59 @@ function Hero({ pairs }: { pairs: PairTable }) {
             )}
           </div>
         </div>
-        <div className="mx-auto w-full min-w-0 max-w-[600px]">
-          <PairCard table={pairs} />
+        <div className="hdh-landing-art mx-auto w-full min-w-0 rounded-panel bg-card" data-hero-art>
+          <h2 className="text-section text-deep">{l.art.title}</h2>
+          <p className="border-b border-line-soft pb-3 text-caption text-muted">{l.art.line}</p>
+          <RoadmapArt animate label={l.art.label} />
         </div>
       </div>
     </section>
   );
 }
 
-/** 학기 복도(AD-1): 한 줄 제목과 카드 한 줄 */
-function CorridorScene() {
-  return (
-    <section aria-labelledby="landing-corridor" className="hdh-bleed hdh-wash hdh-scene" data-scene="corridor">
-      <div className="mx-auto max-w-wide">
-        <h2 id="landing-corridor" className="font-display text-heading text-deep">
-          {l.corridor.title}
-        </h2>
-        <p className="mt-1 text-caption text-muted">{l.corridor.lead}</p>
-        {/* 화면에 들어오기 전에도 그린다(키보드로 내려갈 때 카드를 건너뛰지 않게). 켜짐 연출은 Corridor가 스스로 본다 */}
-        <div className="mt-4">
-          <Corridor />
-        </div>
-      </div>
-    </section>
-  );
-}
+const CARD = 'hdh-press hdh-landing-card group flex h-full w-full flex-col rounded-card border border-line-soft bg-card text-left transition-colors hover:border-blue';
 
-/** 강점 셋(AN-4) */
-function Strengths({ pairs }: { pairs: PairTable }) {
+/** 카드 네 장. 학생 값이 있어야 열리는 화면은 내 정보가 있으면 내 것으로, 없으면 가상의 체험 학생으로 연다 */
+function Cards() {
+  const { me, signIn } = useApp();
   return (
-    <section aria-label={l.strengthsLabel} className="hdh-bleed bg-page py-10 lg:py-12" data-scene="strengths">
-      <ul className="mx-auto grid max-w-wide gap-6 lg:grid-cols-3 lg:gap-10" data-strengths>
-        {l.strengths(pairs.tracks.length, pairs.count).map((s) => (
-          <li key={s.title}>
-            <h2 className="text-section text-deep">{s.title}</h2>
-            <p className="mt-1 text-body text-ink">{s.line}</p>
-          </li>
-        ))}
+    <section aria-label={l.cardsLabel} className="hdh-landing-cards relative mx-auto max-w-wide" data-landing-cards>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {LANDING_CARDS.map((c) => {
+          const text = l.cards[c.id];
+          const body = (
+            <>
+              <h2 className="text-section text-blue">{text.title}</h2>
+              <p className="mt-1 text-caption text-muted">{text.line}</p>
+            </>
+          );
+          return (
+            <li key={c.id}>
+              {c.needsStudent ? (
+                <button type="button" onClick={() => signIn(me ? 'me' : LANDING_STUDENT, c.to)} className={CARD} data-landing-card={c.id}>
+                  {body}
+                </button>
+              ) : (
+                <Link href={pathOf(c.to)} className={CARD} data-landing-card={c.id}>
+                  {body}
+                </Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
-/**
- * 한가해진 다음 true(AA 성능). 첫 장면(약속 문장·버튼)을 먼저 그려 누를 수 있게 하고, 아래 구역은 그 뒤에 나눠 그린다(startTransition: 입력이 오면 양보).
- * 스크롤·터치·키 입력이 먼저 오면 바로 그린다
- */
-function useWhenIdle(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (on) return;
-    const go = () => startTransition(() => setOn(true));
-    const events = ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const;
-    for (const e of events) window.addEventListener(e, go, { once: true, passive: true });
-    const idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(go, { timeout: 2000 }) : null;
-    const timer = idle === null ? window.setTimeout(go, 300) : null;
-    return () => {
-      for (const e of events) window.removeEventListener(e, go);
-      if (idle !== null) window.cancelIdleCallback(idle);
-      if (timer !== null) window.clearTimeout(timer);
-    };
-  }, [on]);
-  return on;
-}
-
-export function Landing({ pairs }: { pairs: PairTable }) {
-  const rest = useWhenIdle();
+export function Landing({ stats }: { stats: LandingStats }) {
   return (
     <div data-landing>
-      <Hero pairs={pairs} />
-      {rest ? (
-        <>
-          <CorridorScene />
-          <Strengths pairs={pairs} />
-        </>
-      ) : (
-        // 아래 구역이 그려질 자리(바닥이 첫 장면 바로 아래에 비쳤다가 밀려나지 않게)
-        <div aria-hidden className="min-h-[70vh]" data-landing-rest-slot />
-      )}
+      <Hero />
+      <Cards />
+      <p className="mt-6 text-center text-caption tabular-nums text-muted" data-landing-proof>
+        {l.proof(stats.tests, stats.sources)}
+      </p>
     </div>
   );
 }

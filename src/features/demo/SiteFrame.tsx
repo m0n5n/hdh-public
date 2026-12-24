@@ -623,7 +623,7 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
     );
   return (
     <footer ref={ref} className={`no-print relative mt-auto overflow-hidden hdh-night`} data-site-footer data-footer-tone={tone}>
-      <div className={`mx-auto max-w-[1264px] px-4 text-caption lg:px-8 pb-8 pt-12 text-on-night-muted lg:pt-20`}>
+      <div className={`mx-auto max-w-[1264px] px-4 text-caption lg:px-8 pb-8 pt-12 text-on-night-muted lg:pt-20`} data-footer-body>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
           <div className="space-y-2">
             <p className={`flex items-center gap-2 text-section font-bold text-on-night`}>
