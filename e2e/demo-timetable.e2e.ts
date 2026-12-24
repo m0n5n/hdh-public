@@ -45,10 +45,11 @@ test('PC: 홈 → 판 A → 판 B 복사 · 겹침 → 다른 자리 → 로드�
   await add(page, 'GEN0727', '생활속의 인공지능');
   await add(page, 'GEN0793', '지식재산입문');
   await placeTue3(page, 'GEN0727');
-  await expect(plan(page, 'A')).toHaveAttribute('aria-pressed', 'true');
+  // AN-4: 판 고르기는 두 번째 판을 만들 때 나타나고, 만들면 그 판으로 옮겨 간다
+  await expect(page.getByRole('group', { name: '시간표 판' })).toHaveCount(0);
   // 판 B로 복사하고 B로 옮겨 둘째 과목을 같은 자리에: 겹침
-  await page.getByRole('button', { name: '판 B에 복사' }).click();
-  await plan(page, 'B').click();
+  await page.getByRole('button', { name: '다른 시간표 하나 더 만들기' }).click();
+  await expect(plan(page, 'B')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-tt-block="GEN0727"]')).toBeVisible();
   await placeTue3(page, 'GEN0793');
   const notice = page.locator('[data-tt-conflict]');
@@ -82,8 +83,8 @@ test('휴대폰: 홈 → 시간표 입구 · 판 B 복사 · 새로고침해도 
   await fromHome(page);
   // AL-5: 처음에는 추천 시간표 미리보기라 판 복사는 직접 짜기를 고른 뒤에 보인다
   await page.getByRole('button', { name: '직접 짜기' }).click();
-  await page.getByRole('button', { name: '판 B에 복사' }).click();
-  await plan(page, 'B').click();
+  await page.getByRole('button', { name: '다른 시간표 하나 더 만들기' }).click();
+  await expect(plan(page, 'B')).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
   await page.locator('[data-tt-grid]').waitFor({ timeout: 20_000 });
   await expect(plan(page, 'B')).toHaveAttribute('aria-pressed', 'true');

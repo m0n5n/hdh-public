@@ -39,18 +39,14 @@ test('커뮤니티: 신고하면 내 화면에서 가려지고 다시 볼 수 �
   await expect(posts).toHaveCount(3);
 });
 
-test('공지: 발표일에는 오래된 공지를 3건만 보이고 학교 게시판으로 안내한다', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2027-01-11T10:00:00+09:00'));
+test('공지 탭을 내리고 비교과에서 학교 게시판으로 바로 보낸다(AN-4)', async ({ page }) => {
   await page.goto('/#song');
   await ready(page);
   await page.goto('/notices');
-  await ready(page);
-  const old = page.locator('[data-notice-stale]');
-  await expect(old).toHaveCount(3);
-  await expect(page.locator('[data-notices-board]')).toContainText('학교 게시판');
-  await page.locator('[data-notices-more]').click();
-  expect(await old.count()).toBeGreaterThan(3);
-  await expect(page.locator('[data-notices-more]')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/activities$/);
+  const boards = page.locator('[data-school-boards] a');
+  await expect(boards).toHaveCount(2);
+  for (const a of await boards.all()) await expect(a).toHaveAttribute('href', /^https:\/\/([a-z]+\.)?hansung\.ac\.kr\//);
 });
 
 test('홈과 로드맵: 목표 준비 숫자를 나중에 받아도 두 화면이 같다', async ({ page }) => {

@@ -79,7 +79,7 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   // 체험 시작
   await page.goto('/');
   await ready(page);
-  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 시작하기' }).click();
+  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator('main').getByRole('button', { name: /송바름/ }).first().click();
   await expect(page).toHaveURL(/\/$/);
@@ -170,13 +170,13 @@ for (const width of [360, 412]) {
   }
 }
 
-test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 본문이 5장 안(바닥 빼고)', async ({ page }) => {
+test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 본문이 3장 안(바닥 빼고)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await ready(page);
   for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 900);
-  await expect(page.locator('#landing-final')).toBeAttached();
+  await expect(page.locator('[data-strengths]')).toBeVisible();
   const h = await page.evaluate(() => document.querySelector('[data-landing]')!.getBoundingClientRect().height);
-  expect(h / 844).toBeLessThanOrEqual(5);
+  expect(h / 844).toBeLessThanOrEqual(3);
 });

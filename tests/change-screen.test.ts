@@ -4,7 +4,7 @@ import { buildChangeLine } from '../src/features/change/line';
 import { buildChangeChecks, buildChangeImpact, buildChangeViewModel, seasonFigure } from '../src/features/change/viewModel';
 import { changeRoadmap, checkChangeWith, graduationOutlook, type ChangeRequest } from '../src/lib/change';
 import { checkRoadmap, inProgressOf } from '../src/lib/roadmap';
-import { buildInitialRoadmap, JOB_OF } from '../src/features/demo/data';
+import { buildInitialRoadmap } from '../src/features/demo/data';
 import { cur, song } from './fixtures';
 
 const security = [...cur.units.values()].find((u) => u.name === '융합보안학과')!;

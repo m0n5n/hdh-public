@@ -52,17 +52,17 @@ test('깊은 화면에는 탭 대신 "돌아가기" 하나: 지나온 화면이 
   await expect(page.locator('main [data-back]')).toHaveCount(0);
 });
 
-test('화면 안 탭 한 줄(AK-1): 졸업요건 / 만약에, 만약에 카드에서 졸업 내비, 더 보기에서 교양 빙고', async ({ page }) => {
+test('화면 안 탭 한 줄(AN-4): 졸업요건 / 졸업 내비 / 재수강, 휴학은 더 보기', async ({ page }) => {
   await page.goto('/#kim/status');
   await ready(page);
   const nav = page.getByRole('navigation', { name: '이 화면의 탭' });
-  await expect(nav.locator('[data-way-tab]')).toHaveText(['졸업요건', '만약에']);
+  await expect(nav.locator('[data-way-tab]')).toHaveText(['졸업요건', '졸업 내비', '재수강']);
   await expect(nav.getByRole('link', { name: '졸업요건', exact: true })).toHaveAttribute('aria-current', /page|true/);
   await openTab(page, '졸업 내비');
   await expect(page).toHaveURL(/\/navigate$/);
-  await expect(nav.getByRole('link', { name: '만약에', exact: true })).toHaveAttribute('aria-current', /page|true/);
-  await openTab(page, '교양 빙고');
-  await expect(page).toHaveURL(/liberal-bingo/);
+  await expect(nav.getByRole('link', { name: '졸업 내비', exact: true })).toHaveAttribute('aria-current', /page|true/);
+  await openTab(page, '휴학하면?');
+  await expect(page).toHaveURL(/tab=timemachine/);
   await noHorizontalScroll(page);
 });
 
@@ -80,8 +80,8 @@ test.describe('PC 위 메뉴', () => {
     await nav.getByRole('link', { name: '졸업요건', exact: true }).click();
     await expect(page).toHaveURL(/\/status\?tab=requirements$/);
     await expect(nav.getByRole('link', { name: '졸업요건', exact: true })).toHaveAttribute('aria-current', /page|true/);
-    // 그 아래 화면(만약에 비교함)에서도 로드맵에 밑줄
-    await page.goto('/#kim/compare');
+    // 그 아래 화면(트랙 바꾸면?)에서도 로드맵에 밑줄
+    await page.goto('/#kim/change');
     await ready(page);
     await expect(nav.getByRole('link', { name: '로드맵', exact: true })).toHaveAttribute('aria-current', /page|true/);
     await expect(page.locator('[data-utility-bar]')).toHaveCount(0);
@@ -144,9 +144,9 @@ test.describe('☰ 전체 메뉴', () => {
     await ready(page);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
     const dialog = page.getByRole('dialog', { name: '전체 메뉴' });
-    // AK-1: 전체 메뉴는 자주 쓰는 곳(사용법 · 시간표 · 할 일 · 학사일정 · 더 보기)과 도움
-    await dialog.locator('[data-menu-item]').filter({ hasText: '더 보기' }).first().click();
-    await expect(page).toHaveURL(/\/lab$/);
+    // AK-1: 전체 메뉴는 자주 쓰는 곳(사용법 · 시간표 · 할 일 · 학사일정)과 도움. AN-4: 더 보기 화면은 내렸다
+    await dialog.locator('[data-menu-item]').filter({ hasText: '사용법' }).first().click();
+    await expect(page).toHaveURL(/\/how-to-use$/);
     await expect(dialog).toHaveCount(0);
     await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
     await dialog.locator('[data-menu-search]').click();

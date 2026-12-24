@@ -11,7 +11,7 @@
 | 교과 · 비교과 · 학사제도 · 교외활동 | `/roadmap` 지도의 줄 4개 | `tests/roadmap-map.test.ts` | 되는 것 |
 | 개설 학기 · 학점 한도 · 졸업요건에 맞는 과목만 | `/roadmap` 과목 넣기, 점검 보기 | `tests/roadmap.test.ts`, `tests/check-panel.test.ts` | 되는 것(규칙 자료가 있는 트랙 · 학과) |
 | 여러 개 만들고 대표 정하기 | `/roadmap` 제목 옆 이름 → 고르기, `/roadmap?tab=roadmaps` 전체 관리 | `tests/roadmap-manage.test.ts`, `e2e/center-priorities.e2e.ts` | 되는 것(10개까지) |
-| 익명 공개 · 검색 · 가져오기 | `/roadmap?tab=shared` | `tests/roadmap-use.test.ts`, `e2e/roadmap-use.e2e.ts` | 가져오기는 되는 것. 공개는 체험까지만(내 브라우저 안에서만 보임) |
+| 익명 공개 · 검색 · 가져오기 | `/roadmap?tab=shared`(검색 · 가져오기), `/roadmap` ⋯ › 내보내기(이름을 뺀 주소 · 이미지) | `tests/roadmap-use.test.ts`, `e2e/roadmap-use.e2e.ts` | 검색 · 가져오기와 주소로 보내기는 되는 것. 모두에게 공개하기는 안 되는 것: 서버가 있어야 해서 AN-4에서 단추를 내림 |
 | 추천 · 우수 로드맵, 선배 로드맵 | `/roadmap?tab=shared`, 1학년 홈의 할 일 | `e2e/center-priorities.e2e.ts` | 체험까지만: 로드맵 3개는 모두 가상 예시이고 실제 동문 자료가 아님 |
 | 학기 중 점검 | `/roadmap` 지금 학기, `/` 홈 | `tests/roadmap-use.test.ts`, `e2e/consistency.e2e.ts` | 되는 것 |
 | 이미지 · 주소 · 포트폴리오로 내보내기 | `/roadmap` 한 장 지도 › 내보내기, `/portfolio` | `e2e/roadmap-use.e2e.ts`, `e2e/flow-polish.e2e.ts` | 되는 것 |
@@ -22,21 +22,21 @@
 |---|---|---|---|
 | 이수 내역 · 관심 분야로 트랙 추천 | `/explore` 트랙 조합 | `tests/pairs.test.ts`, `tests/recommend.test.ts`(27개), `e2e/pairs.e2e.ts`, `e2e/consistency.e2e.ts` | 되는 것. 진로는 학교 책자의 글, 맨 아래 "내 기록으로 보면"의 비중은 HDH가 정한 값 |
 | 진로검사 결과나 비슷한 학생을 이용한 추천 | 없음 | 없음 | 안 되는 것: 자료가 없어 만들지 않음 |
-| 트랙을 바꾸면 어떻게 되는지 비교 | `/change`, `/compare`, `/roadmap/compare` | `tests/change.test.ts`, `tests/compare.test.ts`, `e2e/consistency.e2e.ts` | 되는 것. 이수구분 인정 여부는 학사운영팀 확인이 필요 |
-| 같은 조합 학생 커뮤니티 | `/consult` 물어볼 곳 › 같은 조합 학생에게 묻기, `/community` | `tests/community.test.ts`, `e2e/community-notices.e2e.ts` | 체험까지만: 예시 글은 가상, 쓴 글은 내 브라우저에만 남음 |
+| 트랙을 바꾸면 어떻게 되는지 비교 | `/change` | `tests/change.test.ts`, `tests/change-screen.test.ts`, `e2e/consistency.e2e.ts` | 되는 것. 이수구분 인정 여부는 학사운영팀 확인이 필요 |
+| 같은 조합 학생 커뮤니티 | `/consult` 물어볼 곳 › 같은 조합 학생에게 묻기, `/community` | `tests/community.test.ts`, `e2e/community-notices.e2e.ts` | 체험까지만: 상담 화면의 한 줄로 들어감. 예시 글은 가상이고, 쓴 글은 내 브라우저에만 남아 다른 학생이 볼 수 없음 |
 
 ## 3순위 · 운영자 대시보드
 
 | 요구 | 화면 주소 | 확인하는 시험 | 상태 |
 |---|---|---|---|
-| 사용 빈도 · 시점 분석 | `/admin`(운영자 체험) | `tests/numbers.test.ts` | 체험까지만: 이용 통계는 예시값 |
+| 사용 빈도 · 시점 분석 | 없음 | 없음 | 안 되는 것: 실제 사용 기록이 없어 예시 숫자를 AN-4에서 뺌. 계정과 서버가 생기면 센다 |
 | 자료 추출 | `/admin`(과목별 계획 인원 CSV) | `tests/demand.test.ts` | 체험까지만: 가상 학생 60명 기준 |
 
 ## 바탕이 되는 것
 
 | 요구 | 지금 | 상태 |
 |---|---|---|
-| 한성대 통합 로그인 | `/login`에 "준비 중"으로 보임 | 안 되는 것: 학교 승인과 연동 규격이 필요 |
+| 한성대 통합 로그인 | `/login`에 "학교 연동 뒤 열려요" 한 줄 | 안 되는 것: 학교 승인과 연동 규격이 필요 |
 | 성적 · 비교과 자동 불러오기 | 성적표 붙여넣기(`/input`)와 체험 학생 | 체험까지만: 연결 자리(`src/lib/school`)와 요청할 API 명세(`docs/api`)만 있음 |
 | 여러 기기에서 이어 보기 | 이 브라우저에만 저장, 파일로 내보내기 · 가져오기(`/my-data`) | 체험까지만: 서버 저장은 켜지 않음 |
 | 휴대폰에서 쓰기 | 모든 화면 | 되는 것(390 · 360px 자동 확인, `e2e/mobile-layout.e2e.ts`) |

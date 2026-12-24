@@ -88,9 +88,10 @@ test('PC: 끌어 놓기 → 겹침 안내 · 다른 자리 → 목록으로 끌�
   await expect(block).toHaveCount(0);
   await expect(page.locator('[data-tt-sum="credits"]')).toHaveText('3 / 18학점');
   // 판 B에 복사 → 비교 표
-  await page.getByRole('button', { name: '판 B에 복사' }).click();
+  await page.getByRole('button', { name: '다른 시간표 하나 더 만들기' }).click();
   await page.getByRole('button', { name: /판 나란히 보기/ }).click();
-  await expect(page.locator('[data-tt-compare] tbody tr')).toHaveCount(3);
+  // AN-4: 만든 판만 견준다(예전에는 빈 판 C까지 세 줄)
+  await expect(page.locator('[data-tt-compare] tbody tr')).toHaveCount(2);
   // 캘린더 파일: 다음 학기 학사일정이 아직 없어 막고 까닭을 보인다
   await expect(page.locator('[data-tt-ics-blocked]')).toContainText('학사일정에 아직 없어');
   await expect(page.locator('[data-tt-reglist] li')).toHaveCount(1);
@@ -236,7 +237,8 @@ test('처음 열면 추천 시간표 미리보기 → 이대로 쓰기 → 겹�
   await page.goto('/timetable');
   await ready(page);
   await page.locator('[data-tt-grid]').waitFor({ timeout: 20_000 });
-  await expect(page.getByRole('group', { name: '시간표 판' })).toHaveCount(1);
+  // AN-4: 판 B · C는 두 번째 판을 만들 때만
+  await expect(page.getByRole('group', { name: '시간표 판' })).toHaveCount(0);
   // AL-5: 빈 시간표에는 추천이 연한 미리보기로만 보인다. 저절로 저장하지 않고(새로고침해도 빈 판), 공강 요일을 적지 않는다
   await expect(page.locator('[data-tt-preview]').first()).toBeVisible();
   await expect(page.locator('[data-tt-block]')).toHaveCount(0);

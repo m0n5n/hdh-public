@@ -327,6 +327,30 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
   const kmooc = kmoocItems(representative);
   // 재수강 가능 칩(AK-3): C+ 이하 과목이 있으면 재수강 계산기로
   const retake = useMemo(() => retakeChip(cur, selectBundle(cur, student), student), [student]);
+  const kmoocList = kmooc.length > 0 && (
+    <section aria-label={k.listTitle} className="mt-4" data-kmooc-list>
+      <h2 className="text-caption font-bold text-muted">{k.listTitle}</h2>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {kmooc.map((x) => (
+          <li key={x.id} className="inline-flex items-center gap-1 rounded-chip bg-band pl-3 text-caption font-semibold text-ink">
+            {x.text}
+            <button
+              type="button"
+              aria-label={k.remove(x.text)}
+              onClick={() => {
+                updateRoadmap(representative.id, (rm) => withoutCustom(rm, x.id));
+                setAdded(null);
+                showToast(k.removed);
+              }}
+              className="hdh-press inline-flex h-11 w-11 items-center justify-center text-muted"
+            >
+              <Icon name="x" size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
   return (
     <div>
       <PageTitle title={q.title} right={<Tag>{r.programName}</Tag>} />
@@ -366,6 +390,8 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
           {added}
         </p>
       )}
+      {/* 방금 넣은 강좌는 바로 지울 수 있게 접힘 밖에 둔다 */}
+      {added !== null && kmoocList}
       <KmoocSheet sheet={sheet} onAdded={setAdded} />
       <PageInfoPortal>
         <TermsLine ids={['major-basic', 'major-required', 'major-elective', 'free-elective', 'selective-liberal']} />
@@ -470,30 +496,7 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
       </div>
       <div id="status-detail" className="mt-8 scroll-mt-24" data-status-fold>
       <Section collapsible defaultOpen={detailOpen} title={q.detailTitle} summary={q.detailHint}>
-      {kmooc.length > 0 && (
-        <section aria-label={k.listTitle} className="mt-4" data-kmooc-list>
-          <h2 className="text-caption font-bold text-muted">{k.listTitle}</h2>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {kmooc.map((x) => (
-              <li key={x.id} className="inline-flex items-center gap-1 rounded-chip bg-band pl-3 text-caption font-semibold text-ink">
-                {x.text}
-                <button
-                  type="button"
-                  aria-label={k.remove(x.text)}
-                  onClick={() => {
-                    updateRoadmap(representative.id, (rm) => withoutCustom(rm, x.id));
-                    setAdded(null);
-                    showToast(k.removed);
-                  }}
-                  className="hdh-press inline-flex h-11 w-11 items-center justify-center text-muted"
-                >
-                  <Icon name="x" size={16} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {added === null && kmoocList}
       {/* D-044: 교양과 다른 곳 학점은 나란히(휴대폰은 한 줄) */}
       <div className="mt-4 grid gap-4 lg:grid-cols-2" data-req-more>
       {vm.liberal && (

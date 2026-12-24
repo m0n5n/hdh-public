@@ -109,10 +109,10 @@ test('졸업 후 5년 초안: 목표와 이어지는 선배 로드맵에서 온 
   await expect(page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' }).locator('[data-after-template] li')).toHaveCount(5);
 });
 
-test('선배 로드맵 가져오기·공개: 같은 진단 요약이 보인다', async ({ page }) => {
+test('선배 로드맵 가져오기: 진단 요약이 보인다(AN-4: 공개하기는 내림)', async ({ page }) => {
   await page.goto('/#kim/shared');
   await ready(page);
-  await expect(page.locator('[data-review-publish]')).toContainText(/내 대표 로드맵 진단 · \d개 (모두 좋아요|중 )/);
+  await expect(page.locator('main')).not.toContainText(/가져간 학생|조회 \d|멘토링 신청/);
   await expect(page.locator('[data-review-adopt]')).toContainText('내 기준으로 가져오면');
   await expect(page.locator('[data-review-adopt]')).toContainText(/\d개 (모두 좋아요|중 )|진단하지 못했어요/);
   await noHorizontalScroll(page);

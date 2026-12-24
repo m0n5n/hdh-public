@@ -17,7 +17,7 @@ test('1. 체험 학생 → 홈', async ({ page }) => {
   await noHorizontalScroll(page);
 });
 
-test('2. 성적표 붙여넣기 → 질문 3개로 계획 → 홈(송바름 80학점)', async ({ page }) => {
+test('2. 성적표 붙여넣기 → 로드맵 → 홈(송바름 80학점)', async ({ page }) => {
   await page.goto('/input');
   await ready(page);
   // 1단계: 기본 정보(송바름: 2021학번 사회과학부, 융합전공 I, 금융·데이터분석트랙 + 기업ㆍ경제분석트랙)
@@ -38,14 +38,10 @@ test('2. 성적표 붙여넣기 → 질문 3개로 계획 → 홈(송바름 80�
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await page.getByRole('button', { name: '다음', exact: true }).click();
   await page.getByRole('button', { name: '다 했어요' }).click();
-  // T-1: 붙여넣기를 마친 새 학생은 바로 질문 3개로 계획 만들기(지금 그대로 · 가장 빠르게 · 18학점이 미리 골라져 있다)
-  await expect(page).toHaveURL(/\/plan\/quick$/);
-  await expect(page.getByRole('radio', { name: '지금 그대로' })).toHaveAttribute('aria-checked', 'true');
-  await page.getByRole('button', { name: '다음', exact: true }).click();
-  await page.getByRole('button', { name: '다음', exact: true }).click();
-  await page.getByRole('button', { name: '계획 보기' }).click();
-  await page.getByRole('button', { name: '이대로 내 로드맵으로' }).click();
-  await page.locator('[data-quick-result]').getByRole('button', { name: '홈', exact: true }).click();
+  // AN-4: 질문 3개로 계획을 내려, 붙여넣기를 마치면 자동으로 채운 로드맵이 바로 열린다
+  await expect(page).toHaveURL(/\/roadmap$/);
+  await expect(page.locator('[data-roadmap-board]')).toBeVisible();
+  await openTop(page, '홈');
   await expect(page).toHaveURL(/\/$/);
   // 홈 맨 위(T-1 내 졸업 계획): ② 남은 것 아래 "총학점 80 / 130" 한 줄. 일반선택을 넘게 들어 남은 학점(66)이 130 - 80보다 많아 그 까닭을 함께 적는다
   // D-023(글 줄이기): 총학점 줄은 "왜 이렇게 나왔나요?"를 눌러야 보인다
@@ -152,7 +148,7 @@ test('3-2. 로드맵 더보기: 항목마다 그 화면으로 가고, 뒤로 가
   await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const more = page.getByRole('button', { name: '더보기', exact: true });
   const menu = page.getByRole('dialog', { name: '로드맵 더보기' });
-  for (const name of ['트랙 바꾸면?', '휴학하면?', '해외 프로그램 비교', '졸업 내비', '졸업 미리보기', '포트폴리오로 보기', '상담 준비', '내 로드맵 목록', '트랙 추천', '선배 로드맵 가져오기']) {
+  for (const name of ['트랙 바꾸면?', '휴학하면?', '졸업 내비', '포트폴리오로 보기', '상담 준비', '내 로드맵 목록', '트랙 추천', '선배 로드맵 가져오기']) {
     await more.click();
     await expect(menu).toBeVisible();
     const item = menu.getByRole('button', { name, exact: true });
@@ -201,10 +197,6 @@ test('3-2. 로드맵 더보기: 항목마다 그 화면으로 가고, 뒤로 가
 test('0. 트랙 바꾸면 4학년에 뭐 듣지? → 자동 배치 → 이 계획을 내 로드맵으로(P-1)', async ({ page }) => {
   await page.goto('/#song/home');
   await ready(page);
-  // 홈 맨 위(T-1): 기준 계획 하나의 답 + 바꾸면 어떻게 되는지(자주 묻는 것)
-  // AC-2: 바꾸면 어떻게 되는지는 바로 가기 "로드맵" 카드의 한 줄(짧게), 풀어 쓴 문장은 title에
-  await expect(page.locator('[data-answer="change"]')).toHaveText('융합보안학과로 바꾸면 2028년 8월 졸업');
-  await expect(page.locator('[data-answer="change"]')).toHaveAttribute('title', '융합보안학과로 바꾸면 2028년 8월 졸업이에요 · 계절학기 6학점이면 2028년 2월');
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
@@ -249,25 +241,6 @@ test('0. 트랙 바꾸면 4학년에 뭐 듣지? → 자동 배치 → 이 계�
   await expect(board).not.toContainText('암호프로그래밍 기초');
 });
 
-test('4. 비교함 3판', async ({ page }) => {
-  await page.goto('/#kim/compare');
-  await expect(page).toHaveURL(/\/compare$/);
-  await ready(page);
-  for (const change of ['휴학', '계절학기']) {
-    await page.getByRole('button', { name: change, exact: true }).click();
-    await page.getByRole('button', { name: '이 바꾸기 더하기' }).click();
-    await page.getByRole('button', { name: '판 저장' }).click();
-  }
-  // D-016 P-5: 판 고르기 칩은 표 아래 "나란히 볼 판" 접힌 줄 안
-  await page.getByRole('button', { name: /나란히 볼 판/ }).click();
-  for (const name of ['지금', '새 판 1', '새 판 2']) await expect(page.getByRole('button', { name, exact: true, pressed: true })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: '새 판 2' }).or(page.getByText('새 판 2')).first()).toBeVisible();
-  await noHorizontalScroll(page);
-  // 판 저장도 되돌리기로 한 번에 뺀다
-  await page.getByRole('button', { name: '되돌리기' }).click();
-  await expect(page.getByRole('button', { name: '새 판 2', exact: true })).toHaveCount(0);
-});
-
 test('5. 상담 카드 → QR 링크 열기', async ({ page, context }) => {
   // 상담 카드는 상담 화면의 탭(V-2). 옛 이름 바로가기(#kim/consult-card)도 그 탭으로 간다
   await page.goto('/#kim/consult-card');
@@ -286,18 +259,12 @@ test('5. 상담 카드 → QR 링크 열기', async ({ page, context }) => {
   await noHorizontalScroll(other);
 });
 
-test('6. Wrapped 넘기기·이미지 저장', async ({ page }) => {
-  // 학기 돌아보기(Wrapped)는 할 일 화면의 탭(V-2)
+test('4 · 6. 내린 시연 화면(비교함 · 학기 돌아보기, AN-4)은 옛 주소가 옮겨 간다', async ({ page }) => {
+  await page.goto('/#kim/compare');
+  await expect(page).toHaveURL(/\/change$/);
   await page.goto('/#kim/wrapped');
-  await expect(page).toHaveURL(/\/todo\?tab=wrapped$/);
-  await ready(page);
-  const next = page.getByRole('button', { name: '다음 카드' });
-  for (let i = 0; i < 3; i++) await next.click();
+  await expect(page).toHaveURL(/\/todo$/);
   await noHorizontalScroll(page);
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /이 카드 한 장 · PNG로 저장/ }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toMatch(/\.png$/);
 });
 
 test('저장소가 막힌 브라우저(사생활 보호 모드)에서도 이번 방문 동안 동작', async ({ page }) => {

@@ -12,7 +12,7 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   await page.goto('/');
   await ready(page);
   // 첫 화면 버튼은 바로 체험 시작 카드(/login)로 간다(D-036)
-  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 시작하기' }).click();
+  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { name: '어떤 학생인가요?' })).toBeVisible();
   await expect(page.locator('[data-trial-type]')).toHaveCount(3);
@@ -59,7 +59,7 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   await noHorizontalScroll(page);
 });
 
-test('체험 시작: 다른 학생 보기는 접혀 있고, 펴면 나머지 체험 학생 · 운영자 · 통합 로그인(준비 중)은 아래 작은 카드', async ({ page }) => {
+test('체험 시작: 다른 학생 보기는 접혀 있고, 펴면 나머지 체험 학생 · 운영자 · 통합 로그인은 단추가 아닌 한 줄(AN-4)', async ({ page }) => {
   await page.goto('/login');
   await ready(page);
   const others = page.locator('[data-trial-others]');
@@ -67,7 +67,7 @@ test('체험 시작: 다른 학생 보기는 접혀 있고, 펴면 나머지 체
   await others.locator('summary').click();
   await expect(others.locator('[data-guide="pick-park"]')).toBeVisible();
   await expect(others.locator('[data-guide="pick-lee"]')).toHaveCount(0);
-  await expect(page.locator('[data-trial-sso]')).toContainText('준비 중');
+  await expect(page.locator('[data-trial-sso]')).toHaveText('한성대 통합 로그인 · 학교 연동 뒤 열려요');
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
 });
@@ -104,7 +104,7 @@ test('신입생 시작: 트랙을 직접 고르면 4년 계획이 홈에. 성적
   await expect(boardCells(page).first()).toBeVisible();
 });
 
-test('첫 화면: 1440×900에서 7장 이하, 아래 구역은 들어오기 전에도 보인다(투명에서 시작하지 않음)', async ({ page }) => {
+test('첫 화면: 1440×900에서 바닥까지 3장 안(AN-4), 아래 구역은 들어오기 전에도 보인다(투명에서 시작하지 않음)', async ({ page }) => {
   test.skip(page.viewportSize()!.width < 1024, 'PC 기준');
   await page.goto('/');
   await ready(page);
@@ -115,7 +115,7 @@ test('첫 화면: 1440×900에서 7장 이하, 아래 구역은 들어오기 전
     await page.waitForTimeout(120);
   }
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(h).toBeLessThanOrEqual(900 * 7);
+  expect(h).toBeLessThanOrEqual(900 * 3);
 });
 
 test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 내보내기 안에 이미지 저장 · 주소 공유(AL-2: 화면 아래 고정 버튼을 내보내기로 모음)', async ({ page, context }) => {
