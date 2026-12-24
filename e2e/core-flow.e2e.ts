@@ -88,7 +88,10 @@ for (const s of STUDENTS) {
 
     // 5. 바꾼 조합으로 남은 학기를 채운 새 로드맵(AN-4: "내 로드맵으로 만들기" 한 번). 이름 고르기에서 대표로 정해야 홈이 바뀐다
     const known = KNOWN_NO_DEGREE[s.id];
-    const planned = known ? null : await degreeIn(page, page.locator('[data-impact="graduation"]'));
+    // "지금 2028년 2월 → 바꾸면 2028년 8월"의 뒤 값(같으면 하나만 적는다)
+    const impact = page.locator('[data-impact="graduation"]');
+    await expect(impact).toContainText(DEGREE);
+    const planned = known ? null : (await impact.innerText()).match(new RegExp(DEGREE, 'g'))!.at(-1)!;
     await page.locator('[data-change-actions]').getByRole('button', { name: '내 로드맵으로 만들기' }).click();
     await expect(page).toHaveURL(/\/roadmap$/);
     for (const name of dept ? [unitName(target)] : [unitName(slots.primary), unitName(target)]) await expect(page.locator('[data-needs]').getByText(name, { exact: true })).toBeVisible();

@@ -81,8 +81,8 @@ test('PC: 홈 → 판 A → 판 B 복사 · 겹침 → 다른 자리 → 로드�
 test('휴대폰: 홈 → 시간표 입구 · 판 B 복사 · 새로고침해도 고른 판', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', '휴대폰');
   await fromHome(page);
-  // AL-5: 처음에는 추천 시간표 미리보기라 판 복사는 직접 짜기를 고른 뒤에 보인다
-  await page.getByRole('button', { name: '직접 짜기' }).click();
+  // AN-4: 한 판 더 만들기는 과목을 놓은 뒤에 보인다(빈 판을 복사할 일이 없다)
+  await page.getByRole('button', { name: '이대로 쓰기' }).click();
   await page.getByRole('button', { name: '다른 시간표 하나 더 만들기' }).click();
   await expect(plan(page, 'B')).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
