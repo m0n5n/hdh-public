@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 psql "$PGURL" -v ON_ERROR_STOP=1 -q -f 00_auth_stub.sql
 for f in ../../migrations/*.sql; do psql "$PGURL" -v ON_ERROR_STOP=1 -q -f "$f"; done
 out="$(mktemp)"
-for f in 10_rls_smoke.sql 20_sharing_smoke.sql 30_hardening_smoke.sql 40_feedback_smoke.sql 50_sharing_privacy_smoke.sql 60_admin_stats_smoke.sql 70_shared_roadmap_count_smoke.sql 80_write_limit_smoke.sql; do
+for f in 10_rls_smoke.sql 20_sharing_smoke.sql 30_hardening_smoke.sql 40_feedback_smoke.sql 50_sharing_privacy_smoke.sql 60_admin_stats_smoke.sql 70_shared_roadmap_count_smoke.sql 80_write_limit_smoke.sql 90_course_demand_draft_smoke.sql; do
   psql "$PGURL" -q -f "$f" 2>&1 | tee -a "$out"
 done
 # 기대 결과: 10번은 "A sees records 1", "B sees A records 0", "B sees A roadmaps 0", "OK: B blocked", "OK: bad term rejected", "anon sees records 0", "OK: curriculum hidden from anon"
@@ -20,6 +20,7 @@ done
 #           60번은 운영자 통계 함수의 실행 권한과 반환 열을 검증한다.
 #           70번은 공개 로드맵의 중복 집계 제한과 개별 집계 기록 권한을 검증한다.
 #           80번은 도배 제한(커뮤니티·피드백·로드맵 공개·상담 공유)이 기준을 넘으면 막고(PT429) 다른 사람은 막지 않는지 검증한다.
+#           90번은 아직 적용하지 않은 초안(docs/db/course-demand.sql)을 만들어 시험하고 되돌린다. 개인이 드러나는 뺄셈, 운영자 권한, 잘못된 모양의 로드맵을 본다.
 # FAIL이나 ERROR 줄이 하나라도 있으면 실패로 끝낸다(CI의 db-smoke가 이 종료 코드를 본다).
 if grep -nE "FAIL|ERROR" "$out"; then
   echo "RLS 스모크 테스트 실패: 위 줄을 확인하세요" >&2
