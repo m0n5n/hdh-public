@@ -8,6 +8,7 @@ import { Icon } from '@/components/icons';
 import { CATEGORY } from '@/components/palette';
 import { Button, Card, Chip, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
 import { markGuideSeen } from '@/features/home/guide';
+import { singleMajor } from '@/content/singleMajor';
 import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
 import { cur, directory, todayIso } from '@/features/demo/data';
@@ -238,7 +239,7 @@ export function Pairs() {
       <PageTitle title={t.title} sub={t.sub} crumb={t.page} />
       <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
         <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
-        <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? t.none2 : undefined} check onChange={(id) => choose({ b: id })} />
+        <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -335,7 +336,7 @@ export function Pairs() {
           </section>
 
           <section data-pair-facts>
-            <SectionTitle>{b ? t.together : t.singleTogether}</SectionTitle>
+            <SectionTitle>{b ? t.together : singleMajor.together}</SectionTitle>
             <dl className="grid gap-4 md:grid-cols-3">
               {view.facts.map((f) => (
                 <div key={f.id} data-pair-fact={f.id}>
@@ -390,7 +391,7 @@ export function Pairs() {
                     </Select>
                   </label>
                 )}
-                <Button onClick={() => void make()} disabled={making}>{b ? t.make : t.makeSingle}</Button>
+                <Button onClick={() => void make()} disabled={making}>{b ? t.make : singleMajor.make}</Button>
                 {yearNote && <p className="w-full text-caption text-muted">{yearNote}</p>}
               </>
             )}

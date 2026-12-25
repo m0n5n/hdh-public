@@ -1,4 +1,5 @@
 // 트랙 조합(/explore, AN-3) 화면 값. 계산은 lib/pairs가 하고 여기서는 줄과 문장을 만든다. 상대 경로만 쓴다(테스트가 바로 가져온다).
+import { singleMajor } from '../../content/singleMajor';
 import { ko } from '../../content/ko';
 import type { PairRecommend, TrackCareers } from '../../lib/career/trackCareers';
 import { nearestUnitVersion, type Curriculum } from '../../lib/curriculum/load';
@@ -190,7 +191,7 @@ export function buildPairView(input: PairInput): PairView {
     a,
     b,
     inBook: c.recommends.length > 0,
-    label: !b ? t.single : c.recommends.length > 0 ? t.inBook : t.notInBook,
+    label: !b ? singleMajor.label : c.recommends.length > 0 ? t.inBook : t.notInBook,
     fields: c.recommends.map((r) => ({ text: r.field, source: sourceOf(r, name) })),
     shared: c.shared,
     groups: majors.map((u, i) => ({
@@ -212,7 +213,7 @@ export function buildPairView(input: PairInput): PairView {
     facts: [
       ...(b ? [{ id: 'shared' as const, title: shared.length > 0 ? t.sharedTitle(shared.length) : t.sharedNoneTitle, text: shared.length > 0 ? t.sharedText : t.sharedNoneText }] : []),
       { id: 'busiest', title: plan.busiest ? t.busiestTitle(Math.ceil(plan.busiest.term / 2), ((plan.busiest.term - 1) % 2) + 1, plan.busiest.count) : t.busiestNone, text: plan.staleRequired.length > 0 ? t.staleText(plan.staleRequired.length) : t.staleNone },
-      { id: 'finish', title: plan.inEight ? t.inEight : t.later(plan.graduation.term), text: !b ? t.singleCredits(assess(freshStudent, cur).report.slots[0].required) : a.college === b.college ? t.sameCollege : t.otherCollege },
+      { id: 'finish', title: plan.inEight ? t.inEight : t.later(plan.graduation.term), text: !b ? singleMajor.credits(assess(freshStudent, cur).report.slots[0].required) : a.college === b.college ? t.sameCollege : t.otherCollege },
     ],
     sharedNames: shared.map(course),
     checks,

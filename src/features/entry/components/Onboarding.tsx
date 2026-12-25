@@ -38,6 +38,7 @@ import { Button, Card, Chip, FIELD, Mark, Note, PageTitle, Select, Tag } from '@
 import { Illustration } from '@/components/illustrations/Isometric';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
 import { Icon } from '@/components/icons';
+import { singleMajor } from '@/content/singleMajor';
 import { ko } from '@/content/ko';
 import { markGuideSeen } from '@/features/home/guide';
 
@@ -261,7 +262,7 @@ export function Onboarding() {
                     <label key={role} className="text-caption text-muted">
                       {(isDept ? f.slotDept : f.slot)[role]}
                       <Select label={(isDept ? f.slotDept : f.slot)[role]} value={slots[role]} onChange={(v) => setSlots((s) => ({ ...s, [role]: v, ...(role === 'primary' && s.secondary === v ? { secondary: '' } : {}) }))} className="mt-1 w-full">
-                        <option value="">{role === 'secondary' && isDept ? f.noSecond : f.pick}</option>
+                        <option value="">{role === 'secondary' && isDept ? singleMajor.none : f.pick}</option>
                         {options.map((o) => (
                           <option key={o.id} value={o.id}>
                             {o.label}
@@ -337,7 +338,7 @@ export function Onboarding() {
                   {t.basic.slot[role]}
                   <Select label={t.basic.slot[role]} value={canSkip && program === 'deep' ? NO_SECOND : slots[role]} onChange={pick} className="mt-1 w-full">
                     {role !== 'primary' && !(canSkip && (program === 'deep' || slots.secondary)) && <option value="">{canSkip ? f.pick : '-'}</option>}
-                    {canSkip && <option value={NO_SECOND}>{f.noSecond}</option>}
+                    {canSkip && <option value={NO_SECOND}>{singleMajor.none}</option>}
                     {options.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.label}
@@ -345,7 +346,7 @@ export function Onboarding() {
                     ))}
                   </Select>
                   {role === 'primary' && units.length === 0 && <span className="mt-1 block">{t.basic.noUnits}</span>}
-                  {canSkip && <span className="mt-1 block" data-same-dept>{t.basic.sameDept}</span>}
+                  {canSkip && <span className="mt-1 block" data-same-dept>{singleMajor.sameDept}</span>}
                 </label>
               );
             })}
