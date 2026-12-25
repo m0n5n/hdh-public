@@ -1,6 +1,9 @@
 // 내 데이터(/my-data, M-6) 화면 값: 저장된 항목 목록, 가져오기 미리보기 문장. 계산은 lib/backup이 한다.
 import { ko } from '../../content/ko';
 import { buildBackup, planImport, summarize, type ImportMode, type ParseResult } from '../../lib/backup';
+import { cur } from '../demo/data';
+import { MY_STORE_KEY } from '../demo/boot';
+import { backupFits } from '../demo/usable';
 
 export interface DataRow {
   kind: string;
@@ -31,6 +34,8 @@ export type ImportPreview =
 /** 고른 파일을 읽은 결과 + 지금 저장소 + 고른 방식 → 미리보기 */
 export function buildImportPreview(parsed: ParseResult, current: Readonly<Record<string, string>>, mode: ImportMode): ImportPreview {
   if (!parsed.ok) return { ok: false, error: ko.myData.importErrors[parsed.error] };
+  // 지금 교육과정에 없는 전공이 든 파일을 넣으면 모든 화면이 멈춘다. 받기 전에 막아 지금 데이터를 지킨다
+  if (!backupFits(parsed.backup.items, buildBackup(current, '').items[MY_STORE_KEY], cur)) return { ok: false, error: ko.myData.importErrors['bad-shape'] };
   const p = planImport(current, parsed.backup, mode);
   return {
     ok: true,
