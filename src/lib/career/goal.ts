@@ -4,13 +4,13 @@ import type { Curriculum } from '../curriculum/load';
 import type { Student } from '../curriculum/schema';
 import type { CertCatalog } from '../certifications';
 import { checkRoadmap, loadSharedRoadmaps, type PlanItem, type Roadmap, type SharedRoadmap } from '../roadmap';
-import { loadJobs, placePackage, type CareerPackage, type Job, type PackageData, type PackagePlan, type PlaceContext } from './index';
+import { jobById, loadJobs, placePackage, type CareerPackage, type Job, type PackageData, type PackagePlan, type PlaceContext } from './index';
 
 /** 학생이 목표를 비웠을 때 로드맵에 적는 값 */
 export const NO_GOAL = 'none';
 
 export type RoadmapGoal =
-  /** 대응표에 있는 직무: 과목·자격증·비교과와 이을 수 있다 */
+  /** 대응표에 있는 직무나 책자 진로: 과목·자격증·비교과와 이을 수 있다 */
   | { kind: 'job'; job: Job }
   /** 학생이 적은 글자뿐인 목표(대응표에 없음): 연결 자료 없음 */
   | { kind: 'text'; text: string }
@@ -22,7 +22,7 @@ export type RoadmapGoal =
  */
 export function roadmapGoal(roadmap: Pick<Roadmap, 'goalJobId' | 'targetJob'>, fallbackJobId?: string, jobs: readonly Job[] = loadJobs()): RoadmapGoal {
   if (roadmap.goalJobId === NO_GOAL) return { kind: 'none' };
-  const job = jobs.find((j) => j.id === (roadmap.goalJobId ?? fallbackJobId));
+  const job = jobById(roadmap.goalJobId ?? fallbackJobId, jobs);
   if (job) return { kind: 'job', job };
   const text = roadmap.targetJob?.trim();
   return text ? { kind: 'text', text } : { kind: 'none' };

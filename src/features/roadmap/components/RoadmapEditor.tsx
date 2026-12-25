@@ -10,7 +10,7 @@ import { ko } from '@/content/ko';
 import type { Area } from '@/lib/curriculum/schema';
 import { termLabel, type Change } from '@/lib/engine';
 import { imagineOfferings, sourceOfCode } from '@/lib/curriculum/credit-sources';
-import { NO_GOAL, careerPackage, goalLinks, loadJobs, roadmapGoal } from '@/lib/career';
+import { NO_GOAL, careerPackage, goalLinks, jobById, roadmapGoal } from '@/lib/career';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
 import { autoPlanActivities, checkRoadmap, criticalPath, draftPlan, fillSlot, moveItem as movedRoadmap, overseasData, programOf, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
@@ -48,6 +48,7 @@ import { BoardHead } from './BoardHead';
 import { BoardItemSheet } from './BoardSheet';
 import type { CheckPanelActions } from './CheckPanel';
 import { Board, NeedBars, NextLine } from './RoadmapBoard';
+import { GoalLane } from './GoalLane';
 import { ItemSheetBody } from './RoadmapItem';
 import { MoreMenu } from './RoadmapHead';
 import { RoadmapPicker } from './RoadmapPicker';
@@ -271,8 +272,8 @@ export function RoadmapEditor() {
     onCompare: () => checkSheet.closeThen(() => go('compare')),
   };
   const setGoalJob = (id: string) => {
-    updateRoadmap(roadmap.id, (r) => ({ ...r, goalJobId: id }));
-    const name = loadJobs().find((j) => j.id === id)?.name ?? null;
+    const name = jobById(id)?.name ?? null;
+    updateRoadmap(roadmap.id, (r) => ({ ...r, goalJobId: id, targetJob: name ?? undefined }));
     showToast(id === NO_GOAL || !name ? ko.roadmapGoal.cleared : ko.roadmapGoal.saved(name));
     log('roadmap_goal', { job: id });
   };
@@ -416,6 +417,8 @@ export function RoadmapEditor() {
       <NeedBars bars={bars} picked={need} onPick={setNeed} />
       <NextLine key={roadmap.id} view={next} onRun={runNext} />
       <Board key={`${studentId}:${roadmap.id}`} years={years} need={need} landed={landed} actions={{ onOpen: openItem, onMenu: (term) => openTerm(term), onGrab: pickUp }} />
+
+      <GoalLane goal={goal} links={links} graduation={panel.outcome ? (panel.outcome.later ?? panel.outcome.date) : null} after={roadmap.afterGraduation} onGoal={goalSheet.show} onAfter={afterSheet.show} />
 
       <OverseasPanel roadmap={roadmap} />
       <Basis>{q.basisNote}</Basis>

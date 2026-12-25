@@ -1,0 +1,24 @@
+// 로드맵의 목표 줄과 책자 진로 목표의 문구(D-054). ko.ts는 처음 방문자 화면(/guide)이 함께 받아 성능 예산에 닿아 있어, 로드맵만 쓰는 글은 여기 둔다.
+export const careerGoal = {
+  bookGroup: '내 두 트랙의 진로(트랙가이드북)',
+  jobGroup: 'HDH 추천 직무',
+  bookBadge: '트랙가이드북의 진로 이름',
+  bookNote: '진로 이름과 같은 낱말이 있는 과목 · 자격증 · 비교과만 모아요',
+  certPrep: (name: string) => `${name} 준비`,
+  trackSelect: '트랙선택 신청',
+  lane: {
+    label: '졸업 뒤 목표까지',
+    graduation: '졸업',
+    after: '졸업 후 5년',
+    afterEmpty: '아직 비어 있어요. 한 줄부터 적어 보세요',
+    afterOpen: '적어 보기',
+    afterEdit: '고치기',
+    goal: '목표',
+    goalNone: '어떤 일을 하고 싶은지 골라 보세요',
+    goalPick: '목표 고르기',
+    goalOpen: '준비한 것 보기',
+    prepLead: (text: string) => `로드맵에 있는 준비: ${text}`,
+    prep: (kind: string, have: number, total: number) => `${kind} ${have}/${total}`,
+    prepNone: '이 조합에서 이어지는 과목 · 활동을 찾지 못했어요',
+  },
+} as const;

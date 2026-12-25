@@ -28,12 +28,18 @@ import {
   type PartnerFilter,
   type PlaceOf,
 } from '@/features/explore/pairs';
+import { careerGoal } from '@/content/careerGoal';
+import { loadPackageData } from '@/features/career/usePackageData';
+import { bookGoalId, jobById } from '@/lib/career';
+import { careerStartPlan } from '@/lib/career/startPlan';
+import type { Roadmap } from '@/lib/roadmap';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { pairRoadmap, pairUnits, type PairUnit } from '@/lib/pairs';
 import { RecommendBody } from './Plan';
 
 const t = ko.pairs;
 const careers = loadTrackCareers();
+const withGoal = (r: Roadmap, career: string): Roadmap => ({ ...r, goalJobId: bookGoalId(career), targetJob: career });
 const placeOf: PlaceOf = (id) => directory.byUnit.get(id);
 const UNITS = pairUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
 const SHOWN = 8;
@@ -188,20 +194,31 @@ export function Pairs() {
   // 기록이 있는 내 정보를 저장해 둔 채 로그인하지 않았으면 덮어쓰지 않고, 이어서 보기를 먼저 권한다
   const savedMine = !signedIn && me && !isFresh(me.student);
   const deptOnly = !!person && !counted && isDept && !isFresh(person);
-  const make = () => {
+  const [making, setMaking] = useState(false);
+  const make = async () => {
     const prefer = view.electives.flatMap((e) => e.items.map((x) => x.code));
     const labels = ko.autoPlan.customName;
     if (counted && !isFresh(counted)) {
       const made = pairRoadmap(counted, representative, a.id, b.id, cur, { prefer, labels });
       if (!made) return showToast(t.failed);
-      updateRoadmap(representative.id, () => made.roadmap);
+      // 직접 누른 진로만 목표로 바꾼다(누르지 않았으면 이미 정한 목표를 지킨다)
+      updateRoadmap(representative.id, () => (career && view.career ? withGoal(made.roadmap, view.career) : made.roadmap));
       showToast(t.made(a.name, b.name));
       return go('roadmap');
     }
-    const fresh = freshPairStudent(a.id, b.id, counted?.admissionYear ?? year, placeOf);
+    // 이미 고른 직무가 있고 진로를 직접 누르지 않았으면 그 직무를 지킨다
+    const goal = career || !me?.goals.jobId ? view.career : null;
+    const fresh = { ...freshPairStudent(a.id, b.id, counted?.admissionYear ?? year, placeOf), ...(goal ? { targetJob: goal } : {}) };
     const made = pairRoadmap(fresh, buildInitialRoadmap('me', fresh, []), a.id, b.id, cur, { prefer, labels });
     if (!made) return showToast(t.failed);
-    saveMe({ student: fresh, enrolled: [], goals: me?.goals ?? { interests: [] }, readCourses: 0 }, 'roadmap', made.roadmap);
+    // 진로와 맞는 비교과 · 자격증 준비 · 트랙선택까지 놓는다. 자료를 받지 못하면(인터넷 끊김) 과목 계획과 목표만으로 연다
+    const base = goal ? withGoal(made.roadmap, goal) : made.roadmap;
+    setMaking(true);
+    const full = await loadPackageData()
+      .then((data) => careerStartPlan(fresh, base, jobById(base.goalJobId ?? me?.goals.jobId), data, careerGoal))
+      .catch(() => base);
+    setMaking(false);
+    saveMe({ student: fresh, enrolled: [], goals: { ...(me?.goals ?? { interests: [] }), ...(goal ? { jobId: undefined, jobText: goal } : {}) }, readCourses: 0 }, 'roadmap', full);
     markGuideSeen(); // 방금 계획을 만든 학생에게 "처음이에요" 안내를 또 보이지 않는다
     showToast(t.madeNew);
   };
@@ -364,7 +381,7 @@ export function Pairs() {
                     </Select>
                   </label>
                 )}
-                <Button onClick={make}>{t.make}</Button>
+                <Button onClick={() => void make()} disabled={making}>{t.make}</Button>
                 {yearNote && <p className="w-full text-caption text-muted">{yearNote}</p>}
               </>
             )}

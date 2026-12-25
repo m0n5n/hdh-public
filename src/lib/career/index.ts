@@ -15,6 +15,7 @@ import { passedCodes } from '../engine';
 import type { ExCatalog } from '../extracurricular';
 import type { OperatedCatalog } from '../extracurricular/operated';
 import { nearDepartments, type GradData, type GradDepartment } from '../grad';
+import { bookGoalName, bookKeywords, wordHits } from './bookGoal';
 import { addProgramToRoadmap, earliestTermFor, withCombination, withCourse, type PlanItem, type Roadmap } from '../roadmap';
 
 export const JobSchema = z.object({
@@ -30,6 +31,14 @@ export const JobsFileSchema = z.object({ checkedAt: z.string(), jobs: z.array(Jo
 let cached: Job[] | null = null;
 /** 직무 → 키워드 대응표(HDH 추천, 학교 공식 아님) */
 export const loadJobs = (): Job[] => (cached ??= JobsFileSchema.parse(jobsJson).jobs);
+
+/** 목표 id → 직무. 대응표의 직무이거나 책자 진로(book:이름, D-054). 찾는 낱말이 없는 책자 진로도 이름은 남긴다(이어지는 자료 없음) */
+export function jobById(id: string | null | undefined, jobs: readonly Job[] = loadJobs()): Job | null {
+  const name = bookGoalName(id);
+  if (name === null) return jobs.find((j) => j.id === id) ?? null;
+  const words = bookKeywords(name);
+  return { id: id!, name, keywords: words, styleTags: [], careerWords: words };
+}
 
 /** 과목·자격증·비교과를 패키지에 넣는 수(내가 정한 값: 한 화면에서 고를 만큼) */
 export const PACKAGE_LIMITS = { courses: 8, certs: 4, programs: 4, operated: 4 } as const;
@@ -92,12 +101,6 @@ export interface PackageData {
   grad: GradData;
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, '');
-// 글을 한 번만 고르게 맞춘다(AF-1: 낱말마다 다시 맞추던 것). 값은 같다
-const keywordHits = (text: string, keywords: readonly string[]) => {
-  const t = norm(text);
-  return keywords.filter((k) => t.includes(norm(k)));
-};
 
 /** 학생(로드맵 조합)의 단위 id와 자리. 앞이 먼저 */
 function unitsOf(s: Student): { id: string; area: Area }[] {
@@ -118,6 +121,8 @@ function unitPages(certs: CertCatalog, cur: Curriculum, ids: string[]) {
 /** 목표 직무 패키지. roadmap을 주면 그 조합(학생이 비교해 보는 조합)과 계획한 과목으로 본다 */
 export function careerPackage(job: Job, student: Student, roadmap: Roadmap | null, data: PackageData): CareerPackage {
   const { cur } = data;
+  const keywordHits = (text: string, keywords: readonly string[]) => wordHits(job.id, text, keywords);
+  const book = bookGoalName(job.id) !== null;
   const s = roadmap ? withCombination(student, roadmap) : student;
   const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [] };
   let bundle;
@@ -132,7 +137,7 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
   const units = unitsOf(s);
   const ids = units.map((u) => u.id);
 
-  // 과목: 지금 조합 과목표에서 이름에 키워드가 있거나, 수업 스타일 태그가 두 개 이상 맞는 과목
+  // 과목: 지금 조합 과목표에서 이름에 키워드가 있는 과목. 수업 스타일만 맞는 과목은 목표와 상관없는 과목이 섞여 넣지 않는다(D-054)
   const seen = new Set<string>();
   const courses: PackageCourse[] = [];
   const versions = [...bundle.slots.map((x) => ({ role: x.role as Area, unitName: x.unit.name, version: x.version })), ...bundle.additions.map((a) => ({ role: (a.type === 'minor' ? 'minor' : 'free') as Area, unitName: a.unit.name, version: a.version }))];
@@ -143,7 +148,7 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
       if (!info) continue;
       const names = keywordHits(info.name, job.keywords);
       const tags = (data.styles.byCode.get(c.code)?.tags ?? []).filter((t) => job.styleTags.includes(t));
-      if (names.length === 0 && tags.length < 2) continue;
+      if (names.length === 0) continue;
       seen.add(c.code);
       courses.push({
         code: c.code,
@@ -185,6 +190,8 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
   // 비교과: 연간 목록의 이름·키워드(유학생 대상 제외), 운영 기록의 이름
   const programs: PackageProgram[] = data.ex.programs
     .filter((p) => !p.international)
+    // 책자 진로는 새 계획에 바로 놓이므로 다른 트랙 · 학과의 행사는 뺀다
+    .filter((p) => !book || p.units.length === 0 || p.units.some((u) => ids.includes(u)))
     .map((p) => ({ p, hits: [...new Set([...keywordHits(p.name, job.keywords), ...p.keywords.flatMap((k) => keywordHits(k, job.keywords))])] }))
     .filter((x) => x.hits.length > 0)
     .sort((a, b) => b.hits.length - a.hits.length || Number(b.p.units.some((u) => ids.includes(u))) - Number(a.p.units.some((u) => ids.includes(u))))
@@ -289,3 +296,4 @@ export function placePackage(pkg: CareerPackage, student: Student, roadmap: Road
 }
 
 export * from './goal';
+export * from './bookGoal';
