@@ -2,7 +2,11 @@
 // 과목은 이미 진로에 가까운 전공선택을 먼저 놓았으므로(lib/pairs prefer) 건드리지 않는다. 졸업 판정이 나빠지면 활동을 놓지 않고 목표만 적는다.
 import type { Student } from '../curriculum/schema';
 import { addProgramToRoadmap, autoPlanActivities, checkRoadmap, type PlanItem, type Roadmap } from '../roadmap';
+import { gradeOf, isEligible } from '../extracurricular';
+import { calendarOf } from '../roadmap';
+import { CAREER_STEPS } from './careerSteps';
 import { careerPackage, type Job, type PackageData } from './index';
+import { isForUnits } from './programFit';
 
 /** 자격증 준비를 놓는 학기(HDH가 정한 값): 기사는 4학년부터 응시할 수 있어 4학년 1학기, 그 밖은 3학년 1학기 */
 export const certPrepTerm = (name: string): number => (/기사$/.test(name) && !/산업기사$/.test(name) ? 7 : 5);
@@ -13,6 +17,8 @@ const TRACK_SELECT_TERM = 2;
 export interface StartPlanLabels {
   certPrep: (name: string) => string;
   trackSelect: string;
+  /** 4학년에 직접 할 일(학기 → 이름) */
+  finalYear: readonly { term: number; name: string }[];
 }
 
 const put = (r: Roadmap, term: number, item: PlanItem): Roadmap => ({
@@ -29,16 +35,23 @@ export function careerStartPlan(student: Student, roadmap: Roadmap, job: Job | n
     const pkg = careerPackage(job, student, roadmap, data);
     // 정해지지 않은 채 채워 둔 비교과를 비우고, 진로와 맞는 것부터 놓은 뒤 졸업 기준까지 다시 채운다
     r = { ...r, terms: r.terms.map((t) => ({ ...t, items: t.items.filter((i) => !(i.kind === 'activity' && i.status === 'planned')) })) };
+    // 진로 탐색 → 현직자 → 이력서 → 취업캠프: 학교 비교과를 학년 차례로(열리는 학기가 아니면 다음 학기)
+    for (const step of CAREER_STEPS) {
+      const p = data.ex.byId.get(step.programId);
+      const term = p && [step.term, step.term + 1, step.term - 1].find((t) => t >= 1 && t <= 8 && isEligible(p, calendarOf(student, t).semester, gradeOf(t)));
+      if (p && term) r = put(r, term, { kind: 'activity', name: p.name, points: p.points, programId: p.id, status: 'planned' });
+    }
     for (const p of pkg.programs) {
       const res = addProgramToRoadmap(r, student, cur, p.id, data.ex);
       if (res.ok) r = res.roadmap;
     }
-    // 다른 트랙 · 학과의 행사는 넣지 않는다
-    const own = [r.slots.primary, r.slots.secondary];
-    const open = { ...data.ex, programs: data.ex.programs.filter((p) => p.units.length === 0 || p.units.some((u) => own.includes(u))) };
+    // 다른 전공 · 단과대학의 행사는 넣지 않는다
+    const own = [r.slots.primary, r.slots.secondary].filter((id): id is string => !!id);
+    const open = { ...data.ex, programs: data.ex.programs.filter((p) => isForUnits(p, own)) };
     r = autoPlanActivities(r, { ...student, targetJob: job.name }, cur, 'fill', open);
     for (const c of pkg.certs.filter((x) => x.route === 'exam').slice(0, CERT_PREP_MAX)) r = put(r, certPrepTerm(c.name), { kind: 'external', name: labels.certPrep(c.name), status: 'planned' });
   }
+  if (job) for (const x of labels.finalYear) r = put(r, x.term, { kind: 'external', name: x.name, status: 'planned' });
   const hasTrack = [r.slots.primary, r.slots.secondary].some((id) => !!id && cur.units.get(id)?.kind === 'track');
   if (hasTrack) r = put(r, TRACK_SELECT_TERM, { kind: 'program', name: labels.trackSelect, status: 'planned' });
   const before = checkRoadmap(student, roadmap, cur);

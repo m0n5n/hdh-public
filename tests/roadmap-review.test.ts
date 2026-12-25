@@ -11,7 +11,7 @@ import { buildCheckPanel } from '../src/features/roadmap/checkPanel';
 import { buildReviewView, reviewOf, reviewSummary, reviewTiming } from '../src/features/roadmap/review';
 import { JOB_OF } from '../src/features/demo/data';
 import { calendarProfile } from '../src/features/calendar/viewModel';
-import { afterDraft, careerPackage, fitGoal, goalLinks, loadJobs, roadmapGoal, type PackageData } from '../src/lib/career';
+import { afterDraft, afterFromOther, bookGoalId, jobById, withGoalJob, careerPackage, fitGoal, goalLinks, loadJobs, roadmapGoal, type PackageData } from '../src/lib/career';
 import { loadCalendar } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
 import { loadCourseStyles } from '../src/lib/curriculum/style-data';
@@ -357,5 +357,13 @@ describe('졸업 후 5년 초안(afterDraft): 자료에 있는 것만', () => {
     const d = afterDraft(job('museum'), { certs: [], grad: [] }, null, []);
     expect(d).toEqual({ lines: [], empty: true });
     expect(ko.roadmapReview.afterDraft.template).toHaveLength(5);
+    // 희망 진로가 다른 로드맵의 계획은 낱말이 겹쳐도 가져오지 않는다(D-055)
+    expect(afterDraft(jobById(bookGoalId('글로벌 데이터서비스 전문가'))!, { certs: [], grad: [] }, null).lines).toEqual([]);
+    // 목표를 바꾸면 예전 목표에서 적은 5년 계획이라고 알리고, 되돌리면 알리지 않는다
+    const kim = screenReview('kim').roadmap;
+    const moved = withGoalJob(kim, 'ux');
+    expect(afterFromOther(moved)).toBe('금융 데이터 분석가');
+    expect(afterFromOther(withGoalJob(moved, 'fin-data'))).toBeNull();
+    expect(afterFromOther(withGoalJob({ ...kim, afterGraduation: [] }, 'ux'))).toBeNull();
   });
 });

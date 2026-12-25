@@ -22,7 +22,7 @@ export function AfterDraft({ roadmap, goal, pkg, links, onGrad }: { roadmap: Roa
   const write = (lines: AfterDraftLine[]) => {
     if (lines.length === 0) return;
     const years = new Set(lines.map((l) => l.year));
-    updateRoadmap(roadmap.id, (r) => ({ ...r, afterGraduation: [...r.afterGraduation.filter((a) => !years.has(a.year)), ...lines.map((l) => ({ year: l.year, text: textOf(l) }))].sort((a, b) => a.year - b.year) }));
+    updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined, afterGraduation: [...r.afterGraduation.filter((a) => !years.has(a.year)), ...lines.map((l) => ({ year: l.year, text: textOf(l) }))].sort((a, b) => a.year - b.year) }));
     showToast(d.used(lines.length));
   };
   const hasGrad = (pkg?.grad.length ?? 0) > 0;

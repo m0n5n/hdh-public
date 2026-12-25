@@ -33,7 +33,7 @@ import {
 } from '@/features/explore/pairs';
 import { careerGoal } from '@/content/careerGoal';
 import { loadPackageData } from '@/features/career/usePackageData';
-import { bookGoalId, jobById } from '@/lib/career';
+import { bookGoalId, jobById, withGoalJob } from '@/lib/career';
 import { careerStartPlan } from '@/lib/career/startPlan';
 import type { Roadmap } from '@/lib/roadmap';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
@@ -42,7 +42,7 @@ import { RecommendBody } from './Plan';
 
 const t = ko.pairs;
 const careers = loadTrackCareers();
-const withGoal = (r: Roadmap, career: string): Roadmap => ({ ...r, goalJobId: bookGoalId(career), targetJob: career });
+const withGoal = (r: Roadmap, career: string): Roadmap => withGoalJob(r, bookGoalId(career));
 const placeOf: PlaceOf = (id) => directory.byUnit.get(id);
 const UNITS = pairUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
 const FIRST_MAJORS = firstMajorUnits(cur, careers, (id) => placeOf(id)?.college ?? null);

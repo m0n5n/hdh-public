@@ -16,6 +16,8 @@ import type { ExCatalog } from '../extracurricular';
 import type { OperatedCatalog } from '../extracurricular/operated';
 import { nearDepartments, type GradData, type GradDepartment } from '../grad';
 import { bookGoalName, bookKeywords, wordHits } from './bookGoal';
+import { isForUnits, isPreparation } from './programFit';
+import type { TrackCareers } from './trackCareers';
 import { addProgramToRoadmap, earliestTermFor, withCombination, withCourse, type PlanItem, type Roadmap } from '../roadmap';
 
 export const JobSchema = z.object({
@@ -90,6 +92,8 @@ export interface CareerPackage {
   programs: PackageProgram[];
   operated: PackageOperated[];
   grad: GradDepartment[];
+  /** 이름이 맞는 과목이 없어, 책자가 이 진로를 소개한 내 전공의 전공필수로 대신 보였을 때 그 전공들(D-055). 아니면 빈 목록 */
+  fromTracks: { unitName: string; page: number }[];
 }
 
 export interface PackageData {
@@ -99,8 +103,19 @@ export interface PackageData {
   operated: OperatedCatalog;
   styles: CourseStyles;
   grad: GradData;
+  /** 트랙가이드북의 진로(책자 진로 목표에서 이름이 맞는 과목이 없을 때 쓴다) */
+  careers?: TrackCareers;
 }
 
+
+/** 내 전공 가운데 책자가 이 진로를 소개한 전공과 쪽수: 졸업 후 진로에 적힌 전공, 없으면 연계 추천의 진로 분야에 적힌 짝 */
+function introducing(career: string, ids: readonly string[], careers: TrackCareers | undefined): { id: string; page: number }[] {
+  if (!careers) return [];
+  const listed = ids.flatMap((id) => (careers.byUnit.get(id)?.jobs.includes(career) ? [{ id, page: careers.byUnit.get(id)!.page }] : []));
+  if (listed.length > 0) return listed;
+  const pair = ids.flatMap((id) => careers.recommends.get(id) ?? []).find((r) => r.field === career && ids.includes(r.to));
+  return pair ? [pair.from, pair.to].map((id) => ({ id, page: pair.page })) : [];
+}
 
 /** 학생(로드맵 조합)의 단위 id와 자리. 앞이 먼저 */
 function unitsOf(s: Student): { id: string; area: Area }[] {
@@ -122,9 +137,9 @@ function unitPages(certs: CertCatalog, cur: Curriculum, ids: string[]) {
 export function careerPackage(job: Job, student: Student, roadmap: Roadmap | null, data: PackageData): CareerPackage {
   const { cur } = data;
   const keywordHits = (text: string, keywords: readonly string[]) => wordHits(job.id, text, keywords);
-  const book = bookGoalName(job.id) !== null;
+  const book = bookGoalName(job.id);
   const s = roadmap ? withCombination(student, roadmap) : student;
-  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [] };
+  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [], fromTracks: [] };
   let bundle;
   try {
     bundle = selectBundle(cur, s);
@@ -166,6 +181,24 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
   const score = (c: PackageCourse) => c.reasons.filter((r) => r.kind === 'name').length * 2 + c.reasons.length + (c.passed ? -10 : 0);
   courses.sort((a, b) => score(b) - score(a));
 
+  // 책자 진로인데 이름이 맞는 과목이 없으면: 책자가 이 진로를 소개한 내 전공의 전공필수(이수했거나 로드맵에 있는 것부터). 근거는 책자의 쪽수(D-055)
+  const introducedIn = book !== null && courses.length === 0 ? introducing(book, ids, data.careers) : [];
+  for (const v of versions) {
+    if (!introducedIn.some((x) => cur.units.get(x.id)?.name === v.unitName)) continue;
+    for (const c of v.version.courses) {
+      const info = cur.catalog.get(c.code);
+      if (c.category !== '전공필수' || !info || courses.some((x) => x.code === c.code)) continue;
+      courses.push({ code: c.code, name: info.name, credits: info.credits, area: v.role, unitName: v.unitName, reasons: [], passed: passed.has(c.code), planned: planned.has(c.code) });
+    }
+  }
+  if (introducedIn.length > 0) {
+    courses.sort((a, b) => Number(b.passed || b.planned) - Number(a.passed || a.planned));
+    // 전공필수는 전공마다 15학점(5과목)이 졸업 기준이다
+    const count = new Map<string, number>();
+    const kept = courses.filter((c) => count.set(c.unitName, (count.get(c.unitName) ?? 0) + 1).get(c.unitName)! <= 5);
+    courses.splice(0, courses.length, ...kept);
+  }
+
   // 자격증: 내 조합의 소개 페이지에 적힌 자격증 가운데 이름에 키워드가 있는 것(확인 필요 자격증은 뺀다)
   const pages = unitPages(data.certs, cur, ids);
   const certMap = new Map<string, PackageCert>();
@@ -190,15 +223,15 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
   // 비교과: 연간 목록의 이름·키워드(유학생 대상 제외), 운영 기록의 이름
   const programs: PackageProgram[] = data.ex.programs
     .filter((p) => !p.international)
-    // 책자 진로는 새 계획에 바로 놓이므로 다른 트랙 · 학과의 행사는 뺀다
-    .filter((p) => !book || p.units.length === 0 || p.units.some((u) => ids.includes(u)))
+    // 친목 · 설문 행사와 다른 전공 · 단과대학의 행사는 목표 준비로 세지 않는다(D-055)
+    .filter((p) => isPreparation(p.name) && isForUnits(p, ids))
     .map((p) => ({ p, hits: [...new Set([...keywordHits(p.name, job.keywords), ...p.keywords.flatMap((k) => keywordHits(k, job.keywords))])] }))
     .filter((x) => x.hits.length > 0)
     .sort((a, b) => b.hits.length - a.hits.length || Number(b.p.units.some((u) => ids.includes(u))) - Number(a.p.units.some((u) => ids.includes(u))))
     .slice(0, PACKAGE_LIMITS.programs)
     .map(({ p, hits }) => ({ id: p.id, name: p.name, points: p.points, reasons: hits.map((k) => ({ kind: 'name' as const, keyword: k })), done: s.completedPrograms.includes(p.id) }));
   const operated: PackageOperated[] = data.operated.items
-    .filter((o) => !o.international && keywordHits(o.name, job.keywords).length > 0)
+    .filter((o) => !o.international && isPreparation(o.name) && keywordHits(o.name, job.keywords).length > 0)
     .sort((a, b) => b.year - a.year || b.semester - a.semester || a.no.localeCompare(b.no))
     .slice(0, PACKAGE_LIMITS.operated)
     .map((o) => ({ id: o.id, name: o.name, term: `${o.year}-${o.semester}`, points: o.points }));
@@ -207,11 +240,12 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
     job,
     combinationError: null,
     careers,
-    courses: courses.slice(0, PACKAGE_LIMITS.courses),
+    courses: introducedIn.length > 0 ? courses : courses.slice(0, PACKAGE_LIMITS.courses),
     certs: [...certMap.values()].slice(0, PACKAGE_LIMITS.certs),
     programs,
     operated,
     grad: nearDepartments(ids, data.grad),
+    fromTracks: courses.length > 0 ? introducedIn.map(({ id, page }) => ({ unitName: cur.units.get(id)?.name ?? id, page })) : [],
   };
 }
 
@@ -297,3 +331,4 @@ export function placePackage(pkg: CareerPackage, student: Student, roadmap: Road
 
 export * from './goal';
 export * from './bookGoal';
+export * from './afterGoal';

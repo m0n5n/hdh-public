@@ -4,6 +4,7 @@
 // PC(1024px부터)는 한 격자에 학년이 열, 1 · 2학기가 행이고 다 마친 학년은 좁은 열로 접힌다. 그보다 좁으면 학년 탭으로 한 학년씩.
 import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { ko } from '@/content/ko';
+import { careerGoal } from '@/content/careerGoal';
 import { Icon } from '@/components/icons';
 import { CATEGORY, type HueClasses } from '@/components/palette';
 import type { BoardCell, BoardTerm, BoardTone, BoardYear, NeedBar, NextIssue, NextView } from '../board';
@@ -110,13 +111,19 @@ function Cell({ cell, need, guide, actions }: { cell: BoardCell; need: string | 
       <span data-course-name className={`min-w-0 flex-1 [word-break:keep-all] [overflow-wrap:anywhere] ${cell.state === 'dropped' ? 'line-through' : ''}`}>
         {cell.name}
       </span>{' '}
+      {cell.goal && (
+        <span data-goal-mark className="flex-none text-blue">
+          <Icon name="target" size={16} />
+          <span className="sr-only">{careerGoal.mark}</span>
+        </span>
+      )}
       {cell.tag && <span className={`flex-none text-caption font-bold ${cell.state === 'missed' ? 'text-warn' : c.text}`}>{cell.tag}</span>}
     </>
   );
   const key = { [PICK_ATTR]: `${cell.term}:${cell.index}` };
   if (!cell.open) return <div className={face} data-state={cell.state}>{body}</div>;
   return (
-    <button type="button" {...key} data-guide={guide ? 'roadmap-cell' : undefined} data-state={cell.state} data-slot={cell.slot ? '' : undefined} data-need-area={cell.need} aria-haspopup="dialog" aria-label={cell.aria} onClick={() => actions.onOpen(cell.term, cell.index)} onPointerDown={(e) => actions.onGrab(e, cell.term, cell.index)} className={`${face} hdh-press select-none lg:cursor-grab`}>
+    <button type="button" {...key} data-guide={guide ? 'roadmap-cell' : undefined} data-state={cell.state} data-slot={cell.slot ? '' : undefined} data-need-area={cell.need} aria-haspopup="dialog" aria-label={cell.goal ? `${cell.aria} · ${careerGoal.mark}` : cell.aria} onClick={() => actions.onOpen(cell.term, cell.index)} onPointerDown={(e) => actions.onGrab(e, cell.term, cell.index)} className={`${face} hdh-press select-none lg:cursor-grab`}>
       {body}
     </button>
   );
@@ -160,10 +167,31 @@ function Term({ term, need, landed, guide, actions }: { term: BoardTerm; need: s
       </div>
       {term.etc && (
         <div className="mt-auto pt-[2px]">
-          <button type="button" aria-expanded={open} aria-label={term.etc.aria} onClick={() => setOpen((x) => !x)} data-term-etc={term.term} className="hdh-press flex min-h-[26px] w-full items-center gap-1 px-2 text-left text-caption text-muted max-lg:min-h-[44px]">
-            <span className="min-w-0 flex-1">{term.etc.text}</span>
+          <button type="button" aria-expanded={open} aria-label={!open && term.etc.career.length > 0 ? term.etc.aria.replace(term.etc.text, `${term.etc.text} ${term.etc.career[0]}`) : term.etc.aria} onClick={() => setOpen((x) => !x)} data-term-etc={term.term} className="hdh-press flex min-h-[26px] w-full items-center gap-1 px-2 text-left text-caption text-muted max-lg:min-h-[44px]">
+            <span className="flex-none">{term.etc.text}</span>{' '}
+            {/* PC: 한 화면에 8개 학기가 들어가게 같은 줄에 하나만. 휴대폰은 아래 두 줄 */}
+            <span className="flex min-w-0 flex-1 items-center gap-1 text-ink max-lg:invisible" title={term.etc.career.join(', ') || undefined}>
+              {!open && term.etc.career.length > 0 && (
+                <>
+                  <Icon name="target" size={16} className="ml-1 flex-none text-blue" />
+                  <span className="truncate" data-career-first>
+                    {term.etc.career[0]}
+                  </span>
+                </>
+              )}
+            </span>
             <Icon name="chevron-down" size={16} className="hdh-chevron flex-none" />
           </button>
+          {!open && term.etc.career.length > 0 && (
+            <ul data-career-line className="lg:hidden px-2 pb-1 text-caption text-ink">
+              {term.etc.career.slice(0, 2).map((name) => (
+                <li key={name} className="flex items-center gap-1">
+                  <Icon name="target" size={16} className="flex-none text-blue" />
+                  <span className="min-w-0 truncate">{name}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           {open && (
             <ul className="border-t border-line-soft">
               {term.etc.items.map((i) => (
