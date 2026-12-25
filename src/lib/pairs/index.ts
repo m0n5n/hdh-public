@@ -75,16 +75,18 @@ export interface PairCareers {
 
 const squash = (s: string) => s.toLowerCase().replace(/\s+/g, '');
 
-export function pairCareers(careers: TrackCareers, a: string, b: string): PairCareers {
-  const rows = [...(careers.recommends.get(a) ?? []).filter((r) => r.to === b), ...(careers.recommends.get(b) ?? []).filter((r) => r.to === a)];
-  const jobs = Object.fromEntries([a, b].map((id) => [id, careers.byUnit.get(id)?.jobs ?? []]));
-  const other = new Set((jobs[b] ?? []).map(squash));
+/** b가 null이면 제2전공 없이 a 하나만(단일전공) */
+export function pairCareers(careers: TrackCareers, a: string, b: string | null): PairCareers {
+  const ids = b ? [a, b] : [a];
+  const rows = !b ? [] : [...(careers.recommends.get(a) ?? []).filter((r) => r.to === b), ...(careers.recommends.get(b) ?? []).filter((r) => r.to === a)];
+  const jobs = Object.fromEntries(ids.map((id) => [id, careers.byUnit.get(id)?.jobs ?? []]));
+  const other = new Set((b ? jobs[b] : []).map(squash));
   return {
     recommends: rows.sort((x, y) => x.rank - y.rank || x.page - y.page || x.from.localeCompare(y.from)),
     shared: jobs[a].filter((j) => other.has(squash(j))).sort((x, y) => x.localeCompare(y, 'ko')),
     jobs,
-    workplaces: Object.fromEntries([a, b].map((id) => [id, careers.byUnit.get(id)?.workplaces ?? []])),
-    pages: Object.fromEntries([a, b].flatMap((id) => (careers.byUnit.has(id) ? [[id, careers.byUnit.get(id)!.page]] : []))),
+    workplaces: Object.fromEntries(ids.map((id) => [id, careers.byUnit.get(id)?.workplaces ?? []])),
+    pages: Object.fromEntries(ids.flatMap((id) => (careers.byUnit.has(id) ? [[id, careers.byUnit.get(id)!.page]] : []))),
   };
 }
 
@@ -180,7 +182,7 @@ export function nearElectives(cur: Curriculum, admissionYear: number, unitId: st
 }
 
 /** 두 트랙의 진로에 가까운 전공선택. 같은 과목을 두 번 보여 주지 않는다 */
-export function pairElectives(cur: Curriculum, admissionYear: number, units: readonly [string, string], career: string | null): Record<string, NearCourse[]> {
+export function pairElectives(cur: Curriculum, admissionYear: number, units: readonly string[], career: string | null): Record<string, NearCourse[]> {
   const out: Record<string, NearCourse[]> = {};
   const used = new Set<string>();
   for (const id of units) {
@@ -253,12 +255,12 @@ export function freshPairPlan(student: Student, cur: Curriculum, prefer: readonl
 }
 
 // ---------- 재학생 ----------
-/** 지금 조합에서 a · b로 가려면 바꿀 자리. 두 자리를 맞바꾼 것은 같은 조합으로 본다 */
-export function pairRequests(student: Student, a: string, b: string): ChangeRequest[] {
+/** 지금 조합에서 a · b로 가려면 바꿀 자리. 두 자리를 맞바꾼 것은 같은 조합으로 본다. b가 null(제2전공 없음)이면 제2 자리는 건드리지 않는다 */
+export function pairRequests(student: Student, a: string, b: string | null): ChangeRequest[] {
   const { primary, secondary } = student.slots;
   if ((primary === a && secondary === b) || (primary === b && secondary === a)) return [];
   const first: ChangeRequest[] = primary === a ? [] : [{ type: 'slot', role: 'primary', unit: a }];
-  const second: ChangeRequest[] = secondary === b ? [] : [{ type: 'slot', role: 'secondary', unit: b }];
+  const second: ChangeRequest[] = !b || secondary === b ? [] : [{ type: 'slot', role: 'secondary', unit: b }];
   // 제2트랙이던 것을 제1트랙으로 올리면 제2트랙부터 비켜야 같은 전공이 두 자리에 놓이지 않는다
   return secondary === a ? [...second, ...first] : [...first, ...second];
 }
@@ -293,7 +295,7 @@ export function pairForStudent(student: Student, roadmap: Pick<Roadmap, 'terms'>
 }
 
 /** 이 조합으로 자동 배치한 로드맵(원본은 그대로). 조합을 계산할 수 없으면 null */
-export function pairRoadmap(student: Student, roadmap: Roadmap, a: string, b: string, cur: Curriculum, opts: { prefer?: readonly string[]; labels?: AutoLabels } = {}): { roadmap: Roadmap; plan: AutoPlan } | null {
+export function pairRoadmap(student: Student, roadmap: Roadmap, a: string, b: string | null, cur: Curriculum, opts: { prefer?: readonly string[]; labels?: AutoLabels } = {}): { roadmap: Roadmap; plan: AutoPlan } | null {
   const requests = pairRequests(student, a, b);
   let changed = withInProgress(student, inProgressOf(student, roadmap), cur);
   for (const r of requests) changed = changedStudent(changed, r, cur);

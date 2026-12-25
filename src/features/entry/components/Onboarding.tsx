@@ -13,6 +13,12 @@ import { useApp, type MyInfo } from '@/features/demo/appContext';
 import {
   admissionYears,
   freshmanProgram,
+  NO_SECOND,
+  pickAffiliationMajors,
+  pickPrimary,
+  pickProgram,
+  pickSecond,
+  type MajorPick,
   freshmanYear,
   yearRuleNote,
   affiliationOptions,
@@ -80,6 +86,7 @@ export function Onboarding() {
 
   const roles = programs.find((p) => p.id === program)?.roles ?? ['primary'];
   const isDept = cur.units.get(slots.primary)?.kind === 'department';
+  const shownRoles: Role[] = isDept && program === 'deep' ? ['primary', 'secondary'] : roles;
   const profile: Profile = {
     displayName: t.meName,
     admissionYear: year,
@@ -100,12 +107,16 @@ export function Onboarding() {
     }
   })();
 
+  const pickMajors = (next: MajorPick) => {
+    setProgram(next.program);
+    setSlots(next.slots);
+  };
   const pickAffiliation = (a: string) => {
     setAffiliation(a);
     const list = unitsOfAffiliation(directory, cur, a);
     // 신입생(AN-1): 트랙을 저절로 고르지 않는다. 고를 것이 하나뿐인 학과만 그 학과로 둔다
     if (freshman) return setSlots({ primary: list.length === 1 ? list[0].id : '', secondary: '', minor: '' });
-    setSlots((s) => ({ ...s, primary: list[0]?.id ?? '', secondary: list[1]?.id ?? s.secondary }));
+    pickMajors(pickAffiliationMajors(cur, { program, slots }, list));
   };
   const read = () => {
     const p = parseTranscript(text);
@@ -164,7 +175,7 @@ export function Onboarding() {
       const first = affiliations[0]?.id ?? '';
       const list = unitsOfAffiliation(directory, cur, first);
       setAffiliation(first);
-      setSlots({ primary: list[0]?.id ?? '', secondary: list[1]?.id ?? '', minor: '' });
+      pickMajors(pickAffiliationMajors(cur, { program, slots: { primary: '', secondary: '', minor: '' } }, list));
     }
   };
 
@@ -308,7 +319,7 @@ export function Onboarding() {
             </label>
             <label className="text-caption text-muted">
               {t.basic.program}
-              <Select label={t.basic.program} value={program} onChange={setProgram} className="mt-1 w-full">
+              <Select label={t.basic.program} value={program} onChange={(v) => pickMajors(pickProgram({ program, slots }, v))} className="mt-1 w-full">
                 {programs.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.label}
@@ -316,13 +327,17 @@ export function Onboarding() {
                 ))}
               </Select>
             </label>
-            {roles.map((role) => {
+            {shownRoles.map((role) => {
               const options = role === 'primary' ? units : majors.filter((m) => m.id !== slots.primary);
+              // 학과 학생은 제2전공 칸에서 바로 "없음"을 고른다(이수 과정 이름을 몰라도 되게)
+              const canSkip = role === 'secondary' && isDept;
+              const pick = (v: string) => pickMajors(role === 'primary' ? pickPrimary(cur, { program, slots }, v) : canSkip ? pickSecond({ program, slots }, v) : { program, slots: { ...slots, [role]: v } });
               return (
                 <label key={role} className="text-caption text-muted">
                   {t.basic.slot[role]}
-                  <Select label={t.basic.slot[role]} value={slots[role]} onChange={(v) => setSlots((s) => ({ ...s, [role]: v }))} className="mt-1 w-full">
-                    {role !== 'primary' && <option value="">-</option>}
+                  <Select label={t.basic.slot[role]} value={canSkip && program === 'deep' ? NO_SECOND : slots[role]} onChange={pick} className="mt-1 w-full">
+                    {role !== 'primary' && !(canSkip && (program === 'deep' || slots.secondary)) && <option value="">{canSkip ? f.pick : '-'}</option>}
+                    {canSkip && <option value={NO_SECOND}>{f.noSecond}</option>}
                     {options.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.label}
@@ -330,6 +345,7 @@ export function Onboarding() {
                     ))}
                   </Select>
                   {role === 'primary' && units.length === 0 && <span className="mt-1 block">{t.basic.noUnits}</span>}
+                  {canSkip && <span className="mt-1 block" data-same-dept>{t.basic.sameDept}</span>}
                 </label>
               );
             })}
