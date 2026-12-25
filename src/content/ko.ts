@@ -3814,7 +3814,6 @@ export const ko = {
       pick: '골라 주세요',
       slot: { primary: '제1트랙', secondary: '제2트랙' },
       slotDept: { primary: '학과 전공', secondary: '제2전공' },
-      noSecond: '학과 전공만',
       unsure: '아직 모르겠어요 · 트랙부터 맞춰 보기',
       job: '관심 진로(골라도, 비워도 돼요)',
       finish: '4년 계획 만들기',

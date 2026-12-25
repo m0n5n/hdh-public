@@ -216,6 +216,33 @@ export function freshmanYear(today: string): number {
 /** 신입생의 이수 과정: 두 번째 전공을 골랐으면 융합전공 I, 학과 전공만이면 심화전공 */
 export const freshmanProgram = (secondary: string | undefined): string => (secondary ? 'convergence-1' : 'deep');
 
+/** 입력 화면에서 고른 이수 과정과 자리 */
+export interface MajorPick {
+  program: string;
+  slots: Record<'primary' | 'secondary' | 'minor', string>;
+}
+/** 제2전공 칸의 "없음" */
+export const NO_SECOND = 'none';
+const TWO = 'convergence-1';
+const ONE = 'deep';
+/**
+ * 제1 자리를 바꾼다. 학과 · 전공은 단일전공(심화전공)으로 시작하고 고르지 않은 제2전공을 남기지 않는다.
+ * 학교 전공트랙제도 "단일전공도 선택 가능"(https://www.hansung.ac.kr/hansung/6213/subview.do). 트랙은 두 개를 골라야 해서 심화전공이면 융합전공 I로 되돌린다
+ */
+export function pickPrimary(cur: Curriculum, now: MajorPick, primary: string): MajorPick {
+  if (cur.units.get(primary)?.kind === 'department') return { program: ONE, slots: { ...now.slots, primary, secondary: '' } };
+  return { program: now.program === ONE ? TWO : now.program, slots: { ...now.slots, primary, secondary: now.slots.secondary === primary ? '' : now.slots.secondary } };
+}
+/** 소속을 고르면 그 소속의 첫 전공을 제1로, 트랙제면 두 번째 트랙을 제2로 둔다 */
+export function pickAffiliationMajors(cur: Curriculum, now: MajorPick, units: readonly Option[]): MajorPick {
+  const got = pickPrimary(cur, now, units[0]?.id ?? '');
+  return got.program === ONE || !units[1] ? got : { ...got, slots: { ...got.slots, secondary: units[1].id } };
+}
+/** 학과 학생의 제2전공 칸: "없음"이면 심화전공, 고르면 융합전공 I */
+export const pickSecond = (now: MajorPick, id: string): MajorPick => (id === NO_SECOND || !id ? { program: ONE, slots: { ...now.slots, secondary: '' } } : { program: TWO, slots: { ...now.slots, secondary: id } });
+/** 이수 과정을 직접 고른다. 심화전공이면 보이지 않는 제2전공을 남기지 않는다 */
+export const pickProgram = (now: MajorPick, program: string): MajorPick => ({ program, slots: program === ONE ? { ...now.slots, secondary: '' } : now.slots });
+
 /**
  * 규칙 자료를 확인한 해보다 뒤에 입학하는 학번이면 어느 학번의 기준으로 셌는지 한 줄(AN-1). 자료에 새 학번 줄을 지어내지 않고, 가장 최근 판을 그대로 쓴다는 것을 알린다.
  * 확인한 학번이면 null

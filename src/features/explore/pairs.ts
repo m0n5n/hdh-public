@@ -1,8 +1,10 @@
 // 트랙 조합(/explore, AN-3) 화면 값. 계산은 lib/pairs가 하고 여기서는 줄과 문장을 만든다. 상대 경로만 쓴다(테스트가 바로 가져온다).
+import { singleMajor } from '../../content/singleMajor';
 import { ko } from '../../content/ko';
 import type { PairRecommend, TrackCareers } from '../../lib/career/trackCareers';
 import { nearestUnitVersion, type Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
+import { assess } from '../../lib/engine';
 import { buildStudent } from '../../lib/entry/build-student';
 import type { TranscriptParse } from '../../lib/entry/parse-transcript';
 import {
@@ -30,10 +32,15 @@ export const FIRST_PAIR = ['track-sclscn-5338', 'track-bigdata'] as const;
 
 export type PlaceOf = (unitId: string) => { affiliation: string | null; college: string | null } | undefined;
 
-/** 기록이 없는 학생 값(이 조합으로 1학년부터 다닌다고 본다) */
-export function freshPairStudent(a: string, b: string, admissionYear: number, placeOf: PlaceOf): Student {
+/** 제2전공 칸의 "없음"(주소에도 이 값으로 남는다) */
+export const NONE = 'none';
+/** 제2전공 없이 다닐 수 있는 전공인지: 학과 · 전공만(학교 전공트랙제도 "단일전공도 선택 가능", https://www.hansung.ac.kr/hansung/6213/subview.do). 트랙은 두 개를 골라야 한다 */
+export const canBeSingle = (cur: Curriculum, unitId: string): boolean => cur.units.get(unitId)?.kind === 'department';
+
+/** 기록이 없는 학생 값(이 조합으로 1학년부터 다닌다고 본다). b가 null이면 학과 전공만(심화전공) */
+export function freshPairStudent(a: string, b: string | null, admissionYear: number, placeOf: PlaceOf): Student {
   const place = placeOf(a);
-  return buildStudent(NO_TRANSCRIPT, { displayName: ko.entry.meName, admissionYear, affiliation: place?.affiliation || (place?.college ?? a), college: place?.college ?? null, program: 'convergence-1', slots: { primary: a, secondary: b } });
+  return buildStudent(NO_TRANSCRIPT, { displayName: ko.entry.meName, admissionYear, affiliation: place?.affiliation || (place?.college ?? a), college: place?.college ?? null, program: b ? 'convergence-1' : 'deep', slots: { primary: a, ...(b ? { secondary: b } : {}) } });
 }
 
 /** 과목을 한 번도 듣지 않은 학생(신입생 시작으로 만든 내 정보). 조합을 바꾸면 "바꾸기"가 아니라 처음부터 다시 짠다 */
@@ -89,7 +96,8 @@ export interface CourseLine {
 
 export interface PairView {
   a: PairUnit;
-  b: PairUnit;
+  /** 제2전공이 없으면 null */
+  b: PairUnit | null;
   /** 책자에 있는 조합인지 */
   inBook: boolean;
   label: string;
@@ -114,20 +122,21 @@ export interface PairView {
 const sourceOf = (r: PairRecommend, name: (id: string) => string) => t.bookSource(name(r.from), r.kind, r.rank, r.page);
 
 /** 처음 고를 진로: 책자의 진로 분야 → 두 트랙에 똑같이 있는 진로 → 트랙마다의 진로 가운데 가까운 전공선택이 있는 첫 번째. 하나도 없으면 맨 앞 */
-export function careerCandidates(careers: TrackCareers, a: string, b: string): string[] {
+export function careerCandidates(careers: TrackCareers, a: string, b: string | null): string[] {
   const c = pairCareers(careers, a, b);
-  return [...new Set([...c.recommends.map((r) => r.field), ...c.shared, ...c.jobs[a], ...c.jobs[b]])];
+  return [...new Set([...c.recommends.map((r) => r.field), ...c.shared, ...c.jobs[a], ...(b ? c.jobs[b] : [])])];
 }
-export function firstCareer(cur: Curriculum, careers: TrackCareers, year: number, a: string, b: string): string | null {
+export function firstCareer(cur: Curriculum, careers: TrackCareers, year: number, a: string, b: string | null): string | null {
   const all = careerCandidates(careers, a, b);
-  return all.find((x) => Object.values(pairElectives(cur, year, [a, b], x)).some((l) => l.length > 0)) ?? all[0] ?? null;
+  return all.find((x) => Object.values(pairElectives(cur, year, b ? [a, b] : [a], x)).some((l) => l.length > 0)) ?? all[0] ?? null;
 }
 
 export interface PairInput {
   cur: Curriculum;
   careers: TrackCareers;
   a: PairUnit;
-  b: PairUnit;
+  /** null: 제2전공 없음(학과 전공만) */
+  b: PairUnit | null;
   admissionYear: number;
   /** 고른 진로. 이 조합에 없는 진로면 처음 진로 */
   career: string | null;
@@ -141,15 +150,18 @@ export function buildPairView(input: PairInput): PairView {
   const year = mine?.student.admissionYear ?? input.admissionYear;
   const name = (id: string) => cur.units.get(id)?.name ?? id;
   const course = (code: string) => cur.catalog.get(code)?.name ?? code;
-  const c = pairCareers(careers, a.id, b.id);
-  const candidates = careerCandidates(careers, a.id, b.id);
-  const career = input.career && candidates.includes(input.career) ? input.career : firstCareer(cur, careers, year, a.id, b.id);
-  const near = pairElectives(cur, year, [a.id, b.id], career);
-  const prefer = [...near[a.id], ...near[b.id]].map((x) => x.code);
-  const made = mine ? pairRoadmap(mine.student, mine.roadmap, a.id, b.id, cur, { prefer }) : null;
-  const plan = readPlan(made?.plan ?? freshPairPlan(freshPairStudent(a.id, b.id, year, input.placeOf), cur, prefer));
+  const majors = b ? [a, b] : [a];
+  const second = b?.id ?? null;
+  const c = pairCareers(careers, a.id, second);
+  const candidates = careerCandidates(careers, a.id, second);
+  const career = input.career && candidates.includes(input.career) ? input.career : firstCareer(cur, careers, year, a.id, second);
+  const near = pairElectives(cur, year, majors.map((u) => u.id), career);
+  const prefer = majors.flatMap((u) => near[u.id]).map((x) => x.code);
+  const made = mine ? pairRoadmap(mine.student, mine.roadmap, a.id, second, cur, { prefer }) : null;
+  const freshStudent = freshPairStudent(a.id, second, year, input.placeOf);
+  const plan = readPlan(made?.plan ?? freshPairPlan(freshStudent, cur, prefer));
   // 두 자리를 맞바꿔 고른 조합은 학생의 자리 이름을 따른다
-  const slotUnit = mine && mine.student.slots.primary === b.id && mine.student.slots.secondary === a.id ? { primary: b.id, secondary: a.id } : { primary: a.id, secondary: b.id };
+  const slotUnit = b && mine && mine.student.slots.primary === b.id && mine.student.slots.secondary === a.id ? { primary: b.id, secondary: a.id } : { primary: a.id, secondary: b?.id ?? a.id };
   const line = (r: PairPlan['required'][number]): CourseLine => ({
     code: r.code,
     name: course(r.code),
@@ -165,42 +177,43 @@ export function buildPairView(input: PairInput): PairView {
 
   const listed = (id: string) => nearestUnitVersion(cur.units.get(id)!, year).version.courses.filter((x) => x.category === '전공필수' && cur.catalog.has(x.code)).length;
   const planned = (id: string) => plan.required.filter((r) => slotUnit[r.slot] === id && r.category === '전공필수').length;
-  const shared = sharedCourses(cur, year, a.id, b.id);
+  const shared = b ? sharedCourses(cur, year, a.id, b.id) : [];
 
-  const count = mine ? pairForStudent(mine.student, mine.roadmap, a.id, b.id, cur) : null;
+  const count = mine && b ? pairForStudent(mine.student, mine.roadmap, a.id, b.id, cur) : null;
   const checks = [
-    ...[a, b].filter((u) => u.needsCheck).map((u) => t.checkDept(u.name)),
-    ...(b.college === QUOTA_COLLEGE ? [t.checkQuota] : []),
-    ...[a, b].flatMap((u) => nearestUnitVersion(cur.units.get(u.id)!, year).version.entryConditions?.map((e) => `${u.name}: ${e.text}`) ?? []),
+    // 자기 학과(제1)에는 붙이지 않는다. 다른 학과를 제2전공으로 고를 때만 확인할 것이 있다
+    ...(b?.needsCheck ? [t.checkDept(b.name)] : []),
+    ...(b?.college === QUOTA_COLLEGE ? [t.checkQuota] : []),
+    ...majors.flatMap((u) => nearestUnitVersion(cur.units.get(u.id)!, year).version.entryConditions?.map((e) => `${u.name}: ${e.text}`) ?? []),
   ];
 
   return {
     a,
     b,
     inBook: c.recommends.length > 0,
-    label: c.recommends.length > 0 ? t.inBook : t.notInBook,
+    label: !b ? singleMajor.label : c.recommends.length > 0 ? t.inBook : t.notInBook,
     fields: c.recommends.map((r) => ({ text: r.field, source: sourceOf(r, name) })),
     shared: c.shared,
-    groups: [a, b].map((u, i) => ({
+    groups: majors.map((u, i) => ({
       title: t.jobsOf(u.name),
       jobs: c.jobs[u.id],
       places: c.jobs[u.id].length === 0 ? (c.workplaces[u.id].length > 0 ? t.places(c.workplaces[u.id].join(' · ')) : t.noJobs) : null,
       slot: i === 0 ? 'primary' : 'secondary',
     })),
-    careerSource: [a, b].some((u) => c.pages[u.id]) ? t.careerSource([a, b].flatMap((u) => (c.pages[u.id] ? [`${u.name} ${c.pages[u.id]}쪽`] : [])).join(' · ')) : null,
+    careerSource: majors.some((u) => c.pages[u.id]) ? t.careerSource(majors.flatMap((u) => (c.pages[u.id] ? [`${u.name} ${c.pages[u.id]}쪽`] : [])).join(' · ')) : null,
     career,
     years,
-    requiredNote: mine && !isFresh(mine.student) ? t.requiredLeft : t.requiredNote([a, b].map((u) => ({ name: u.name, listed: listed(u.id), planned: planned(u.id) }))),
-    electives: [a, b].map((u, i) => ({
+    requiredNote: mine && !isFresh(mine.student) ? t.requiredLeft : t.requiredNote(majors.map((u) => ({ name: u.name, listed: listed(u.id), planned: planned(u.id) }))),
+    electives: majors.map((u, i) => ({
       slot: i === 0 ? 'primary' : 'secondary',
       track: u.name,
       items: near[u.id].map((x) => ({ code: x.code, name: course(x.code), why: t.why(x.words), note: x.stale ? t.stale : null })),
     })),
     nearNone: career === null ? t.noCareer : prefer.length === 0 ? t.nearNone(career) : null,
     facts: [
-      { id: 'shared', title: shared.length > 0 ? t.sharedTitle(shared.length) : t.sharedNoneTitle, text: shared.length > 0 ? t.sharedText : t.sharedNoneText },
+      ...(b ? [{ id: 'shared' as const, title: shared.length > 0 ? t.sharedTitle(shared.length) : t.sharedNoneTitle, text: shared.length > 0 ? t.sharedText : t.sharedNoneText }] : []),
       { id: 'busiest', title: plan.busiest ? t.busiestTitle(Math.ceil(plan.busiest.term / 2), ((plan.busiest.term - 1) % 2) + 1, plan.busiest.count) : t.busiestNone, text: plan.staleRequired.length > 0 ? t.staleText(plan.staleRequired.length) : t.staleNone },
-      { id: 'finish', title: plan.inEight ? t.inEight : t.later(plan.graduation.term), text: a.college === b.college ? t.sameCollege : t.otherCollege },
+      { id: 'finish', title: plan.inEight ? t.inEight : t.later(plan.graduation.term), text: !b ? singleMajor.credits(assess(freshStudent, cur).report.slots[0].required) : a.college === b.college ? t.sameCollege : t.otherCollege },
     ],
     sharedNames: shared.map(course),
     checks,

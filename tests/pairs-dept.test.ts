@@ -42,12 +42,12 @@ describe('제1전공으로 고르는 학과 · 전공', () => {
       }
     expect(pairs).toBe(4 * 41 + 6 * 42);
   });
-  it('융합보안학과 + 빅데이터트랙: 학교 추천 조합이고, 졸업요건을 확인하라고 알린다', () => {
+  it('융합보안학과 + 빅데이터트랙: 학교 추천 조합이고, 자기 학과(제1)에는 졸업요건을 확인하라는 말을 붙이지 않는다', () => {
     const find = (id: string) => all.find((u) => u.id === id)!;
     const v = buildPairView({ cur, careers, a: find('dept-convergence-security'), b: find('track-bigdata'), admissionYear: 2026, career: null, placeOf, mine: null });
     expect(v.inBook).toBe(true);
     expect(v.requiredNote).toContain('융합보안학과는 전공필수');
-    expect(v.checks[0]).toBe('융합보안학과는 학과라 졸업요건을 학과에 확인하세요');
+    expect(v.checks.join()).not.toContain('졸업요건을 학과에 확인하세요');
     // 선발 인원(30%) 안내는 다른 소속 학생이 제2로 고를 때의 말이다
     expect(v.checks.join()).not.toContain('30%');
   });
