@@ -13,7 +13,7 @@ import { rebaseRoadmap } from '../roadmap/rebase';
 import type { Roadmap } from '../roadmap/schema';
 import { courseNameKey, recentOfferingOf } from '../roadmap/terms';
 import type { PairRecommend, TrackCareers } from '../career/trackCareers';
-import topicJson from '../../data/career/topic-words.json';
+import { topicsIn } from '../career/topics';
 
 const NORMAL_TERMS = 8;
 /** 트랙마다 보여 줄 진로에 가까운 전공선택 수 */
@@ -128,20 +128,6 @@ export function searchCareers(careers: TrackCareers, units: readonly PairUnit[],
 }
 
 // ---------- 진로에 가까운 전공선택 ----------
-interface Topic {
-  word: string;
-  forms: string[];
-}
-const TOPICS: readonly Topic[] = (topicJson as { words: { word: string; forms?: string[] }[] }).words.map((t) => ({ word: t.word, forms: [t.word, ...(t.forms ?? [])].map(squash) }));
-
-/** 영문 낱말(AI · UI · VR)은 다른 영문자에 붙어 있으면 그 낱말이 아니다(예: "build"의 "ui") */
-function has(text: string, form: string): boolean {
-  if (!/^[a-z0-9]+$/.test(form)) return text.includes(form);
-  return new RegExp(`(^|[^a-z])${form}([^a-z]|$)`).test(text);
-}
-/** 띄어쓰기는 지우지 않는다("보안 전문가"를 붙이면 없는 낱말 "안전"이 생긴다) */
-const topicsIn = (text: string): Topic[] => TOPICS.filter((t) => t.forms.some((f) => has(text.toLowerCase(), f)));
-
 export interface NearCourse {
   code: string;
   /** 진로 이름과 과목 이름에 함께 있는 낱말 */
