@@ -105,6 +105,8 @@ export interface BoardCell {
   need: string;
   state: CellState;
   slot: boolean;
+  /** 목표와 이름이 이어진 과목(D-055) */
+  goal: boolean;
   /** 누르면 시트가 열리는지(지난 학기는 학기 ⋯에서 본다) */
   open: boolean;
   aria: string;
@@ -114,6 +116,8 @@ export interface BoardEtc {
   text: string;
   aria: string;
   items: { index: number; name: string; note: string | null }[];
+  /** 접혀 있어도 보이는 진로 활동(목표와 이어진 비교과 · 자격증 · 학사제도 · 직접 할 일) */
+  career: string[];
 }
 
 export interface BoardTerm {
@@ -154,6 +158,8 @@ export interface BoardInput {
   cur: Curriculum;
   check: RoadmapCheck;
   places: Record<string, ItemPlace>;
+  /** 목표와 이어진 항목의 자리("학기:순서") */
+  goalMarks?: ReadonlySet<string>;
 }
 
 /** 칸 이름: 과목 이름, 못 고른 칸은 "교양 고르기 3학점", 교과 밖은 적은 이름 */
@@ -169,7 +175,10 @@ const slotArea = (item: Extract<PlanItem, { kind: 'credits' }>, roadmap: Roadmap
 
 const isStudy = (i: PlanItem): i is Extract<PlanItem, { kind: 'course' | 'credits' | 'custom' | 'overseas' }> => i.kind === 'course' || i.kind === 'credits' || i.kind === 'custom' || i.kind === 'overseas';
 
-export function buildBoard({ student, roadmap, cur, check, places }: BoardInput): BoardYear[] {
+/** 좁은 줄에 넣을 이름: 앞의 운영 연도 · 학기를 뺀다("2026년 1학기 현직자 …" → "현직자 …") */
+const shortName = (name: string) => name.replace(/^\[?20\d\d(학년도|년도|년)?(-\d(학기)?)?\]?\s*(\d학기\s+)?/, '') || name;
+const NO_MARKS: ReadonlySet<string> = new Set();
+export function buildBoard({ student, roadmap, cur, check, places, goalMarks = NO_MARKS }: BoardInput): BoardYear[] {
   const s = withCombination(student, roadmap);
   const passed = passedCodes(cur, student);
   const current = student.completedTerms + 1;
@@ -217,6 +226,7 @@ export function buildBoard({ student, roadmap, cur, check, places }: BoardInput)
           need: kind === 'unit' && area ? area : kind,
           state,
           slot: slot && !past,
+          goal: goalMarks.has(`${term}:${index}`),
           open: !past,
           aria: slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
         },
@@ -249,7 +259,7 @@ export function buildBoard({ student, roadmap, cur, check, places }: BoardInput)
       over,
       plus,
       cells,
-      etc: rest.length > 0 ? { text: etcText, aria: b.etcAria(etcText, label), items: rest.map(({ item, index }) => ({ index, name: itemName(item, roadmap, cur), note: item.kind === 'activity' ? `${item.points}점` : null })) } : null,
+      etc: rest.length > 0 ? { text: etcText, aria: b.etcAria(etcText, label), items: rest.map(({ item, index }) => ({ index, name: itemName(item, roadmap, cur), note: item.kind === 'activity' ? `${item.points}점` : null })), career: past ? [] : rest.filter(({ index }) => goalMarks.has(`${term}:${index}`)).sort((x, y) => Number(x.item.kind === 'activity') - Number(y.item.kind === 'activity')).map(({ item }) => shortName(itemName(item, roadmap, cur))) } : null,
       checks,
       menuAria: b.termMenu(label, checks),
       leave: gap > 0 ? b.leave(gap) : null,
