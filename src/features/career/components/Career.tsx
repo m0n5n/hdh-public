@@ -162,7 +162,7 @@ export function GoalPackage({
           {book ? careerGoal.bookBadge : c.badge}
         </Tag>
       </div>
-      <p className="text-caption text-muted">{book ? careerGoal.bookNote : c.badgeNote}</p>
+      <p className="text-caption text-muted">{pkg && pkg.fromTracks.length > 0 ? careerGoal.fromTracks(pkg.fromTracks) : book ? careerGoal.bookNote : c.badgeNote}</p>
       {!job && <p className="text-body text-ink">{g.emptyTitle}</p>}
       {job && !data && (failed ? <Note>{g.prepFailed}</Note> : <p className="text-body text-muted">{g.prepLoading}</p>)}
       {job && pkg && vm && links && (
