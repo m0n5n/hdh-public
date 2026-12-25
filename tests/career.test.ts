@@ -6,6 +6,8 @@ import certJson from '../src/data/certifications/certifications.json';
 import { buildCareerViewModel, buildPreview } from '../src/features/career/viewModel';
 import { calendarProfile } from '../src/features/calendar/viewModel';
 import { bookGoalId, careerPackage, jobById, loadJobs, placePackage, type PackageData } from '../src/lib/career';
+import { isForUnits, isPreparation } from '../src/lib/career/programFit';
+import { loadTrackCareers } from '../src/lib/career/trackCareers';
 import { loadCalendar, termAtDate } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
 import { selectBundle } from '../src/lib/curriculum/load';
@@ -50,6 +52,12 @@ describe('직무 → 키워드 대응표(HDH 추천, 학교 공식 아님)', () 
     const none = jobById(bookGoalId('해외영업 및 판매관리자'))!;
     const empty = careerPackage(none, song, null, data);
     expect([none.name, none.keywords, empty.courses, empty.certs, empty.programs]).toEqual(['해외영업 및 판매관리자', [], [], [], []]);
+    // 이름이 맞는 과목이 없으면 책자가 이 진로를 소개한 전공의 전공필수로 보이고 쪽수를 남긴다(D-055)
+    const gb = { ...song, slots: { primary: 'track-sclscn-5269', secondary: 'track-bigdata' } };
+    const book = careerPackage(none, gb, null, { ...data, careers: loadTrackCareers() });
+    expect(book.fromTracks).toEqual([{ unitName: '글로벌비즈니스트랙', page: 59 }]);
+    expect(book.courses).toHaveLength(5);
+    expect(new Set(book.courses.map((c) => c.unitName))).toEqual(new Set(['글로벌비즈니스트랙']));
   });
 });
 
@@ -87,6 +95,14 @@ describe('패키지: 학교 자료에서 고른 것만', () => {
 
   it('비교과는 연간 목록·운영 기록에 있는 것, 대학원은 K-3 가까운 학과', () => {
     for (const p of pkg.programs) expect(data.ex.byId.has(p.id)).toBe(true);
+    // 친목 · 총회 · 설문은 준비가 아니고, 다른 전공 · 단과대학의 행사는 내 활동이 아니다(D-055)
+    for (const n of ['2026년 1학기 개강총회', '연합MT', '학과장님과의 간담회', '이용만족도조사', '미디어중독 예방교육']) expect(isPreparation(n), n).toBe(false);
+    for (const n of ['현직자(졸업생) 직무 토크 콘서트', '빅데이터트랙 학술대회', '취업캠프']) expect(isPreparation(n), n).toBe(true);
+    const ids = ['track-sclscn-5269', 'track-bigdata'];
+    expect(isForUnits({ units: [], department: '글로벌인재대학' }, ids)).toBe(false);
+    expect(isForUnits({ units: [], department: '미래융합사회과학대학' }, ids)).toBe(true);
+    expect(isForUnits({ units: [], department: '상상력 교양대학' }, ids)).toBe(true);
+    expect(isForUnits({ units: ['track-design-5147'], department: '디자인대학' }, ids)).toBe(false);
     for (const o of pkg.operated) expect(data.operated.byId.has(o.id)).toBe(true);
     expect(pkg.grad.map((g) => g.name)).toEqual(['경제학과']);
     expect(careerPackage(job('sec'), park, parkRoadmap, data).grad.map((g) => g.name)).toContain('융합보안학과');

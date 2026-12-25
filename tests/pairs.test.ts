@@ -5,6 +5,7 @@ import changeRules from '../src/data/curriculum/change-rules.json';
 import { careerGoal } from '../src/content/careerGoal';
 import { packageData } from '../src/features/career/packageData';
 import { bookGoalId, careerPackage, goalLinks, jobById } from '../src/lib/career';
+import { CAREER_STEPS } from '../src/lib/career/careerSteps';
 import { careerStartPlan } from '../src/lib/career/startPlan';
 import { loadTrackCareers } from '../src/lib/career/trackCareers';
 import { checkChange } from '../src/lib/change';
@@ -184,6 +185,11 @@ describe('재학생', () => {
     expect(checkRoadmap(s, full, cur).graduationTerm).toBe(checkRoadmap(s, base, cur).graduationTerm);
     const names = full.terms.flatMap((x) => x.items.flatMap((i) => ('name' in i ? [i.name] : [])));
     expect(names).toContain('트랙선택 신청');
+    // 4학년에는 취업 준비가 있고, 학교 진로 비교과가 모두 놓인다(D-055)
+    const last = full.terms.filter((x) => x.term >= 7).flatMap((x) => x.items.flatMap((i) => ('name' in i ? [i.name] : [])));
+    expect(last).toEqual(expect.arrayContaining(careerGoal.finalYear.map((x) => x.name)));
+    const ids = full.terms.flatMap((x) => x.items.flatMap((i) => (i.kind === 'activity' && i.programId ? [i.programId] : [])));
+    expect(ids).toEqual(expect.arrayContaining(CAREER_STEPS.map((x) => x.programId)));
     const pkg = careerPackage(jobById(goal)!, s, full, data);
     expect(pkg.programs.length).toBeGreaterThan(0);
     expect(goalLinks(pkg, full).planned).toBeGreaterThan(goalLinks(careerPackage(jobById(goal)!, s, base, data), base).planned);
