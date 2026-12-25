@@ -138,16 +138,15 @@ export interface AfterDraft {
  * 선배 자료가 없는 연차에 아직 준비하지 않은 자격증(2년 차부터)과 가까운 대학원 학과(남은 가장 이른 연차)를 둔다. 취업처·연봉 같은 값은 만들지 않는다.
  */
 export function afterDraft(job: Job, pkg: Pick<CareerPackage, 'certs' | 'grad'>, links: Pick<GoalLinks, 'items'> | null, shared: readonly SharedRoadmap[] = loadSharedRoadmaps()): AfterDraft {
-  const words = [...job.keywords, ...job.careerWords].map(norm);
   const rank: Record<SharedRoadmap['origin']['type'], number> = { alumni: 0, recommended: 1, student: 2, self: 3 };
   const matched = shared
     .filter((r) => r.afterGraduation.length > 0)
-    .map((r) => ({ r, hits: words.filter((w) => norm([r.targetJob ?? '', ...r.keywords].join(' ')).includes(w)).length, same: norm(r.targetJob ?? '') === norm(job.name) }))
-    .filter((x) => x.same || x.hits >= 2)
-    .sort((a, b) => Number(b.same) - Number(a.same) || rank[a.r.origin.type] - rank[b.r.origin.type] || b.hits - a.hits || a.r.title.localeCompare(b.r.title, 'ko'));
+    // 희망 진로가 목표와 같은 로드맵만(D-055). 낱말이 겹치는 다른 직무의 계획은 목표와 어긋난다
+    .filter((r) => norm(r.targetJob ?? '') === norm(job.name))
+    .sort((x, y) => rank[x.origin.type] - rank[y.origin.type] || x.title.localeCompare(y.title, 'ko'));
   const lines: AfterDraftLine[] = [];
   const taken = new Set<number>();
-  for (const { r } of matched) {
+  for (const r of matched) {
     for (const a of r.afterGraduation) {
       if (taken.has(a.year) || !a.text.trim()) continue;
       taken.add(a.year);
