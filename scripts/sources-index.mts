@@ -80,7 +80,8 @@ export interface SourcesIndex {
 }
 
 const DATE_KEYS = ['checkedAt', 'asOf', 'updatedAt', 'collectedAt', 'scheduleCheckedAt', 'collected'];
-const URL_RE = /https?:\/\/[^\s"'),，]+/g;
+/** 출처 글 속의 주소. "주소(설명)"은 괄호 앞에서 끊고, 괄호 뒤로 주소가 이어지면("…지역(안)_정수.pdf") 주소의 일부로 본다 */
+const URL_RE = /https?:\/\/(?:[^\s"'(),，]|\([^\s"'(),，]*\)(?=[\w/-]))+/g;
 const DATE_RE = /20\d\d-\d\d-\d\d/g;
 const MAX_LINKS = 6;
 
