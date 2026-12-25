@@ -97,7 +97,7 @@ test('졸업 후 5년 초안: 목표와 이어지는 선배 로드맵에서 온 
   await go();
   const sheet = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' });
   const draft = sheet.locator('[data-after-draft]');
-  await expect(draft.getByText('졸업 동문 로드맵에서').first()).toBeVisible();
+  await expect(draft.getByText('가상 동문 예시에서').first()).toBeVisible();
   const line = draft.locator('li').filter({ hasText: '2년 차' });
   await expect(line).toContainText('금융 데이터 분석 자격 취득');
   await line.getByRole('button', { name: '이 줄 쓰기' }).click();

@@ -49,12 +49,15 @@ test('진로 이름으로 찾고, 4년 계획을 만들면 보드가 채워진 �
   await expect(lane).toContainText('로드맵에 있는 준비: 과목');
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
-  // 이어지는 자료가 없는 진로는 없다고 말한다
+  // 목표 과목 표시와 4학년 취업 준비(D-055)
+  await expect(page.locator('[data-goal-mark]').first()).toBeAttached();
+  await expect(page.locator('[data-board-term="8"]')).toContainText('목표 직무 채용공고 확인하고 지원');
+  // 이름이 맞는 과목이 없는 진로는 책자가 소개한 전공의 전공필수로 보인다
   await lane.getByRole('button', { name: '준비한 것 보기' }).click();
   const goal = page.getByRole('dialog');
   await expect(goal.locator('ul[data-goal-prep]')).toBeVisible();
   await goal.locator('select').selectOption('book:백엔드 개발자');
-  await expect(goal).toContainText('이어지는 과목 · 활동을 찾지 못했어요');
+  await expect(goal).toContainText('이 진로를 소개한 빅데이터트랙');
 });
 
 test('재학생: 제1트랙은 소속 학부에서만, 내 학점이 트랙 바꾸면?과 같고, 만든 계획은 되돌릴 수 있다(#song)', async ({ page }) => {
