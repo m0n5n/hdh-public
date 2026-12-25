@@ -15,7 +15,7 @@ export function AfterGraduation({ roadmap }: { roadmap: Roadmap }) {
   const [extra, setExtra] = useState(0);
   const { rows, canAdd } = afterRows(roadmap.afterGraduation, extra);
   const set = (year: number, text: string) =>
-    updateRoadmap(roadmap.id, (r) => ({ ...r, afterGraduation: [...r.afterGraduation.filter((a) => a.year !== year), ...(text ? [{ year, text }] : [])].sort((a, b) => a.year - b.year) }));
+    updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined, afterGraduation: [...r.afterGraduation.filter((a) => a.year !== year), ...(text ? [{ year, text }] : [])].sort((a, b) => a.year - b.year) }));
   return (
     <div className="space-y-2 p-4" data-after-graduation>
       <p className="text-caption text-muted">{ko.roadmapMap.afterHint}</p>

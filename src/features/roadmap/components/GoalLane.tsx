@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { careerGoal } from '@/content/careerGoal';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
-import type { GoalItem, GoalLinks, RoadmapGoal } from '@/lib/career';
+import type { CareerPackage, GoalItem, GoalLinks, RoadmapGoal } from '@/lib/career';
 import type { Roadmap } from '@/lib/roadmap';
 
 const t = careerGoal.lane;
@@ -28,7 +28,7 @@ function Step({ title, children, action, onAction, id }: { title: string; childr
 }
 const Arrow = () => <Icon name="chevron-right" size={20} className="flex-none self-center text-muted max-lg:rotate-90" />;
 
-export function GoalLane({ goal, links, graduation, after, onGoal, onAfter }: { goal: RoadmapGoal; links: GoalLinks | null; graduation: string | null; after: Roadmap['afterGraduation']; onGoal: () => void; onAfter: () => void }) {
+export function GoalLane({ goal, links, graduation, after, stale, onKeep, fromTracks, marked, onGoal, onAfter }: { goal: RoadmapGoal; links: GoalLinks | null; graduation: string | null; after: Roadmap['afterGraduation']; /** 다른 목표일 때 적은 5년 계획이면 그 목표 */ stale: string | null; onKeep: () => void; fromTracks: CareerPackage['fromTracks']; /** 보드에 목표 표시가 하나라도 있는지 */ marked: boolean; onGoal: () => void; onAfter: () => void }) {
   const name = goal.kind === 'job' ? goal.job.name : goal.kind === 'text' ? goal.text : null;
   const lines = after.filter((a) => a.text.trim()).sort((a, b) => a.year - b.year);
   const prep = links ? KINDS.flatMap((k) => {
@@ -59,11 +59,20 @@ export function GoalLane({ goal, links, graduation, after, onGoal, onAfter }: { 
         ) : (
           <p className="text-body text-ink">{t.afterEmpty}</p>
         )}
+        {stale && (
+          <p className="mt-1 text-caption font-semibold text-warn" data-after-stale>
+            {t.stale(stale)}{' '}
+            <button type="button" onClick={onKeep} className="hdh-press inline-flex min-h-[44px] items-center px-1 font-bold text-blue underline">
+              {t.staleKeep}
+            </button>
+          </p>
+        )}
       </Step>
       <Arrow />
       <Step id="goal" title={t.goal} action={name ? t.goalOpen : t.goalPick} onAction={onGoal}>
         <p className={`text-body [overflow-wrap:anywhere] ${name ? 'font-bold text-deep' : 'text-ink'}`}>{name ?? t.goalNone}</p>
         {goal.kind === 'job' && links && <p className="text-caption tabular-nums text-muted">{prep.length > 0 ? t.prepLead(prep.join(' · ')) : t.prepNone}</p>}
+        {fromTracks.length > 0 ? <p className="text-caption text-muted">{careerGoal.fromTracks(fromTracks)}</p> : marked && <p className="text-caption text-muted">{careerGoal.markNote}</p>}
       </Step>
     </section>
   );

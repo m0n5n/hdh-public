@@ -10,7 +10,8 @@ import { ko } from '@/content/ko';
 import type { Area } from '@/lib/curriculum/schema';
 import { termLabel, type Change } from '@/lib/engine';
 import { imagineOfferings, sourceOfCode } from '@/lib/curriculum/credit-sources';
-import { NO_GOAL, careerPackage, goalLinks, jobById, roadmapGoal } from '@/lib/career';
+import { NO_GOAL, afterFromOther, careerPackage, goalItemOf, goalLinks, jobById, roadmapGoal, withGoalJob } from '@/lib/career';
+import { CAREER_STEP_IDS } from '@/lib/career/careerSteps';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
 import { autoPlanActivities, checkRoadmap, criticalPath, draftPlan, fillSlot, moveItem as movedRoadmap, overseasData, programOf, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
@@ -107,7 +108,14 @@ export function RoadmapEditor() {
     [student, isDept],
   );
   const bars = useMemo(() => needBars(student, panel.roadmap, cur, panel.check, panel.hues), [student, panel]);
-  const years = useMemo(() => buildBoard({ student, roadmap: panel.roadmap, cur, check: panel.check, places }), [student, panel, places]);
+  // 목표와 이어진 자리: 이름이 맞는 과목 · 자격증 · 비교과, 그리고 학교 진로 비교과 · 학사제도 · 직접 할 일
+  const goalMarks = useMemo(() => {
+    const at = panel.roadmap.terms.flatMap((t) => t.items.map((item, i) => ({ item, key: `${t.term}:${i}` })));
+    const mine = (item: PlanItem) =>
+      item.kind === 'program' || item.kind === 'external' || (item.kind === 'activity' && !!item.programId && CAREER_STEP_IDS.has(item.programId)) || (!!pkg && !(item.kind === 'course' && pkg.fromTracks.length > 0) && goalItemOf(item, pkg) !== null);
+    return new Set(goal.kind === 'none' ? [] : at.filter((x) => mine(x.item)).map((x) => x.key));
+  }, [panel, pkg, goal]);
+  const years = useMemo(() => buildBoard({ student, roadmap: panel.roadmap, cur, check: panel.check, places, goalMarks }), [student, panel, places, goalMarks]);
   const next = useMemo(() => {
     const review = reviewOf({ student, roadmap: panel.roadmap, cur, check: panel.check, path, links });
     return buildNext({ roadmap: panel.roadmap, cur, check: panel.check, review, view: buildReviewView(review, cur, panel.outcome?.reason ?? null), notices, current });
@@ -273,7 +281,7 @@ export function RoadmapEditor() {
   };
   const setGoalJob = (id: string) => {
     const name = jobById(id)?.name ?? null;
-    updateRoadmap(roadmap.id, (r) => ({ ...r, goalJobId: id, targetJob: name ?? undefined }));
+    updateRoadmap(roadmap.id, (r) => withGoalJob(r, id, goal.kind === 'job' ? goal.job.name : goal.kind === 'text' ? goal.text : null));
     showToast(id === NO_GOAL || !name ? ko.roadmapGoal.cleared : ko.roadmapGoal.saved(name));
     log('roadmap_goal', { job: id });
   };
@@ -418,7 +426,7 @@ export function RoadmapEditor() {
       <NextLine key={roadmap.id} view={next} onRun={runNext} />
       <Board key={`${studentId}:${roadmap.id}`} years={years} need={need} landed={landed} actions={{ onOpen: openItem, onMenu: (term) => openTerm(term), onGrab: pickUp }} />
 
-      <GoalLane goal={goal} links={links} graduation={panel.outcome ? (panel.outcome.later ?? panel.outcome.date) : null} after={roadmap.afterGraduation} onGoal={goalSheet.show} onAfter={afterSheet.show} />
+      <GoalLane goal={goal} links={links} graduation={panel.outcome ? (panel.outcome.later ?? panel.outcome.date) : null} after={roadmap.afterGraduation} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onAfter={afterSheet.show} />
 
       <OverseasPanel roadmap={roadmap} />
       <Basis>{q.basisNote}</Basis>
