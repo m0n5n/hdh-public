@@ -54,7 +54,7 @@ export function Login() {
           {otherTrialStudents(STUDENT_ORDER).map((id) => (
             <Row key={id} hue={departmentHue(STUDENTS[id].affiliation)} title={`${GRADE_LABEL[id]} · ${STUDENTS[id].name} · ${STUDENTS[id].affiliation}`} sub={ko.demoStudents[id]} onClick={() => pick(id)} guide={`pick-${id}`} />
           ))}
-          <Row title="센터 운영자" sub="사용 통계, 조합 경향, 우수 로드맵 올리기" onClick={() => signInAdmin()} right={<Tag tone="warn">관리자</Tag>} />
+          <Row title="센터 운영자" sub="다음 학기에 몰릴 과목 보기" onClick={() => signInAdmin()} right={<Tag tone="warn">관리자</Tag>} />
           <Row title={ko.consult.advisorEnter} sub={ko.consult.advisorEnterSub} onClick={() => signInAdvisor()} right={<Tag tone="warn">{ko.consult.advisorUser}</Tag>} />
           <button onClick={() => go('input')} className="mt-2 flex min-h-[44px] w-full items-center justify-end gap-1 text-caption font-bold text-blue">
             로그인 없이 계속하기 <Icon name="chevron-right" size={16} />
