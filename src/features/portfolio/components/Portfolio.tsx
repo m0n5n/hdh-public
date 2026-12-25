@@ -8,8 +8,9 @@ import { buildRoadmapViewModel } from '@/features/roadmap/viewModel';
 import { termLabel } from '@/lib/engine';
 import { gpaText } from '@/features/gpa';
 import { creditPair } from '@/features/numbers';
-import { checkRoadmap, roadmapProgress } from '@/lib/roadmap';
-import { JOB_OF, comboText, courseName, cur, todosFor } from '@/features/demo/data';
+import { checkRoadmap, roadmapProgress, withCombination } from '@/lib/roadmap';
+import { basisAssessment } from '@/features/status/basis';
+import { JOB_OF, comboText, courseName, cur, todayIso, todosFor } from '@/features/demo/data';
 import { loadCertCatalog } from '@/lib/certifications';
 import { MapStrip } from '@/features/roadmap/components/MapStrip';
 import { buildOnePage, onePageSvg } from '@/features/roadmap/onePage';
@@ -38,7 +39,9 @@ export function Portfolio() {
     showToast(ok ? sh.imageDone : sh.imageFail);
   };
   const [memo, setMemo] = useState('');
-  const r = assessment.report;
+  // 학점은 홈 · 졸업요건 · 상담 카드와 같은 기본 기준(이번 학기 포함)으로 센다. 평점은 성적이 나온 학기까지(assessment)
+  const basis = useMemo(() => basisAssessment(withCombination(student, representative), representative, cur), [student, representative]);
+  const r = basis.assessment.report;
   const check = useMemo(() => checkRoadmap(student, representative, cur), [student, representative]);
   const vm = useMemo(() => buildRoadmapViewModel(check, representative, cur, packageData().styles), [check, representative]);
   const progress = useMemo(() => roadmapProgress(student, representative, cur), [student, representative]);
@@ -134,14 +137,17 @@ export function Portfolio() {
               {comboText(representative)} · 희망 진로 {representative.targetJob ?? '-'}
             </p>
           </div>
-          <p className="text-caption text-muted">HDH · 2026. 11. 26. 기준 · 가상 학생</p>
+          <p className="text-caption text-muted">HDH · {todayIso().split('-').map(Number).join('. ')}. 기준{studentId !== 'me' && ' · 가상 학생'}</p>
         </header>
 
         <section className="mt-4 grid gap-4 md:grid-cols-[1.3fr_1fr]">
           <div>
             <h2 className="text-section text-deep">지금까지</h2>
             <p className="mt-1 text-caption">
-              이수 {r.total.earned}/{r.total.required}학점 · 평점 {gpaText(r.gpaExact)} · 비교과 {r.extracurricular.earned}/{r.extracurricular.target}점
+              이수 {r.total.earned}/{r.total.required}학점 · 평점 {gpaText(assessment.report.gpaExact)} · 비교과 {r.extracurricular.earned}/{r.extracurricular.target}점
+            </p>
+            <p className="text-caption text-muted" data-portfolio-basis>
+              {ko.requirementsBasis.caption[basis.mode]}
             </p>
             {r.slots.map((s) => (
               <div key={s.role} className="mt-2">
@@ -165,7 +171,7 @@ export function Portfolio() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-1">
-            <Gauge size={70} percent={progress.credits.percent} label="졸업 학점" />
+            <Gauge size={70} percent={creditPair(r.total.earned, r.total.required).percent} label="졸업 학점" />
             <Gauge size={70} percent={progress.points.percent} label="비교과" />
             <Gauge size={70} percent={progress.kept.percent} label="계획 달성" />
           </div>

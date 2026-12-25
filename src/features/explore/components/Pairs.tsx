@@ -135,6 +135,10 @@ function PartnerRows({ rows, picked, onPick }: { rows: { key: string; title: str
   );
 }
 
+/** 두 책자 쪽에 같은 진로가 적혀 있으면 이름은 한 번만, 출처는 둘 다 보인다 */
+const mergeFields = (fields: { text: string; source: string }[]): { text: string; sources: string[] }[] =>
+  [...new Set(fields.map((f) => f.text))].map((text) => ({ text, sources: fields.filter((f) => f.text === text).map((f) => f.source) }));
+
 export function Pairs() {
   const app = useApp();
   const { signedIn, role, student, representative, me, saveMe, updateRoadmap, go, showToast, signIn, isDept, inScene } = app;
@@ -218,12 +222,16 @@ export function Pairs() {
               <p className={`text-caption font-bold ${view.inBook ? 'text-blue' : 'text-muted'}`} data-pair-label>
                 {view.label}
               </p>
-              {view.fields.map((f) => (
-                <div key={f.source} className="mt-1">
+              {mergeFields(view.fields).map((f) => (
+                <div key={f.text} className="mt-1">
                   <button type="button" aria-pressed={view.career === f.text} onClick={() => setCareer(f.text)} className="block min-h-[44px] text-left text-section text-deep [overflow-wrap:anywhere]" data-pair-field>
                     {f.text}
                   </button>
-                  <p className="text-caption text-muted">{f.source}</p>
+                  {f.sources.map((x) => (
+                    <p key={x} className="text-caption text-muted">
+                      {x}
+                    </p>
+                  ))}
                 </div>
               ))}
               {view.shared.length > 0 && (

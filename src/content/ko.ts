@@ -1137,7 +1137,7 @@ export const ko = {
     title: '서비스 소개',
     name: 'Hansung Direction Helper',
     tagline: '한성대 학생의 졸업 계획을 대신 계산합니다',
-    lead: '이수 내역을 한 번 넣으면 졸업까지 남은 것과 지금 할 일을 알려 줘요.',
+    lead: '트랙 두 개를 고르면 갈 수 있는 진로와 과목이 나와요.',
     day: (month: number, day: number) => `${month}월 ${day}일`,
     why: {
       name: '왜 만들었나',

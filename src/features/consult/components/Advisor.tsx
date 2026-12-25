@@ -3,15 +3,15 @@
 // 지도교수 화면 체험(/advisor): 학생이 공유해서 교수가 "보관"한 카드만 본다. 상담 기록을 남기면 학생에게 "정한 것" 제안으로 간다.
 // 이 화면은 공유 요약판(주소 # 뒤 문자열)만 읽는다. 학생의 이수 기록·로드맵·상담 기록은 읽지 않는다.
 import { useEffect, useMemo, useState } from 'react';
-import { decodeShare, inboxRow, proposableCourses, type ShareSnapshot } from '@/lib/consult';
+import { SHARE_SCOPES, decodeShare, encodeShare, inboxRow, makeSnapshot, proposableCourses, type ShareSnapshot } from '@/lib/consult';
 import { termLabel } from '@/lib/engine';
 import { regularTermNumbers } from '@/lib/roadmap';
 import { ko } from '@/content/ko';
 import { Button, Card, EmptyState, FIELD, PageTitle, SectionTitle, Select, Tag } from '@/components/ui';
 import { courseName, cur, todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
-import { buildCardViewModel, scopeNames } from '../viewModel';
-import { consultData } from '../useConsult';
+import { buildCardViewModel, defaultQuestions, scopeNames } from '../viewModel';
+import { consultData, useConsultCard } from '../useConsult';
 import { consultActions, revokedIds, useConsultStore } from '../store';
 import { monthDayOf, nowMs, randomId } from '../time';
 import { CardView } from './CardView';
@@ -33,6 +33,13 @@ export function Advisor() {
       alive = false;
     };
   }, [saved.advisor.inbox]);
+  // 처음 들어온 심사위원 · 교수가 빈 화면에서 멈추지 않게: 가상 학생의 카드 한 장을 받아 본다(이 브라우저에만). 내 기록으로 들어온 학생의 카드는 예시로 쓰지 않는다
+  const { card } = useConsultCard();
+  const receiveSample = async () => {
+    const snap = makeSnapshot(card, { id: randomId(), now: nowMs(), days: 7, scopes: SHARE_SCOPES, questions: defaultQuestions(card.signals) });
+    consultActions.keep(snap.id, await encodeShare(snap), nowMs());
+    setOpen(snap.id);
+  };
   const now = nowMs();
   const revoked = revokedIds(saved);
   return (
@@ -40,7 +47,7 @@ export function Advisor() {
       <PageTitle title={c.advisorTitle} sub={c.advisorSub} right={<Tag tone="warn">{c.advisorDemo}</Tag>} />
       <SectionTitle className="mb-2">{c.inboxTitle}</SectionTitle>
       {saved.advisor.inbox.length === 0 ? (
-        <EmptyState art="chat" title={c.inboxEmpty} />
+        <EmptyState art="chat" title={c.inboxEmpty} action={studentId === 'me' ? undefined : <Button onClick={() => void receiveSample()}>예시 카드 보기</Button>} />
       ) : (
         <ul className="space-y-2">
           {saved.advisor.inbox.map((x) => {

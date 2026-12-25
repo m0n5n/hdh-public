@@ -467,6 +467,15 @@ test('운영자 → 더미 60명 기준 통계(S-2, 실제 기록과 따로)', a
   await page.goto('/login');
   await ready(page);
   await openOtherStudents(page);
+  // 지도교수 체험: 받은 카드가 없어도 예시 카드 한 장을 바로 펴 볼 수 있다
+  await page.getByRole('button', { name: /교수님 화면 체험/ }).click();
+  await expect(page).toHaveURL(/\/advisor$/);
+  await page.getByRole('button', { name: '예시 카드 보기' }).click();
+  await expect(page.locator('main')).toContainText('상담 기록 남기기');
+  await page.getByRole('button', { name: '나가기' }).click();
+  await page.goto('/login');
+  await ready(page);
+  await openOtherStudents(page);
   await page.getByRole('button', { name: /센터 운영자/ }).click();
   await expect(page).toHaveURL(/\/admin$/);
   // AL-4: 다른 통계는 접어 두고 맨 위에 과목별 계획 인원을 둔다. 더미 통계는 눌러서 편다
