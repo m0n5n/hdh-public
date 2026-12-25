@@ -15,22 +15,31 @@ import { loadCertCatalog } from '@/lib/certifications';
 import { MapStrip } from '@/features/roadmap/components/MapStrip';
 import { buildOnePage, onePageSvg } from '@/features/roadmap/onePage';
 import { takeOnePageRequest } from '@/features/roadmap/onePageRequest';
-import { packageData } from '@/features/career/packageData';
+import type { PackageData } from '@/lib/career';
+import { usePackageData } from '@/features/career/usePackageData';
+import { TabLoading } from '@/features/hub/components/TabLoading';
 import { savePng } from '@/features/wrapped/components/Wrapped';
 import { ko } from '@/content/ko';
 import { FIELD } from '@/components/ui';
 import { gradeLabelOf, useApp } from '@/features/demo/appContext';
-import { Bar, Button, Chip, Gauge, PageTitle } from '@/components/ui';
+import { Bar, Button, Chip, Gauge, Note, PageTitle } from '@/components/ui';
 
+/** 진로 자료(비교과 운영 기록 · 수업 스타일)는 화면을 연 뒤에 받는다: 처음 받는 파일을 줄인다(D-054) */
 export function Portfolio() {
+  const { data, failed } = usePackageData();
+  if (data) return <PortfolioSheet data={data} />;
+  return failed ? <Note>{ko.ui.errorText}</Note> : <TabLoading />;
+}
+
+function PortfolioSheet({ data }: { data: PackageData }) {
   const { student, studentId, assessment, representative, log, showToast, me } = useApp();
   // 로드맵의 "한 장으로 내보내기"에서 왔으면 한 장 보기로 연다(한 번만)
   const [mode, setMode] = useState<'consult' | 'final' | 'map'>(() => (takeOnePageRequest() ? 'map' : 'consult'));
   const [name, setName] = useState('');
   const sh = ko.roadmapSheet;
   const page = useMemo(
-    () => buildOnePage({ student, roadmap: representative, cur, certNames: loadCertCatalog().certifications.map((c) => c.name), data: packageData(), fallbackJobId: JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined) }),
-    [student, representative, studentId, me],
+    () => buildOnePage({ student, roadmap: representative, cur, certNames: loadCertCatalog().certifications.map((c) => c.name), data, fallbackJobId: JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined) }),
+    [student, representative, studentId, me, data],
   );
   const saveImage = async () => {
     const { svg, width, height } = onePageSvg(page.map, page.text);
@@ -43,7 +52,7 @@ export function Portfolio() {
   const basis = useMemo(() => basisAssessment(withCombination(student, representative), representative, cur), [student, representative]);
   const r = basis.assessment.report;
   const check = useMemo(() => checkRoadmap(student, representative, cur), [student, representative]);
-  const vm = useMemo(() => buildRoadmapViewModel(check, representative, cur, packageData().styles), [check, representative]);
+  const vm = useMemo(() => buildRoadmapViewModel(check, representative, cur, data.styles), [check, representative, data]);
   const progress = useMemo(() => roadmapProgress(student, representative, cur), [student, representative]);
   const comps = useMemo(() => competencyRows(student), [student]);
   const talent = useMemo(() => buildTalentViewModel(student), [student]);
