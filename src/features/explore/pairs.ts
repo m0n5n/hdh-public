@@ -42,11 +42,10 @@ export const isFresh = (s: Student): boolean => s.completedTerms === 0 && s.reco
 /** 내 학점으로 셀 수 있는 학생: 트랙제 융합전공(트랙 둘). 학과 소속은 전공 설계(/design)에서 본다 */
 export const countsByRecord = (s: Student, cur: Curriculum): boolean => s.program === 'convergence-1' && cur.units.get(s.slots.primary)?.kind === 'track' && !!s.slots.secondary;
 
-/** 제1트랙으로 고를 수 있는 트랙: 소속 학부가 있으면 그 학부 안에서, 없으면 전부. 제2트랙은 학교 전체 */
+/** 제1트랙(학과 학생은 자기 학과)으로 고를 수 있는 전공: 소속이 있으면 그 소속 안에서, 없으면 전부. 제2트랙은 학교 전체 */
 export function firstTracks(units: readonly PairUnit[], affiliation: string | null, placeOf: PlaceOf): PairUnit[] {
-  const tracks = units.filter((u) => !u.needsCheck);
-  const mine = affiliation ? tracks.filter((u) => placeOf(u.id)?.affiliation === affiliation) : [];
-  return mine.length > 0 ? mine : tracks;
+  const mine = affiliation ? units.filter((u) => placeOf(u.id)?.affiliation === affiliation) : [];
+  return mine.length > 0 ? mine : [...units];
 }
 
 /** 학생의 지금 트랙이 2026 책자에 없는 옛 트랙이어도 고르기 칸에 남긴다(진로는 비어 있다고 말한다) */

@@ -29,13 +29,14 @@ import {
   type PlaceOf,
 } from '@/features/explore/pairs';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
-import { pairRoadmap, pairUnits, type PairUnit } from '@/lib/pairs';
+import { firstMajorUnits, pairRoadmap, pairUnits, type PairUnit } from '@/lib/pairs';
 import { RecommendBody } from './Plan';
 
 const t = ko.pairs;
 const careers = loadTrackCareers();
 const placeOf: PlaceOf = (id) => directory.byUnit.get(id);
 const UNITS = pairUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
+const FIRST_MAJORS = firstMajorUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
 const SHOWN = 8;
 const JOBS_SHOWN = 6;
 /** 제1트랙 파랑, 제2트랙 호박색(AN 결정). 색만으로 나누지 않고 트랙 이름을 늘 함께 적는다 */
@@ -146,12 +147,13 @@ export function Pairs() {
   // 로그인하지 않았으면 학생 기록을 쓰지 않는다(체험 학생의 숫자가 내 것처럼 보이지 않게)
   const person = signedIn && role === 'student' ? student : null;
   const counted = person && countsByRecord(person, cur) ? person : null;
+  const dept = person && !counted && isDept ? person : null;
   const units = useMemo(() => withOwnTracks(UNITS, counted, cur, placeOf), [counted]);
   const firsts = useMemo(() => {
     const own = counted ? units.filter((u) => u.id === counted.slots.primary) : [];
-    const list = firstTracks(units, counted?.affiliation ?? null, placeOf);
+    const list = firstTracks([...units, ...FIRST_MAJORS], (counted ?? dept)?.affiliation ?? null, placeOf);
     return [...own.filter((o) => !list.includes(o)), ...list];
-  }, [units, counted]);
+  }, [units, counted, dept]);
 
   const [picked, setPicked] = useState<{ a: string | null; b: string | null }>(() => (inScene ? { a: null, b: null } : { a: query.get('a'), b: query.get('b') }));
   const [career, setCareer] = useState<string | null>(null);
@@ -160,8 +162,8 @@ export function Pairs() {
   const [year, setYear] = useState(() => freshmanYear(todayIso()));
 
   const has = (list: readonly PairUnit[], id: string | null | undefined) => list.find((u) => u.id === id);
-  const a = has(firsts, picked.a) ?? has(firsts, counted?.slots.primary) ?? has(firsts, FIRST_PAIR[0]) ?? firsts[0];
-  const b = [picked.b, counted?.slots.secondary, FIRST_PAIR[1], FIRST_PAIR[0]].map((id) => has(units, id)).find((u) => u && u.id !== a.id) ?? units.find((u) => u.id !== a.id)!;
+  const a = has(firsts, picked.a) ?? has(firsts, (counted ?? dept)?.slots.primary) ?? has(firsts, FIRST_PAIR[0]) ?? firsts[0];
+  const b = [picked.b, (counted ?? dept)?.slots.secondary, FIRST_PAIR[1], FIRST_PAIR[0]].map((id) => has(units, id)).find((u) => u && u.id !== a.id) ?? units.find((u) => u.id !== a.id)!;
 
   const choose = (next: { a?: string; b?: string }) => {
     const to = { a: next.a ?? a.id, b: next.b ?? b.id };

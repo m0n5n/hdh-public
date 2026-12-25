@@ -2080,7 +2080,7 @@ export const ko = {
     requiredLeft: '이미 들은 과목은 빼고, 남은 과목이 들어갈 학기예요',
     requiredNote: (rows: { name: string; listed: number; planned: number }[]) => {
       const some = rows.filter((r) => r.listed > r.planned);
-      return some.length > 0 ? `졸업에 필요한 15학점만큼 넣었어요. ${some.map((r) => `${r.name}은 전공필수 ${r.listed}과목 가운데 ${r.planned}과목`).join(', ')}이에요` : '전공기초와 전공필수를 열리는 학기에 맞춰 넣었어요';
+      return some.length > 0 ? `졸업에 필요한 15학점만큼 넣었어요. ${some.map((r) => `${eun(r.name)} 전공필수 ${r.listed}과목 가운데 ${r.planned}과목`).join(', ')}이에요` : '전공기초와 전공필수를 열리는 학기에 맞춰 넣었어요';
     },
     year: (n: number) => `${n}학년`,
     extraYear: '추가 학기',

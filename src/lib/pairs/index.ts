@@ -43,6 +43,22 @@ export function pairUnits(cur: Curriculum, careers: TrackCareers, collegeOf: (un
     .sort((a, b) => Number(a.needsCheck) - Number(b.needsCheck) || a.college.localeCompare(b.college, 'ko') || a.name.localeCompare(b.name, 'ko'));
 }
 
+/**
+ * 제1전공을 자기 학과 · 전공에서 고르는 모집단위(학교 전공트랙제도 "전공 및 학과 학생의 트랙 선택", https://www.hansung.ac.kr/hansung/6213/subview.do).
+ * 같은 규정에 있는 창의융합대학 학과는 pairUnits에 이미 있다. 규정에 이름이 없는 글로벌인재대학 · 미래플러스대학 학과는 넣지 않는다(확인 필요)
+ */
+const FIRST_MAJOR_AFFILIATIONS: readonly string[] = ['예술학부', '뷰티디자인매니지먼트학과'];
+/** 제1전공 칸에만 더하는 학과 · 전공(책자에 소개된 것). 제2전공으로는 고르지 않는다 */
+export function firstMajorUnits(cur: Curriculum, careers: TrackCareers, collegeOf: (unitId: string) => string | null): PairUnit[] {
+  return [...careers.byUnit.keys()]
+    .flatMap((id): PairUnit[] => {
+      const u = cur.units.get(id);
+      const college = collegeOf(id) ?? u?.college;
+      return u && college && u.kind === 'department' && FIRST_MAJOR_AFFILIATIONS.includes(u.affiliation) ? [{ id, name: u.name, college, needsCheck: true }] : [];
+    })
+    .sort((a, b) => a.college.localeCompare(b.college, 'ko') || a.name.localeCompare(b.name, 'ko'));
+}
+
 // ---------- 진로 ----------
 export interface PairCareers {
   /** 책자가 추천한 짝이면 그 줄(두 트랙의 표에 모두 있으면 둘). 순서를 바꿔 골라도 같다 */

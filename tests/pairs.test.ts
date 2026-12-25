@@ -35,7 +35,8 @@ describe('고를 수 있는 전공', () => {
   it('제1트랙은 소속 학부에서, 제2트랙은 학교 전체에서 고른다', () => {
     const cs = firstTracks(units, '컴퓨터공학부', placeOf);
     expect(cs.map((u) => u.name).sort()).toEqual(['디지털콘텐츠ㆍ가상현실트랙', '모바일소프트웨어트랙', '빅데이터트랙', '웹공학트랙']);
-    expect(firstTracks(units, null, placeOf)).toHaveLength(38);
+    // 소속을 모르면 트랙 38개와 창의융합대학 학과까지 전부(학과 학생은 제1전공이 자기 학과다, tests/pairs-dept.test.ts)
+    expect(firstTracks(units, null, placeOf)).toHaveLength(units.length);
     const partners = partnersOf(careers, units, 'track-bigdata', unit('track-bigdata').college, null);
     expect(partners).toHaveLength(units.length - 1);
     expect(new Set(partners.map((p) => p.unit.college)).size).toBeGreaterThan(3);
