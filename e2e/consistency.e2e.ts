@@ -72,6 +72,12 @@ for (const who of STUDENTS) {
     const cardMajor = card.match(/학점 남았어요\(전공 (\d+)학점\)/)?.[1];
     if (cardMajor !== undefined) expect(Number(cardMajor), '상담 카드 남은 전공').toBe(majorLeft);
 
+    // 포트폴리오(인쇄해 상담에 가져가는 한 장): 총학점이 홈과 같고, 어느 기준으로 셌는지 적혀 있다
+    await open(page, '/portfolio');
+    const sheet = flat(await page.locator('main article').first().innerText());
+    expect(sheet.match(/이수 (\d+)\/\d+학점/)?.[1], '포트폴리오 총학점').toBe(totalEarned);
+    await expect(page.locator('[data-portfolio-basis]')).toBeVisible();
+
     // 트랙 바꾸면?의 "지금"(D-037): 졸업 연월과 남은 학점이 홈과 같다
     await open(page, '/change');
     const mode = page.getByRole('button', { name: /^(제2트랙|학과 전공) 바꾸기$/ });
