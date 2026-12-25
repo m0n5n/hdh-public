@@ -736,7 +736,7 @@ export const ko = {
     afterDraft: {
       title: '초안 제안',
       sub: '목표와 이어지는 선배·추천 로드맵, 자격증, 대학원 자료에 있는 것만 가져왔어요',
-      from: { alumni: '졸업 동문 로드맵에서', recommended: '학과 추천 로드맵에서', student: '재학생 로드맵에서', self: '내 로드맵에서' } as Record<string, string>,
+      from: { alumni: '가상 동문 예시에서', recommended: '가상 추천 예시에서', student: '가상 재학생 예시에서', self: '내 로드맵에서' } as Record<string, string>,
       cert: (name: string) => `${name} 준비`,
       certFrom: '목표와 이어진 자격증',
       grad: (name: string) => `대학원 ${name} 진학 알아보기`,

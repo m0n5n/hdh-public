@@ -6,6 +6,14 @@ export const careerGoal = {
   bookNote: '진로 이름과 같은 낱말이 있는 과목 · 자격증 · 비교과만 모아요',
   certPrep: (name: string) => `${name} 준비`,
   trackSelect: '트랙선택 신청',
+  finalYear: [
+    { term: 7, name: '포트폴리오 · 이력서 정리' },
+    { term: 8, name: '목표 직무 채용공고 확인하고 지원' },
+  ],
+  /** 이름이 맞는 과목이 없어 책자가 소개한 전공의 전공필수로 보일 때 */
+  fromTracks: (rows: readonly { unitName: string; page: number }[]) => `이 진로를 소개한 ${rows.map((r) => `${r.unitName}(책자 ${r.page}쪽)`).join(', ')}의 전공필수예요`,
+  mark: '목표',
+  markNote: '보드의 과녁 표시가 목표를 위한 과목과 활동이에요',
   lane: {
     label: '졸업 뒤 목표까지',
     graduation: '졸업',
@@ -13,6 +21,8 @@ export const careerGoal = {
     afterEmpty: '아직 비어 있어요. 한 줄부터 적어 보세요',
     afterOpen: '적어 보기',
     afterEdit: '고치기',
+    stale: (name: string) => `${name}일 때 적은 계획이에요. 지금 목표와 맞는지 보세요`,
+    staleKeep: '그대로 둘게요',
     goal: '목표',
     goalNone: '어떤 일을 하고 싶은지 골라 보세요',
     goalPick: '목표 고르기',
