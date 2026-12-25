@@ -5,7 +5,7 @@ import jobsJson from '../src/data/career/jobs.json';
 import certJson from '../src/data/certifications/certifications.json';
 import { buildCareerViewModel, buildPreview } from '../src/features/career/viewModel';
 import { calendarProfile } from '../src/features/calendar/viewModel';
-import { careerPackage, loadJobs, placePackage, type PackageData } from '../src/lib/career';
+import { bookGoalId, careerPackage, jobById, loadJobs, placePackage, type PackageData } from '../src/lib/career';
 import { loadCalendar, termAtDate } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
 import { selectBundle } from '../src/lib/curriculum/load';
@@ -43,6 +43,13 @@ describe('직무 → 키워드 대응표(HDH 추천, 학교 공식 아님)', () 
     expect(jobs.map((j) => j.id)).toEqual(['fds', 'fin-data', 'data', 'sec', 'consult', 'museum', 'ux']);
     for (const raw of jobsJson.jobs) expect(Object.keys(raw).sort()).toEqual(['careerWords', 'id', 'keywords', 'name', 'styleTags']);
     expect(job('fds').name).toBe('금융 이상거래탐지(FDS) 분석가');
+    // 책자 진로 목표(D-054): 이름에 있는 낱말로만 찾고, 낱말이 없으면 이름만 남기고 아무것도 잇지 않는다
+    expect(jobById('fds')).toBe(job('fds'));
+    expect(jobById('none')).toBeNull();
+    expect(jobById(bookGoalId('경영 데이터 분석가'))).toMatchObject({ name: '경영 데이터 분석가', styleTags: [] });
+    const none = jobById(bookGoalId('해외영업 및 판매관리자'))!;
+    const empty = careerPackage(none, song, null, data);
+    expect([none.name, none.keywords, empty.courses, empty.certs, empty.programs]).toEqual(['해외영업 및 판매관리자', [], [], [], []]);
   });
 });
 
@@ -51,13 +58,12 @@ describe('패키지: 학교 자료에서 고른 것만', () => {
   const bundle = selectBundle(cur, song);
   const myCourses = new Set([...bundle.slots, ...bundle.additions].flatMap((x) => x.version.courses.map((c) => c.code)));
 
-  it('과목은 지금 조합 과목표에 있는 것만, 이름에 키워드가 있거나 수업 스타일 태그가 둘 이상 맞는다', () => {
+  it('과목은 지금 조합 과목표에 있는 것만, 이름에 키워드가 있다(수업 스타일만 맞는 과목은 넣지 않는다, D-054)', () => {
     expect(pkg.courses.length).toBeGreaterThan(0);
     for (const c of pkg.courses) {
       expect(myCourses.has(c.code)).toBe(true);
       const names = c.reasons.filter((r) => r.kind === 'name');
-      const tags = c.reasons.filter((r) => r.kind === 'tag');
-      expect(names.length > 0 || tags.length >= 2).toBe(true);
+      expect(names.length).toBeGreaterThan(0);
       for (const r of names) if (r.kind === 'name') expect(c.name).toContain(r.keyword);
     }
     // 2026-2 수강 중인 SAS데이터분석은 로드맵에 있음

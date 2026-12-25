@@ -2,12 +2,16 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../src/data/career/track-careers.json';
 import changeRules from '../src/data/curriculum/change-rules.json';
+import { careerGoal } from '../src/content/careerGoal';
+import { packageData } from '../src/features/career/packageData';
+import { bookGoalId, careerPackage, goalLinks, jobById } from '../src/lib/career';
+import { careerStartPlan } from '../src/lib/career/startPlan';
 import { loadTrackCareers } from '../src/lib/career/trackCareers';
 import { checkChange } from '../src/lib/change';
 import { loadDirectory } from '../src/lib/curriculum/directory';
 import { loadCurriculum, matchInVersion, nearestUnitVersion } from '../src/lib/curriculum/load';
 import { freshPairPlan, nearElectives, NEAR_MAX, pairCareers, pairElectives, pairForStudent, pairRequests, pairRoadmap, pairUnits, partnersOf, QUOTA_COLLEGE, readPlan, searchCareers, sharedCourses } from '../src/lib/pairs';
-import { checkRoadmap, inProgressOf } from '../src/lib/roadmap';
+import { checkRoadmap, inProgressOf, type Roadmap } from '../src/lib/roadmap';
 import { buildCareerSearch, buildPairView, buildPartners, countsByRecord, FIRST_PAIR, firstTracks, freshPairStudent, isFresh, withOwnTracks, type PlaceOf } from '../src/features/explore/pairs';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { STUDENTS } from '../src/features/demo/state';
@@ -169,6 +173,21 @@ describe('재학생', () => {
     const made = pairRoadmap(s, buildInitialRoadmap('me', s, []), a, b, cur, { prefer: v.electives.flatMap((e) => e.items.map((x) => x.code)) })!;
     const where = new Map(made.roadmap.terms.flatMap((x) => x.items.flatMap((i) => (i.kind === 'course' ? [[i.code, x.term] as const] : []))));
     for (const r of v.plan.required) expect(where.get(r.code), nameOf(r.code)).toBe(r.term);
+    // 고른 진로가 목표가 되고, 맞는 비교과 · 자격증 준비 · 트랙선택이 놓인다. 과목과 졸업 시기는 그대로다(D-054)
+    const goal = bookGoalId('경영 데이터 분석가');
+    const base = { ...made.roadmap, goalJobId: goal };
+    const data = packageData();
+    const full = careerStartPlan(s, base, jobById(goal), data, careerGoal);
+    const courses = (r: Roadmap) => r.terms.map((x) => x.items.filter((i) => i.kind === 'course' || i.kind === 'credits'));
+    expect(courses(full)).toEqual(courses(base));
+    expect(checkRoadmap(s, full, cur).graduationTerm).toBe(checkRoadmap(s, base, cur).graduationTerm);
+    const names = full.terms.flatMap((x) => x.items.flatMap((i) => ('name' in i ? [i.name] : [])));
+    expect(names).toContain('트랙선택 신청');
+    const pkg = careerPackage(jobById(goal)!, s, full, data);
+    expect(pkg.programs.length).toBeGreaterThan(0);
+    expect(goalLinks(pkg, full).planned).toBeGreaterThan(goalLinks(careerPackage(jobById(goal)!, s, base, data), base).planned);
+    // 이미 학기를 마친 학생의 계획은 건드리지 않는다
+    expect(careerStartPlan(song, base, jobById(goal), data, careerGoal)).toBe(base);
   });
   it('책자에 없는 옛 트랙 둘이면 출처 줄이 없고, 한쪽만 책자에 있으면 그 트랙의 쪽수만 적는다', () => {
     const old = { ...song, slots: { ...song.slots, primary: 'track-engineering-4966', secondary: 'track-engineering-4980' } };
