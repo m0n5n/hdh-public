@@ -7,7 +7,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ko } from '@/content/ko';
 import { loadCalendar } from '@/lib/calendar';
-import { NO_GOAL, careerPackage, fitGoal, goalLinks, loadJobs } from '@/lib/career';
+import { careerGoal } from '@/content/careerGoal';
+import { NO_GOAL, bookGoalId, bookGoalName, careerPackage, fitGoal, goalLinks, jobById, loadJobs } from '@/lib/career';
+import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { graduationCalendar, withCombination } from '@/lib/roadmap';
 import type { Roadmap } from '@/lib/roadmap';
 import { cur, todayIso } from '@/features/demo/data';
@@ -26,7 +28,12 @@ import { buildCareerViewModel, buildPreview, type CareerItem } from '../viewMode
 const c = ko.careerPack;
 const cal = loadCalendar();
 const jobs = loadJobs();
-const jobOf = (id: string) => jobs.find((j) => j.id === id) ?? jobs[0];
+/** 로드맵의 두 트랙에 적힌 책자 진로(책자 순서, 겹치면 한 번). 지금 목표가 목록에 없는 책자 진로(연계 추천의 진로 분야)면 맨 위에 넣는다 */
+function bookCareers(roadmap: Roadmap, jobId: string | null): string[] {
+  const { byUnit } = loadTrackCareers();
+  const now = bookGoalName(jobId);
+  return [...new Set([...(now ? [now] : []), ...[roadmap.slots.primary, roadmap.slots.secondary].flatMap((id) => (id ? (byUnit.get(id)?.jobs ?? []) : []))])];
+}
 
 function ItemList({ title, sub, empty, items }: { title: string; sub: string; empty: string; items: CareerItem[] }) {
   return (
@@ -90,7 +97,9 @@ export function GoalPackage({
   onApplied?: (terms: number[]) => void;
 }) {
   const { student, updateRoadmap, showToast, log } = useApp();
-  const job = jobId ? jobOf(jobId) : null;
+  const job = useMemo(() => jobById(jobId), [jobId]);
+  const book = bookGoalName(jobId) !== null;
+  const careers = useMemo(() => bookCareers(roadmap, jobId), [roadmap, jobId]);
   const { data, failed } = usePackageData();
   const pkg = useMemo(() => (job && data ? careerPackage(job, student, roadmap, data) : null), [job, student, roadmap, data]);
   const vm = useMemo(() => (pkg ? buildCareerViewModel(pkg) : null), [pkg]);
@@ -132,22 +141,33 @@ export function GoalPackage({
           className="w-full sm:w-auto sm:min-w-72"
         >
           <option value={NO_GOAL}>{g.jobNone}</option>
-          {jobs.map((j) => (
-            <option key={j.id} value={j.id}>
-              {j.name}
-            </option>
-          ))}
+          {careers.length > 0 && (
+            <optgroup label={careerGoal.bookGroup}>
+              {careers.map((name) => (
+                <option key={name} value={bookGoalId(name)}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label={careerGoal.jobGroup}>
+            {jobs.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.name}
+              </option>
+            ))}
+          </optgroup>
         </Select>
         <Tag tone="warn" icon="info">
-          {c.badge}
+          {book ? careerGoal.bookBadge : c.badge}
         </Tag>
       </div>
-      <p className="text-caption text-muted">{c.badgeNote}</p>
+      <p className="text-caption text-muted">{book ? careerGoal.bookNote : c.badgeNote}</p>
       {!job && <p className="text-body text-ink">{g.emptyTitle}</p>}
       {job && !data && (failed ? <Note>{g.prepFailed}</Note> : <p className="text-body text-muted">{g.prepLoading}</p>)}
       {job && pkg && vm && links && (
         <>
-          <p className="measure text-section text-deep">{vm.lead}</p>
+          <p className="measure text-section text-deep">{links.total === 0 ? careerGoal.lane.prepNone : vm.lead}</p>
           {pkg.combinationError && <Note>{pkg.combinationError}</Note>}
 
           {/* 목표에 맞춰 놓아 본 안은 맨 위에(졸업 시기가 늦어지면 먼저 알린다) */}
@@ -224,7 +244,7 @@ export function GoalPackage({
           )}
 
           {/* 목표를 고르거나 바꾸면 제안: 이 목표에 맞춰 로드맵 정리하기(놓아 본 안을 보고 받아들인다) */}
-          {!preview && (
+          {!preview && links.total > 0 && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-goal-fit-suggest>
               {links.missing > 0 && <p className="text-body font-semibold text-ink">{f.suggest(links.missing)}</p>}
               <Button icon="plus" kind="secondary" onClick={() => setPreview(true)}>
