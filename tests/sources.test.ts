@@ -36,6 +36,16 @@ describe('자료 신뢰 목록 만들기', () => {
     ]);
     expect(d).toMatchObject({ count: 2, unverified: 2, estimate: 1, checkedAt: '2026-05-02', dueAt: '2026-09-01', links: ['https://example.ac.kr/a'] });
   });
+  it('주소 바로 뒤의 괄호 설명은 주소가 아니고, 주소 안의 괄호는 주소다', () => {
+    const links = (_source: string) => summarize({ id: 'x', name: 'x', files: ['a.json'], unit: '건', refresh: 'term' }, [{ path: 'a.json', json: { _source } }]).links;
+    expect(links('https://example.ac.kr/a/subview.do(전공트랙제도, 최종 수정 2026.04.29) + 부서 답변')).toEqual(['https://example.ac.kr/a/subview.do']);
+    expect(links('안내 https://example.ac.kr/b/subview.do(최종 수정 2026.01.23: 이월)')).toEqual(['https://example.ac.kr/b/subview.do']);
+    expect(links('https://example.ac.kr/c(확인) 그리고 (https://example.ac.kr/d)')).toEqual(['https://example.ac.kr/c', 'https://example.ac.kr/d']);
+    expect(links('https://example.kr/2026_시행지역(안)_정수시설_제외.pdf')).toEqual(['https://example.kr/2026_시행지역(안)_정수시설_제외.pdf']);
+  });
+  it('저장된 목록의 주소에 괄호 설명이 붙어 있지 않다', () => {
+    for (const d of fresh.datasets) for (const l of d.links) expect((l.match(/\(/g) ?? []).length, `${d.id}: ${l}`).toBe((l.match(/\)/g) ?? []).length);
+  });
   it('다시 받을 날: 7일·학기·학년도·바뀔 때', () => {
     expect(dueDate('2026-11-26', 'days7')).toBe('2026-12-03');
     expect(dueDate('2026-11-26', 'term')).toBe('2027-03-01');
