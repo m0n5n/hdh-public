@@ -18,6 +18,7 @@ import { goalCourseCodes } from '@/lib/career/goalCourses';
 import { JOB_OF, buildInitialRoadmap, cur, newId, thisSemester, roadmapFromCombination } from './data';
 import { currentStudentKey } from './renamed';
 import { reconcileDemoRoadmaps, SEED_VERSION } from './seed';
+import { roadmapFits, studentFits } from './usable';
 import { buildBasisView, type BasisView } from '@/features/status/basisViewModel';
 import { isDeep } from '@/features/hub/wayfinding';
 
@@ -47,7 +48,10 @@ const MyInfoSchema = z.object({
 function loadMine(): MyInfo | null {
   try {
     const raw = store.getItem(MY_KEY);
-    return raw ? MyInfoSchema.parse(JSON.parse(raw)) : null;
+    if (!raw) return null;
+    const info = MyInfoSchema.parse(JSON.parse(raw));
+    // 지금 교육과정에 없는 전공이면 계산할 수 없어 모든 화면이 멈춘다. 저장값은 두고 처음 상태로 연다
+    return studentFits(info.student, cur) ? info : null;
   } catch {
     return null;
   }
@@ -93,7 +97,7 @@ function loadSaved(mine: MyInfo | null): Saved | null {
     if (v.session) v.session.studentId = currentStudentKey(v.session.studentId) as StudentId;
     const known = (code: string) => cur.catalog.has(code);
     for (const id of Object.keys(STUDENTS) as DemoStudentId[]) {
-      const parsed = (v.roadmaps[id] ?? []).map((r) => RoadmapSchema.parse(r));
+      const parsed = (v.roadmaps[id] ?? []).map((r) => RoadmapSchema.parse(r)).filter((r) => roadmapFits(STUDENTS[id], r, cur));
       // 옛 체험 데이터(버전·조합·없는 과목코드)는 지금 시드로 다시 만든다(AE-1, seed.ts)
       const fixed = parsed.length > 0 ? reconcileDemoRoadmaps(parsed, STUDENTS[id], v.seedVersion, known, () => buildInitialRoadmap(id, STUDENTS[id])) : null;
       if (fixed?.reason) v.reseeded = true;
@@ -103,7 +107,7 @@ function loadSaved(mine: MyInfo | null): Saved | null {
     }
     v.seedVersion = SEED_VERSION;
     if (mine) {
-      const list = (v.roadmaps?.me ?? []).map((r) => RoadmapSchema.parse(r));
+      const list = (v.roadmaps?.me ?? []).map((r) => RoadmapSchema.parse(r)).filter((r) => roadmapFits(mine.student, r, cur));
       v.roadmaps.me = list.length > 0 ? list : [buildInitialRoadmap('me', mine.student, mine.enrolled)];
     } else delete (v.roadmaps as Partial<Saved['roadmaps']>).me;
     if (v.session && !(v.session.studentId in STUDENTS) && !(v.session.studentId === 'me' && mine)) v.session = undefined;

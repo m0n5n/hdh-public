@@ -171,6 +171,20 @@ const arr = (v: unknown): unknown[] => {
   if (!Array.isArray(v)) throw new Error('목록이 아니다');
   return v;
 };
+/** 신호 값 하나하나의 종류. 여기 없는 값은 숫자다. 링크는 누구나 고칠 수 있어서, 문장으로 만들 수 없는 값이면 카드를 받지 않는다 */
+const SIGNAL_VALUE: Partial<Record<string, (v: unknown) => unknown>> = {
+  toUnit: (v) => str(v),
+  label: (v) => str(v),
+  code: (v) => str(v),
+  requires: (v) => str(v),
+  groups: (v) => arr(v).map(str),
+  lastTerm: (v) => (v === null ? null : str(v)),
+  onTime: (v) => {
+    if (typeof v !== 'boolean') throw new Error('예/아니요가 아니다');
+    return v;
+  },
+};
+const signalValue = (field: string, v: unknown): unknown => (SIGNAL_VALUE[field] ?? num)(v);
 const pair = (v: unknown): Pair => {
   const a = arr(v);
   return [num(a[0]), num(a[1])];
@@ -181,6 +195,8 @@ export function unpack(p: unknown): ShareSnapshot {
   const a = arr(p);
   if (a[0] !== 1) throw new Error('모르는 판');
   const createdAt = num(a[2]) * 1000;
+  const expiresAt = createdAt + num(a[3]) * 1000;
+  if (Number.isNaN(new Date(createdAt).getTime()) || Number.isNaN(new Date(expiresAt).getTime())) throw new Error('날짜가 아니다');
   const bits = num(a[4]);
   const scopes = SHARE_SCOPES.filter((_, i) => bits & (1 << i));
   if (scopes.length === 0) throw new Error('공유 범위가 없다');
@@ -192,7 +208,7 @@ export function unpack(p: unknown): ShareSnapshot {
     v: 1,
     id,
     createdAt,
-    expiresAt: createdAt + num(a[3]) * 1000,
+    expiresAt,
     scopes,
     basis: { admissionYear: num(basis[0]), programId: str(basis[1]), rulesUpdatedAt: str(basis[2]) },
     student: {
@@ -211,7 +227,7 @@ export function unpack(p: unknown): ShareSnapshot {
       const x = arr(v);
       const kind = KINDS[num(x[0])];
       if (!kind) throw new Error('모르는 신호');
-      return Object.fromEntries([['kind', kind], ...SIGNAL_FIELDS[kind].map((f, i) => [f, x[i + 1]])]) as RiskSignal;
+      return Object.fromEntries([['kind', kind], ...SIGNAL_FIELDS[kind].map((f, i) => [f, signalValue(f, x[i + 1])])]) as RiskSignal;
     }),
   };
   if (a[7] !== 0) {
