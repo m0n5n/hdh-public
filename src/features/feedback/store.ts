@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { addFeedback, FEEDBACK_REASONS, type FeedbackEntry } from './viewModel';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 
 const KEY = 'hdh-feedback-v1';
 const EntrySchema = z.object({
@@ -36,6 +37,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 
 export function useFeedbackStore(): FeedbackEntry[] {
   return useSyncExternalStore(subscribe, read, () => EMPTY);

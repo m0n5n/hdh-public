@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { STUDY_STYLES, type StudyStyle } from '@/lib/curriculum/style';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 
 const KEY = 'hdh-course-style-v1';
 const SavedSchema = z.object({ studyStyle: z.enum(STUDY_STYLES).nullable().default(null) });
@@ -39,6 +40,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 const SERVER = empty();
 
 export function useStyleStore(): Saved {

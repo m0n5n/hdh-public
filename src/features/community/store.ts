@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 import { EMPTY_COMMUNITY, addPost, addReply, hidePost, removePost, showHidden, type CommunityState } from './viewModel';
 
 const KEY = 'hdh-community-v1';
@@ -40,6 +41,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 
 export const useCommunity = (): CommunityState => useSyncExternalStore(subscribe, read, () => EMPTY_COMMUNITY);
 
