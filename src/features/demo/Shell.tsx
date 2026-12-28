@@ -3,6 +3,7 @@
 // 체험 모드 전체 틀(D-017 홈페이지형): 위 가로 메뉴(펼침 메뉴, 휴대폰 ☰) · 경로·제목 · 본문(왼쪽 하위 메뉴) · 바닥. 아래 고정 막대는 없다.
 // 머리·하위 메뉴·바닥 부품은 ./SiteFrame. 운영자는 운영 대시보드만. 화면 내용은 src/app/<화면>/page.tsx가 넣는다.
 import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ClientOnly } from '@/components/ClientOnly';
 import { Button, EmptyState, LOGO, LoadingState, Skeleton } from '@/components/ui';
@@ -16,7 +17,6 @@ import { SubNavContext } from '@/components/nav';
 import { BottomTabs, SiteFooter, SiteHeader, SkipLink, TopButton, UtilityBar, WayTabsRow } from './SiteFrame';
 import { Helpful } from '@/features/feedback/components/Helpful';
 import { Coach } from '@/features/guide/coach/Coach';
-import { AppStatus } from '@/features/app/AppStatus';
 import { PageInfoHost } from '@/components/pageInfo';
 import { store } from '@/components/storage';
 import { usePathname } from 'next/navigation';
@@ -24,6 +24,9 @@ import { BOOT_SCRIPT, LandingBoot } from '@/features/landing/components/LandingB
 import { loadHomeHub } from '@/features/home/loadHomeHub';
 import { featureOfScreen } from '@/features/guide/features';
 import { GuideLink } from '@/features/guide/components/GuideLink';
+
+// 서비스 워커 · 새 버전 띠 · 오프라인 배너는 화면이 뜬 뒤에 받는다(처음 받는 JS 예산, scripts/perf-budget.mts). 평소에는 아무것도 그리지 않아 화면이 밀리지 않는다
+const AppStatus = dynamic(() => import('@/features/app/AppStatus').then((m) => m.AppStatus), { ssr: false });
 
 function Frame({ children }: { children: ReactNode }) {
   const { toast, screen, tab, admissionYear, go, role, signedIn } = useApp();
