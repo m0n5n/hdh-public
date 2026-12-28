@@ -1,7 +1,7 @@
 {
  "_note": "트랙과 자격증의 대응은 학교 트랙·학과 소개 페이지 표기 그대로(units[]._source). 자격증 정보와 시험 일정은 시행기관 공지(각 _source). scripts/certifications-build.mts로 만든다. 손으로 고치지 않는다.",
  "checkedAt": "2026-11-26",
- "scheduleCheckedAt": "2026-11-26",
+ "scheduleCheckedAt": "2026-12-28",
  "groups": [
   {
    "id": "qnet-engineer",
@@ -215,10 +215,18 @@
      "applyTo": "2026-01-20",
      "examDate": "2026-03-02",
      "_source": "https://cpa.fss.or.kr/cpa/cmmn/file/fileDown.do?menuNo=&atchFileId=78191bc6e3f844259bed4f9375bd52a8&fileSn=2&bbsId=B0000365"
+    },
+    {
+     "year": 2027,
+     "round": "제62회",
+     "applyFrom": "2027-01-07",
+     "applyTo": "2027-01-19",
+     "examDate": "2027-02-28",
+     "_source": "https://cpa.fss.or.kr/cpa/bbs/B0000365/view.do?nttId=250062&menuNo=1200002"
     }
    ],
    "_source": "https://cpa.fss.or.kr/cpa/bbs/B0000365/list.do?menuNo=1200002",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -311,10 +319,34 @@
      "applyTo": "2026-10-28",
      "examDate": "2026-11-14",
      "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-04-01",
+     "applyTo": "2027-04-07",
+     "examDate": "2027-04-24",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-07-22",
+     "applyTo": "2027-07-28",
+     "examDate": "2027-08-14",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-11-04",
+     "applyTo": "2027-11-10",
+     "examDate": "2027-11-27",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
     }
    ],
    "_source": "https://license.korcham.net/co/examguide.do?mm=31&cd=0201",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -331,10 +363,18 @@
      "applyTo": "2026-05-27",
      "examDate": "2026-06-13",
      "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-05-20",
+     "applyTo": "2027-05-26",
+     "examDate": "2027-06-12",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
     }
    ],
    "_source": "https://license.korcham.net/co/examguide.do?mm=33&cd=0101",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -351,10 +391,18 @@
      "applyTo": "2026-05-27",
      "examDate": "2026-06-13",
      "_source": "https://license.korcham.net/kor/images/common/img_2026_examschedule01.png"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-05-20",
+     "applyTo": "2027-05-26",
+     "examDate": "2027-06-12",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
     }
    ],
    "_source": "https://license.korcham.net/co/examguide.do?mm=32&cd=0105",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -365,7 +413,7 @@
    "applyUrl": "https://license.korcham.net/ex/examInfo1.do",
    "sessions": [],
    "_source": "https://license.korcham.net/co/examschedule.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -376,7 +424,7 @@
    "applyUrl": "https://license.korcham.net/ex/examInfo1.do",
    "sessions": [],
    "_source": "https://license.korcham.net/co/examschedule.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -387,7 +435,7 @@
    "applyUrl": "https://license.korcham.net/ex/examInfo1.do",
    "sessions": [],
    "_source": "https://license.korcham.net/co/examguide.do?mm=41&cd=0104",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -398,7 +446,7 @@
    "applyUrl": "https://license.korcham.net/ex/examInfo1.do",
    "sessions": [],
    "_source": "https://license.korcham.net/co/examguide.do?mm=51&cd=0301",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -423,10 +471,18 @@
      "applyTo": "2026-07-30",
      "examDate": "2026-08-22",
      "_source": "https://www.ftaedu.or.kr/exam/?type=schedule&gubun=P"
+    },
+    {
+     "year": 2027,
+     "round": "제40회",
+     "applyFrom": "2027-07-02",
+     "applyTo": "2027-07-15",
+     "examDate": "2027-08-07",
+     "_source": "https://www.ftaedu.or.kr/bskin2/?type=view&boardIDX=2&boardType=A&boardDataIDX=5002&noticeYN=Y"
     }
    ],
    "_source": "https://www.ftaedu.or.kr/page/?c=906406",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -443,10 +499,18 @@
      "applyTo": "2026-07-30",
      "examDate": "2026-08-22",
      "_source": "https://www.ftaedu.or.kr/exam/?type=schedule&gubun=S"
+    },
+    {
+     "year": 2027,
+     "round": "제22회",
+     "applyFrom": "2027-07-02",
+     "applyTo": "2027-07-15",
+     "examDate": "2027-08-07",
+     "_source": "https://www.ftaedu.or.kr/bskin2/?type=view&boardIDX=2&boardType=A&boardDataIDX=5002&noticeYN=Y"
     }
    ],
    "_source": "https://www.ftaedu.or.kr/page/?c=399078",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -499,10 +563,34 @@
      "applyTo": "2026-11-15",
      "examDate": "2026-11-28",
      "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice?post_seq=22884"
+    },
+    {
+     "year": 2027,
+     "round": "제68회",
+     "applyFrom": "2027-03-01",
+     "applyTo": "2027-03-14",
+     "examDate": "2027-03-27",
+     "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice/?board_id=CRSNOTICE&post_seq=24675"
+    },
+    {
+     "year": 2027,
+     "round": "제69회",
+     "applyFrom": "2027-07-05",
+     "applyTo": "2027-07-18",
+     "examDate": "2027-07-31",
+     "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice/?board_id=CRSNOTICE&post_seq=24675"
+    },
+    {
+     "year": 2027,
+     "round": "제70회",
+     "applyFrom": "2027-11-01",
+     "applyTo": "2027-11-14",
+     "examDate": "2027-11-27",
+     "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice/?board_id=CRSNOTICE&post_seq=24675"
     }
    ],
    "_source": "https://newtradecampus.kita.net/page/user_certificate_service_notice?post_seq=22884",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -578,10 +666,34 @@
      "applyTo": "2026-09-18",
      "examDate": "2026-10-18",
      "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제36회",
+     "applyFrom": "2026-12-14",
+     "applyTo": "2026-12-18",
+     "examDate": "2027-01-17",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제37회",
+     "applyFrom": "2027-03-08",
+     "applyTo": "2027-03-12",
+     "examDate": "2027-04-18",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제38회",
+     "applyFrom": "2027-09-06",
+     "applyTo": "2027-09-10",
+     "examDate": "2027-10-17",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
     }
    ],
    "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -608,10 +720,26 @@
      "applyTo": "2026-11-06",
      "examDate": "2026-11-29",
      "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제25회",
+     "applyFrom": "2027-04-19",
+     "applyTo": "2027-04-23",
+     "examDate": "2027-05-30",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제26회",
+     "applyFrom": "2027-10-18",
+     "applyTo": "2027-10-22",
+     "examDate": "2027-11-28",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
     }
    ],
    "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -638,10 +766,26 @@
      "applyTo": "2026-09-18",
      "examDate": "2026-10-18",
      "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제25회",
+     "applyFrom": "2027-03-08",
+     "applyTo": "2027-03-12",
+     "examDate": "2027-04-18",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제26회",
+     "applyFrom": "2027-09-06",
+     "applyTo": "2027-09-10",
+     "examDate": "2027-10-17",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
     }
    ],
    "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -660,10 +804,18 @@
      "applyTo": "2026-08-21",
      "examDate": "2026-09-13",
      "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제19회",
+     "applyFrom": "2027-06-28",
+     "applyTo": "2027-07-02",
+     "examDate": "2027-08-08",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
     }
    ],
    "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -706,10 +858,42 @@
      "applyTo": "2026-10-16",
      "examDate": "2026-11-08",
      "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제48회",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-01-29",
+     "examDate": "2027-03-07",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제49회",
+     "applyFrom": "2027-05-10",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-06-20",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제50회",
+     "applyFrom": "2027-07-26",
+     "applyTo": "2027-07-30",
+     "examDate": "2027-09-05",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
+    },
+    {
+     "year": 2027,
+     "round": "제51회",
+     "applyFrom": "2027-11-08",
+     "applyTo": "2027-11-12",
+     "examDate": "2027-12-19",
+     "_source": "https://license.kofia.or.kr/examInfo/examYearly.do"
     }
    ],
    "_source": "https://license.kofia.or.kr/examInfo/examYearly.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -770,7 +954,7 @@
     }
    ],
    "_source": "https://www.ifpk.org/?mnu_usn=27",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -857,10 +1041,34 @@
      "applyTo": "2026-09-29",
      "examDate": "2026-10-31",
      "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제67회",
+     "applyFrom": "2027-01-12",
+     "applyTo": "2027-01-19",
+     "examDate": "2027-02-20",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제68회",
+     "applyFrom": "2027-05-11",
+     "applyTo": "2027-05-18",
+     "examDate": "2027-06-19",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제69회",
+     "applyFrom": "2027-09-06",
+     "applyTo": "2027-09-13",
+     "examDate": "2027-10-23",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
     }
    ],
    "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -894,10 +1102,34 @@
      "applyTo": "2026-10-13",
      "examDate": "2026-11-14",
      "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제70회",
+     "applyFrom": "2027-02-23",
+     "applyTo": "2027-03-02",
+     "examDate": "2027-04-03",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제71회",
+     "applyFrom": "2027-06-15",
+     "applyTo": "2027-06-22",
+     "examDate": "2027-07-24",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제72회",
+     "applyFrom": "2027-09-28",
+     "applyTo": "2027-10-05",
+     "examDate": "2027-11-06",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
     }
    ],
    "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -923,10 +1155,26 @@
      "applyTo": "2026-08-18",
      "examDate": "2026-09-19",
      "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제59회",
+     "applyFrom": "2027-02-23",
+     "applyTo": "2027-03-02",
+     "examDate": "2027-04-03",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
+    },
+    {
+     "year": 2027,
+     "round": "제60회",
+     "applyFrom": "2027-08-17",
+     "applyTo": "2027-08-24",
+     "examDate": "2027-09-25",
+     "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList"
     }
    ],
    "_source": "https://www.kbi.or.kr/platformWeb/Qual.do?cmd=openPage&pageName=qualTestScheduleList",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1000,10 +1248,74 @@
      "applyTo": "2026-12-01",
      "examDate": "2026-12-19",
      "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제130회",
+     "applyFrom": "2027-01-05",
+     "applyTo": "2027-01-12",
+     "examDate": "2027-01-30",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제131회",
+     "applyFrom": "2027-02-25",
+     "applyTo": "2027-03-04",
+     "examDate": "2027-03-27",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제132회",
+     "applyFrom": "2027-04-22",
+     "applyTo": "2027-04-29",
+     "examDate": "2027-05-22",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제133회",
+     "applyFrom": "2027-06-01",
+     "applyTo": "2027-06-08",
+     "examDate": "2027-06-26",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제134회",
+     "applyFrom": "2027-07-06",
+     "applyTo": "2027-07-13",
+     "examDate": "2027-07-31",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제135회",
+     "applyFrom": "2027-08-26",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-25",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제136회",
+     "applyFrom": "2027-10-14",
+     "applyTo": "2027-10-21",
+     "examDate": "2027-11-13",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제137회",
+     "applyFrom": "2027-11-23",
+     "applyTo": "2027-11-30",
+     "examDate": "2027-12-18",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
     }
    ],
    "_source": "https://www.samilexam.com/exam-register/schedule",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1077,10 +1389,74 @@
      "applyTo": "2026-12-01",
      "examDate": "2026-12-19",
      "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제135회",
+     "applyFrom": "2027-01-05",
+     "applyTo": "2027-01-12",
+     "examDate": "2027-01-30",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제136회",
+     "applyFrom": "2027-02-25",
+     "applyTo": "2027-03-04",
+     "examDate": "2027-03-27",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제137회",
+     "applyFrom": "2027-04-22",
+     "applyTo": "2027-04-29",
+     "examDate": "2027-05-22",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제138회",
+     "applyFrom": "2027-06-01",
+     "applyTo": "2027-06-08",
+     "examDate": "2027-06-26",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제139회",
+     "applyFrom": "2027-07-06",
+     "applyTo": "2027-07-13",
+     "examDate": "2027-07-31",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제140회",
+     "applyFrom": "2027-08-26",
+     "applyTo": "2027-09-02",
+     "examDate": "2027-09-25",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제141회",
+     "applyFrom": "2027-10-14",
+     "applyTo": "2027-10-21",
+     "examDate": "2027-11-13",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제142회",
+     "applyFrom": "2027-11-23",
+     "applyTo": "2027-11-30",
+     "examDate": "2027-12-18",
+     "_source": "https://www.samilexam.com/exam-register/schedule"
     }
    ],
    "_source": "https://www.samilexam.com/exam-register/schedule",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1189,7 +1565,7 @@
     }
    ],
    "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1298,7 +1674,7 @@
     }
    ],
    "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1407,7 +1783,7 @@
     }
    ],
    "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1516,7 +1892,7 @@
     }
    ],
    "_source": "https://license.kacpta.or.kr/web/info/info_diary.aspx",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1657,7 +2033,7 @@
     }
    ],
    "_source": "https://at.kicpa.or.kr/home/main.jsp",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1826,7 +2202,7 @@
     }
    ],
    "_source": "https://www.tesat.or.kr/app.frm.general.exam/schedule.regular",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -1887,7 +2263,7 @@
     }
    ],
    "_source": "https://www.tesat.or.kr/html.frm.junior.intro/outline.regular",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2027,7 +2403,7 @@
     }
    ],
    "_source": "https://exam.mk.co.kr/online_main.php?MM=2",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2100,10 +2476,74 @@
      "applyTo": "2026-11-11",
      "examDate": "2026-12-12",
      "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2027-01-07",
+     "applyTo": "2027-01-13",
+     "examDate": "2027-02-13",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-03-04",
+     "applyTo": "2027-03-10",
+     "examDate": "2027-04-10",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-04-22",
+     "applyTo": "2027-04-28",
+     "examDate": "2027-05-30",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-05-06",
+     "applyTo": "2027-05-12",
+     "examDate": "2027-06-12",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제5회",
+     "applyFrom": "2027-07-01",
+     "applyTo": "2027-07-07",
+     "examDate": "2027-08-07",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제6회",
+     "applyFrom": "2027-09-09",
+     "applyTo": "2027-09-17",
+     "examDate": "2027-10-16",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제7회",
+     "applyFrom": "2027-10-21",
+     "applyTo": "2027-10-27",
+     "examDate": "2027-11-28",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제8회",
+     "applyFrom": "2027-11-04",
+     "applyTo": "2027-11-10",
+     "examDate": "2027-12-11",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
     }
    ],
    "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2160,10 +2600,58 @@
      "applyTo": "2026-11-04",
      "examDate": "2026-11-28",
      "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do"
+    },
+    {
+     "year": 2027,
+     "round": "제1회",
+     "applyFrom": "2026-12-23",
+     "applyTo": "2026-12-30",
+     "examDate": "2027-01-23",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제2회",
+     "applyFrom": "2027-02-24",
+     "applyTo": "2027-03-03",
+     "examDate": "2027-03-27",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제3회",
+     "applyFrom": "2027-04-28",
+     "applyTo": "2027-05-06",
+     "examDate": "2027-05-29",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제4회",
+     "applyFrom": "2027-06-23",
+     "applyTo": "2027-06-30",
+     "examDate": "2027-07-24",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제5회",
+     "applyFrom": "2027-08-25",
+     "applyTo": "2027-09-01",
+     "examDate": "2027-09-25",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
+    },
+    {
+     "year": 2027,
+     "round": "제6회",
+     "applyFrom": "2027-10-27",
+     "applyTo": "2027-11-03",
+     "examDate": "2027-11-27",
+     "_source": "https://license.kpc.or.kr/nasec/cmm/board/kpcBoard.do?bbsId=BBSMSTR_000000000100&nttId=153702"
     }
    ],
    "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2219,10 +2707,18 @@
      "applyTo": "2026-11-13",
      "examDate": "2026-11-21",
      "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제63회",
+     "applyFrom": "2027-04-01",
+     "applyTo": "2027-04-30",
+     "examDate": "2027-05-08",
+     "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_accept"
     }
    ],
    "_source": "https://www.klea.net/bbs/board.php?bo_table=exam_schedule",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2244,8 +2740,8 @@
     {
      "year": 2027,
      "round": "제99회",
-     "applyFrom": "2027-04-26",
-     "applyTo": "2027-05-11",
+     "applyFrom": "2027-04-19",
+     "applyTo": "2027-05-04",
      "examDate": "2027-05-22",
      "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp"
     },
@@ -2260,14 +2756,14 @@
     {
      "year": 2027,
      "round": "제101회",
-     "applyFrom": "2027-10-25",
-     "applyTo": "2027-11-05",
+     "applyFrom": "2027-10-18",
+     "applyTo": "2027-11-02",
      "examDate": "2027-11-20",
      "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp"
     }
    ],
    "_source": "https://www.ikpma.org/sub3/sub_licence_01_i.jsp",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2337,10 +2833,34 @@
      "applyTo": "2026-09-10",
      "examDate": "2026-09-19",
      "_source": "https://fda.kicpa.or.kr/Exam/Schedule?menupageno=26"
+    },
+    {
+     "year": 2027,
+     "round": "제13회",
+     "applyFrom": "2026-12-14",
+     "applyTo": "2027-01-14",
+     "examDate": "2027-01-23",
+     "_source": "https://fda.kicpa.or.kr/Exam/Schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제14회",
+     "applyFrom": "2027-04-12",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-05-22",
+     "_source": "https://fda.kicpa.or.kr/Exam/Schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제15회",
+     "applyFrom": "2027-08-16",
+     "applyTo": "2027-09-17",
+     "examDate": "2027-09-25",
+     "_source": "https://fda.kicpa.or.kr/Exam/Schedule"
     }
    ],
-   "_source": "https://fda.kicpa.or.kr/Exam/Schedule?menupageno=26",
-   "checkedAt": "2026-11-26",
+   "_source": "https://fda.kicpa.or.kr/Exam/Schedule",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2408,7 +2928,7 @@
     }
    ],
    "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2628,10 +3148,58 @@
      "applyTo": "2026-10-16",
      "examDate": "2026-10-31",
      "_source": "https://www.ihd.or.kr/guidecert1.do"
+    },
+    {
+     "year": 2027,
+     "round": "2701회 1급 1차",
+     "applyFrom": "2027-01-25",
+     "applyTo": "2027-02-05",
+     "examDate": "2027-03-13",
+     "_source": "https://www.ihd.or.kr/noticelist.do"
+    },
+    {
+     "year": 2027,
+     "round": "2702회 1급 1차",
+     "applyFrom": "2027-08-02",
+     "applyTo": "2027-08-13",
+     "examDate": "2027-09-04",
+     "_source": "https://www.ihd.or.kr/noticelist.do"
+    },
+    {
+     "year": 2027,
+     "round": "2701회 2급 1차",
+     "applyFrom": "2026-12-28",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-30",
+     "_source": "https://www.ihd.or.kr/noticelist.do"
+    },
+    {
+     "year": 2027,
+     "round": "2702회 2급 1차",
+     "applyFrom": "2027-04-05",
+     "applyTo": "2027-04-16",
+     "examDate": "2027-05-01",
+     "_source": "https://www.ihd.or.kr/noticelist.do"
+    },
+    {
+     "year": 2027,
+     "round": "2703회 2급 1차",
+     "applyFrom": "2027-07-05",
+     "applyTo": "2027-07-16",
+     "examDate": "2027-07-31",
+     "_source": "https://www.ihd.or.kr/noticelist.do"
+    },
+    {
+     "year": 2027,
+     "round": "2704회 2급 1차",
+     "applyFrom": "2027-10-04",
+     "applyTo": "2027-10-15",
+     "examDate": "2027-10-30",
+     "_source": "https://www.ihd.or.kr/noticelist.do"
     }
    ],
    "_source": "https://www.ihd.or.kr/guidecert1.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2688,10 +3256,58 @@
      "applyTo": "2026-10-02",
      "examDate": "2026-11-01",
      "_source": "https://www.icqa.or.kr/cn/page/network"
+    },
+    {
+     "year": 2027,
+     "round": "제01회 1급 필기",
+     "applyFrom": "2027-03-09",
+     "applyTo": "2027-03-12",
+     "examDate": "2027-04-18",
+     "_source": "https://www.icqa.or.kr/cn/board/notice/654"
+    },
+    {
+     "year": 2027,
+     "round": "제02회 1급 필기",
+     "applyFrom": "2027-09-28",
+     "applyTo": "2027-10-01",
+     "examDate": "2027-10-31",
+     "_source": "https://www.icqa.or.kr/cn/board/notice/654"
+    },
+    {
+     "year": 2027,
+     "round": "제01회 2급 필기",
+     "applyFrom": "2027-01-12",
+     "applyTo": "2027-01-15",
+     "examDate": "2027-02-21",
+     "_source": "https://www.icqa.or.kr/cn/board/notice/654"
+    },
+    {
+     "year": 2027,
+     "round": "제02회 2급 필기",
+     "applyFrom": "2027-04-06",
+     "applyTo": "2027-04-09",
+     "examDate": "2027-05-16",
+     "_source": "https://www.icqa.or.kr/cn/board/notice/654"
+    },
+    {
+     "year": 2027,
+     "round": "제03회 2급 필기",
+     "applyFrom": "2027-06-29",
+     "applyTo": "2027-07-02",
+     "examDate": "2027-08-01",
+     "_source": "https://www.icqa.or.kr/cn/board/notice/654"
+    },
+    {
+     "year": 2027,
+     "round": "제04회 2급 필기",
+     "applyFrom": "2027-10-05",
+     "applyTo": "2027-10-08",
+     "examDate": "2027-11-07",
+     "_source": "https://www.icqa.or.kr/cn/board/notice/654"
     }
    ],
    "_source": "https://www.icqa.or.kr/cn/page/network",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2741,10 +3357,74 @@
      "applyTo": "2026-11-20",
      "examDate": "2026-12-19",
      "_source": "https://www.pct.or.kr/sub.html?page=exam_schedule"
+    },
+    {
+     "year": 2027,
+     "round": "제110회",
+     "applyFrom": "2027-01-04",
+     "applyTo": "2027-01-08",
+     "examDate": "2027-01-23",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제111회",
+     "applyFrom": "2027-02-01",
+     "applyTo": "2027-02-05",
+     "examDate": "2027-02-20",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제112회",
+     "applyFrom": "2027-03-01",
+     "applyTo": "2027-03-05",
+     "examDate": "2027-03-20",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제113회",
+     "applyFrom": "2027-04-05",
+     "applyTo": "2027-04-09",
+     "examDate": "2027-04-24",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제114회",
+     "applyFrom": "2027-05-10",
+     "applyTo": "2027-05-14",
+     "examDate": "2027-06-12",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제115회",
+     "applyFrom": "2027-07-12",
+     "applyTo": "2027-07-16",
+     "examDate": "2027-08-14",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제116회",
+     "applyFrom": "2027-09-13",
+     "applyTo": "2027-09-17",
+     "examDate": "2027-10-16",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
+    },
+    {
+     "year": 2027,
+     "round": "제117회",
+     "applyFrom": "2027-11-15",
+     "applyTo": "2027-11-19",
+     "examDate": "2027-12-11",
+     "_source": "https://www.pct.or.kr/sub.html?page=community_notice_view&idx=158"
     }
    ],
    "_source": "https://www.pct.or.kr/sub.html?page=exam_intro",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -2948,7 +3628,7 @@
     }
    ],
    "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3152,7 +3832,7 @@
     }
    ],
    "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3228,7 +3908,7 @@
     }
    ],
    "_source": "https://license.kpc.or.kr/nasec/rceptexmncnfirm/selectExprschdul.do",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3539,11 +4219,11 @@
      "applyFrom": "2026-12-07",
      "applyTo": "2026-12-11",
      "examDate": "2027-01-16",
-     "_source": "https://www.q-net.or.kr/man001.do?gSite=L&gId=52"
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.q-net.or.kr/man001.do?gSite=L&gId=52",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3679,10 +4359,26 @@
      "applyTo": "2026-09-02",
      "examDate": "2026-09-19",
      "_source": "https://www.mfds.go.kr/brd/m_99/view.do?seq=49691"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제1회",
+     "applyFrom": "2027-04-29",
+     "applyTo": "2027-05-05",
+     "examDate": "2027-05-22",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
+    },
+    {
+     "year": 2027,
+     "round": "2027년 제2회",
+     "applyFrom": "2027-09-02",
+     "applyTo": "2027-09-08",
+     "examDate": "2027-09-25",
+     "_source": "https://license.korcham.net/kor/images/common/img_2027_examschedule01.jpg"
     }
    ],
    "_source": "https://www.mfds.go.kr/brd/m_99/view.do?seq=49691",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3690,7 +4386,7 @@
    "name": "한국사능력검정시험",
    "kind": "national-accredited",
    "issuer": "국사편찬위원회",
-   "applyUrl": "https://www.historyexam.go.kr/pageLink.do?link=examSchedule",
+   "applyUrl": "https://www.historyexam.go.kr/web/info/introduce/schedule",
    "applyUrlKind": "schedule",
    "sessions": [
     {
@@ -3739,7 +4435,7 @@
      "applyFrom": "2027-01-12",
      "applyTo": "2027-01-19",
      "examDate": "2027-02-13",
-     "_source": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163"
+     "_source": "https://www.historyexam.go.kr/web/info/introduce/schedule"
     },
     {
      "year": 2027,
@@ -3747,7 +4443,7 @@
      "applyFrom": "2027-04-20",
      "applyTo": "2027-04-27",
      "examDate": "2027-05-23",
-     "_source": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163"
+     "_source": "https://www.historyexam.go.kr/web/info/introduce/schedule"
     },
     {
      "year": 2027,
@@ -3755,7 +4451,7 @@
      "applyFrom": "2027-07-06",
      "applyTo": "2027-07-13",
      "examDate": "2027-08-07",
-     "_source": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163"
+     "_source": "https://www.historyexam.go.kr/web/info/introduce/schedule"
     },
     {
      "year": 2027,
@@ -3763,7 +4459,7 @@
      "applyFrom": "2027-09-06",
      "applyTo": "2027-09-13",
      "examDate": "2027-10-16",
-     "_source": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163"
+     "_source": "https://www.historyexam.go.kr/web/info/introduce/schedule"
     },
     {
      "year": 2027,
@@ -3771,11 +4467,11 @@
      "applyFrom": "2027-11-02",
      "applyTo": "2027-11-09",
      "examDate": "2027-11-27",
-     "_source": "https://www.historyexam.go.kr/pst/view.do?bbs=noti&pst_sno=1000030163"
+     "_source": "https://www.historyexam.go.kr/web/info/introduce/schedule"
     }
    ],
-   "_source": "https://www.historyexam.go.kr/pageLink.do?link=examSchedule",
-   "checkedAt": "2026-11-26",
+   "_source": "https://www.historyexam.go.kr/web/info/introduce/schedule",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3855,7 +4551,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3877,7 +4573,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3897,7 +4593,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3917,7 +4613,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3946,7 +4642,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -3975,7 +4671,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4004,7 +4700,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4024,7 +4720,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4044,7 +4740,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4060,7 +4756,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4075,7 +4771,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4090,7 +4786,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4106,7 +4802,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4121,7 +4817,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4150,9 +4846,8 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 신청 사이트(designq.kidp.or.kr)는 검정시행계획에 적힌 주소이고 접속은 확인하지 못함"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "interior-industrial",
@@ -4171,7 +4866,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4193,7 +4888,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4215,7 +4910,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4235,7 +4930,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4255,7 +4950,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4275,20 +4970,33 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
    "id": "info-processing-craftsman",
-   "name": "정보처리기능사",
+   "name": "프로그래밍기능사",
    "kind": "national-technical",
    "issuer": "한국산업인력공단",
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
+   "scheduleGroup": "qnet-craftsman",
+   "scheduleRounds": [
+    "2026년 제1회",
+    "2026년 제2회",
+    "2026년 제3회",
+    "2026년 제4회",
+    "2027년 제1회",
+    "2027년 제2회",
+    "2027년 제3회",
+    "2027년 제4회"
+   ],
    "sessions": [],
-   "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026·2027 정기 기능사 시행종목 표와 큐넷 종목 목록에 없음. 검정 중단 여부 확인 필요"
+   "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=Q&gId=&ARTL_SEQ=5239328&BOARD_ID=Q001&notiType=10",
+   "checkedAt": "2026-12-28",
+   "aliases": [
+    "정보처리기능사"
+   ],
+   "status": "verified"
   },
   {
    "id": "info-management-pe",
@@ -4307,7 +5015,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4374,7 +5082,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4441,7 +5149,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4508,7 +5216,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4557,7 +5265,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4588,7 +5296,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4655,7 +5363,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4675,7 +5383,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4691,7 +5399,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4729,7 +5437,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4747,7 +5455,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4767,7 +5475,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4787,7 +5495,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4803,7 +5511,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4823,7 +5531,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4843,7 +5551,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4859,7 +5567,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4877,7 +5585,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4893,7 +5601,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4913,7 +5621,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4933,7 +5641,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4955,7 +5663,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4975,7 +5683,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -4995,7 +5703,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5015,7 +5723,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5035,7 +5743,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5055,7 +5763,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5075,7 +5783,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5095,7 +5803,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5115,7 +5823,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5124,11 +5832,19 @@
    "kind": "national-professional",
    "issuer": "한국산업인력공단",
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
-   "sessions": [],
+   "sessions": [
+    {
+     "year": 2027,
+     "round": "2027년",
+     "applyFrom": "2027-09-06",
+     "applyTo": "2027-09-10",
+     "examDate": "2027-11-06",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
+    }
+   ],
    "_source": "https://www.q-net.or.kr/crf006.do?gId=99&id=crf00603",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 큐넷 종목 정보와 2026 일정을 직접 대조하지 못함"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "consumer-counselor",
@@ -5145,7 +5861,7 @@
    ],
    "sessions": [],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5190,7 +5906,7 @@
     }
    ],
    "_source": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
-   "checkedAt": "2026-11-26",
+   "checkedAt": "2026-12-28",
    "status": "verified"
   },
   {
@@ -5245,18 +5961,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제30회",
-     "applyFrom": "2026-06-22",
-     "applyTo": "2026-06-26",
-     "examDate": "2026-07-25",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제31회",
+     "applyFrom": "2027-06-21",
+     "applyTo": "2027-06-25",
+     "examDate": "2027-08-07",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "management-consultant",
@@ -5266,18 +5981,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제41회",
-     "applyFrom": "2026-03-09",
-     "applyTo": "2026-03-13",
-     "examDate": "2026-04-11",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제42회",
+     "applyFrom": "2027-03-08",
+     "applyTo": "2027-03-12",
+     "examDate": "2027-04-10",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "technical-consultant",
@@ -5287,18 +6001,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제41회",
-     "applyFrom": "2026-03-09",
-     "applyTo": "2026-03-13",
-     "examDate": "2026-04-11",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제42회",
+     "applyFrom": "2027-03-08",
+     "applyTo": "2027-03-12",
+     "examDate": "2027-04-10",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "labor-attorney",
@@ -5308,18 +6021,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제35회",
-     "applyFrom": "2026-03-30",
-     "applyTo": "2026-04-03",
-     "examDate": "2026-05-23",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제36회",
+     "applyFrom": "2027-03-29",
+     "applyTo": "2027-04-01",
+     "examDate": "2027-05-15",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "appraiser",
@@ -5329,18 +6041,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제37회",
-     "applyFrom": "2026-02-02",
-     "applyTo": "2026-02-06",
-     "examDate": "2026-04-04",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제38회",
+     "applyFrom": "2027-02-01",
+     "applyTo": "2027-02-05",
+     "examDate": "2027-04-03",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "customs-broker",
@@ -5350,18 +6061,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제43회",
-     "applyFrom": "2026-02-02",
-     "applyTo": "2026-02-06",
-     "examDate": "2026-03-14",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제44회",
+     "applyFrom": "2027-02-01",
+     "applyTo": "2027-02-05",
+     "examDate": "2027-03-13",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "tax-accountant",
@@ -5371,18 +6081,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제63회",
-     "applyFrom": "2026-03-23",
-     "applyTo": "2026-03-27",
-     "examDate": "2026-04-25",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제64회",
+     "applyFrom": "2027-03-22",
+     "applyTo": "2027-03-26",
+     "examDate": "2027-04-24",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "patent-attorney",
@@ -5392,18 +6101,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제63회",
-     "applyFrom": "2026-01-12",
-     "applyTo": "2026-01-16",
-     "examDate": "2026-02-28",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제64회",
+     "applyFrom": "2027-01-11",
+     "applyTo": "2027-01-15",
+     "examDate": "2027-02-27",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "administrative-agent",
@@ -5413,18 +6121,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제14회",
-     "applyFrom": "2026-04-13",
-     "applyTo": "2026-04-17",
-     "examDate": "2026-05-30",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제15회",
+     "applyFrom": "2027-04-12",
+     "applyTo": "2027-04-16",
+     "examDate": "2027-05-29",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "realtor",
@@ -5434,18 +6141,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제37회",
-     "applyFrom": "2026-08-03",
-     "applyTo": "2026-08-07",
-     "examDate": "2026-10-31",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제38회",
+     "applyFrom": "2027-08-02",
+     "applyTo": "2027-08-06",
+     "examDate": "2027-10-30",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "domestic-tour-guide",
@@ -5455,18 +6161,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "2026년",
-     "applyFrom": "2026-09-14",
-     "applyTo": "2026-09-18",
-     "examDate": "2026-11-07",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "2027년",
+     "applyFrom": "2027-09-06",
+     "applyTo": "2027-09-10",
+     "examDate": "2027-11-06",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "tour-interpreter",
@@ -5476,18 +6181,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "2026년",
-     "applyFrom": "2026-07-06",
-     "applyTo": "2026-07-10",
-     "examDate": "2026-09-05",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "2027년",
+     "applyFrom": "2027-07-05",
+     "applyTo": "2027-07-09",
+     "examDate": "2027-09-04",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   },
   {
    "id": "curator-associate",
@@ -5497,18 +6201,17 @@
    "applyUrl": "https://www.q-net.or.kr/rcv001.do?id=rcv00103&gSite=Q&gId=",
    "sessions": [
     {
-     "year": 2026,
-     "round": "제27회",
-     "applyFrom": "2026-10-12",
-     "applyTo": "2026-10-16",
-     "examDate": "2026-11-14",
-     "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf"
+     "year": 2027,
+     "round": "제28회",
+     "applyFrom": "2027-10-25",
+     "applyTo": "2027-10-29",
+     "examDate": "2027-11-13",
+     "_source": "https://www.q-net.or.kr/man004.do?id=man00402&gSite=L&gId=08&ARTL_SEQ=5282729&BOARD_ID=Q001"
     }
    ],
    "_source": "https://www.land-it.co.kr/static/files/bidx/1/1764900751_2026년도_국가전문자격_시행일정_및_시행지역(안)_정수시설_제외.pdf",
-   "checkedAt": "2026-11-26",
-   "status": "needs-check",
-   "_unverified": "확인 필요: 2026 일정은 한국산업인력공단 사전공고(안)의 외부 사본 기준. 자격별 최종 시행계획과 대조 필요"
+   "checkedAt": "2026-12-28",
+   "status": "verified"
   }
  ],
  "units": [

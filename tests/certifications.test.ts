@@ -212,17 +212,18 @@ describe('저장소의 자격증 데이터', () => {
     for (const id of ['track-econ-fin', 'track-biz-econ', 'track-bigdata']) expect(linked, id).toContain(id);
   });
 
-  it('김상상(기업ㆍ경제분석 + 경제금융투자)에게 보이는 자격증: 확인 필요 4개(관세사·세무사·공인노무사·물류관리사)는 빠진다', () => {
-    // 손으로 센 값: 두 소개 페이지 표기 40개 → 자격증 26개(겹침 정리, 판매관리사는 unmatched) → 확인 필요 4개를 빼고 22개.
+  it('김상상(기업ㆍ경제분석 + 경제금융투자)에게 보이는 자격증 26개(관세사·세무사·공인노무사·물류관리사는 2026-12-28 큐넷 공고로 확인)', () => {
+    // 손으로 센 값: 두 소개 페이지 표기 40개 → 자격증 26개(겹침 정리, 판매관리사는 unmatched). 확인 필요로 숨기던 4개도 원문과 맞춰 봐서 모두 보인다.
     // 순서는 제1트랙(기업ㆍ경제분석) 페이지 순서, 그다음 제2트랙(경제금융투자)에만 있는 것.
     const ids = certificationsForUnits(real, ['track-biz-econ', 'track-econ-fin']).map((x) => x.certification.id);
     expect(ids).toEqual([
-      'cpa', 'actuary', 'insurance-broker', 'loss-adjuster', 'distribution-manager', 'trade-english', 'ecommerce-manager', 'ecommerce-operator',
+      'cpa', 'customs-broker', 'tax-accountant', 'labor-attorney', 'actuary', 'insurance-broker', 'loss-adjuster', 'logistics-manager',
+      'distribution-manager', 'trade-english', 'ecommerce-manager', 'ecommerce-operator',
       'tax-accounting', 'computerized-accounting-operator', 'social-research-analyst', 'sas-certification', 'afpk',
       'investment-advisor-legacy', 'fund-solicitor', 'financial-risk-manager-kr', 'investment-manager', 'origin-manager', 'mos', 'computer-literacy', 'tesat', 'mk-test',
     ]);
     const vm = buildCertificationsViewModel(kim, '2026-11-26', real);
-    expect(vm.items).toHaveLength(22);
+    expect(vm.items).toHaveLength(26);
   });
 });
 

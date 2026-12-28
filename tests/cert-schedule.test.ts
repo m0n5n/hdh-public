@@ -127,7 +127,7 @@ describe('실제 자료로', () => {
     expect(view.calendarSource).toBe('https://www.hansung.ac.kr/hansung/6096/subview.do');
   });
   it('2027년 회차가 없는 자격증은 지난해 기준 예상으로만 보인다', () => {
-    const view = buildCertScheduleView({ student: kim, cur, cal: real, certs, picks: [{ id: 'cpa', fromRoadmap: false }], today: '2026-11-27' });
+    const view = buildCertScheduleView({ student: kim, cur, cal: real, certs, picks: [{ id: 'actuary', fromRoadmap: false }], today: '2026-11-27' });
     expect(view.items[0].sessions.map((s) => [s.status, s.lines[0].text])).toEqual([['estimate', '2026년 회차로 본 예상 · 공고 전']]);
     expect(view.ics).toEqual([]);
   });
