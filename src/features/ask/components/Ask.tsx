@@ -8,9 +8,9 @@ import { ko } from '@/content/ko';
 import { Button, Chip, FIELD, PageTitle } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { PageInfoPortal } from '@/components/pageInfo';
-import { consultData } from '@/features/consult/useConsult';
+import { calendar, consultData } from '@/features/consult/useConsult';
 import { useApp } from '@/features/demo/appContext';
-import { cur } from '@/features/demo/data';
+import { cur, todayIso } from '@/features/demo/data';
 import { unitName } from '@/features/names';
 import { usePlanSummary } from '@/features/summary/usePlanSummary';
 import { loadIndex } from '../loadIndex';
@@ -125,7 +125,7 @@ function Answer({ a }: { a: AskAnswer }) {
           ))}
         </div>
       )}
-      {a.ask && (a.kind === 'source' ? <Fold title={t.notThis}>{help}</Fold> : help)}
+      {a.ask && (a.kind === 'source' || a.kind === 'date' ? <Fold title={t.notThis}>{help}</Fold> : help)}
       <Sources list={a.near} title={t.near(a.near.length)} />
     </div>
   );
@@ -186,8 +186,8 @@ export function Ask() {
     try {
       const ix = await loadIndex();
       const units = [student.slots.primary, student.slots.secondary].filter((x): x is string => !!x).map((x) => unitName(cur, x));
-      const a = buildAnswer(ix, q, known ? { admissionYear, units } : { admissionYear: null, units: [] }, known ? buildMineAnswers(plan) : null, consultData.desks);
-      log('qa_search', { found: a.kind === 'source' || a.kind === 'mine' });
+      const a = buildAnswer(ix, q, known ? { admissionYear, units } : { admissionYear: null, units: [] }, known ? buildMineAnswers(plan) : null, consultData.desks, { cal: calendar, today: todayIso() });
+      log('qa_search', { found: a.kind === 'source' || a.kind === 'mine' || a.kind === 'date' });
       askStore.settle(id, { a: inScene ? a : await summarized(q, a) });
     } catch {
       askStore.settle(id, { failed: true });
