@@ -1,15 +1,13 @@
 // 트랙 조합에서 막 만든 4년 계획에 고른 진로를 잇는다(D-054): 진로와 이름이 맞는 비교과 · 소개 페이지의 자격증 준비 · 트랙선택 신청.
-// 과목은 이미 진로에 가까운 전공선택을 먼저 놓았으므로(lib/pairs prefer) 건드리지 않는다. 졸업 판정이 나빠지면 활동을 놓지 않고 목표만 적는다.
+// 전공 과목은 이미 진로에 가까운 전공선택을 먼저 놓았으므로(lib/pairs prefer) 건드리지 않고, 남은 목표 과목만 빈 일반선택 칸에 놓는다(D-056). 졸업 판정이 나빠지면 활동을 놓지 않고 목표만 적는다.
 import type { Student } from '../curriculum/schema';
-import { addProgramToRoadmap, autoPlanActivities, checkRoadmap, type PlanItem, type Roadmap } from '../roadmap';
+import { fillFreeSlot, addProgramToRoadmap, autoPlanActivities, checkRoadmap, type PlanItem, type Roadmap } from '../roadmap';
 import { gradeOf, isEligible } from '../extracurricular';
 import { calendarOf } from '../roadmap';
-import { CAREER_STEPS } from './careerSteps';
+import { CAREER_STEPS, certPrepTerm } from './careerSteps';
 import { careerPackage, type Job, type PackageData } from './index';
 import { isForUnits } from './programFit';
 
-/** 자격증 준비를 놓는 학기(HDH가 정한 값): 기사는 4학년부터 응시할 수 있어 4학년 1학기, 그 밖은 3학년 1학기 */
-export const certPrepTerm = (name: string): number => (/기사$/.test(name) && !/산업기사$/.test(name) ? 7 : 5);
 export const CERT_PREP_MAX = 2;
 /** 학사일정의 트랙선택 신청은 1학년 5월 · 11월. 두 학기를 겪어 보고 고르게 11월(1학년 2학기)에 놓는다 */
 const TRACK_SELECT_TERM = 2;
@@ -33,6 +31,8 @@ export function careerStartPlan(student: Student, roadmap: Roadmap, job: Job | n
   let r = roadmap;
   if (job) {
     const pkg = careerPackage(job, student, roadmap, data);
+    // 전공을 다 채우고 남은 목표 과목은 비어 있는 일반선택 칸에 놓는다(총학점은 그대로). 최근 열리지 않은 과목은 저절로 넣지 않는다
+    for (const c of pkg.courses) if (!c.passed && !c.planned && !cur.catalog.get(c.code)?.recentOffering) r = fillFreeSlot(student, r, c.code, cur)?.roadmap ?? r;
     // 정해지지 않은 채 채워 둔 비교과를 비우고, 진로와 맞는 것부터 놓은 뒤 졸업 기준까지 다시 채운다
     r = { ...r, terms: r.terms.map((t) => ({ ...t, items: t.items.filter((i) => !(i.kind === 'activity' && i.status === 'planned')) })) };
     // 진로 탐색 → 현직자 → 이력서 → 취업캠프: 학교 비교과를 학년 차례로(열리는 학기가 아니면 다음 학기)

@@ -6,4 +6,6 @@ export const CAREER_STEPS: readonly { term: number; programId: string }[] = [
   { term: 7, programId: 'p26-ec55622d' }, // 처음 쓰는 이력서 자기소개서 & 면접 클래스
   { term: 8, programId: 'p26-0fae2c54' }, // 취업캠프
 ];
+/** 자격증 준비를 놓는 학기(HDH가 정한 값): 기사는 4학년부터 응시할 수 있어 4학년 1학기, 그 밖은 3학년 1학기 */
+export const certPrepTerm = (name: string): number => (/기사$/.test(name) && !/산업기사$/.test(name) ? 7 : 5);
 export const CAREER_STEP_IDS: ReadonlySet<string> = new Set(CAREER_STEPS.map((s) => s.programId));
