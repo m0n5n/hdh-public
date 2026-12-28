@@ -4,7 +4,9 @@ import raw from '../src/data/career/track-careers.json';
 import changeRules from '../src/data/curriculum/change-rules.json';
 import { careerGoal } from '../src/content/careerGoal';
 import { packageData } from '../src/features/career/packageData';
-import { bookGoalId, careerPackage, goalLinks, jobById } from '../src/lib/career';
+import { calendarProfile } from '../src/features/calendar/viewModel';
+import { loadCalendar } from '../src/lib/calendar';
+import { bookGoalId, careerPackage, fitGoal, goalLinks, jobById, withGoalJob } from '../src/lib/career';
 import { CAREER_STEPS } from '../src/lib/career/careerSteps';
 import { careerStartPlan } from '../src/lib/career/startPlan';
 import { loadTrackCareers } from '../src/lib/career/trackCareers';
@@ -180,8 +182,11 @@ describe('재학생', () => {
     const base = { ...made.roadmap, goalJobId: goal };
     const data = packageData();
     const full = careerStartPlan(s, base, jobById(goal), data, careerGoal);
-    const courses = (r: Roadmap) => r.terms.map((x) => x.items.filter((i) => i.kind === 'course' || i.kind === 'credits'));
-    expect(courses(full)).toEqual(courses(base));
+    // 이미 놓인 과목은 그대로 있고, 빈 일반선택 칸에 남은 목표 과목이 들어간다. 학기 학점은 그대로다(D-056)
+    const codes = (r: Roadmap) => r.terms.flatMap((x) => x.items.flatMap((i) => (i.kind === 'course' ? [i.code] : [])));
+    expect(codes(full)).toEqual(expect.arrayContaining(codes(base)));
+    const load = (r: Roadmap) => checkRoadmap(s, r, cur).terms.map((x) => x.credits);
+    expect(load(full)).toEqual(load(base));
     expect(checkRoadmap(s, full, cur).graduationTerm).toBe(checkRoadmap(s, base, cur).graduationTerm);
     const names = full.terms.flatMap((x) => x.items.flatMap((i) => ('name' in i ? [i.name] : [])));
     expect(names).toContain('트랙선택 신청');
@@ -193,6 +198,12 @@ describe('재학생', () => {
     const pkg = careerPackage(jobById(goal)!, s, full, data);
     expect(pkg.programs.length).toBeGreaterThan(0);
     expect(goalLinks(pkg, full).planned).toBeGreaterThan(goalLinks(careerPackage(jobById(goal)!, s, base, data), base).planned);
+    // 목표를 바꾸고 맞추면 예전 목표의 자격증 준비는 빠지고, 졸업 판정은 그대로다(D-056)
+    const other = withGoalJob({ ...full, terms: full.terms.map((x) => (x.term === 5 ? { ...x, items: [...x.items, { kind: 'external' as const, name: careerGoal.certPrep('무역영어'), status: 'planned' as const }] } : x)) }, goal);
+    const fit = fitGoal(careerPackage(jobById(goal)!, s, other, data), s, other, data, { cal: loadCalendar(), profile: calendarProfile(s, cur), today: '2027-01-11', certPrep: careerGoal.certPrep }, cur);
+    expect(fit.plan.placements).toContainEqual({ kind: 'drop', name: '무역영어 준비', term: 5 });
+    expect(JSON.stringify(fit.plan.roadmap)).not.toContain('무역영어 준비');
+    expect([fit.after.complete, fit.delayedTerms]).toEqual([fit.before.complete, 0]);
     // 이미 학기를 마친 학생의 계획은 건드리지 않는다
     expect(careerStartPlan(song, base, jobById(goal), data, careerGoal)).toBe(base);
   });

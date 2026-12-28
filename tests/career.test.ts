@@ -15,7 +15,7 @@ import { loadCourseStyles } from '../src/lib/curriculum/style-data';
 import { loadExCatalog } from '../src/lib/extracurricular';
 import { loadOperated } from '../src/lib/extracurricular/operated-data';
 import { gradData } from '../src/lib/grad';
-import { checkRoadmap, draftPlan, earliestTermFor, withInProgress, type InProgressCourse, type Roadmap } from '../src/lib/roadmap';
+import { checkRoadmap, draftPlan, earliestTermFor, fillFreeSlot, withInProgress, type InProgressCourse, type Roadmap } from '../src/lib/roadmap';
 import { cur, han, park, roadmapFor, song } from './fixtures';
 
 const data: PackageData = { cur, certs: loadCertCatalog(), ex: loadExCatalog(), operated: loadOperated(), styles: loadCourseStyles(), grad: gradData() };
@@ -125,7 +125,7 @@ describe('패키지 담기: 배치와 한도', () => {
     return { pkg, plan };
   };
 
-  it('과목은 들을 수 있는 가장 이른 학기(earliestTermFor)에, 학기 한도를 넘기지 않는다', () => {
+  it('과목은 들을 수 있는 가장 이른 학기(earliestTermFor)에, 빈 일반선택 칸이 있으면 그 칸부터. 학기 한도를 넘기지 않는다', () => {
     const { pkg, plan } = run(park, parkRoadmap, 'sec');
     const courses = plan.placements.filter((p) => p.kind === 'course');
     expect(courses.length).toBeGreaterThan(0);
@@ -133,6 +133,12 @@ describe('패키지 담기: 배치와 한도', () => {
     let r = parkRoadmap;
     for (const p of courses) {
       if (p.kind !== 'course') continue;
+      const blank = fillFreeSlot(park, r, p.code, cur);
+      if (blank) {
+        expect(p.term).toBe(blank.term);
+        r = blank.roadmap;
+        continue;
+      }
       const e = earliestTermFor(park, r, p.code, cur);
       expect(p.term).toBe(e.ok ? e.term : null);
       if (e.ok) r = { ...r, terms: r.terms.some((t) => t.term === e.term) ? r.terms.map((t) => (t.term === e.term ? { ...t, items: [...t.items, { kind: 'course' as const, code: p.code, area: pkg.courses.find((c) => c.code === p.code)!.area, status: 'planned' as const }] } : t)) : [...r.terms, { term: e.term, items: [{ kind: 'course' as const, code: p.code, area: pkg.courses.find((c) => c.code === p.code)!.area, status: 'planned' as const }] }] };
