@@ -147,6 +147,9 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
   });
 
   // ② 학기 부담
+  // 전공을 다 채운 뒤 일반선택으로 듣는 과목은 놓쳐도 졸업이 밀리지 않으므로 필수로 세지 않는다(D-056)
+  const elective = new Set(roadmap.terms.flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' && i.area === 'free' ? [i.code] : []))));
+  const nodes = (path?.nodes ?? []).filter((n) => !elective.has(n.code));
   const future = check.terms.filter((t) => !t.past && t.credits + t.outsideCapCredits > 0).map((t) => ({ term: t.term, credits: t.credits + t.outsideCapCredits, cap: t.creditCap, over: t.credits > t.creditCap }));
   if (future.length === 0) off.push('load');
   else {
@@ -156,7 +159,7 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
     const max = compared.reduce((a, b) => (b.credits > a.credits ? b : a));
     const min = compared.reduce((a, b) => (b.credits < a.credits ? b : a));
     const spread = max.credits - min.credits;
-    const required = (path?.nodes ?? []).filter((n) => n.source === 'major' && n.planned !== null);
+    const required = nodes.filter((n) => n.source === 'major' && n.planned !== null);
     const perTerm = new Map<number, string[]>();
     for (const n of required) perTerm.set(n.planned!, [...(perTerm.get(n.planned!) ?? []), n.code]);
     const heavy = [...perTerm.entries()].filter(([, codes]) => codes.length >= REQUIRED_HEAVY).sort((a, b) => b[1].length - a[1].length || a[0] - b[0])[0];
@@ -192,13 +195,13 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
   }
 
   // ③ 놓치면 밀리는 과목
-  if (!path || path.combinationError || path.nodes.length === 0) off.push('critical');
+  if (!path || path.combinationError || nodes.length === 0) off.push('critical');
   else {
-    const late = path.nodes.filter((n) => n.late && n.planned !== null && n.delayTerms > 0).map((n) => ({ code: n.code, planned: n.planned!, delayTerms: n.delayTerms }));
-    const unplaced = path.nodes
+    const late = nodes.filter((n) => n.late && n.planned !== null && n.delayTerms > 0).map((n) => ({ code: n.code, planned: n.planned!, delayTerms: n.delayTerms }));
+    const unplaced = nodes
       .filter((n) => n.planned === null && n.oneYear && !n.noOffering)
       .map((n) => ({ code: n.code, area: n.area, latest: n.latest, addTo: input.placeOf?.(n.code) ?? null }));
-    const onTime = path.nodes.filter((n) => n.planned !== null && !n.late).length;
+    const onTime = nodes.filter((n) => n.planned !== null && !n.late).length;
     const firstAdd = unplaced.find((u) => u.addTo !== null);
     items.push({
       id: 'critical',
