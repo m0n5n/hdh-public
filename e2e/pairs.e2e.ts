@@ -56,6 +56,10 @@ test('진로 이름으로 찾고, 4년 계획을 만들면 보드가 채워진 �
   await lane.getByRole('button', { name: '준비한 것 보기' }).click();
   const goal = page.getByRole('dialog');
   await expect(goal.locator('ul[data-goal-prep]')).toBeVisible();
+  // 목표를 바꾸고 맞추면 바뀌는 것이 바로 보이고, 받아들이면 예전 목표의 자격증 준비가 빠진다(D-056)
+  await goal.locator('select').selectOption('book:디지털 퍼포먼스 마케터');
+  await goal.getByRole('button', { name: '목표에 맞추기' }).click();
+  await expect(goal.locator('[data-goal-fit-verdict]')).toBeInViewport();
   await goal.locator('select').selectOption('book:백엔드 개발자');
   await expect(goal).toContainText('이 진로를 소개한 빅데이터트랙');
 });
