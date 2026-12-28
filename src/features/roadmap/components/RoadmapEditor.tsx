@@ -10,7 +10,7 @@ import { ko } from '@/content/ko';
 import type { Area } from '@/lib/curriculum/schema';
 import { termLabel, type Change } from '@/lib/engine';
 import { imagineOfferings, sourceOfCode } from '@/lib/curriculum/credit-sources';
-import { NO_GOAL, afterFromOther, careerPackage, goalItemOf, goalLinks, jobById, roadmapGoal, withGoalJob } from '@/lib/career';
+import { NO_GOAL, afterFromOther, careerPackage, goalItemOf, goalLinks, jobById, roadmapGoal, withGoalJob, wordHits } from '@/lib/career';
 import { CAREER_STEP_IDS } from '@/lib/career/careerSteps';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
@@ -312,7 +312,7 @@ export function RoadmapEditor() {
               ? overseasItemSub(item, term, programOf(overseasData(), item.programId))
               : null;
     const checks = item.kind === 'course' ? check.problems.filter((p) => p.term === term && 'code' in p && p.code === item.code).map((p) => problemText(p, cur, roadmap, check.creditRules)) : [];
-    const pick = past ? null : buildPick({ ...context, goalCodes, style: { studyStyle, styles: courseStyles } }, term, index);
+    const pick = past ? null : buildPick({ ...context, goalCodes, goalWord: goal.kind === 'job' ? (name) => wordHits(goal.job.id, name, goal.job.keywords).length > 0 : undefined, style: { studyStyle, styles: courseStyles } }, term, index);
     return (
       <BoardItemSheet
         key={`${term}:${index}`}
