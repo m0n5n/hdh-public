@@ -10,6 +10,8 @@ import { checkAnswer } from '../src/lib/ask/guard';
 import { allow, LIMIT } from '../src/lib/ask/limit';
 import { llmConfig, newSpend, readReply, requestOf, summarize, type LlmConfig } from '../src/lib/ask/llm';
 import { WORDS } from '../src/lib/ask/words';
+import { findDates } from '../src/lib/ask/dates';
+import { loadCalendar } from '../src/lib/calendar';
 import { loadConsultData } from '../src/lib/consult';
 import { buildQaIndex, type QaIndexRaw } from '../src/lib/qa';
 import blind from './fixtures-ask/blind.json';
@@ -40,6 +42,27 @@ function score(list: Q[]) {
   }
   return out;
 }
+
+describe('언제 질문은 학사일정의 날짜로(D-057)', () => {
+  const cal = loadCalendar();
+  const today = '2027-01-11';
+  const at = (q: string) => findDates(cal, q, today);
+  it('일정 이름을 골라 오늘 뒤의 가장 가까운 날짜를 준다. 날짜는 학사일정 파일 그대로', () => {
+    expect(at('트랙변경 언제 신청해요?')?.next).toMatchObject({ name: '트랙변경 신청', start: '2027-01-18', end: '2027-01-22' });
+    expect(at('휴학 신청 언제 해요?')?.next).toMatchObject({ start: '2027-02-01', end: '2027-02-26' });
+    expect(at('수강신청 언제예요?')?.also.map((e) => e.start)).toEqual(['2027-02-17', '2027-02-18', '2027-02-25']);
+    // 다음 날짜가 학사일정에 없으면 지어내지 않고 지난 날짜만 준다
+    expect(at('조기졸업 신청 기간 알려줘')).toMatchObject({ next: null, last: { start: '2026-09-28' } });
+  });
+  it('학사일정에 없는 일과 날짜가 아닌 질문에는 날짜로 답하지 않는다', () => {
+    for (const q of ['국가장학금 신청기간 언제예요?', '기숙사 신청 언제 해요?', '이번학기 성적 언제 떠요?', '전과 신청했는데 결과 언제 나와요?', '졸업유예 최대 언제까지 미룰수있나요', '군대 가는데 휴학 신청 며칠 전부터 돼요?', '트랙 변경은 몇 번까지 돼요?', '졸업 언제 해요?']) expect(at(q), q).toBeNull();
+  });
+  it('답은 날짜와 학사일정 출처가 먼저이고, 자격을 적은 규정 원문이 함께 나온다', () => {
+    const a = buildAnswer(ix, '트랙변경 언제 신청해요?', { admissionYear: 2021, units: [] }, null, loadConsultData().desks, { cal, today });
+    expect([a.kind, a.headline, a.sources[0].url]).toEqual(['date', '트랙변경 신청: 2027년 1월 18일(월)부터 1월 22일(금)까지', cal.source]);
+    expect(a.sources.length).toBeGreaterThan(1);
+  });
+});
 
 describe('원문 찾기', () => {
   it('정답 인용은 모두 색인 문단에 글자 그대로 있다', () => {
