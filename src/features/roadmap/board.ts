@@ -1,5 +1,6 @@
 // 짜는 보드(AM-2, D-045) 화면 값: 남은 학점 막대 · 고칠 점 한 줄 · 학년 × 학기 보드 · 옮길 학기 단추 · 과목 고르기 목록.
 // 판정은 계산 모듈(checkRoadmap · reviewRoadmap · movePlan · courseOptions)이 하고 여기서는 자리와 문장만 만든다. 컴포넌트는 이 값만 그린다.
+import { careerGoal } from '../../content/careerGoal';
 import { ko } from '../../content/ko';
 import type { Curriculum } from '../../lib/curriculum/load';
 import { courseYearOf } from '../../lib/curriculum/course-year';
@@ -475,8 +476,8 @@ export function matchName<T extends { name: string }>(items: readonly T[], text:
  * 같은 자리(전공 · 교양 · 일반선택)의 그 학기에 열리는 과목 가운데 선수과목이 끝났고 학기 한도를 넘지 않는 것만.
  * 순서는 졸업에 꼭 필요한 것 → 목표 직무와 맞는 것 → 안 채운 영역 → 그 밖(같으면 계산 모듈의 순서).
  */
-export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string>; /** 내 공부 스타일(같은 요건 안에서만 위로) */ style?: CourseOptionsOptions }, term: number, index: number): PickView | null {
-  const { student, roadmap, cur, check, goalCodes = new Set() } = input;
+export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string>; /** 과목 이름에 목표의 낱말이 있는지(교양 · 일반선택) */ goalWord?: (name: string) => boolean; /** 내 공부 스타일(같은 요건 안에서만 위로) */ style?: CourseOptionsOptions }, term: number, index: number): PickView | null {
+  const { student, roadmap, cur, check, goalCodes = new Set(), goalWord } = input;
   const items = roadmap.terms.find((t) => t.term === term)?.items ?? [];
   const item = items[index];
   if (!item || (item.kind !== 'credits' && item.kind !== 'course')) return null;
@@ -497,11 +498,11 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
   };
   const need = category === '전공기초' || category === '전공필수' ? category : null;
   const area = item.kind === 'credits' ? slotArea(item, roadmap, cur) : areaName(cur, roadmap, item.area);
-  const rank = (c: { must: boolean; goal: boolean; open: boolean; same: boolean }) => (c.must ? 0 : c.goal ? 1 : c.open ? (c.same ? 2 : 3) : 4);
+  const rank = (c: { must: boolean; goal: boolean; open: boolean; same: boolean; word: boolean }) => (c.must ? 0 : c.goal || (c.word && (c.open || item.area === 'free')) ? 1 : c.open ? (c.same ? 2 : 3) : c.word ? 4 : 5);
   const choices = minorUnits
     .flatMap((g) => g.options)
     .filter((o) => o.blockedBy.length === 0 && (need === null || o.category === need) && after(o.code) <= Math.max(0, room))
-    .map((o, i) => ({ o, i, must: o.category === '전공필수' || o.category === '전공기초', goal: goalCodes.has(o.code), open: !!o.fillsOpenArea, same: item.kind === 'credits' && !!item.liberalArea && o.liberalArea === item.liberalArea }))
+    .map((o, i) => ({ o, i, must: o.category === '전공필수' || o.category === '전공기초', goal: goalCodes.has(o.code), word: !!goalWord?.(o.name), open: !!o.fillsOpenArea, same: item.kind === 'credits' && !!item.liberalArea && o.liberalArea === item.liberalArea }))
     .sort((x, y) => rank(x) - rank(y) || x.i - y.i)
     .map(({ o, must, goal, open }): Omit<PickChoice, 'line'> => ({
       code: o.code,
@@ -512,6 +513,7 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
       category: o.category ?? null,
       reason: must ? b.pick.reason.required : goal ? b.pick.reason.goal : open && o.liberalArea ? b.pick.reason.area(o.liberalArea) : b.pick.reason.plain[o.area === 'liberal' || o.area === 'free' ? o.area : 'major'],
     }))
+    .map((c) => (goalWord?.(c.name) && c.reason !== b.pick.reason.goal && c.reason !== b.pick.reason.required ? { ...c, reason: careerGoal.pickWord(c.reason) } : c))
     .map((c) => ({ ...c, line: b.pick.line(c.category ?? (c.area === 'free' ? b.need.free : b.need.liberal), c.credits, c.reason) }));
   return { title: item.kind === 'credits' ? b.pick.title(area, item.credits) : b.sheet.replace, lead: b.pick.lead(termLabel(term)), choices };
 }
