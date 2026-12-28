@@ -60,6 +60,9 @@ function ItemList({ title, sub, empty, items }: { title: string; sub: string; em
   );
 }
 
+/** 놓아 본 안이 열리면 그 자리로: 단추는 아래에 있고 안은 위에 생긴다(D-056) */
+const intoView = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'start' });
+
 /** 옛 주소(/career): 진로 로드맵의 목표 시트로 넘긴다(RM-1). 기록에 칸을 남기지 않게 바꿔 끼운다 */
 export function Career() {
   const router = useRouter();
@@ -107,7 +110,7 @@ export function GoalPackage({
   const [preview, setPreview] = useState(startFit);
   // 목표에 맞춰 놓아 본 안(RM-2): 놓는 규칙은 패키지 담기와 같고, 졸업 시기가 늦어지면 먼저 알린다
   const fit = useMemo(
-    () => (preview && pkg && data ? fitGoal(pkg, student, roadmap, data, { cal, profile: calendarProfile(student, cur), today: todayIso() }, cur) : null),
+    () => (preview && pkg && data ? fitGoal(pkg, student, roadmap, data, { cal, profile: calendarProfile(student, cur), today: todayIso(), certPrep: careerGoal.certPrep }, cur) : null),
     [preview, pkg, student, roadmap, data],
   );
   const plan = fit?.plan ?? null;
@@ -172,6 +175,7 @@ export function GoalPackage({
 
           {/* 목표에 맞춰 놓아 본 안은 맨 위에(졸업 시기가 늦어지면 먼저 알린다) */}
           {preview && lines && plan && (
+            <div ref={intoView} className="scroll-mt-4">
             <Card strong>
               <SectionTitle as="h3">{f.title}</SectionTitle>
               {fit && plan.added > 0 && (
@@ -215,6 +219,7 @@ export function GoalPackage({
                 </Button>
               </div>
             </Card>
+            </div>
           )}
 
           {links.total > 0 && (
