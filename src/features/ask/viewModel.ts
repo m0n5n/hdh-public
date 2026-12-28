@@ -1,7 +1,10 @@
 // 물어보기 화면 값: 질문 → 답 한 덩이(굵은 한 줄 · 설명 · 출처 · 단추 · 보낼 글).
 // 답은 세 곳에서만 온다: 이미 있는 계산(내 상황), 학교 원문의 줄(글자 그대로), 정해 둔 안내 문구. 여기서 숫자나 규정을 만들지 않는다.
+import { askDate } from '../../content/askDate';
 import { ko } from '../../content/ko';
 import { careOf, claimsMissing, findAnswer, findNear, isSchoolTalk, kindOf, maskPersonal, readQuestion, type AskHit, type MineId } from '../../lib/ask';
+import { findDates, type DateAnswer } from '../../lib/ask/dates';
+import type { Calendar } from '../../lib/calendar';
 import type { ConsultDesk, TopicId } from '../../lib/consult';
 import type { QaIndex } from '../../lib/qa';
 import type { Destination } from '../demo/screens';
@@ -81,7 +84,8 @@ export interface Student {
 }
 
 export interface AskAnswer {
-  kind: 'mine' | 'source' | 'none' | 'off';
+  /** date: 학사일정의 날짜(D-057) */
+  kind: 'mine' | 'source' | 'date' | 'none' | 'off';
   /** 힘들다는 말이 있으면 답보다 먼저 보일 안내 */
   care: string[] | null;
   headline: string;
@@ -150,7 +154,23 @@ function helpOf(question: string, s: Student, desks: ReadonlyMap<TopicId, Consul
   return { line: desk ? t.askDesk(desk) : t.askUnknown, draft: draftOf(question, s) };
 }
 
-export function buildAnswer(ix: QaIndex, question: string, student: Student, mine: MineAnswers | null, desks: ReadonlyMap<TopicId, ConsultDesk>): AskAnswer {
+/** 학사일정의 날짜 답. 자격과 방법은 함께 찾은 규정 원문으로 이어 보인다 */
+function dateAnswer(base: AskAnswer, d: DateAnswer, url: string, today: string, rules: SourceView[], ask: AskAnswer['ask']): AskAnswer {
+  const period = (e: { start: string; end: string }) => askDate.period(e.start, e.end);
+  const one = (e: { name: string; start: string; end: string }) => askDate.headline(e.name, period(e));
+  const shown = [d.next, ...d.also].filter((e) => e !== null);
+  return {
+    ...base,
+    kind: 'date',
+    headline: d.next ? one(d.next) : askDate.none(d.last!.name),
+    lines: [...(d.next && d.next.start <= today ? [askDate.ongoing] : []), ...d.also.map(one), ...(!d.next && d.last ? [askDate.last(period(d.last))] : []), askDate.check],
+    tag: askDate.tag,
+    sources: [{ index: -1, line: '', where: askDate.where, page: null, url, basis: null, text: (shown.length > 0 ? shown : [d.last!]).map(one).join('\n') }, ...rules],
+    ask,
+  };
+}
+
+export function buildAnswer(ix: QaIndex, question: string, student: Student, mine: MineAnswers | null, desks: ReadonlyMap<TopicId, ConsultDesk>, /** 학사일정과 오늘. 없으면 날짜로 답하지 않는다 */ when?: { cal: Calendar; today: string }): AskAnswer {
   const hard = careOf(question);
   const care = hard ? [...(hard === 'crisis' ? [t.crisis] : []), t.care] : null;
   const base: AskAnswer = { kind: 'off', care, headline: t.off, lines: [], tag: null, sources: [], near: [], to: null, ask: null };
@@ -166,6 +186,8 @@ export function buildAnswer(ix: QaIndex, question: string, student: Student, min
   // 편입생이라고 적었으면 계산이 없다는 것을 먼저 말한다
   const transfer = /편입/.test(question) ? [t.transfer] : [];
   const found = findAnswer(ix, question, student.admissionYear);
+  const dates = when?.cal.source ? findDates(when.cal, question, when.today) : null;
+  if (dates) return dateAnswer(base, dates, when!.cal.source!, when!.today, found.found ? found.hits.slice(0, 2).map((h) => sourceView(ix, h, year)) : [], helpOf(question, student, desks));
   if (found.found) {
     const top = found.hits[0];
     const sources = found.hits.map((h) => sourceView(ix, h, year));
