@@ -18,7 +18,9 @@ import { nearDepartments, type GradData, type GradDepartment } from '../grad';
 import { bookGoalName, bookKeywords, wordHits } from './bookGoal';
 import { isForUnits, isPreparation } from './programFit';
 import type { TrackCareers } from './trackCareers';
-import { addProgramToRoadmap, earliestTermFor, withCombination, withCourse, type PlanItem, type Roadmap } from '../roadmap';
+import { goalItemOf } from './goal';
+import { certPrepTerm } from './careerSteps';
+import { fillFreeSlot, addProgramToRoadmap, earliestTermFor, withCombination, withCourse, type PlanItem, type Roadmap } from '../roadmap';
 
 export const JobSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -94,6 +96,8 @@ export interface CareerPackage {
   grad: GradDepartment[];
   /** 이름이 맞는 과목이 없어, 책자가 이 진로를 소개한 내 전공의 전공필수로 대신 보였을 때 그 전공들(D-055). 아니면 빈 목록 */
   fromTracks: { unitName: string; page: number }[];
+  /** 책자에 적힌 내 전공의 진출 분야 · 기관(글 그대로) */
+  workplaces: { unitName: string; page: number; names: string[] }[];
 }
 
 export interface PackageData {
@@ -139,7 +143,7 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
   const keywordHits = (text: string, keywords: readonly string[]) => wordHits(job.id, text, keywords);
   const book = bookGoalName(job.id);
   const s = roadmap ? withCombination(student, roadmap) : student;
-  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [], fromTracks: [] };
+  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [], fromTracks: [], workplaces: [] };
   let bundle;
   try {
     bundle = selectBundle(cur, s);
@@ -245,6 +249,10 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
     programs,
     operated,
     grad: nearDepartments(ids, data.grad),
+    workplaces: ids.flatMap((id) => {
+      const b = data.careers?.byUnit.get(id);
+      return b && b.workplaces.length > 0 && (book === null || b.jobs.includes(book)) ? [{ unitName: cur.units.get(id)?.name ?? id, page: b.page, names: b.workplaces }] : [];
+    }),
     fromTracks: courses.length > 0 ? introducedIn.map(({ id, page }) => ({ unitName: cur.units.get(id)?.name ?? id, page })) : [],
   };
 }
@@ -253,7 +261,11 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
 export type Placement =
   | { kind: 'course'; code: string; name: string; term: number | null }
   | { kind: 'cert'; id: string; name: string; round: string | null; examDate: string | null; term: number | null; conflicts: CertConflict[]; alternative: { round: string; examDate: string } | null }
-  | { kind: 'program'; id: string; name: string; points: number; term: number | null };
+  | { kind: 'program'; id: string; name: string; points: number; term: number | null }
+  /** 공고된 회차가 없는 자격증의 준비 한 줄 */
+  | { kind: 'prep'; name: string; term: number }
+  /** 지금 목표와 이어지지 않아 빼는 예전 목표의 자격증 준비 */
+  | { kind: 'drop'; name: string; term: number };
 
 export interface PackagePlan {
   roadmap: Roadmap;
@@ -267,6 +279,8 @@ export interface PlaceContext {
   profile: CalendarProfile;
   /** 기준 날짜(YYYY-MM-DD) */
   today: string;
+  /** 회차가 공고되지 않은 자격증을 "○○ 준비"로 놓을 때의 이름. 없으면 놓지 않는다 */
+  certPrep?: (name: string) => string;
 }
 
 /**
@@ -279,8 +293,26 @@ export function placePackage(pkg: CareerPackage, student: Student, roadmap: Road
   const placements: Placement[] = [];
   let added = 0;
   const s = withCombination(student, roadmap);
+  // 예전 목표의 자격증 준비: 우리가 넣은 이름 그대로이고 지금 목표의 자격증이 아닌 것만 뺀다(D-056)
+  if (ctx.certPrep) {
+    const label = ctx.certPrep;
+    const now = new Set(pkg.certs.map((c) => label(c.name)));
+    const known = new Set(data.certs.certifications.map((c) => label(c.name)));
+    const stale = (i: PlanItem) => i.kind === 'external' && i.status === 'planned' && known.has(i.name) && !now.has(i.name);
+    for (const t of r.terms) for (const i of t.items) if (t.term > s.completedTerms && stale(i) && i.kind === 'external') placements.push({ kind: 'drop', name: i.name, term: t.term });
+    added += placements.length;
+    if (placements.length > 0) r = { ...r, terms: r.terms.map((t) => (t.term > s.completedTerms ? { ...t, items: t.items.filter((i) => !stale(i)) } : t)) };
+  }
   for (const c of pkg.courses) {
     if (c.passed || c.planned) continue;
+    // 비어 있는 일반선택 칸이 있으면 그 칸을 먼저 쓴다(학점이 늘지 않는다)
+    const blank = fillFreeSlot(student, r, c.code, data.cur);
+    if (blank) {
+      r = blank.roadmap;
+      added++;
+      placements.push({ kind: 'course', code: c.code, name: c.name, term: blank.term });
+      continue;
+    }
     const p = earliestTermFor(student, r, c.code, data.cur);
     if (p.ok) {
       r = withCourse(r, p.term, c.code, c.area);
@@ -291,6 +323,7 @@ export function placePackage(pkg: CareerPackage, student: Student, roadmap: Road
   const last = Math.max(8, ...r.terms.map((t) => t.term));
   for (const c of pkg.certs) {
     if (c.route !== 'exam') continue;
+    if (r.terms.some((t) => t.items.some((i) => goalItemOf(i, { courses: [], certs: [c], programs: [] }) !== null))) continue;
     const sessions = data.certs.sessions.get(c.id) ?? [];
     const checks = certScheduleCheck(ctx.cal, ctx.profile, [{ certId: c.id, sessions }], ctx.today).filter((x) => x.status !== 'estimate' && x.applyTo >= ctx.today);
     let pick = checks[0];
@@ -305,6 +338,16 @@ export function placePackage(pkg: CareerPackage, student: Student, roadmap: Road
       const item: PlanItem = { kind: 'external', name: `${c.name} ${pick.round}`, status: 'planned' };
       r = r.terms.some((t) => t.term === term) ? { ...r, terms: r.terms.map((t) => (t.term === term ? { ...t, items: [...t.items, item] } : t)) } : { ...r, terms: [...r.terms, { term: term!, items: [item] }].sort((a, b) => a.term - b.term) };
       added++;
+    }
+    if (!ok && ctx.certPrep) {
+      const at = Math.max(certPrepTerm(c.name), s.completedTerms + 1);
+      if (at <= last) {
+        const item: PlanItem = { kind: 'external', name: ctx.certPrep(c.name), status: 'planned' };
+        r = { ...r, terms: (r.terms.some((t) => t.term === at) ? r.terms.map((t) => (t.term === at ? { ...t, items: [...t.items, item] } : t)) : [...r.terms, { term: at, items: [item] }]).sort((a, b) => a.term - b.term) };
+        added++;
+        placements.push({ kind: 'prep', name: item.name, term: at });
+        continue;
+      }
     }
     placements.push({
       kind: 'cert',
