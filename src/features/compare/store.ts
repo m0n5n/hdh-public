@@ -6,6 +6,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { MAX_SIDE_BY_SIDE, MAX_VARIANTS, PlanVariantSchema, type PlanVariant } from '@/lib/compare';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 
 const KEY = 'hdh-compare-v1';
 /** "이 판을 내 로드맵으로"·"이 계획을 내 로드맵으로" 때 남겨 두는 예전 로드맵 판의 id(하나만) */
@@ -51,6 +52,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 
 export function useCompareStore(): Saved {
   return useSyncExternalStore(subscribe, read, () => EMPTY);

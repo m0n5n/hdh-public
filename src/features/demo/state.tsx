@@ -28,6 +28,7 @@ import { AppCtx, DEFAULT_STUDENT, destinationOf, pathOf, screenOf, useApp, type 
 import { emptyHistory, record, redo as redoHistory, undo as undoHistory, type History } from '@/lib/history';
 import { onBeforeCompareWrite, peekCompare, restoreCompare, type CompareEntry } from '@/features/compare/store';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 export { SCREEN_IDS, type Destination, type ScreenId };
 // 가벼운 자리(./appContext.ts: 주소 · 화면 이름 · useApp)로 옮긴 것을 예전 이름 그대로 내보낸다
 export * from './appContext';
@@ -117,6 +118,28 @@ function loadSaved(mine: MyInfo | null): Saved | null {
   }
 }
 
+/**
+ * 이 탭에서 보는 학생(sessionStorage라 탭마다 따로, 탭을 닫으면 사라진다). 탭 두 개로 다른 학생을 볼 때 새로 고쳐도 그 탭의 학생을 이어서 본다.
+ * seen은 그때 저장소에 적혀 있던 학생이다. 지금과 다르면(백업을 가져왔거나 모두 지움) 저장소를 따른다
+ */
+const TAB_SESSION = 'hdh-tab';
+function loadTab(saved: Saved | null, mine: MyInfo | null): Session | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(TAB_SESSION) ?? 'null') as { session: Session; seen: string } | null;
+    if (!v || !saved?.session || v.seen !== JSON.stringify(saved.session)) return null;
+    return v.session.studentId in STUDENTS || (v.session.studentId === 'me' && mine) ? v.session : null;
+  } catch {
+    return null;
+  }
+}
+function saveTab(session: Session, stored: Session) {
+  try {
+    sessionStorage.setItem(TAB_SESSION, JSON.stringify({ session, seen: JSON.stringify(stored) }));
+  } catch {
+    // 저장할 수 없으면 새로 고칠 때 마지막에 고른 학생으로 연다
+  }
+}
+
 /** 체험 학생의 처음 로드맵(자동 초안). 같은 학생이면 같은 값이라 한 번 만든 것을 다시 쓴다(첫 화면에서는 보는 학생 한 명만 만든다, T-4) */
 const initialCache = new Map<DemoStudentId, Roadmap[]>();
 function initialFor(id: DemoStudentId): Roadmap[] {
@@ -175,11 +198,12 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
     else router.replace(pathOf(s));
   };
   const [boot] = useState(() => {
-    if (scene) return { mine: null, saved: null, session: scene.studentId ? ({ studentId: scene.studentId, signedIn: true, role: 'student' } as Session) : DEFAULT_SESSION, jump: null };
+    if (scene) return { mine: null, saved: null, stored: null, session: scene.studentId ? ({ studentId: scene.studentId, signedIn: true, role: 'student' } as Session) : DEFAULT_SESSION, jump: null };
     const mine = loadMine();
     const saved = loadSaved(mine);
     const hash = fromHash();
-    return { mine, saved, session: hash ?? saved?.session ?? DEFAULT_SESSION, jump: hash?.screen ?? null };
+    const session = hash ?? loadTab(saved, mine) ?? saved?.session ?? DEFAULT_SESSION;
+    return { mine, saved, stored: hash ? null : (saved?.session ?? null), session, jump: hash?.screen ?? null };
   });
   const [me, setMe] = useState<MyInfo | null>(boot.mine);
   const [welcome, setWelcome] = useState<WelcomeNotice | null>(null);
@@ -277,14 +301,56 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
     return () => window.removeEventListener('hashchange', onHash);
   }, [boot.jump, router, scene]);
 
+  /** 저장소와 마지막으로 맞춘 값(이 탭이 쓴 값이나 다른 탭에서 받은 값). 그대로면 다시 쓰지 않는다 */
+  const synced = useRef<{ roadmaps: Saved['roadmaps']; events: UsageEvent[]; session: Session } | null>(null);
+  /** 저장소에 적힌 "보는 학생". 이 탭에서 학생을 바꿨을 때만 바꾼다(먼저 연 탭이 화면만 옮겨도 다른 탭에서 들어간 내 정보를 밀어내지 않게) */
+  const storedSession = useRef<Session | null>(boot.stored);
   useEffect(() => {
     if (scene) return;
+    const last = synced.current;
+    if (last && last.roadmaps === roadmapsBy && last.events === events && last.session === session) return;
+    if (!storedSession.current || (last && last.session !== session)) storedSession.current = session;
+    synced.current = { roadmaps: roadmapsBy, events, session };
+    saveTab(session, storedSession.current);
     try {
-      store.setItem(STORE_KEY, JSON.stringify({ roadmaps: roadmapsBy, events: events.slice(-500), session, seedVersion: SEED_VERSION }));
+      store.setItem(STORE_KEY, JSON.stringify({ roadmaps: roadmapsBy, events: events.slice(-500), session: storedSession.current, seedVersion: SEED_VERSION }));
     } catch {
       // 저장할 수 없는 환경(사생활 보호 모드 등)에서는 화면 안에서만 유지한다.
     }
   }, [roadmapsBy, events, session, scene]);
+
+  // 다른 탭이 저장하거나 지웠으면 그 값을 받는다. 받은 값은 다시 쓰지 않는다(탭끼리 서로 계속 쓰지 않게). 보는 학생은 이 탭 것을 지킨다
+  const meNow = useRef(me);
+  useEffect(() => {
+    meNow.current = me;
+  });
+  useEffect(() => {
+    if (scene) return;
+    return onOtherTab([STORE_KEY, MY_KEY], () => {
+      const last = synced.current;
+      if (!last) return;
+      const mine = loadMine();
+      const saved = loadSaved(mine);
+      const next = saved?.roadmaps ?? initialRoadmaps(mine);
+      const own = JSON.stringify(meNow.current);
+      const sameMe = own === JSON.stringify(mine) || own === store.getItem(MY_KEY);
+      const roadmaps = sameMe && JSON.stringify(last.roadmaps) === JSON.stringify(next) ? last.roadmaps : next;
+      const heard = saved?.events ?? [];
+      if (saved?.session) storedSession.current = saved.session;
+      synced.current = { ...last, roadmaps, events: heard };
+      if (storedSession.current) saveTab(last.session, storedSession.current);
+      setEvents(heard);
+      setRoadmapsBy(roadmaps);
+      if (sameMe && roadmaps === last.roadmaps) return;
+      // 옛 값으로 되돌리면 다른 탭에서 바꾼 것이 사라지므로 되돌리기 기록을 비운다
+      setHistoryBy({});
+      if (sameMe) return;
+      setMe(mine);
+      setEnglishExemptBy((all) => ({ ...all, me: undefined }));
+      setCustomBy((all) => ({ ...all, me: undefined }));
+      setOperatedBy((all) => ({ ...all, me: undefined }));
+    });
+  }, [scene]);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
   // 옛 체험 데이터를 지금 시드로 다시 만들었으면 한 번 알린다(AE-1)

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { toggleCheck } from '@/lib/calendar';
 import { markAllRead, markRead, markUnread, pruneRead, trackFirstSeen } from '@/lib/inbox';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 
 const KEY = 'hdh-hub-v1';
 const StudentSchema = z.object({
@@ -49,6 +50,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 const SERVER: Saved = {};
 
 export function useHubStore(studentId: string): HubStudentState {

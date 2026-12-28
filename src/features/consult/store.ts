@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { ConsultNoteSchema, ProposalSchema, SHARE_SCOPES, TopicIdSchema, type ConsultNote, type Proposal, type ShareScope, type TopicId } from '@/lib/consult';
 import type { ChangeRequest } from '@/lib/change';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 
 const KEY = 'hdh-consult-v1';
 
@@ -74,6 +75,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 const SERVER = empty();
 
 export function useConsultStore(): ConsultSaved {

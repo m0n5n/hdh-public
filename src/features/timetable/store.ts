@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 import { PLAN_IDS, type PlanEntry, type PlanId } from '@/lib/timetable';
 
 const KEY = 'hdh-timetable-v1';
@@ -52,6 +53,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 
 export const boardKey = (studentId: string, term: number) => `${studentId}:${term}`;
 

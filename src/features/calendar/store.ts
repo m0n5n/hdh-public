@@ -8,6 +8,7 @@ import { schoolDate } from '@/lib/calendar/today';
 
 const todayIso = () => schoolDate(Date.now());
 import { store } from '@/components/storage';
+import { onOtherTab } from '@/features/app/otherTabs';
 
 const KEY = 'hdh-calendar-v1';
 const SavedSchema = z.object({
@@ -53,6 +54,10 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+onOtherTab([KEY], () => {
+  state = null;
+  listeners.forEach((l) => l());
+});
 const SERVER = empty();
 
 export function useCalendarStore(): Saved {
