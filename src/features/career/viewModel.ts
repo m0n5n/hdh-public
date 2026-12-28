@@ -1,4 +1,5 @@
 // 진로 목표 패키지(/career) 화면 값. 고르기와 배치는 lib/career가 하고, 여기서는 문장만 만든다.
+import { careerGoal } from '../../content/careerGoal';
 import { ko } from '../../content/ko';
 import type { CareerPackage, MatchReason, PackagePlan, Placement } from '../../lib/career';
 import type { Student } from '../../lib/curriculum/schema';
@@ -59,6 +60,8 @@ export function buildPreview(plan: PackagePlan, student: Student, roadmap: Pick<
   const line = (p: Placement): PreviewLine => {
     if (p.kind === 'course') return p.term === null ? { text: c.placeCourseNone(p.name), placed: false, notes: [] } : { text: c.placeCourse(p.name, tn(p.term)), placed: true, notes: [] };
     if (p.kind === 'program') return p.term === null ? { text: c.placeProgramNone(p.name), placed: false, notes: [] } : { text: c.placeProgram(p.name, tn(p.term), p.points), placed: true, notes: [] };
+    if (p.kind === 'prep') return { text: careerGoal.placePrep(p.name, tn(p.term)), placed: true, notes: [] };
+    if (p.kind === 'drop') return { text: careerGoal.placeDrop(p.name, tn(p.term)), placed: true, notes: [] };
     if (p.term === null || !p.round || !p.examDate) return { text: c.placeCertNone(p.name), placed: false, notes: [] };
     const notes = p.conflicts.filter((k) => k.kind === 'exam-period').map((k) => (k.kind === 'exam-period' ? c.certConflict(k.period === 'midterm' ? c.midterm : c.final) : ''));
     if (p.alternative) notes.push(c.certAlternative(p.alternative.round, p.alternative.examDate));
