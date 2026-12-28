@@ -6,6 +6,19 @@ export const careerGoal = {
   bookNote: '진로 이름과 같은 낱말이 있는 과목 · 자격증 · 비교과만 모아요',
   certPrep: (name: string) => `${name} 준비`,
   trackSelect: '트랙선택 신청',
+  placePrep: (name: string, term: string) => `${name} → ${term}`,
+  placeDrop: (name: string, term: string) => `${name}(${term}): 지금 목표와 이어지지 않아 빼요`,
+  /** 과목 고르기: 목표와 같은 낱말이 있는 교양 · 일반선택 */
+  pickWord: (reason: string) => `${reason} · 목표와 같은 낱말`,
+  /** 졸업 후 5년 초안에서 자료가 없는 연차 */
+  after: {
+    work: (names: readonly string[]) => `${names.slice(0, 3).join(' · ')} 가운데 지원할 곳 정하기`,
+    workFrom: (unit: string, page: number) => `트랙가이드북 ${page}쪽 ${unit}의 진출 분야`,
+    start: (goal: string) => `${goal} 일을 시작할 회사와 부서 정하기`,
+    review: (goal: string) => `${goal} 일을 돌아보고 다음 목표 정하기`,
+    todoFrom: '직접 채울 자리',
+    sub: '학교 책자 · 자격증 · 대학원 자료와 가상 예시에서 가져왔고, 자료가 없는 해는 직접 채울 자리예요',
+  },
   finalYear: [
     { term: 7, name: '포트폴리오 · 이력서 정리' },
     { term: 8, name: '목표 직무 채용공고 확인하고 지원' },
