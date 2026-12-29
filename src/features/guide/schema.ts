@@ -38,7 +38,6 @@ export const FeaturesFileSchema = z.object({
   groups: z.record(z.enum(GUIDE_GROUPS), z.string()),
   features: z.record(z.string(), FeatureSchema),
   start: z.record(z.string(), FeatureSchema),
-  landing: z.record(z.string(), z.object({ feature: z.string(), title: z.string(), line: z.string() })),
 });
 
 /** 동작 하나. target은 화면의 data-guide 이름 */
