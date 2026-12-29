@@ -29,7 +29,20 @@ export interface OverviewView {
   tiles: Tile[];
   field: { lead: string; rows: FieldRow[]; hidden: string | null; csv: string };
   combo: { lead: string; rows: ComboView[]; inBook: string; hidden: string | null; csv: string };
+  seasonal: { lead: string; sub: string; rows: SeasonalView[]; more: string | null; hidden: string | null; csv: string };
 }
+export interface SeasonalView {
+  code: string;
+  name: string;
+  semester: string;
+  students: string;
+  urgent: string;
+  /** 개설 기준을 채우는지 */
+  enough: boolean;
+  open: string;
+}
+/** 화면에 보이는 계절학기 과목 수. 나머지는 CSV에 있다 */
+export const SEASONAL_ROWS = 8;
 
 export function buildOverviewView(o: Overview, demand: DemandFile, cur: Curriculum): OverviewView {
   const name = (id: string) => cur.units.get(id)?.name ?? id;
@@ -37,6 +50,17 @@ export function buildOverviewView(o: Overview, demand: DemandFile, cur: Curricul
   const f = t.field.columns;
   const c = t.combo.columns;
   const rows = o.combos.rows.map((r): ComboView => ({ label: r.units.map(name).join(' + '), students: r.students, text: t.people(r.students), inBook: r.inBook }));
+  const g = t.seasonal;
+  const min = o.seasonal.minStudents;
+  const seasonal = o.seasonal.rows.map((r): SeasonalView => ({
+    code: r.code,
+    name: cur.catalog.get(r.code)?.name ?? r.code,
+    semester: g.semester(r.semester),
+    students: t.people(r.students),
+    urgent: count(r.urgent),
+    enough: r.students >= min,
+    open: r.students >= min ? g.enough : g.short(min - r.students),
+  }));
   const empty = o.goals.fields.find((x) => x.programs === 0);
   return {
     basis: t.basis(o.count),
@@ -64,6 +88,14 @@ export function buildOverviewView(o: Overview, demand: DemandFile, cur: Curricul
       inBook: t.combo.inBook(count(o.combos.inBook)),
       hidden: o.combos.aloneKinds > 0 ? t.combo.hidden(o.combos.aloneKinds) : null,
       csv: csvOf([[t.csvNote(o.count)], [c.units, c.students, c.inBook], ...rows.map((r) => [r.label, r.students, r.inBook ? t.combo.yes : t.combo.no])]),
+    },
+    seasonal: {
+      lead: g.lead(o.seasonal.enough, min),
+      sub: g.sub(count(o.seasonal.waiting)),
+      rows: seasonal.slice(0, SEASONAL_ROWS),
+      more: seasonal.length > SEASONAL_ROWS ? g.more(seasonal.length - SEASONAL_ROWS) : null,
+      hidden: o.seasonal.hidden > 0 ? g.hidden(o.seasonal.hidden) : null,
+      csv: csvOf([[t.csvNote(o.count)], [g.columns.name, g.columns.semester, g.columns.students, g.columns.urgent, g.columns.open(min)], ...seasonal.map((r) => [r.name, r.semester, r.students, r.urgent, r.open])]),
     },
   };
 }

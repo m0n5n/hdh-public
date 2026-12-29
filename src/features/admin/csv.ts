@@ -7,10 +7,12 @@ const cell = (x: string | number) => {
 };
 export const csvOf = (rows: readonly (readonly (string | number)[])[]): string => rows.map((r) => r.map(cell).join(',')).join('\n');
 
-export function saveCsv(name: string, text: string): boolean {
+export const saveCsv = (name: string, text: string): boolean => saveText(name, '\uFEFF' + text, 'text/csv;charset=utf-8');
+
+export function saveText(name: string, text: string, type = 'application/json;charset=utf-8'): boolean {
   try {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' }));
+    a.href = URL.createObjectURL(new Blob([text], { type }));
     a.download = name;
     a.click();
     URL.revokeObjectURL(a.href);
