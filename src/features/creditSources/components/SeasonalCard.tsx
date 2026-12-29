@@ -7,10 +7,10 @@ import { Details } from '@/components/ui';
 import { ko } from '@/content/ko';
 import { loadCalendar } from '@/lib/calendar';
 import { loadNotices } from '@/lib/notices';
-import { seasonalPullForward, withCombination } from '@/lib/roadmap';
+import { seasonalPullForward, seasonalWishes, withCombination } from '@/lib/roadmap';
 import { useApp } from '@/features/demo/appContext';
-import { cur, todayIso } from '@/features/demo/data';
-import { buildSeasonalCard, seasonalPullText } from '../seasonalView';
+import { courseName, cur, todayIso } from '@/features/demo/data';
+import { buildSeasonalCard, seasonalPullText, seasonalWishView } from '../seasonalView';
 
 const calendar = loadCalendar();
 const notices = loadNotices();
@@ -34,6 +34,14 @@ export function SeasonalCard({ baseTerm, className = '' }: { baseTerm: number | 
     () => buildSeasonalCard({ calendar, today: todayIso(), notices, pull, degree: pull ? ko.nav.degree(pull.degree.year, pull.degree.month) : undefined }),
     [pull],
   );
+  const { student, representative } = useApp();
+  const wish = useMemo(() => {
+    try {
+      return seasonalWishView(seasonalWishes(withCombination(student, representative), representative, cur), courseName, todayIso());
+    } catch {
+      return null;
+    }
+  }, [student, representative]);
   return (
     <section aria-label={v.title} data-seasonal-card className={`rounded-card border border-line bg-raised p-4 lg:p-6 ${className}`}>
       <h3 className="flex items-center gap-2 text-body font-bold text-ink">
@@ -47,6 +55,19 @@ export function SeasonalCard({ baseTerm, className = '' }: { baseTerm: number | 
         <p className="mt-1 text-caption text-ink" data-seasonal-pull>
           {v.pull}
         </p>
+      )}
+      {wish && (
+        <div className="mt-2 rounded-box bg-band p-4 text-caption" data-seasonal-wish>
+          <p className="font-bold text-ink">{wish.title}</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink">
+            {wish.courses.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          {wish.more && <p className="mt-1 text-muted">{wish.more}</p>}
+          <p className="mt-1 text-muted">{wish.why}</p>
+          <p className="text-muted">{wish.when}</p>
+        </div>
       )}
       <Details className="mt-1" data-seasonal-more>
         <p className="font-bold text-ink">{ko.seasonal.pointsTitle}</p>
