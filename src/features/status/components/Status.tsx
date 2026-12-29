@@ -7,11 +7,13 @@ import { barRatio, buildStatusViewModel, statusSummary, statusTable, type Status
 import { checkChangeWith, plannedRequest } from '@/lib/change';
 import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
-import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, offeredText, requiredForNextTerm, requiredGaps, todosFor } from '@/features/demo/data';
+import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, nextRequired, offeredText, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
 import { isRetired } from '@/features/demo/screens';
 import { pathOf, useApp } from '@/features/demo/appContext';
+import { GOAL_PREP_TODO, goalPrepTodo, useGoalBrief } from '@/features/roadmap/goalBrief';
+import { requestGoalSheet } from '@/features/roadmap/goalRequest';
 import { selectBundle } from '@/lib/curriculum/load';
 import { retakeChip } from '@/features/retake/viewModel';
 import { SeasonalCard, SeasonalPullLine } from '@/features/creditSources/components/SeasonalCard';
@@ -661,20 +663,27 @@ export function Activities() {
 
 export function TodoDetail() {
   const { student, assessment, go } = useStatus();
-  const req = requiredForNextTerm(student, assessment);
-  const gaps = requiredGaps(assessment);
+  const { representative } = useApp();
+  // 고를 것이 남았으면 그 과목, 다 넣어 두었으면 다음 학기에 넣어 둔 과목을 보인다(D-058)
+  const next = nextRequired(student, assessment, representative);
+  const { gaps } = next;
+  const picking = next.open.length > 0;
+  const req = picking ? next.open : next.planned;
   const t = ko.todoScreen;
-  const { cycle, allTodos } = useHub();
+  const { cycle, allTodos: fromHub } = useHub();
+  // 홈과 같은 할 일 목록(목표 준비까지, D-058)
+  const prep = goalPrepTodo(useGoalBrief());
+  const allTodos = prep ? [...fromHub.slice(0, 1), prep, ...fromHub.slice(1)] : fromHub;
   return (
     <div className="lg:max-w-[640px]">
-      <PageTitle title={t.title(req.length)} />
+      <PageTitle title={picking || req.length === 0 ? t.title(req.length) : t.plannedTitle(req.length)} />
       <SoonDeadlines className="mb-4" />
       {/* AM-3: 홈은 앞 세 줄만 보인다. 나머지 할 일까지 모두 여기에 */}
       <Card className="mb-4">
         <SectionTitle className="mb-2">{ko.hub.todoList}</SectionTitle>
         <ul data-todo-list>
           {allTodos.map((x) => (
-            <ListRow as="li" key={x.id} title={x.title} sub={x.reason} value={x.when ?? undefined} onClick={() => go(x.to)} />
+            <ListRow as="li" key={x.id} title={x.title} sub={x.reason} value={x.when ?? undefined} onClick={() => { if (x.id === GOAL_PREP_TODO) requestGoalSheet(); go(x.to); }} />
           ))}
         </ul>
       </Card>
@@ -689,7 +698,7 @@ export function TodoDetail() {
       </Card>
       <Note title={t.whyTitle} tone="info">
         {t.why}
-        {gaps.length > 0 && <span className="mt-1 block font-semibold">{t.gaps(gaps)}</span>}
+        {picking && gaps.length > 0 && <span className="mt-1 block font-semibold">{t.gaps(gaps)}</span>}
       </Note>
       {req.length === 0 && (
         <div className="mt-4">
