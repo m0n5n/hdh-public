@@ -8,7 +8,7 @@ import type { Student } from '../../lib/curriculum/schema';
 import { termLabel } from '../../lib/engine/graduation';
 import type { ExCatalog, MatchedRecruit } from '../../lib/extracurricular';
 import type { PlanItem, Roadmap } from '../../lib/roadmap';
-import { calendarProfile, myRecruits } from '../calendar/viewModel';
+import { calendarProfile, myRecruits, recruitsToTell } from '../calendar/viewModel';
 import { isRetired, type Destination } from '../demo/screens';
 
 const m = ko.comeBack.moment;
@@ -78,7 +78,7 @@ export interface MomentInput {
 /** 오늘의 시기별 할 일 카드. 해당하는 시기가 없으면 null(홈에 카드를 그리지 않는다) */
 export function buildMomentCard(input: MomentInput): { moment: Moment; view: MomentCardView } | null {
   const { student, roadmap, cur, cal, catalog, today } = input;
-  const recruits = myRecruits(student, cur, catalog, today);
+  const recruits = recruitsToTell(myRecruits(student, cur, catalog, today));
   const moment = currentMoment(today, cal, momentStudent(student, roadmap, cur, recruits));
   if (!moment) return null;
   const b = moment.basis;

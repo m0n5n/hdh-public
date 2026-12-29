@@ -13,7 +13,8 @@ import { criticalPath, regularTerms, withCombination } from '@/lib/roadmap';
 import { basisAssessment } from '@/features/status/basis';
 import { cur, nextTrackSelect, todosFor } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
-import { buildCalendarViewModel } from '@/features/calendar/viewModel';
+import { buildCalendarViewModel, myRecruits, recruitsToTell } from '@/features/calendar/viewModel';
+import type { Student } from '@/lib/curriculum/schema';
 import { useCalendarToday } from '@/features/calendar/store';
 import { useCertSchedule } from '@/features/calendar/components/CertSchedule';
 import { calendar } from '@/features/consult/useConsult';
@@ -29,6 +30,9 @@ import { hubActions, useHubStore } from './store';
 const checklist = loadChecklist();
 const exCatalog = loadExCatalog();
 const notices = loadNotices();
+
+/** 첫 학기가 아직 시작하지 않은 학생(3월 · 9월 1일 전의 예비 신입생) */
+const notYetEnrolled = (s: Pick<Student, 'completedTerms' | 'admissionYear'>, today: string) => s.completedTerms === 0 && today < `${s.admissionYear}-03-01`;
 
 export function useHub() {
   const { studentId, student, assessment, representative, isDept, roadmaps } = useApp();
@@ -65,7 +69,8 @@ export function useHub() {
   }, [today, hub.checks]);
 
   const inbox = useMemo(() => {
-    const recruits = openRecruiting(exCatalog, today).map(({ item }) => ({ id: item.no, title: item.name, start: item.applyPeriod.from, end: item.applyPeriod.to }));
+    // D-058: 모집 전체가 아니라 내 전공이나 부족한 역량과 이어진 것만 알린다(역량만 맞으면 마감 두 주 전부터). 아직 입학하지 않은 학생에게는 이번 학기 모집을 알리지 않는다
+    const recruits = (notYetEnrolled(student, today) ? [] : recruitsToTell(myRecruits(student, cur, exCatalog, today))).map(({ item }) => ({ id: item.no, title: item.name, start: item.applyPeriod.from, end: item.applyPeriod.to }));
     return buildInboxView(
       {
         today,
@@ -80,7 +85,7 @@ export function useHub() {
       },
       hub.read,
     );
-  }, [today, calVm, certView, cTodos, warnings, hub.seen, hub.read, cycle]);
+  }, [today, student, calVm, certView, cTodos, warnings, hub.seen, hub.read, cycle]);
 
   const regular = useMemo(() => regularTerms(student, representative), [student, representative]);
   // AC-1: 홈의 학점 숫자는 "내 졸업 계획"과 같은 판정(이번 학기 수강 중 포함, features/status/basis.ts)으로 센다. 직전 학기 기준과 섞지 않는다
