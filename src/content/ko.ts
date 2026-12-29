@@ -141,7 +141,7 @@ export const ko = {
   howTo: {
     title: '사용법',
     desc: '목표 고르기 → 내 상태 넣기 → 로드맵에 과목 넣기',
-    lead: '세 단계로 졸업 계획을 세워요',
+    lead: '세 단계로 진로 로드맵을 만들어요',
     stepNo: (n: number) => `Step ${n}`,
     steps: {
       goal: { title: '목표 고르기', line1: '되고 싶은 직무를 골라요', line2: '직무에 맞는 과목·자격증·비교과를 골라 둬요', go: '목표 고르기', alt: '로드맵의 목표 화면: 직무를 고르는 목록' },
@@ -177,7 +177,7 @@ export const ko = {
   /** 길 안내는 두 겹(AC-2): 위 메뉴 다섯 · 화면 안 탭 한 줄 · 전체 메뉴의 "더 보기" 묶음 셋 */
   way: {
     top: { home: '홈', roadmap: '로드맵', grad: '졸업요건', activities: '비교과', consult: '상담' },
-    homeDesc: '졸업 시기와 지금 할 일',
+    homeDesc: '내 목표와 졸업 시기, 지금 할 일',
     bottomLabel: '주요 메뉴(아래)',
     more: '더 보기',
     moreOf: (current: string) => `더 보기: ${current}`,
@@ -396,7 +396,7 @@ export const ko = {
     totalOver: (earned: number, required: number, remaining: number) => `총학점 ${earned} / ${required} · 전공·교양을 채워야 해서 졸업까지 ${remaining}학점이 더 필요해요`,
     when: {
       onTime: (degree: string) => `${degree}에 졸업할 수 있어요`,
-      late: (degree: string) => `지금 계획이면 ${degree}이에요`,
+      late: (degree: string) => `지금 계획이면 ${degree} 졸업이에요`,
       lateTag: (n: number) => `정규보다 ${n === 1 ? '한 ' : n}학기 늦어요`,
     },
     /** AE-3: 계획을 바꿔 졸업 시기가 움직였을 때 2초 동안 뜨는 한 줄(화면 낭독기도 읽는다) */
@@ -429,6 +429,9 @@ export const ko = {
     /** AM-3: 졸업 카드의 큰 단추. 못 고른 칸이 있으면 칸 수를 말한다 */
     build: '로드맵 짜기',
     pick: (n: number) => `과목 ${n}칸 고르기`,
+    /** 큰 단추는 옆 문장과 같은 일을 한다(D-058): 할 일의 id, 없으면 가는 화면으로 고른다 */
+    act: { kmooc: 'K-MOOC 칸 보기', change: '신청 조건 보기', timetable: '시간표 짜기', todo: '과목 고르기', activities: '비교과 고르기', roadmaps: '로드맵 비교하기', requirements: '졸업요건 보기', shared: '선배 로드맵 보기', explore: '트랙 고르기', navigate: '졸업 내비 보기' } as Record<string, string>,
+    actDefault: '바로 가기',
     nextTitle: '다음 학기 과목',
     whyShort: '왜?',
     /** W-3 홈 카드 맨 위 답 */
@@ -800,12 +803,12 @@ export const ko = {
     consultPath: '남은 학기',
     /** 홈의 로드맵 요약 한 줄 */
     brief: {
-      goal: (job: string) => `목표 · ${job}`,
-      noGoal: '목표 없음',
-      /** 신입생(AN-1) */
-      pickGoal: '관심 진로 고르기',
+      label: '내 목표',
+      pickGoal: '하고 싶은 일부터 골라 보세요',
+      noGoalSub: '목표를 고르면 맞는 과목 · 비교과 · 자격증을 4년에 놓아 드려요',
       review: (summary: string) => `잘 짰을까요? ${summary}`,
-      open: '로드맵 열기',
+      missing: (n: number) => `목표 준비 ${n}개가 로드맵에 없어요`,
+      missingNames: (names: string[], n: number) => `${names.join(', ')}${n > names.length ? ` 외 ${n - names.length}개` : ''}. 로드맵의 목표에서 "목표에 맞추기"로 한 번에 넣을 수 있어요`,
     },
   },
   /** 짜는 보드(AM-2, D-045): 로드맵 첫 화면. 학년 × 학기에 과목이 모두 보이고 눌러서 · 끌어서 옮긴다 */
@@ -987,8 +990,8 @@ export const ko = {
   },
   /** 로그인 전 첫 화면(/, T-2): 약속 한 문장 → 대신 해 주는 것 5개(실제 화면 조각) → 더 있어요 → 어떻게 시작해요 */
   contestDesign: {
-    title: '나만의 졸업·진로 계획',
-    intro: '트랙을 고르면 갈 수 있는 진로와 들을 과목을 함께 보여 드려요.',
+    title: '나만의 진로·졸업 계획',
+    intro: '하고 싶은 일을 고르면 맞는 트랙과 4년 과목을 함께 보여 드려요.',
     demo: '체험 학생으로 둘러보기',
     timetable: '시간표 짜 보기',
     reflected: '반영한 로드맵 보기',
@@ -998,14 +1001,14 @@ export const ko = {
     promise: '졸업까지 뭘 들어야 하는지, 대신 계산해 드려요',
     sub: '성적표 넣으면 졸업까지 한 장',
     mine: '내 성적표로 시작',
-    findPair: '내 트랙 조합 찾기',
+    findPair: '하고 싶은 일로 찾기',
     /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
     art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문으로 이어지는 그림' },
     cardsLabel: '바로 해 보기',
     /** 내 정보 없이 카드를 누르면 뜨는 알림 */
     trial: '가상 학생 화면이에요',
     cards: {
-      pairs: { title: '트랙 조합', line: '트랙 두 개를 고르면 갈 수 있는 진로와 과목이 나와요.' },
+      pairs: { title: '진로와 트랙', line: '하고 싶은 일에 맞는 트랙 두 개와 과목이 나와요.' },
       roadmap: { title: '맞춤 진로 로드맵', line: '과목을 옮기는 순간 졸업이 되는지 다시 계산해요.' },
       change: { title: '트랙 바꾸면?', line: '남은 학점과 졸업 시기를 신청 전에 봐요.' },
       ask: { title: '물어보기', line: '학과 사무실에 전화하기 전에 물어봐요.' },
@@ -1320,6 +1323,12 @@ export const ko = {
     add: '로드맵에서 고르기',
     cap: '학기당 18학점까지',
     todoTitle: '다음 학기에 들을 전공필수 고르기',
+    /** 로드맵에 다 넣어 둔 때(D-058) */
+    placeTitle: (n: number) => `다음 학기 전공필수 ${n}과목 시간표에 놓기`,
+    placeReason: (names: string[]) => `로드맵에 넣어 둔 과목이에요: ${names.join(', ')}`,
+    plannedTitle: (n: number) => `다음 학기 전공필수 ${n}과목을 로드맵에 넣어 두었어요`,
+    slotsTitle: (n: number) => `로드맵에 빈칸 ${n}개가 남았어요`,
+    slotsReason: '교양과 일반선택은 직접 골라요. 칸을 누르면 그 학기에 열리는 과목만 나와요',
     todoReason: (gaps: { slotLabel: string; credits: number }[], names: string[]) =>
       `${gaps.map((g) => `${g.slotLabel} ${g.credits}학점`).join(', ')} 남음 · ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' 등' : ''}이 열려요`,
   },
@@ -2032,8 +2041,6 @@ export const ko = {
   adminUsage: {
     csvFail: '이 화면에서는 내려받기를 할 수 없어요',
     later: '실제 이용 통계는 학교에서 쓰기 시작하면 여기에 쌓여요',
-    session: '이 체험에서 쌓인 사용 기록',
-    howUsed: '시스템 활용 방안',
     empty: (names: readonly string[]) => `아직 기록이 없는 구역: ${names.join(' · ')}`,
   },
   /** 학교 게시판 바로 가기(AN-4, 예전 공지 탭 자리). 주소는 src/data/notices의 출처와 같다 */
@@ -2047,8 +2054,8 @@ export const ko = {
   /** 트랙 조합(/explore, AN-3). 진로 글은 책자 그대로, 과목과 숫자는 lib/pairs가 센 값만 끼운다 */
   pairs: {
     page: '트랙 조합',
-    title: '어떤 트랙을 함께 할까요?',
-    sub: '트랙 두 개를 고르면 진로와 4년 과목이 바로 바뀌어요',
+    title: '어떤 일을 하고 싶어요?',
+    sub: '일을 찾으면 맞는 트랙이, 트랙을 고르면 갈 수 있는 진로와 4년 과목이 나와요',
     first: '제1트랙',
     second: '제2트랙',
     needsCheck: '졸업요건 확인 필요',
@@ -2058,9 +2065,15 @@ export const ko = {
     noBook: '이 트랙은 책자에 추천 조합이 없어요. 전체에서 골라 보세요',
     more: (n: number) => `${n}개 더 보기`,
     less: '접기',
+    findTitle: '하고 싶은 일로 트랙 찾기',
     search: '진로 이름으로 찾기',
     searchHint: '예: 데이터, 마케터, 게임',
-    searchNone: '그 이름이 적힌 진로가 없어요. 더 짧은 말로 찾아 보세요',
+    fieldsLabel: '많이 찾는 말',
+    fields: ['데이터', '개발자', '보안', '금융', '마케터', '디자이너', '콘텐츠', '공무원'],
+    searchNone: '그 이름이 적힌 진로가 없어요. 더 짧은 말이나 위의 분야로 찾아 보세요',
+    foundJobs: (jobs: string[], n: number) => `${jobs.join(' · ')}${n > jobs.length ? ` 외 ${n - jobs.length}개` : ''}`,
+    searchAs: (say: string, as: string) => `학교 책자에는 「${say}」 대신 「${as}」로 적혀 있어요`,
+    example: '예시로 골라 둔 조합이에요. 위에서 일을 찾거나 트랙을 직접 바꿔 보세요',
     searchFound: (n: number) => `찾은 트랙 · 조합 ${n}개`,
     whyBook: (kind: string, rank: number, field: string) => `학교 추천 ${rank}순위(${kind}) · ${field}`,
     whyReverse: (field: string) => `그 트랙이 추천한 조합 · ${field}`,
@@ -3936,24 +3949,6 @@ export const ko = {
     loginMine: '내 정보',
     loginMineSub: '성적표로 만든 내 이수 현황',
   },
-  /** 운영자 화면 "더미 학생 기준" 통계 체험(S-2). 숫자는 더미 학생을 계산 모듈로 판정해 센 값이다 */
-  adminDummy: {
-    title: (n: number) => `더미 ${n}명 기준 통계 체험`,
-    tag: '더미 데이터',
-    lead: (n: number, onTimeShare: number) => `더미 ${n}명 가운데 ${onTimeShare}%가 정규 8학기 안에 졸업할 수 있어요.`,
-    sub: '학교 공개 교육과정 위에서 만든 가상 학생이에요. 실제 사용 기록과 섞지 않아요.',
-    outlookTitle: '졸업 시기',
-    onTime: '정규 8학기 안',
-    oneLate: '한 학기 늦어짐',
-    twoLate: '두 학기 이상 늦어짐',
-    lateByTitle: '늦어지는 이유(겹칠 수 있어요)',
-    lateCredits: '남은 학점이 남은 학기에 다 안 들어가요',
-    lateExtracurricular: '비교과 포인트가 모자라요',
-    combosTitle: '많은 조합',
-    people: (n: number) => `${n}명`,
-    facts: (gpa: string, leave: number, retake: number) => `평점 평균 ${gpa} · 휴학 경험 ${leave}% · 재수강 ${retake}%`,
-    basis: (seed: number, term: string) => `시드 ${seed}, 기준 학기 ${term}로 만든 더미예요(docs/dummy-data.md). 결과는 참고용이에요.`,
-  },
   /** 홈 "오늘 할 일" 허브와 묶음 허브(M-2). 숫자는 계산 결과를 받아 끼운다 */
   /** 다시 찾아오게 하기(V-3): 홈 맨 위 시기별 할 일 카드, 지난 방문 뒤 바뀐 것, 재방문 통계 */
   comeBack: {
@@ -4317,6 +4312,8 @@ export const ko = {
   },
   /** 진로 목표 패키지(M-3, /career 확장) */
   careerPack: {
+    /** 소개 페이지에는 없지만 로드맵에 직접 넣은 자격증(D-058) */
+    certOwn: '로드맵에 직접 넣은 자격증',
     title: '진로 목표 패키지',
     sub: '직무별 과목·자격증·비교과·대학원 묶음',
     badge: 'HDH 추천(학교 공식 아님)',
@@ -4511,7 +4508,7 @@ export const ko = {
       prefs: { name: '화면 설정', desc: '움직임 줄이기·진동·첫 방문' },
       once: { name: '한 번 본 축하', desc: '다시 보이지 않게 한 축하' },
       timetable: { name: '시간표 판', desc: '시간표 짜 보기의 판 A · B · C' },
-      community: { name: '커뮤니티 글', desc: '조합별 커뮤니티에 쓴 글·댓글·가린 글' },
+      community: { name: '커뮤니티 글', desc: '조합별 커뮤니티에 쓴 글·댓글·가린 글, 센터 화면에서 올린 추천 로드맵' },
     } as Record<string, { name: string; desc: string }>,
     count: (n: number) => `${n.toLocaleString()}개`,
     /** D-016 P-5: 저장된 항목 목록 접힌 줄 */
