@@ -315,20 +315,20 @@
       ],
       "count": 174,
       "unit": "자격증",
-      "checkedAt": "2026-11-26",
+      "checkedAt": "2026-12-28",
       "estimate": 0,
-      "unverified": 21,
+      "unverified": 5,
       "refresh": "term",
       "dueAt": "2027-03-01",
       "links": [
         "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261100752",
         "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251200287",
         "https://cpa.fss.or.kr/cpa/cmmn/file/fileDown.do?menuNo=&atchFileId=78191bc6e3f844259bed4f9375bd52a8&fileSn=2&bbsId=B0000365",
+        "https://cpa.fss.or.kr/cpa/bbs/B0000365/view.do?nttId=250062&menuNo=1200002",
         "https://cpa.fss.or.kr/cpa/bbs/B0000365/list.do?menuNo=1200002",
-        "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?menuNo=200221&atchFileId=314ba20bd65642fca340aa2b75865f94&fileSn=1&bbsId=",
-        "https://www.fss.or.kr/fss/bbs/B0000190/view.do?nttId=208737&menuNo=200221"
+        "https://www.fss.or.kr/fss/cmmn/file/fileDown.do?menuNo=200221&atchFileId=314ba20bd65642fca340aa2b75865f94&fileSn=1&bbsId="
       ],
-      "moreLinks": 177
+      "moreLinks": 189
     },
     {
       "id": "notices",
