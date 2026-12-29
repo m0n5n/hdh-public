@@ -22,7 +22,7 @@ export interface AdoptResult {
 }
 
 /** 가져올 수 있는 로드맵(내 로드맵이든 공개 로드맵이든) */
-export type AdoptSource = Pick<Roadmap, 'id' | 'title' | 'targetJob' | 'program' | 'slots' | 'additions' | 'terms' | 'afterGraduation' | 'origin'>;
+export type AdoptSource = Pick<Roadmap, 'id' | 'title' | 'targetJob' | 'program' | 'slots' | 'additions' | 'terms' | 'afterGraduation' | 'origin' | 'goalJobId'>;
 
 /** 가져올 수 없으면(내 학번에 그 전공의 교육과정이 없는 경우 등) BundleError를 던진다. */
 export function adoptRoadmap(source: AdoptSource, me: Student, cur: Curriculum, newId: string): AdoptResult {
@@ -61,6 +61,7 @@ export function adoptRoadmap(source: AdoptSource, me: Student, cur: Curriculum, 
       id: newId,
       title: `${source.title} (가져옴)`.slice(0, 60),
       targetJob: source.targetJob,
+      ...(source.goalJobId ? { goalJobId: source.goalJobId } : {}),
       program: source.program,
       slots: source.slots,
       additions: source.additions,

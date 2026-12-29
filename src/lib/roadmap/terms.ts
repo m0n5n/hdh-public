@@ -85,6 +85,21 @@ export function unmetPrerequisites(cur: Curriculum, versions: UnitVersion[], cod
   return [...requires].filter((r) => !hasPassed(cur, passed, r) && !earlier.has(r));
 }
 
+/**
+ * 수업계획서 선수과목 칸의 글에 이름이 그대로 적힌 과목 가운데 계획에 함께 있는 것(D-058).
+ * "컴퓨터프로그래밍 또는 C 언어"처럼 여럿 가운데 하나라 선수과목 규칙으로 옮기지 못한 글도, 둘 다 들을 계획이면 앞에 두는 것이 맞다. 되도록 앞에 두는 데만 쓴다.
+ */
+export function namedInSyllabus(cur: Curriculum, code: string, inPlan: readonly string[]): string[] {
+  const text = courseNameKey(cur.catalog.get(code)?.syllabusPrerequisite?.text ?? '');
+  if (!text) return [];
+  return inPlan.filter((c) => {
+    const name = courseNameKey(cur.catalog.get(c)?.name ?? '');
+    return c !== code && name.length >= NAMED_MIN && text.includes(name);
+  });
+}
+/** 이보다 짧은 이름은 다른 낱말 속에 우연히 들어 있을 수 있어 보지 않는다 */
+const NAMED_MIN = 4;
+
 /** 권장 선수과목(수업계획서 등)의 출처. 그 과목에 권장 선수과목이 없으면 null */
 export function recommendedPrerequisiteSource(versions: UnitVersion[], code: string): string | null {
   return versions.flatMap((v) => v.prerequisites).find((p) => p.course === code && p.source)?.source ?? null;
