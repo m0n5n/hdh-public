@@ -191,7 +191,7 @@ describe('종류 가르기', () => {
 const plan: MineInput = {
   left: { text: '전공 51학점이 남았어요' },
   creditLine: '총학점 75 / 130',
-  when: { text: '지금 계획이면 2028년 8월이에요', way: null },
+  when: { text: '지금 계획이면 2028년 8월 졸업이에요', way: null },
   answers: [
     { id: 'next', answer: '', short: '다음 학기 6과목 · 18학점', detail: ['국제금융론'] },
     { id: 'change', answer: '', short: '빅데이터트랙으로 바꾸면 2028년 8월 졸업', detail: [] },

@@ -55,9 +55,11 @@ describe('로드맵의 목표(로드맵마다 하나)', () => {
     for (const c of pkg!.courses) expect(links!.items.find((i) => i.kind === 'course' && i.key === c.code)!.state).toBe(c.passed ? 'done' : c.planned ? 'planned' : 'missing');
     // 자격증 시험을 교외활동으로 넣으면 "로드맵에 있어요", 마침으로 바꾸면 "했어요". 접으면 다시 없는 것
     const cert = pkg!.certs[0];
-    const withCert = (status: 'planned' | 'done' | 'dropped'): Roadmap => ({ ...roadmap, terms: roadmap.terms.map((t) => (t.term === 7 ? { ...t, items: [...t.items, { kind: 'external' as const, name: `${cert.name} 필기`, status }] } : t)) });
+    // 송바름의 로드맵에는 자격증 준비가 이미 있다(D-058). 빼고 본다
+    const bare: Roadmap = { ...roadmap, terms: roadmap.terms.map((t) => ({ ...t, items: t.items.filter((i) => i.kind !== 'external') })) };
+    const withCert = (status: 'planned' | 'done' | 'dropped'): Roadmap => ({ ...bare, terms: bare.terms.map((t) => (t.term === 7 ? { ...t, items: [...t.items, { kind: 'external' as const, name: `${cert.name} 필기`, status }] } : t)) });
     const stateOf = (r: Roadmap) => goalLinks(pkg!, r).items.find((i) => i.kind === 'cert' && i.key === cert.id)!.state;
-    expect(stateOf(roadmap)).toBe('missing');
+    expect(stateOf(bare)).toBe('missing');
     expect(stateOf(withCert('planned'))).toBe('planned');
     expect(stateOf(withCert('done'))).toBe('done');
     expect(stateOf(withCert('dropped'))).toBe('missing');

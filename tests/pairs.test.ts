@@ -124,7 +124,7 @@ describe('순서와 찾기', () => {
     expect(searchCareers(careers, units, '없는직업이름').tracks).toEqual([]);
     // 제1트랙을 소속 학부에서만 고르는 학생: 조합의 제1트랙은 늘 그 학부
     const cs = firstTracks(units, '컴퓨터공학부', placeOf);
-    for (const row of buildCareerSearch(careers, units, cs, '데이터')) if (row.a) expect(cs.map((u) => u.id)).toContain(row.a);
+    for (const row of buildCareerSearch(careers, units, cs, '데이터').rows) if (row.a) expect(cs.map((u) => u.id)).toContain(row.a);
   });
   it('이유 낱말은 진로와 과목 이름에 글자 그대로 있다(방법론이 법으로, 인사이트가 인사로 잡히지 않는다)', () => {
     const near = nearElectives(cur, 2026, 'track-bigdata', '데이터 엔지니어');
