@@ -1,14 +1,14 @@
 // AE-1 "숫자 한 곳에서": 같은 학생의 비교과·학기 한도·D-day·트랙변경 안내가 한 계산에서 나오는지.
 import { describe, expect, it } from 'vitest';
+import { untilText } from '../src/content/ko';
 import { plannedChangeTodo } from '../src/features/calendar/viewModel';
 import { nextApplicationText } from '../src/features/change/viewModel';
 import { consultCardOf } from '../src/features/consult/card';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { buildActivitiesViewModel } from '../src/features/extracurricular/viewModel';
-import { buildLandingFragments } from '../src/features/landing/viewModel';
 import { buildCreditsBoard } from '../src/features/status/boardViewModel';
-import { loadCalendar, sessionTermOf } from '../src/lib/calendar';
-import { loadConsultData } from '../src/lib/consult';
+import { loadCalendar } from '../src/lib/calendar';
+import { daysBetween } from '../src/lib/consult';
 import { selectBundle } from '../src/lib/curriculum/load';
 import { assess } from '../src/lib/engine';
 import { checkRoadmap, termCreditLimit } from '../src/lib/roadmap';
@@ -63,11 +63,8 @@ describe('학기 수강 한도(수강학점·학점이월제 6226)', () => {
 describe('남은 날은 오늘 날짜로(원인 3)', () => {
   it('2026-12-03이면 트랙변경 신청 2027.1.18까지 46일(아직 열리지 않은 신청은 첫날까지)', () => {
     const today = '2026-12-03';
-    const v = buildLandingFragments(
-      { student: song, stored: buildInitialRoadmap('song', song), cur, isDept: false, today, calendar, consultData: loadConsultData(), inSession: sessionTermOf(calendar, today) },
-      '3학년',
-    );
-    expect(v.miss.deadline?.dday).toBe('시작까지 46일');
+    const todo = plannedChangeTodo(song, cur, calendar, today)!;
+    expect(untilText(daysBetween(today, todo.start), daysBetween(today, todo.due))).toBe('시작까지 46일');
   });
 });
 

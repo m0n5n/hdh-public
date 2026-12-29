@@ -151,13 +151,9 @@ describe('대학 사이트식 기본 구성(D-023)', () => {
     const l = ko.landing;
     const a = ko.about;
     const lines = [
-      l.sub,
-      ...Object.values(l.core).map((c) => c.line),
-      ...l.differ.map((d) => d.line),
+      ...Object.values(l.cards).map((c) => c.line),
       ...l.trustPoints.map((p) => p.line),
-      ...l.steps.map((s) => s.line),
       ...l.faq.map((f) => f.a),
-      l.corridor.lead,
       ...a.how.steps.map((s) => s.line),
       ...a.how.rules,
       ...a.keep.items.map((k) => k.line),
