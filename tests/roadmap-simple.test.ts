@@ -1,42 +1,29 @@
-// 진로 로드맵 단순화(D-015): 더보기 시트로 옮긴 기능이 모두 남아 있는지(옛 자리 → 새 자리), 학기 머리의 "확인 N" 배지,
+// 진로 로드맵 단순화(D-015 → AO-2): 더보기는 다섯 개만, 뺀 것은 탭에 있는지, 학기 머리의 "확인 N" 배지,
 // 과목 카드의 짧은 이수구분 글자, 머리의 판정 한 줄. 계산은 바꾸지 않았으므로 숫자는 기존 점검(checkRoadmap)·점검판과 같아야 한다.
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
-import { DESTINATIONS } from '../src/features/demo/screens';
+import { sectionTabs } from '../src/features/hub/wayfinding';
 import { roadmapMenu } from '../src/features/roadmap/menu';
 import { buildRoadmapViewModel, shortKind } from '../src/features/roadmap/viewModel';
 import { buildCheckPanel, verdictReasons } from '../src/features/roadmap/checkPanel';
 import { checkRoadmap, draftPlan, type Roadmap } from '../src/lib/roadmap';
 import { cur, kim, roadmapFor, song } from './fixtures';
 
-const input = { isDept: false, representative: false };
+describe('더보기(AO-2): 다섯 개만', () => {
+  const ids = (representative: boolean) => roadmapMenu({ representative }).map((i) => i.id);
 
-describe('더보기 시트: 옛 자리의 기능이 모두 있다', () => {
-  const groups = roadmapMenu(input);
-  const items = groups.flatMap((g) => g.items);
-  const ids = items.map((i) => i.id);
-
-  it('세 묶음(이 로드맵 / 이 로드맵으로 해 보기 / 다른 화면)', () => {
-    expect(groups.map((g) => g.title)).toEqual([ko.roadmapSimple.groups.tools, ko.roadmapSimple.groups.try, ko.roadmapSimple.groups.screens]);
+  it('내보내기 · 시간표 · 졸업 점검 · 새로 만들기 · 기준과 출처. 다른 곳에 이미 있는 것은 넣지 않는다', () => {
+    expect(ids(true)).toEqual(['export', 'timetable', 'check', 'create', 'basis']);
   });
 
-  it('머리 버튼(대표로 정하기·포트폴리오·상담 준비), 도구 8개, 초안 다시 채우기, 짜는 보드(AM-2)로 자리를 잃은 여덟 가지가 모두 있다', () => {
-    // AN-4: 해외 프로그램 · 졸업장 미리보기 · 비교함은 기능을 내려 여기서도 빠졌다(tests/retired.test.ts)
-    const old = ['representative', 'portfolio', 'prepare', 'roadmaps', 'explore', 'change', 'shared', 'navigate', 'timemachine', 'refill', 'export', 'after', 'create', 'add', 'timetable', 'check', 'basis'];
-    expect([...ids].sort()).toEqual([...old].sort());
-    expect(new Set(ids).size).toBe(ids.length);
+  it('대표가 아닌 로드맵에만 "대표로 정하기"가 있다', () => {
+    expect(ids(false)).toContain('representative');
+    expect(ids(true)).not.toContain('representative');
   });
 
-  it('다른 화면으로 가는 항목은 있는 화면이다(학과 소속은 트랙 추천 대신 전공 설계)', () => {
-    for (const it of items) if (it.action.kind === 'go') expect(DESTINATIONS).toContain(it.action.screen);
-    const dept = roadmapMenu({ ...input, isDept: true }).flatMap((g) => g.items);
-    expect(dept.find((i) => i.id === 'explore')?.action).toEqual({ kind: 'go', screen: 'design' });
-    expect(dept.find((i) => i.id === 'explore')?.label).toBe('전공 설계');
-  });
-
-  it('대표 로드맵이면 "대표로 정하기"는 없다', () => {
-    const rep = roadmapMenu({ ...input, representative: true }).flatMap((g) => g.items);
-    expect(rep.map((i) => i.id)).not.toContain('representative');
+  it('뺀 화면은 로드맵 탭에 있다: 트랙 조합(학과는 전공 설계) · 트랙 바꾸면? · 선배 로드맵', () => {
+    expect(sectionTabs('roadmap')?.main.map((t) => t.to)).toEqual(['roadmap', 'explore', 'change', 'shared']);
+    expect(sectionTabs('roadmap', true)?.main.map((t) => t.to)).toEqual(['roadmap', 'design', 'change', 'shared']);
   });
 });
 
