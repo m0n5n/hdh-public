@@ -57,6 +57,40 @@ describe('언제 질문은 학사일정의 날짜로(D-057)', () => {
   it('학사일정에 없는 일과 날짜가 아닌 질문에는 날짜로 답하지 않는다', () => {
     for (const q of ['국가장학금 신청기간 언제예요?', '기숙사 신청 언제 해요?', '이번학기 성적 언제 떠요?', '전과 신청했는데 결과 언제 나와요?', '졸업유예 최대 언제까지 미룰수있나요', '군대 가는데 휴학 신청 며칠 전부터 돼요?', '트랙 변경은 몇 번까지 돼요?', '졸업 언제 해요?']) expect(at(q), q).toBeNull();
   });
+  it('이름이 비슷한 다른 일정의 날짜로 답하지 않는다', () => {
+    const on = (day: string, q: string) => {
+      const a = findDates(cal, q, day);
+      return a && [a.next?.name ?? null, (a.next ?? a.last)!.start];
+    };
+    // 졸업예정자의 이수구분 변경은 다전공 신청(2월)과 다른 일정이다
+    const category = '졸업예정자 다전공 이수구분 변경 신청 및 교육과정변경으로 인한 이수인정 신청';
+    for (const q of ['다전공 이수구분 변경 언제 해요?', '복수전공 이수구분은 언제까지예요?', '교육과정 변경 이수인정 신청 언제예요?']) expect(on('2026-12-28', q), q).toEqual([category, '2027-01-11']);
+    expect(on('2026-12-28', '부전공 신청 언제예요?')).toEqual(['다전공 신청, 다전공 변경 신청', '2027-02-01']);
+    // 여름과 겨울
+    expect(on('2026-12-28', '여름방학 언제예요?')).toEqual([null, '2026-08-28']);
+    expect(on('2026-12-28', '여름방학 언제 시작해요?')).toEqual([null, '2026-06-23']);
+    expect(on('2026-05-20', '겨울방학 언제 시작해요?')).toEqual(['겨울방학 시작일', '2026-12-21']);
+    expect(on('2026-12-28', '방학 언제 끝나요?')).toEqual(['겨울방학 종료', '2027-02-26']);
+    expect(on('2026-12-28', '여름 계절학기 언제 시작해요?')).toEqual([null, '2026-06-23']);
+    expect(on('2026-12-28', '겨울 계절학기 언제까지예요?')).toEqual(['겨울계절학기 종강', '2027-01-12']);
+    // 1학기와 2학기
+    expect(on('2026-12-28', '1학기 개강 언제예요?')).toEqual([null, '2026-03-03']);
+    expect(on('2026-12-28', '2학기는 언제 개강했어요?')).toEqual([null, '2026-08-31']);
+    expect(on('2026-05-20', '2학기 중간고사 언제예요?')).toEqual(['중간고사', '2026-10-19']);
+    // 계절학기의 신청 · 등록 날짜는 학사일정에 없다
+    for (const q of ['계절학기 수강신청 언제예요?', '여름 계절학기 언제 신청해요?', '계절학기 등록금 언제 내요?', '예비수강신청 언제예요?']) expect(on('2026-12-28', q), q).toBeNull();
+  });
+  it('학년을 적으면 그 학년의 수강신청이 먼저, 나머지는 그 뒤에', () => {
+    const names = (q: string) => {
+      const a = at(q)!;
+      return [a.next!, ...a.also].map((e) => `${e.name} ${e.start}`);
+    };
+    const [y4, y3, y2, fresh] = names('수강신청 언제예요?');
+    expect(names('2학년 수강신청 언제예요?')).toEqual([y2, y4, y3, fresh]);
+    expect(names('편입생인데 수강신청 언제 해요?')).toEqual([fresh, y4, y3, y2]);
+    expect(names('1학년 수강신청 언제예요?')).toEqual([y4, y3, y2, fresh]);
+    expect([y2, fresh]).toEqual(['2학년 수강신청 2027-02-18', '신입생, 편입생 수강신청 2027-02-25']);
+  });
   it('답은 날짜와 학사일정 출처가 먼저이고, 자격을 적은 규정 원문이 함께 나온다', () => {
     const a = buildAnswer(ix, '트랙변경 언제 신청해요?', { admissionYear: 2021, units: [] }, null, loadConsultData().desks, { cal, today });
     expect([a.kind, a.headline, a.sources[0].url]).toEqual(['date', '트랙변경 신청: 2027년 1월 18일(월)부터 1월 22일(금)까지', cal.source]);
