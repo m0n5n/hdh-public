@@ -485,6 +485,8 @@ test('운영자 → 과목별 계획 인원과 CSV(다른 구역은 admin-dashbo
   await expect(demand.locator('[data-demand-basis]')).toContainText('융합보안학과');
   const [file] = await Promise.all([page.waitForEvent('download'), demand.getByRole('button', { name: 'CSV 내려받기' }).click()]);
   expect(file.suggestedFilename()).toBe('hdh-demand-2027-1.csv');
+  // 기록이 없는 구역은 사용 기록 탭에 한 줄로만 모은다(D-060 탭 넷)
+  await page.getByRole('button', { name: '사용 기록' }).click();
   await expect(page.locator('[data-admin-empty]')).toContainText('아직 기록이 없는 구역');
   await noHorizontalScroll(page);
 });
