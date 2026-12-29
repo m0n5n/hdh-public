@@ -1,4 +1,4 @@
-// 운영 대시보드(D-059): 한눈에 네 칸 → 목표 진로 · 트랙 조합 → 추천 로드맵 만들어 올리기 → 학생 화면에서 보고 가져오기 → 사용 빈도와 시점.
+// 운영 대시보드(D-059): 탭 넷(현황 · 추천 로드맵 · 자료 관리 · 사용 기록). 현황의 네 칸 → 목표 진로 · 트랙 조합 → 추천 로드맵 만들어 올리기 → 학생 화면에서 보고 가져오기 → 사용 빈도와 시점.
 import { expect, test } from '@playwright/test';
 import { axe, noHorizontalScroll, prepare, ready } from './helpers';
 
@@ -21,7 +21,7 @@ test('한눈에 네 칸을 누르면 그 구역으로 가고, 구역마다 쓰�
 
 test('추천 로드맵을 만들어 올리면 학생 화면에 보이고, 가린 예시는 빠지고, 가져와도 지난 학기는 그대로다', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('/admin#admin');
+  await page.goto('/admin?tab=roadmaps#admin');
   await ready(page);
   const box = page.locator('[data-admin-roadmaps]');
   await box.getByRole('button', { name: '새 로드맵 만들기' }).click();
@@ -48,10 +48,12 @@ test('추천 로드맵을 만들어 올리면 학생 화면에 보이고, 가린
   await expect(board).toContainText('계량경제학');
 
   // 학생이 누른 것이 사용 기록에 쌓인다
-  await page.goto('/admin#admin');
+  await page.goto('/admin?tab=usage#admin');
   await ready(page);
   await expect(page.locator('[data-admin-usage]')).toContainText('2027-01-11');
   // 처음으로 되돌리면 올린 것도 사라진다
   await page.getByRole('button', { name: '체험 데이터 처음으로' }).click();
+  await page.getByRole('button', { name: '추천 로드맵', exact: true }).click();
+  await expect(page.locator('[data-admin-roadmaps]')).toBeVisible();
   await expect(page.locator('[data-admin-roadmap^="center-"]')).toHaveCount(0);
 });
