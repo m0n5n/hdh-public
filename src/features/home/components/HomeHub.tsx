@@ -7,6 +7,8 @@
 // 묶음은 머리 메뉴가 같은 일을 해서 4묶음 카드는 두지 않는다.
 // 값은 ../useHub.ts(→ ../viewModel.ts)가 만들고, 이 파일은 그리기만 한다. 체험 학생과 내 정보가 같은 홈을 쓴다.
 import { RoadmapBrief } from '@/features/roadmap/components/RoadmapBrief';
+import { GOAL_PREP_TODO, goalPrepTodo, useGoalBrief, type GoalBrief } from '@/features/roadmap/goalBrief';
+import { requestGoalSheet } from '@/features/roadmap/goalRequest';
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { pathOf, useApp } from '@/features/demo/appContext';
@@ -184,7 +186,7 @@ function TodoSheet({ todo, sheet }: { todo: HomeTodo | null; sheet: ReturnType<t
         <div className="space-y-4 p-4">
           <p className="measure text-body text-ink">{todo.reason}</p>
           {todo.consult && <TodoConsult topic={todo.consult.topic} questions={todo.consult.questions} before={sheet.closeThen} />}
-          <button type="button" onClick={() => sheet.closeThen(() => go(todo.to))} className="hdh-lift hdh-btn-primary inline-flex min-h-[44px] items-center gap-1 rounded-box px-4 text-body font-bold text-on-blue">
+          <button type="button" onClick={() => sheet.closeThen(() => { if (todo.id === GOAL_PREP_TODO) requestGoalSheet(); go(todo.to); })} className="hdh-lift hdh-btn-primary inline-flex min-h-[44px] items-center gap-1 rounded-box px-4 text-body font-bold text-on-blue">
             {h.todoGo}
             <Icon name="chevron-right" size={16} />
           </button>
@@ -251,7 +253,11 @@ function useGradShift(key: string, late: number): { shift: PlanShift | null; pla
   return state;
 }
 
-function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 같은 시기별 안내(트랙변경 신청): 아래 카드 대신 여기에 한 줄(AL-5) */ moment: MomentCardView | null; plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
+/** 큰 단추의 이름(D-058): 바로 옆 문장과 같은 일. 할 일이 없으면 로드맵 짜기 */
+const actionOf = (top: HomeTodo | undefined, slotsLeft: number): string =>
+  !top ? m.build : top.id === 'slots' ? m.pick(slotsLeft) : top.id.startsWith('kmooc') ? m.act.kmooc : (m.act[top.to] ?? m.actDefault);
+
+function PlanBand({ plan, hero, top, onOpen, moment, brief }: { brief: GoalBrief; /** 맨 위 할 일과 같은 시기별 안내(트랙변경 신청): 아래 카드 대신 여기에 한 줄(AL-5) */ moment: MomentCardView | null; plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
   const { go, studentId, student, representative } = useApp();
   // AM-3: 로드맵의 고칠 점과 같은 함수로 센 못 고른 칸
   const slotsLeft = openSlots(student.completedTerms + 1, representative).length;
@@ -269,6 +275,8 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
         <InfoButton />
         <Stars play={stars} label={h.celebrate} />
       </div>
+      {/* D-058: 진로 로드맵의 홈이라 목표가 먼저, 졸업 시기는 그다음 */}
+      <RoadmapBrief brief={brief} />
       <button type="button" className="contest-progress hdh-press" onClick={() => go('grad')}>
         <span className="contest-ring" style={{ '--contest-progress': `${hero.total.percent}%` } as CSSProperties}>
           <strong>{hero.total.earned} / {hero.total.required}</strong>
@@ -287,7 +295,7 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
       <ol className="contest-home-answers relative space-y-4">
         <li data-answer="when">
           {/* 첫 문장은 화면 제목 크기로 크게(W-3) */}
-          <h1 className="pr-10 font-display text-screen text-deep">
+          <h1 className="pr-10 font-display text-title text-deep">
             <Drum text={plan.when.text} play={drum.play} />
           </h1>
           {plan.when.late && <p className="mt-3 text-caption font-bold text-warn">{plan.when.late}</p>}
@@ -321,8 +329,8 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
           ) : (
             <p className="min-w-0 flex-1 text-section font-bold text-ink lg:text-title">{plan.now.text}</p>
           )}
-          <button type="button" onClick={() => go('roadmap')} data-build className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[52px] flex-none items-center gap-1 px-7 text-body font-bold text-on-blue">
-            {slotsLeft > 0 ? m.pick(slotsLeft) : m.build}
+          <button type="button" onClick={() => go(top?.to ?? 'roadmap')} data-build className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[52px] flex-none items-center gap-1 px-7 text-body font-bold text-on-blue">
+            {actionOf(top, slotsLeft)}
             <Icon name="chevron-right" size={16} />
           </button>
         </li>
@@ -349,8 +357,6 @@ function PlanBand({ plan, hero, top, onOpen, moment }: { /** 맨 위 할 일과 
         <Why view={why.extracurricular} />
         {warn && <span className="text-small text-muted">{hero.line.text}</span>}
       </div>
-      {/* AC-2: 로드맵 요약(목표 · 목표 준비)은 따로 띠를 두지 않고 결론 카드의 한 줄로 */}
-      <RoadmapBrief />
     </section>
   );
 }
@@ -419,7 +425,11 @@ export function HomeHub() {
     setOpenTodo(t);
     sheet.show();
   };
-  const [top, ...rest] = hub.allTodos;
+  // D-058: 로드맵에 없는 목표 준비를 가장 급한 할 일 바로 다음에
+  const brief = useGoalBrief();
+  const prep = goalPrepTodo(brief);
+  const [top, ...others] = hub.allTodos;
+  const rest = prep ? [prep, ...others] : others;
   const back = useComeBack(hub.periods);
   // 수강신청 카드가 다음 학기 과목(과목명·코드·학점)을 보이면 아래 "다음 학기에 들을 과목"은 그리지 않는다(같은 사실은 한 번, D-016)
   const nextInCard = back.moment?.view.kind === 'registration' && back.moment.view.courses.length > 0;
@@ -434,7 +444,7 @@ export function HomeHub() {
     <div className="space-y-4 lg:space-y-6">
       <div className="-mt-2 space-y-4 lg:mt-0">
         {/* AE-2: 졸업 카드가 홈 맨 위(노트북·휴대폰 첫 화면 안) */}
-        <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} moment={merged} />
+        <PlanBand plan={plan} hero={hub.hero} top={top} onOpen={onOpen} moment={merged} brief={brief} />
         <MiniBar when={plan.when} />
         {/* 처음이에요 안내(T-2): 첫 방문 한 번만 */}
         <FirstGuide />
