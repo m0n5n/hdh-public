@@ -14,7 +14,7 @@ export type RoadmapMenuAction =
   | { kind: 'open'; what: RoadmapMenuOpen };
 
 /** 과목 넣기 · 시간표 · 졸업 점검 · 비교하기 · 내보내기 · 한 장 지도와 졸업 후 5년 · 새로 만들기 · 기준과 출처 */
-export type RoadmapMenuOpen = 'add' | 'timetable' | 'check' | 'compare' | 'export' | 'after' | 'create' | 'basis';
+export type RoadmapMenuOpen = 'add' | 'timetable' | 'check' | 'export' | 'after' | 'create' | 'basis';
 
 export interface RoadmapMenuItem {
   id: string;
@@ -41,13 +41,12 @@ export function roadmapMenu(input: RoadmapMenuInput): RoadmapMenuGroup[] {
   const b = ko.roadmapBoard;
   const open = (what: RoadmapMenuOpen, label: string, icon: IconName): RoadmapMenuItem => ({ id: what, label, icon, action: { kind: 'open', what } });
   // AN-4: 내린 기능으로 가는 줄은 뺀다
-  const live = (x: RoadmapMenuItem) => !(x.action.kind === 'go' && isRetired(x.action.screen)) && !(x.id === 'compare' && isRetired('compare'));
+  const live = (x: RoadmapMenuItem) => !(x.action.kind === 'go' && isRetired(x.action.screen));
   const groups: RoadmapMenuGroup[] = [
     {
       id: 'tools',
       title: q.groups.tools,
       items: [
-        open('compare', b.compare, 'swap'),
         open('export', b.export, 'download'),
         open('after', b.map, 'roadmap'),
         open('create', b.create, 'plus'),
@@ -64,9 +63,7 @@ export function roadmapMenu(input: RoadmapMenuInput): RoadmapMenuGroup[] {
         ...(input.representative ? [] : [{ id: 'representative', label: q.representative, icon: 'star' as const, action: { kind: 'representative' as const } }]),
         { id: 'change', label: t.changeCrumb(input.isDept), icon: 'swap', action: go('change') },
         { id: 'timemachine', label: ko.timemachine.tool, icon: 'calendar', action: go('timemachine') },
-        { id: 'overseas', label: ko.overseas.tool, icon: 'compass', action: go('overseas') },
         { id: 'navigate', label: ko.nav.tool, icon: 'roadmap', action: go('navigate') },
-        { id: 'diploma-preview', label: ko.diploma.tool, icon: 'award', action: go('diploma-preview') },
         { id: 'refill', label: q.refill, icon: 'redo', action: { kind: 'refill' } },
       ],
     },

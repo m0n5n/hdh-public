@@ -3,7 +3,7 @@
 import tokens from '../../../design/tokens.json';
 import { ko } from '../../content/ko';
 import { BASIS_DATE } from '../sources/basisDate';
-import { escapeXml, wrapText } from '../wrapped/share';
+import { escapeXml, wrapText } from '../shared/svgImage';
 import { LANES, simpleMap, type CellState, type RoadmapMapView } from './map';
 import { careerPackage, goalLinks, roadmapGoal, type PackageData } from '../../lib/career';
 import type { Curriculum } from '../../lib/curriculum/load';
