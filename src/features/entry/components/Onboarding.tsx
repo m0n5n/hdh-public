@@ -7,7 +7,7 @@ import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/buil
 import { inferGaps, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
 import type { Area } from '@/lib/curriculum/schema';
 import type { InProgressCourse } from '@/lib/roadmap';
-import { courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
+import { blankRoadmap, buildInitialRoadmap, courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
 import { loadJobs } from '@/lib/career';
 import { useApp, type MyInfo } from '@/features/demo/appContext';
 import {
@@ -39,6 +39,7 @@ import { Illustration } from '@/components/illustrations/Isometric';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
 import { Icon } from '@/components/icons';
 import { singleMajor } from '@/content/singleMajor';
+import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { markGuideSeen } from '@/features/home/guide';
 
@@ -156,7 +157,9 @@ export function Onboarding() {
       goals: { jobId: jobId || undefined, jobText: jobId === 'own' ? jobText.trim() || undefined : undefined, targetTerm: target || undefined, interests },
       readCourses: student.records.length + student.customRecords.length,
     };
-    saveMe(info, freshman ? 'home' : undefined);
+    // 신입생은 빈 로드맵에서 하나씩 짠다(AO-1). 이수 내역이 있는 학생은 남은 학기를 채운 답을 먼저 본다
+    if (freshman) saveMe(info, 'roadmap', { ...blankRoadmap(student, buildInitialRoadmap('me', student, [])), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
+    else saveMe(info);
   };
   const next = () => (step === 3 || freshman ? finish() : setStep(step + 1));
   const f = t.freshman;
