@@ -1,10 +1,9 @@
-// 운영자 화면의 "더미 학생 기준" 통계(S-2). 더미 학생(모두 가상, _dummy: true)을 계산 모듈로 판정해 모아 센다.
+// 더미 학생 60명의 통계(S-2). 만드는 스크립트와 시험이 졸업 시기와 조합이 고르게 섞였는지 볼 때 쓴다(운영 대시보드는 D-059부터 과목 수요와 같은 학생을 센다). 더미 학생(모두 가상, _dummy: true)을 계산 모듈로 판정해 모아 센다.
 // 실제 사용 기록(usage_events, 체험 사용 기록)과 섞지 않는다. 숫자는 모두 엔진(assess) 결과를 센 것이다.
 import type { Curriculum } from '../../lib/curriculum/load';
 import { assess } from '../../lib/engine';
 import { regularTermsLeft } from '../../lib/roadmap/regular';
 import type { DummyRecord } from '../../lib/school/dummy';
-import { ko } from '../../content/ko';
 
 export interface DummyStats {
   count: number;
@@ -77,39 +76,3 @@ export function buildDummyStats(cur: Curriculum, records: readonly DummyRecord[]
 
 /** 비율(%) 정수 */
 export const share = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
-
-export interface DummyView {
-  title: string;
-  lead: string;
-  sub: string;
-  outlook: { label: string; count: number; share: number }[];
-  lateBy: { label: string; count: number }[];
-  combos: { label: string; count: number }[];
-  facts: string;
-  basis: string;
-  max: number;
-}
-
-/** 운영자 화면에 보일 값(문장은 content/ko.ts) */
-export function buildDummyView(stats: DummyStats, meta: { seed: number; upcomingTerm: string }): DummyView {
-  const t = ko.adminDummy;
-  const n = stats.count;
-  return {
-    title: t.title(n),
-    lead: t.lead(n, share(stats.outlook.onTime, n)),
-    sub: t.sub,
-    outlook: [
-      { label: t.onTime, count: stats.outlook.onTime, share: share(stats.outlook.onTime, n) },
-      { label: t.oneLate, count: stats.outlook.oneLate, share: share(stats.outlook.oneLate, n) },
-      { label: t.twoLate, count: stats.outlook.twoOrMoreLate, share: share(stats.outlook.twoOrMoreLate, n) },
-    ],
-    lateBy: [
-      { label: t.lateCredits, count: stats.lateBy.credits },
-      { label: t.lateExtracurricular, count: stats.lateBy.extracurricular },
-    ],
-    combos: stats.combos.slice(0, 5).map((c) => ({ label: c.secondary ? `${c.primary} + ${c.secondary}` : c.primary, count: c.count })),
-    facts: t.facts(stats.gpaMean?.toFixed(2) ?? '-', share(stats.withLeave, n), share(stats.withRetake, n)),
-    basis: t.basis(meta.seed, meta.upcomingTerm),
-    max: n,
-  };
-}

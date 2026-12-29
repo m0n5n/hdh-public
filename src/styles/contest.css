@@ -152,7 +152,7 @@ div:has(> main [data-landing]) [data-footer-mark] { display: none; }
 @media (max-width: 47.99rem) {
   [data-app-canvas] [data-contest-home] { position: relative; padding-top: 1.25rem; }
   /* 총학점 고리는 문장 옆 오른쪽 위로(첫 화면에 할 일까지 보이게) */
-  [data-app-canvas] .contest-progress { float: right; margin: 2rem 0 0.5rem 0.75rem; }
+  [data-app-canvas] .contest-progress { float: right; margin: 0 0 0.5rem 0.75rem; }
   [data-app-canvas] .contest-ring { width: 5.75rem; }
   [data-app-canvas] .contest-ring strong { font-size: 0.85rem; letter-spacing: -0.02em; }
   [data-app-canvas] .contest-home-answers [data-answer="now"] { clear: both; }

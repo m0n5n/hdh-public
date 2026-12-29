@@ -1,0 +1,104 @@
+{
+ "_dummy": true,
+ "_note": "가상 학생 60명의 로드맵에서 센 졸업 시기 · 진로 분야 · 트랙 조합. 목표는 전공의 책자 진로를 차례로 하나씩 둔 값이다. 과목 · 비교과 · 자격증 수는 학교 자료다. scripts/dummy-demand.mts가 만든다. 손으로 고치지 않는다.",
+ "overview": {
+  "count": 60,
+  "outlook": {
+   "onTime": {
+    "value": 35,
+    "hidden": false
+   },
+   "oneLate": {
+    "value": 13,
+    "hidden": false
+   },
+   "moreLate": {
+    "value": 12,
+    "hidden": false
+   }
+  },
+  "goals": {
+   "set": {
+    "value": 60,
+    "hidden": false
+   },
+   "noProgram": {
+    "value": 17,
+    "hidden": false
+   },
+   "fields": [
+    {
+     "word": "보안",
+     "students": 14,
+     "courses": 9,
+     "programs": 2,
+     "certs": 2
+    },
+    {
+     "word": "콘텐츠",
+     "students": 8,
+     "courses": 2,
+     "programs": 1,
+     "certs": 1
+    },
+    {
+     "word": "패션",
+     "students": 8,
+     "courses": 18,
+     "programs": 3,
+     "certs": 0
+    },
+    {
+     "word": "게임",
+     "students": 5,
+     "courses": 1,
+     "programs": 0,
+     "certs": 3
+    }
+   ],
+   "hiddenFields": 21
+  },
+  "combos": {
+   "pairs": {
+    "value": 43,
+    "hidden": false
+   },
+   "kinds": 17,
+   "alone": {
+    "value": 22,
+    "hidden": false
+   },
+   "aloneKinds": 14,
+   "inBook": {
+    "value": 37,
+    "hidden": false
+   },
+   "rows": [
+    {
+     "units": [
+      "track-bigdata",
+      "track-engineering-4903"
+     ],
+     "students": 7,
+     "inBook": true
+    },
+    {
+     "units": [
+      "track-design-5112",
+      "track-design-5119"
+     ],
+     "students": 7,
+     "inBook": true
+    },
+    {
+     "units": [
+      "track-engineering-4903",
+      "track-engineering-4910"
+     ],
+     "students": 7,
+     "inBook": true
+    }
+   ]
+  }
+ }
+}

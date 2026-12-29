@@ -35,11 +35,15 @@ const W_HEAVY = 1e9;
 const W_EARLY = 1e7;
 const W_ORDER = 1e6;
 const W_LEVEL = 1e3;
+/** 이수 학년보다 한 학년 이른 것(2학년 과목을 1학년에). 학점 고르기보다 앞서지만, 한 학기가 눈에 띄게 비면서까지 지키지는 않는다(D-058) */
+const W_SOON = 3e4;
 const W_LAST_REQUIRED = 5e3;
 const W_YEAR = 20;
 const W_MOVE = 1;
 
 const isEarly = (u: Unit, term: number) => u.year !== null && u.year - gradeOfTerm(term) >= EARLY_YEARS;
+/** 앞 두 학년에서만 본다: 3학년이 4학년 과목을 듣는 것은 흔하고, 막으면 다음 학기가 고를 칸으로만 찬다 */
+const isSoon = (u: Unit, term: number) => gradeOfTerm(term) <= 2 && u.year !== null && u.year > gradeOfTerm(term);
 
 /** 칸마다 새 학기 순번을 돌려준다(입력은 바꾸지 않는다) */
 export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm[]): number[] {
@@ -57,7 +61,7 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
 
   // 학기 하나의 값과 칸 하나의 값을 더한 것이 전체 값이라, 옮길 때 바뀌는 두 학기와 그 칸만 다시 센다
   const termCost = (term: number, c: number, r: number) => Math.max(0, r - REQUIRED_PER_TERM) * W_HEAVY + c * c * W_LEVEL + (term === last ? r * W_LAST_REQUIRED : 0);
-  const unitCost = (u: Unit, term: number) => (isEarly(u, term) ? W_EARLY : 0) + (u.year === null ? 0 : Math.abs(u.year - gradeOfTerm(term)) * W_YEAR) + Math.abs(term - u.term) * W_MOVE;
+  const unitCost = (u: Unit, term: number) => (isEarly(u, term) ? W_EARLY : isSoon(u, term) ? W_SOON : 0) + (u.year === null ? 0 : Math.abs(u.year - gradeOfTerm(term)) * W_YEAR) + Math.abs(term - u.term) * W_MOVE;
   /** 선수과목 순서: 먼저 들을 칸은 앞 학기에, 이 칸을 기다리는 칸은 뒤 학기에. swap은 함께 옮기는 칸과 그 칸의 새 학기 */
   const ordered = (i: number, term: number, swap?: { j: number; term: number }) => {
     const where = (k: number) => (swap && k === swap.j ? swap.term : at[k]);

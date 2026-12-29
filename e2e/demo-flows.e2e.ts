@@ -463,7 +463,7 @@ test('운영자 체험을 선택하지 않은 방문자와 학생은 로그인�
   await expect(dashboard).toHaveCount(0);
 });
 
-test('운영자 → 더미 60명 기준 통계(S-2, 실제 기록과 따로)', async ({ page }) => {
+test('운영자 → 과목별 계획 인원과 CSV(다른 구역은 admin-dashboard.e2e.ts)', async ({ page }) => {
   await page.goto('/login');
   await ready(page);
   await openOtherStudents(page);
@@ -478,7 +478,6 @@ test('운영자 → 더미 60명 기준 통계(S-2, 실제 기록과 따로)', a
   await openOtherStudents(page);
   await page.getByRole('button', { name: /센터 운영자/ }).click();
   await expect(page).toHaveURL(/\/admin$/);
-  // AL-4: 다른 통계는 접어 두고 맨 위에 과목별 계획 인원을 둔다. 더미 통계는 눌러서 편다
   const demand = page.locator('[data-admin-demand]');
   await expect(demand.getByRole('heading', { name: '2027-1에 계획한 학생이 많은 과목' })).toBeVisible();
   await expect(demand.locator('[data-demand-basis]')).toContainText('가상 학생 60명 기준');
@@ -487,8 +486,5 @@ test('운영자 → 더미 60명 기준 통계(S-2, 실제 기록과 따로)', a
   const [file] = await Promise.all([page.waitForEvent('download'), demand.getByRole('button', { name: 'CSV 내려받기' }).click()]);
   expect(file.suggestedFilename()).toBe('hdh-demand-2027-1.csv');
   await expect(page.locator('[data-admin-empty]')).toContainText('아직 기록이 없는 구역');
-  await page.getByRole('button', { name: /더미 60명 기준 통계 체험/ }).click();
-  await expect(page.getByText('더미 데이터', { exact: true })).toBeVisible();
-  await expect(page.getByText(/정규 8학기 안에 졸업할 수 있어요/)).toBeVisible();
   await noHorizontalScroll(page);
 });

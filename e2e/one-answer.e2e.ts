@@ -23,7 +23,7 @@ test('#song 홈: 답이 하나 — 예상 졸업·이유·2028년 2월에 졸업
   await page.goto('/#song');
   await ready(page);
   const when = page.locator('[data-answer="when"]');
-  await expect(when.getByRole('heading', { level: 1 })).toHaveText('지금 계획이면 2028년 8월이에요');
+  await expect(when.getByRole('heading', { level: 1 })).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
   await expect(when).toContainText('정규보다 한 학기 늦어요');
   // D-023(글 줄이기): 늦는 이유 한 줄은 "왜 이렇게 나왔나요?" 안으로 옮겼다(아래에서 눌러 본다)
   await expect(page.locator('[data-plan-summary] [data-why-line]')).toHaveText(/남은 2학기에 18학점씩 들어도 \d+학점이 남아요/);
@@ -34,7 +34,7 @@ test('#song 홈: 답이 하나 — 예상 졸업·이유·2028년 2월에 졸업
   expect(main).not.toContain('2029년 2월');
   // ③ 지금 할 일 하나(누르면 설명 시트의 바로 가기) + 큰 단추 하나(AM-3: 로드맵 짜기. 못 고른 칸이 있으면 과목 n칸 고르기)
   await expect(page.locator('[data-answer="now"]')).toContainText('트랙변경 신청하기');
-  await expect(page.locator('[data-answer="now"]').getByRole('button', { name: '로드맵 짜기' })).toBeVisible();
+  await expect(page.locator('[data-answer="now"]').getByRole('button', { name: '신청 조건 보기' })).toBeVisible();
   // "왜?"(M-4)는 기본 숨김 → 눌러야 보인다
   const whyToggle = page.getByRole('button', { name: '왜 이렇게 나왔나요?' });
   await expect(whyToggle).toHaveAttribute('aria-expanded', 'false');

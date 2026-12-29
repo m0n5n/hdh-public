@@ -18,9 +18,9 @@ test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인
   await page.goto('/');
   await ready(page);
   const hero = page.locator('[data-landing-hero]');
-  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('나만의 졸업·진로 계획 HDH');
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(hero.getByRole('link', { name: '내 트랙 조합 찾기' }).or(hero.getByRole('button', { name: '내 트랙 조합 찾기' }))).toBeInViewport({ ratio: 1 });
+  await expect(hero.getByRole('link', { name: '하고 싶은 일로 찾기' }).or(hero.getByRole('button', { name: '하고 싶은 일로 찾기' }))).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('button', { name: '내 성적표로 시작' })).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('link', { name: '체험 학생으로 둘러보기' })).toBeInViewport({ ratio: 1 });
   // 시연 투어는 첫 화면 버튼이 아니라 시연 주소(/?tour=1)로만 연다(AK-1)
@@ -35,7 +35,7 @@ test('첫 화면(D-050): 그림 카드 하나, 걸친 카드 네 장, 까닭 한
   await expect(art.getByRole('heading', { name: '학기별 진로 로드맵' })).toBeVisible();
   await expect(art.getByRole('img', { name: /캠퍼스에서 시작한 길/ })).toBeVisible();
   await expect(page.locator('main select')).toHaveCount(0);
-  await expect(page.locator('[data-landing-card]')).toHaveText([/^트랙 조합/, /^맞춤 진로 로드맵/, /^트랙 바꾸면\?/, /^물어보기/]);
+  await expect(page.locator('[data-landing-card]')).toHaveText([/^진로와 트랙/, /^맞춤 진로 로드맵/, /^트랙 바꾸면\?/, /^물어보기/]);
   await expect(page.locator('[data-landing-proof]')).toHaveText(/학교 공개 자료 \d+종 기준/);
   for (const gone of ['[data-pair-card]', '[data-scene]', '[data-strengths]', '[data-core]', '[data-trust]', '[data-faq]', '[data-more-toggle]', '#landing-final']) await expect(page.locator(gone), gone).toHaveCount(0);
   // 카드가 그라데이션 아래에 걸쳐 있다
@@ -101,7 +101,7 @@ test('화면 조각 = 체험 학생의 실제 화면 값, 누르면 그 화면 �
   await loadAllFragments(page);
   const plan = page.locator('[data-fragment="plan"]');
   const change = page.locator('[data-fragment="change"]');
-  await expect(plan).toContainText('지금 계획이면 2028년 8월이에요');
+  await expect(plan).toContainText('지금 계획이면 2028년 8월 졸업이에요');
   await expect(plan).toContainText('2028년 2월에 졸업하려면 융합보안학과로 바꾸고 계절학기 6학점을 더 들어요');
   await expect(change).toContainText('융합보안학과');
   await expect(page.locator('[data-fragment="miss"]')).toContainText(/놓치면 1년 밀리는 과목 \d+개/);
@@ -115,7 +115,7 @@ test('화면 조각 = 체험 학생의 실제 화면 값, 누르면 그 화면 �
   // 같은 학생의 홈: 조각과 같은 졸업 시기
   await page.goto('/#song');
   await ready(page);
-  await expect(page.locator('[data-answer="when"]').getByRole('heading', { level: 1 })).toHaveText('지금 계획이면 2028년 8월이에요');
+  await expect(page.locator('[data-answer="when"]').getByRole('heading', { level: 1 })).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
 });
 
 test('더 있어요·신뢰 숫자(AN-4: 더 있어요는 사용법, 신뢰 숫자는 소개로 옮김)', async ({ page }) => {
@@ -169,7 +169,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
   await page.route('**/_next/static/chunks/**/*.js', (route) => route.abort());
   await page.goto('/');
   const boot = page.locator('[data-boot-landing]');
-  await expect(boot.getByRole('heading', { level: 1 })).toHaveText('나만의 졸업·진로 계획 HDH');
+  await expect(boot.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
   await expect(boot.getByRole('link', { name: /내 성적표로 시작/ })).toHaveAttribute('href', '/input');
   await expect(page.locator('[data-boot-loading]')).toBeHidden();
 

@@ -5,7 +5,9 @@ import { referenceRoadmap } from '../change';
 import { draftPlan, RoadmapSchema, withInProgress } from '../roadmap';
 import { generateDummyStudents } from '../school/dummyGen';
 import { timetableData } from '../timetable';
+import type { PackageData } from '../career';
 import { courseDemand, guardGroups, type DemandPlan, type DemandResult } from './index';
+import { buildOverview, withSampleGoals, type Overview } from './overview';
 
 export const DEMAND_SAMPLE = {
   count: 60,
@@ -59,5 +61,19 @@ export function buildDemandSample(cur: Curriculum): DemandFile {
     timetable: table.term,
     affiliations,
     groups: [whole, ...parts.map((p, i) => ({ ...p, result: safe[i] }))],
+  };
+}
+
+/** 졸업 시기 · 진로 분야 · 조합(D-059). 과목 수요와 같은 60명에 목표만 더해 센다. src/data/dummy/overview.json에 저장한다 */
+export interface OverviewFile {
+  _dummy: true;
+  _note: string;
+  overview: Overview;
+}
+export function buildOverviewSample(data: PackageData): OverviewFile {
+  return {
+    _dummy: true,
+    _note: '가상 학생 60명의 로드맵에서 센 졸업 시기 · 진로 분야 · 트랙 조합. 목표는 전공의 책자 진로를 차례로 하나씩 둔 값이다. 과목 · 비교과 · 자격증 수는 학교 자료다. scripts/dummy-demand.mts가 만든다. 손으로 고치지 않는다.',
+    overview: buildOverview(withSampleGoals(samplePlans(data.cur), data.careers), data),
   };
 }

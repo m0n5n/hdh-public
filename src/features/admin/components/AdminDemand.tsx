@@ -1,10 +1,10 @@
 'use client';
 
-// 운영 대시보드 맨 위 구역(AL-4): 다음 학기에 계획한 학생이 많은 과목 상위 10개, 학부 고르기, CSV. 값은 ../demandView.ts.
+// 운영 대시보드의 과목 수요(AL-4): 다음 학기에 계획한 학생이 많은 과목 상위 10개, 학부 고르기, CSV. 값은 ../demandView.ts.
 import { useMemo, useState } from 'react';
 import demandJson from '@/data/dummy/demand.json';
 import { Button, Select } from '@/components/ui';
-import { DataTable } from '@/components/page';
+import { DataTable, Section } from '@/components/page';
 import { ko } from '@/content/ko';
 import { cur } from '@/features/demo/data';
 import type { DemandFile } from '@/lib/demand/sample';
@@ -19,15 +19,16 @@ export function AdminDemand({ onFail }: { onFail: () => void }) {
   const v = useMemo(() => buildDemandView(file, aff, cur), [aff]);
   const c = d.columns;
   return (
-    <section aria-labelledby="demand-title" className="mb-8" data-admin-demand>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="demand-title" className="text-section text-deep">
-          {v.title}
-        </h2>
-        <Button size="sm" kind="secondary" icon="download" onClick={() => saveCsv(v.csvName, v.csv) || onFail()}>
-          {d.csv}
-        </Button>
-      </div>
+    <div id="admin-demand" className="mt-4 scroll-mt-24" data-admin-demand>
+      <Section
+        card
+        title={v.title}
+        right={
+          <Button size="sm" kind="secondary" icon="download" onClick={() => saveCsv(v.csvName, v.csv) || onFail()}>
+            {d.csv}
+          </Button>
+        }
+      >
       <p className="mb-3 text-caption text-muted" data-demand-basis>
         {v.basis}
       </p>
@@ -64,6 +65,7 @@ export function AdminDemand({ onFail }: { onFail: () => void }) {
         />
       </div>
       {v.hidden && <p className="mt-2 text-caption text-muted">{v.hidden}</p>}
-    </section>
+      </Section>
+    </div>
   );
 }

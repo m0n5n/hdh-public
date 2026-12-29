@@ -472,7 +472,7 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
         showToast(`로드맵은 ${MAX_ROADMAPS}개까지 만들 수 있어요`);
         return null;
       }
-      const r = roadmapFromCombination(student, combo, title);
+      const r = roadmapFromCombination(student, combo, title, representative);
       setMine((list) => [...list, r]);
       setOpenId(r.id);
       log('roadmap_create', { primary: r.slots.primary, secondary: r.slots.secondary ?? '' });

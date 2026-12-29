@@ -33,15 +33,18 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
   expect(rows.map((r) => r.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   for (const r of rows) {
     // 1~3번은 한 흐름: 주소를 치지 않고 단추로 넘어간다(고른 두 트랙이 그대로 이어지는지 본다)
-    if (r.path === '/explore') await page.locator('[data-landing-hero]').getByRole('link', { name: '내 트랙 조합 찾기' }).click();
+    if (r.path === '/explore') await page.locator('[data-landing-hero]').getByRole('link', { name: '하고 싶은 일로 찾기' }).click();
     else if (r.path === '/roadmap') await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
     else await page.goto(r.path);
     if (r.path === '/explore' || r.path === '/roadmap') await page.waitForURL(new RegExp(`${r.path}(\\?|$)`));
     await ready(page);
     const main = page.locator('main').first();
     if (r.path === '/explore') {
-      await main.getByLabel('제1트랙', { exact: true }).selectOption({ label: '글로벌비즈니스트랙' });
-      await main.getByLabel('제2트랙', { exact: true }).selectOption({ label: '산업공학트랙' });
+      // 하고 싶은 일부터 찾는다(D-058): 찾은 조합을 누르면 두 트랙과 목표가 함께 정해진다
+      await main.getByLabel('진로 이름으로 찾기').fill('글로벌 데이터');
+      await main.locator('[data-pair-found]').getByRole('button', { name: /글로벌비즈니스트랙 \+ 산업공학트랙/ }).click();
+      await expect(main.getByLabel('제1트랙', { exact: true }).locator('option:checked')).toHaveText('글로벌비즈니스트랙');
+      await expect(main.getByLabel('제2트랙', { exact: true }).locator('option:checked')).toHaveText('산업공학트랙');
     }
     if (r.path === '/change') await main.locator('select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
     if (r.path === '/consult') {

@@ -40,7 +40,7 @@ export function buildCareerViewModel(pkg: CareerPackage): CareerViewModel {
     keywords: c.keywords(pkg.job.keywords),
     careers: pkg.careers,
     courses: pkg.courses.map((x) => ({ key: x.code, name: x.name, sub: `${x.unitName} · ${x.reasons.map(reasonText).join(', ')}`, mark: x.passed ? c.passed : x.planned ? c.inPlan : null })),
-    certs: pkg.certs.map((x) => ({ key: x.id, name: x.name, sub: x.listedBy.join(', '), mark: null })),
+    certs: pkg.certs.map((x) => ({ key: x.id, name: x.name, sub: x.listedBy.length > 0 ? x.listedBy.join(', ') : ko.careerPack.certOwn, mark: null })),
     programs: pkg.programs.map((x) => ({ key: x.id, name: x.name, sub: `${x.points}점 · ${x.reasons.map(reasonText).join(', ')}`, mark: x.done ? c.passed : null })),
     operated: pkg.operated.map((x) => ({ key: x.id, name: x.name, sub: x.points === null ? x.term : `${x.term} · ${x.points}점`, mark: null })),
     grad: pkg.grad.map((g) => ({ key: g.id, name: g.name, sub: g.field, mark: null })),

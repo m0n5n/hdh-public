@@ -131,7 +131,7 @@ describe('#77 결론 문장', () => {
   it('늦는 계획 + 비교과 부족이면 홈은 늦은 연월 뒤에 덧붙인다', () => {
     const regular = { graduation: g(8, 2028, 2), count: 3 };
     const w = whenAnswer({ nav: { graduation: g(9, 2028, 8) }, regular, reference: { source: 'mine', result: null }, navLead: '', way: null, cur, points: 50 });
-    expect(w.text).toBe('지금 계획이면 2028년 8월이에요 · 비교과 50점이 더 필요해요');
+    expect(w.text).toBe('지금 계획이면 2028년 8월 졸업이에요 · 비교과 50점이 더 필요해요');
     expect(w.points).toBe(50);
   });
 

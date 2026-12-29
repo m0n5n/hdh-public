@@ -93,16 +93,3 @@ describe('생성기', () => {
     }
   });
 });
-
-describe('운영자 화면 더미 통계 값', () => {
-  it('"더미 60명 기준"을 밝히고, 비율은 엔진 판정을 센 값이다', async () => {
-    const { buildDummyView } = await import('../src/features/admin/dummyStats');
-    const stats = buildDummyStats(cur, saved);
-    const v = buildDummyView(stats, DUMMY_META);
-    expect(v.title).toBe('더미 60명 기준 통계 체험');
-    expect(v.lead).toContain(`${Math.round((stats.outlook.onTime / 60) * 100)}%`);
-    expect(v.outlook.reduce((s, o) => s + o.count, 0)).toBe(60);
-    expect(v.combos.length).toBeLessThanOrEqual(5);
-    expect(v.basis).toContain('시드 20261130');
-  });
-});

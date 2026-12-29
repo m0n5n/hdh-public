@@ -102,7 +102,7 @@ describe('송바름(#song): 정규 학기 안에 졸업할 수 있는지는 엔�
     expect(ref.source).toBe('auto');
     expect(ref.shown).toBe('later');
     expect(regular.graduation.degree).toEqual({ year: 2028, month: 2 });
-    expect(summary.when).toMatchObject({ text: '지금 계획이면 2028년 8월이에요', tone: 'warn', degree: '2028년 8월', lateTerms: 1, late: '정규보다 한 학기 늦어요' });
+    expect(summary.when).toMatchObject({ text: '지금 계획이면 2028년 8월 졸업이에요', tone: 'warn', degree: '2028년 8월', lateTerms: 1, late: '정규보다 한 학기 늦어요' });
     expect(ref.result!.main.verdict.remainingCredits).toBeGreaterThan(0);
     expect(summary.when.why).toBe(`남은 2학기에 18학점씩 들어도 ${ref.result!.main.verdict.remainingCredits}학점이 남아요`);
   });
@@ -141,12 +141,12 @@ describe('송바름(#song): 정규 학기 안에 졸업할 수 있는지는 엔�
 });
 
 describe('결론 문장은 한 곳에서', () => {
-  it('정규 학기 안이면 "…에 졸업할 수 있어요", 늦으면 "지금 계획이면 …이에요" + 이유 + 방법', () => {
+  it('정규 학기 안이면 "…에 졸업할 수 있어요", 늦으면 "지금 계획이면 … 졸업이에요" + 이유 + 방법', () => {
     const regular = { graduation: { term: 8, calendar: { year: 2027, semester: 2 as const }, degree: { year: 2028, month: 2 }, overtime: false }, count: 2 };
     const on = whenAnswer({ nav: { graduation: regular.graduation }, regular, reference: { source: 'mine', result: null }, navLead: '-', way: null, cur });
     expect(on).toMatchObject({ text: '2028년 2월에 졸업할 수 있어요', lateTerms: 0, why: null, way: null });
     const late = whenAnswer({ nav: { graduation: { ...regular.graduation, term: 10, degree: { year: 2029, month: 2 } } }, regular, reference: { source: 'mine', result: null }, navLead: '졸업 내비 문장', way: null, cur });
-    expect(late).toMatchObject({ text: '지금 계획이면 2029년 2월이에요', late: '정규보다 2학기 늦어요', why: '졸업 내비 문장', way: ko.summary.noWay });
+    expect(late).toMatchObject({ text: '지금 계획이면 2029년 2월 졸업이에요', late: '정규보다 2학기 늦어요', why: '졸업 내비 문장', way: ko.summary.noWay });
   });
 
   it('자동 배치 결론: 보인 안 하나만(늦춘 안이면 "이 조건이면 … 졸업")', () => {

@@ -74,9 +74,9 @@ test('홈의 로드맵 요약: 목표와 진단 한 줄, 누르면 진로 로드
   await page.goto('/#song');
   await ready(page);
   const brief = page.locator('[data-roadmap-brief]');
-  await expect(brief).toContainText('목표 · 금융 이상거래탐지(FDS) 분석가');
+  await expect(brief).toContainText('금융 이상거래탐지(FDS) 분석가');
   // AC-1: 목표 준비는 로드맵 머리와 같은 세 숫자 한 줄
-  await expect(brief).toContainText('목표 준비 13개 · 마침 0 · 로드맵에 있음 8 · 없음 5');
+  await expect(brief).toContainText('목표 준비 14개 · 마침 0 · 로드맵에 있음 13 · 없음 1');
   await brief.click();
   await expect(page).toHaveURL(/\/roadmap$/);
   await expect(page.locator('[data-roadmap-board]')).toBeVisible();

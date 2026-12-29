@@ -9,27 +9,35 @@ import { Icon } from '@/components/icons';
 import { miniBarOf, swipeDone } from '../viewModel';
 
 const h = ko.hub;
+/** 붙어 있는 머리의 높이(px). 카드가 이 위로 올라가면 다 지나간 것 */
+const HEADER = 64;
 
 /** 졸업 카드([data-plan-summary])가 머리 위로 지나가면 보이는 한 줄(바닥이 보이면 숨음). 누르면 맨 위로 */
 export function MiniBar({ when }: { when: { degree: string; lateTerms: number } }) {
   const [show, setShow] = useState(false);
-  const [atFooter, setAtFooter] = useState(false);
   useEffect(() => {
-    const footer = document.querySelector('footer');
-    if (!footer || typeof IntersectionObserver === 'undefined') return;
-    // 바닥이 보이면 숨긴다: 더 내릴 수 없는 곳에서 홈의 마지막 버튼을 가리지 않게
-    const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting));
-    io.observe(footer);
-    return () => io.disconnect();
+    // 스크롤할 때마다 지금 화면의 카드와 바닥을 다시 찾는다. 한 번 찾아 둔 요소를 지켜보면, 로그인 화면에서 넘어올 때 사라진 이전 바닥을 보고 있어 띠가 안 나오는 일이 있었다(D-058)
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const band = document.querySelector('[data-plan-summary]')?.getBoundingClientRect();
+      const footer = document.querySelector('footer')?.getBoundingClientRect();
+      // 바닥이 보이면 숨긴다: 더 내릴 수 없는 곳에서 홈의 마지막 버튼을 가리지 않게
+      setShow(!!band && band.height > 0 && band.bottom <= HEADER && !(footer && footer.top < window.innerHeight));
+    };
+    const later = () => {
+      frame ||= requestAnimationFrame(measure);
+    };
+    later();
+    window.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', later);
+      window.removeEventListener('resize', later);
+    };
   }, []);
-  useEffect(() => {
-    const band = document.querySelector('[data-plan-summary]');
-    if (!band || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.bottom < 80), { rootMargin: '-64px 0px 0px 0px' });
-    io.observe(band);
-    return () => io.disconnect();
-  }, []);
-  if (!show || atFooter || typeof document === 'undefined') return null;
+  if (!show || typeof document === 'undefined') return null;
   const v = miniBarOf(when);
   return createPortal(
     <div className="no-print fixed inset-x-0 top-[calc(var(--header-height)+1px)] z-20 border-b border-line bg-card/95 px-4 backdrop-blur md:hidden" data-mini-bar>

@@ -53,7 +53,7 @@ describe('제1전공으로 고르는 학과 · 전공', () => {
   });
   it('진로로 찾은 조합도 제1 칸에 있는 전공으로만 채운다', () => {
     const mine = firstTracks(all, '융합보안학과', placeOf);
-    const rows = buildCareerSearch(careers, units, mine, '보안').filter((r) => r.a);
+    const rows = buildCareerSearch(careers, units, mine, '보안').rows.filter((r) => r.a);
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect(r.a).toBe('dept-convergence-security');
   });

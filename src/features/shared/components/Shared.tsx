@@ -4,57 +4,68 @@
 import { useMemo, useState } from 'react';
 import { BundleError } from '@/lib/curriculum/load';
 import { termLabel } from '@/lib/engine';
-import { adoptRoadmap, loadSharedRoadmaps, searchShared, type SharedOrigin, type SharedRoadmap } from '@/lib/roadmap';
-import { comboText, courseName, cur, newId } from '@/features/demo/data';
+import { adoptRoadmap, loadSharedRoadmaps, searchShared, type AdoptResult, type SharedOrigin, type SharedRoadmap } from '@/lib/roadmap';
+import { comboText, courseName, cur, newId, withMyTerms } from '@/features/demo/data';
 import { reviewSummary } from '@/features/roadmap/review';
 import { MapStrip } from '@/features/roadmap/components/MapStrip';
 import { importCell, mapDiff, simpleMap, type LaneId } from '@/features/roadmap/map';
 import { loadCertCatalog } from '@/lib/certifications';
 import { useApp } from '@/features/demo/appContext';
+import { useCenter, visibleShared } from '../center';
 import { ko } from '@/content/ko';
 import { Button, Card, Chip, FIELD, KindTag, Note, PageTitle, Tag } from '@/components/ui';
-import { UnitPicker } from '@/features/units/components/UnitPicker';
 import { Basis } from '@/features/demo/Basis';
 
-const ORIGIN_TEXT: Record<SharedOrigin, string> = { alumni: '졸업 동문', recommended: '학과 추천', student: '재학생', self: '내 로드맵' };
+const ORIGIN_TEXT: Record<SharedOrigin, string> = { alumni: '졸업 동문', recommended: '센터 · 학과 추천', student: '재학생', self: '내 로드맵' };
 
 export function Shared() {
   const { student, representative, roadmaps, updateRoadmap, addRoadmap, go, showToast, log } = useApp();
   const [text, setText] = useState('');
   const [origin, setOrigin] = useState<SharedOrigin | ''>('');
-  const [unit, setUnit] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [result, setResult] = useState<{ title: string; kept: number; passed: number; dropped: string[] } | null>(null);
-  const all = loadSharedRoadmaps();
+  // D-059: 센터가 올린 추천 로드맵을 앞에, 센터가 가린 것은 뺀다
+  const center = useCenter();
+  const all = visibleShared(center, loadSharedRoadmaps());
   const mineShared: SharedRoadmap[] = roadmaps
     .filter((r) => r.visibility === 'anonymous')
     .map((r) => ({ ...r, origin: { type: 'student', label: '재학생 · 익명(내가 공개)' }, stats: { views: 0, imports: 0, mentoring: false }, keywords: [] }));
-  const isMine = (id: string | undefined) => mineShared.some((m) => m.id === id);
-  const list = useMemo(() => searchShared([...all, ...mineShared], { text, origin: origin || undefined, unit: unit || undefined }, cur), [text, origin, unit, roadmaps]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** 가상 예시가 아닌 것(내가 공개한 것 · 센터가 체험에서 올린 것) */
+  const isMine = (id: string | undefined) => mineShared.some((m) => m.id === id) || center.posted.some((r) => r.id === id);
+  const list = useMemo(() => searchShared([...all, ...mineShared], { text, origin: origin || undefined }, cur), [text, origin, roadmaps, center]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = list.find((r) => r.id === openId) ?? list[0] ?? null;
-  const units = [...cur.units.values()].filter((u) => u.kind !== 'md');
+  /** 가져오면 만들어질 로드맵: 지난 학기와 이번 학기는 내 것 그대로, 다음 학기부터 선배 과목(D-059) */
+  const adoptMine = (src: SharedRoadmap, id: string) => {
+    let courses: AdoptResult['courses'] = { kept: [], alreadyPassed: [], dropped: [] };
+    const roadmap = withMyTerms(student, representative, (me) => {
+      const r = adoptRoadmap(src, me, cur, id);
+      courses = r.courses;
+      return r.roadmap;
+    });
+    return { roadmap, courses };
+  };
   // RM-2: 가져올 때와 공개할 때 같은 진단 요약("잘 짠 로드맵인지 아무도 모르는 문제"). 가져오면 만들어질 로드맵(내 학번·남은 학기에 맞춰 다시 놓은 것)을 같은 규칙으로 본다
   const openReview = useMemo(() => {
     if (!open) return null;
     try {
-      return reviewSummary({ student, roadmap: adoptRoadmap(open, student, cur, 'preview').roadmap, cur });
+      return reviewSummary({ student, roadmap: adoptMine(open, 'preview').roadmap, cur });
     } catch {
       return null;
     }
-  }, [open, student]);
+  }, [open, student, representative]); // eslint-disable-line react-hooks/exhaustive-deps
   // RM-3 나란히 보기: 내 대표 로드맵과, 가져오면 만들어질 로드맵을 같은 모양의 작은 지도로. 다른 칸을 표시하고 칸 단위로 가져온다
   const side = useMemo(() => {
     if (!open) return null;
     try {
       const certNames = loadCertCatalog().certifications.map((c) => c.name);
-      const theirs = adoptRoadmap(open, student, cur, 'preview').roadmap;
+      const theirs = adoptMine(open, 'preview').roadmap;
       const a = simpleMap(student, representative, cur, certNames);
       const b = simpleMap(student, theirs, cur, certNames);
       return { certNames, theirs, mine: a, other: b, diff: mapDiff(a, b, student.completedTerms + 1) };
     } catch {
       return null;
     }
-  }, [open, student, representative]);
+  }, [open, student, representative]); // eslint-disable-line react-hooks/exhaustive-deps
   const takeCell = (term: number, lane: LaneId) => {
     if (!side) return;
     const r = importCell(representative, side.theirs, term, lane, side.certNames, student.completedTerms + 1);
@@ -66,7 +77,7 @@ export function Shared() {
 
   const adopt = (src: SharedRoadmap) => {
     try {
-      const { roadmap, courses } = adoptRoadmap(src, student, cur, newId());
+      const { roadmap, courses } = adoptMine(src, newId());
       if (!addRoadmap(roadmap)) return;
       log('roadmap_import', { source: src.id, origin: src.origin.type });
       setResult({ title: roadmap.title, kept: courses.kept.length, passed: courses.alreadyPassed.length, dropped: courses.dropped.map(courseName) });
@@ -90,7 +101,6 @@ export function Shared() {
       )}
       <div className="mb-4 mt-4 flex flex-wrap items-end gap-2">
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="희망 진로, 키워드, 트랙으로 찾기" className={`min-w-56 flex-1 ${FIELD}`} aria-label="로드맵 검색" />
-        <UnitPicker label="전공" value={unit} onChange={setUnit} choices={units} emptyOption="모든 전공" className="min-w-56" />
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {(['', 'alumni', 'recommended', 'student'] as const).map((o) => (

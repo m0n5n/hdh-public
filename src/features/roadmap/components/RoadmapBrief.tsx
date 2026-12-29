@@ -1,46 +1,41 @@
 'use client';
 
-// 홈의 로드맵 요약(RM-3): 목표와 진단 요약 한 줄. 누르면 진로 로드맵(목표 → 지도 → 진단)으로 간다.
-// 졸업 시기는 적지 않는다(홈 맨 위 "내 졸업 계획"이 이미 말한다, D-016 같은 숫자는 한 번). 값은 로드맵 화면과 같은 함수(roadmapGoal, 점검판 기준의 진단)로 만든다.
-import { useMemo } from 'react';
+// 홈 맨 위의 목표(RM-3, D-058): 어떤 일을 향해 가는지와 준비한 만큼을 가장 크게. 누르면 진로 로드맵으로, 목표가 없으면 목표 고르기를 연다.
+// 졸업 시기는 바로 아래 "내 졸업 계획"이 말한다(D-016 같은 숫자는 한 번). 값은 ../goalBrief.ts가 만든다.
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
-import { careerPackage, goalLinks, roadmapGoal } from '@/lib/career';
-import { usePackageData } from '@/features/career/usePackageData';
-import { JOB_OF, cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
-import { buildCheckPanel } from '../checkPanel';
-import { prepLine } from '../goal';
-import { reviewSummary } from '../review';
+import type { GoalBrief } from '../goalBrief';
+import { requestGoalSheet } from '../goalRequest';
 
 const b = ko.roadmapSheet.brief;
 
-export function RoadmapBrief() {
-  const { student, studentId, representative, me, go } = useApp();
-  // 목표 준비 자료는 홈을 그린 뒤에 받는다(졸업 시기가 먼저 보이게)
-  const { data, failed } = usePackageData();
-  const view = useMemo(() => {
-    const goal = roadmapGoal(representative, JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined));
-    const name = goal.kind === 'job' ? goal.job.name : goal.kind === 'text' ? goal.text : null;
-    if (goal.kind === 'job' && !data) return { title: b.goal(goal.job.name), sub: failed ? null : ko.roadmapGoal.prepLoading };
-    const panel = buildCheckPanel({ student, roadmap: representative, cur });
-    // 로드맵 화면의 진단과 같은 항목 수가 되게 목표 준비도 함께 넣는다
-    const links = goal.kind === 'job' && data ? goalLinks(careerPackage(goal.job, student, representative, data), representative) : null;
-    const review = panel.check.combinationError ? null : reviewSummary({ student, roadmap: panel.roadmap, cur, check: panel.check, links });
-    // AC-1: 목표 준비는 로드맵 머리와 같은 세 숫자(전체 = 마침 + 로드맵에 있음 + 없음)
-    const prep = links && links.total > 0 ? prepLine(links) : null;
-    return { title: name ? b.goal(name) : student.completedTerms === 0 ? b.pickGoal : b.noGoal, sub: prep ?? (review ? b.review(review.summary) : null) };
-  }, [student, studentId, representative, me, data, failed]);
-  // AC-2: 홈 결론 카드 안의 한 줄(따로 띠를 두지 않는다)
+export function RoadmapBrief({ brief }: { brief: GoalBrief }) {
+  const { go } = useApp();
+  const { name, sub, links } = brief;
+  const width = (n: number) => `${links && links.total > 0 ? (n / links.total) * 100 : 0}%`;
   return (
-    <button type="button" data-roadmap-brief onClick={() => go('roadmap')} className="hdh-press mt-2 flex min-h-[44px] w-full flex-wrap items-center gap-x-2 border-t border-line pt-2 text-left text-caption">
-      <Icon name="roadmap" size={16} className="flex-none text-blue" />
-      <span className="font-bold text-deep">{view.title}</span>
-      {view.sub && <span className="text-muted">{view.sub}</span>}
-      <span className="ml-auto inline-flex flex-none items-center gap-1 font-bold text-blue">
-        <span className="sr-only">{b.open}</span>
-        <Icon name="chevron-right" size={16} />
+    <button
+      type="button"
+      data-roadmap-brief
+      onClick={() => {
+        if (!name) requestGoalSheet();
+        go('roadmap');
+      }}
+      className="hdh-press mb-4 block w-full border-b border-line pb-4 text-left md:w-[calc(100%-10rem)]"
+    >
+      <span className="block text-caption font-bold text-muted">{b.label}</span>
+      <span className="mt-1 flex items-center gap-1 pr-10 font-display text-screen text-deep [word-break:keep-all]">
+        {name ?? b.pickGoal}
+        <Icon name="chevron-right" size={24} className="flex-none text-blue" />
       </span>
+      {(brief.loading || (links && links.total > 0)) && (
+        <span aria-hidden className="mt-3 flex h-2 max-w-[560px] overflow-hidden rounded-pill bg-tint2" data-goal-bar>
+          <span className="bg-deep" style={{ width: width(links?.done ?? 0) }} />
+          <span className="bg-blue" style={{ width: width(links?.planned ?? 0) }} />
+        </span>
+      )}
+      {sub && <span className="mt-2 block text-caption tabular-nums text-muted">{sub}</span>}
     </button>
   );
 }

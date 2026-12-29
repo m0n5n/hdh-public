@@ -24,8 +24,15 @@ for (const id of STUDENT_ORDER) {
     expect(jobs.filter((t) => /트랙.*(선택|변경|바꾸)/.test(t)).length).toBeLessThanOrEqual(1);
     // 큰 단추의 칸 수 = 로드맵 고칠 점의 칸 수
     const n = (await page.locator('[data-build]').innerText()).match(/과목 (\d+)칸 고르기/)?.[1];
+    // 큰 단추는 옆 문장과 같은 일을 한다(D-058): 빈칸이 가장 급하면 로드맵, 트랙변경 신청이면 신청 조건
+    if (n) expect(top).toBe(`로드맵에 빈칸 ${n}개가 남았어요`);
     await page.locator('[data-build]').click();
-    await expect(page).toHaveURL(/\/roadmap$/);
+    if (n) await expect(page).toHaveURL(/\/roadmap$/);
+    else {
+      expect(top).toContain('트랙변경 신청하기');
+      await expect(page).toHaveURL(/\/change/);
+      await page.goto('/roadmap');
+    }
     await ready(page);
     // 트랙변경 신청 기간이 먼저인 학기(1월 · 7월)에는 못 고른 칸이 "다른 점" 안에 있다
     const more = page.getByRole('button', { name: /^다른 점 \d+개/ });

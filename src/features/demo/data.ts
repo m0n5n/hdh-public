@@ -1,11 +1,11 @@
 // 프로토타입 데이터.
 // 학점·이수구분·졸업 시기·로드맵 점검은 계산 모듈(src/lib)이 하고, 아직 학교 자료가 없는 것(역량별 활동, 커뮤니티 글, 관리자 통계)은 가상 값으로 둔다. 트랙 추천은 lib/recommend가 센다(AL-1).
 import { loadDirectory } from '@/lib/curriculum/directory';
-import { selectBundle } from '@/lib/curriculum/load';
+import { BundleError, matchInVersion, selectBundle } from '@/lib/curriculum/load';
 import { clientSchoolData, DEMO_ENROLLMENTS } from '@/lib/school';
-import type { Category, Student } from '@/lib/curriculum/schema';
-import { applyChange, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
-import { calendarOf, draftPlan, isAttending, kmoocDeadlineOn, kmoocTodos, regularTermsLeft, semesterOf, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import type { Area, Category, Student } from '@/lib/curriculum/schema';
+import { applyChange, assess, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
+import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
 import { currentSemester, loadCalendar, nextPeriod, schoolDate } from '@/lib/calendar';
 import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
@@ -73,6 +73,33 @@ export function requiredGaps(a: Assessment): { slotLabel: string; credits: numbe
     .filter((g) => g.credits > 0);
 }
 
+export interface NextRequired {
+  /** 로드맵 어디에도 없어 골라야 할 과목 */
+  open: ReturnType<typeof requiredForNextTerm>;
+  /** 다음 학기 칸에 이미 넣어 둔 과목 */
+  planned: ReturnType<typeof requiredForNextTerm>;
+  /** 이번 학기까지 마쳤다고 볼 때 전공마다 남은 전공기초·전공필수 학점 */
+  gaps: { slotLabel: string; credits: number }[];
+}
+
+/**
+ * 다음 학기의 전공기초·전공필수(D-058). 이번 학기 수강 중 과목은 마쳤다고 보고, 그다음 학기에 열리는 것만 센다.
+ * 로드맵이 남은 필수 학점을 이미 다 채웠으면 더 고를 것이 없다(open이 빈다).
+ */
+export function nextRequired(s: Student, a: Assessment, roadmap: Pick<Roadmap, 'terms'> | null): NextRequired {
+  const now = roadmap ? inProgressOf(s, roadmap) : [];
+  const base = now.length > 0 ? withInProgress(s, now, cur) : s;
+  const judged = now.length > 0 ? assess(base, cur) : a;
+  const all = requiredForNextTerm(base, judged);
+  const gaps = requiredGaps(judged);
+  const next = base.completedTerms + 1;
+  const placed = new Map((roadmap?.terms ?? []).filter((t) => t.term >= next).flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' && i.status !== 'dropped' ? [[i.code, t.term] as const] : []))));
+  const missing = new Set(judged.report.slots.flatMap((x) => x.missingRequired));
+  const covered = [...missing].filter((c) => placed.has(c)).reduce((sum, c) => sum + courseCredits(c), 0);
+  const need = gaps.reduce((sum, g) => sum + g.credits, 0);
+  return { open: covered >= need ? [] : all.filter((r) => !placed.has(r.code)), planned: all.filter((r) => placed.get(r.code) === next), gaps };
+}
+
 export function slotLabel(kind: string, role: string) {
   if (kind === 'track') return role === 'primary' ? '제1트랙' : role === 'secondary' ? '제2트랙' : '부전공';
   return role === 'primary' ? '학과 전공' : role === 'secondary' ? '제2전공' : '부전공';
@@ -121,7 +148,7 @@ function pastTerms(s: Student): PlanTerm[] {
  */
 const EXTRAS: Partial<Record<StudentId, Record<number, { goal?: string; items?: PlanItem[] }>>> = {
   kim: {
-    6: { goal: '계량경제학으로 데이터 분석 기본기 다지기', items: [{ kind: 'external', name: '데이터 분석 자격 시험(ADsP)', status: 'planned' }] },
+    6: { goal: '계량경제학으로 데이터 분석 기본기 다지기', items: [{ kind: 'external', name: '데이터분석 준전문가(ADsP) 준비', status: 'planned' }] },
     7: { goal: '금융 실무 과목과 인턴 준비', items: [{ kind: 'external', name: '금융권 하계 인턴 지원', status: 'planned' }] },
     8: { goal: '캡스톤으로 포트폴리오 완성', items: [{ kind: 'program', name: '졸업종합시험', status: 'planned' }] },
   },
@@ -131,7 +158,7 @@ const EXTRAS: Partial<Record<StudentId, Record<number, { goal?: string; items?: 
     7: { goal: '현장 경험', items: [{ kind: 'external', name: '보안관제 인턴', status: 'planned' }] },
   },
   han: {
-    6: { goal: '데이터베이스·알고리즘으로 탐지 모델 기초', items: [{ kind: 'external', name: 'ADsP 응시', status: 'planned' }] },
+    6: { goal: '데이터베이스·알고리즘으로 탐지 모델 기초', items: [{ kind: 'external', name: '데이터분석 준전문가(ADsP) 응시', status: 'planned' }] },
     7: { goal: '부전공 신청 여부 결정, 보안 과목 정리', items: [{ kind: 'external', name: '정보보안기사 필기', status: 'planned' }, { kind: 'program', name: '부전공(융합보안학과) 신청 상담', status: 'planned' }] },
     8: { goal: '캡스톤을 이상거래 탐지 주제로', items: [{ kind: 'external', name: '금융보안 인턴 지원', status: 'planned' }, { kind: 'program', name: '졸업종합시험', status: 'planned' }] },
   },
@@ -143,8 +170,22 @@ const EXTRAS: Partial<Record<StudentId, Record<number, { goal?: string; items?: 
   },
   song: {
     6: { goal: '복학 학기: 수강 중 21학점(학점이월 3학점 포함), 트랙변경 신청 준비' },
-    7: { goal: '제2트랙 변경이 받아들여지면 융합보안 전공필수부터', items: [{ kind: 'external', name: '정보보안기사 필기', status: 'planned' }] },
-    8: { goal: '이상거래탐지(FDS) 주제로 캡스톤, 졸업', items: [{ kind: 'external', name: '금융보안·자금세탁방지(AML) 직무 인턴 지원', status: 'planned' }] },
+    7: {
+      goal: '제2트랙 변경이 받아들여지면 융합보안 전공필수부터',
+      items: [
+        { kind: 'external', name: '정보보안기사 필기', status: 'planned' },
+        { kind: 'external', name: 'SAS Certification 준비', status: 'planned' },
+        { kind: 'activity', name: '2026년도 1학기 인공지능을 활용한 기초통계', points: 10, programId: 'p26-59dd8723', status: 'planned' },
+      ],
+    },
+    8: {
+      goal: '이상거래탐지(FDS) 주제로 캡스톤, 졸업',
+      items: [
+        { kind: 'external', name: '금융보안·자금세탁방지(AML) 직무 인턴 지원', status: 'planned' },
+        { kind: 'activity', name: '기업·금융 리서치 경진 대회', points: 30, programId: 'p26-cb6fff62', status: 'planned' },
+        { kind: 'activity', name: '2026학년도 2학기 기업경제분석/금융데이터분석 경제금융투자트랙 연합 학술워크샵', points: 20, programId: 'p26-6a38b25d', status: 'planned' },
+      ],
+    },
   },
   choi: {
     6: { goal: 'UX 리서치와 프로토타입 포트폴리오', items: [{ kind: 'external', name: 'UX 디자인 공모전 참가', status: 'planned' }] },
@@ -234,7 +275,7 @@ export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProg
   if (m) past.forEach((t) => t.term === m.term && t.items.push({ kind: 'course', code: m.code, area: m.area, status: 'planned' }));
   const draftRoadmap: Roadmap = {
     id: `r-${id}-main`,
-    title: id === 'lee' ? '역사문화큐레이션 + 영미문화콘텐츠' : '내 로드맵',
+    title: id === 'lee' ? '역사문화큐레이션 + 영미문화콘텐츠' : '기본 계획',
     targetJob: s.targetJob,
     program: s.program,
     slots: s.slots,
@@ -250,23 +291,46 @@ export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProg
   return referenceRoadmap(s, draftRoadmap, cur, ko.autoPlan.customName, goalCourseCodes(s, draftRoadmap, cur)).roadmap;
 }
 
-/** 다른 조합으로 새 로드맵(초안 자동 채우기) */
-export function roadmapFromCombination(s: Student, combo: Change, title: string): Roadmap {
+/**
+ * 새로 짜거나 가져온 로드맵에 내 지난 학기와 이번 학기를 그대로 둔다(D-059). 이번 학기에 듣는 과목은 마쳤다고 보고(withInProgress) 다음 학기부터 짠다.
+ * make는 그 학생으로 다음 학기부터의 로드맵을 만든다. 이번 학기 과목은 새 조합에서의 자리로 옮긴다
+ */
+export function withMyTerms(s: Student, current: Pick<Roadmap, 'terms'>, make: (s: Student) => Roadmap): Roadmap {
+  const enrolled = inProgressOf(s, current);
+  const made = make(withInProgress(s, enrolled, cur));
+  if (enrolled.length === 0) return { ...made, terms: [...pastTerms(s), ...made.terms.filter((t) => t.term > s.completedTerms)] };
+  let slots: ReturnType<typeof selectBundle>['slots'] = [];
+  try {
+    slots = selectBundle(cur, withCombination(s, made)).slots;
+  } catch (e) {
+    // 내 학번에 그 전공의 교육과정이 없는 조합: 과목의 자리는 일반선택으로 두고, 점검이 까닭을 말한다
+    if (!(e instanceof BundleError)) throw e;
+  }
+  const areaOf = (code: string, area: Area): Area => {
+    if (area === 'liberal') return area;
+    const hit = slots.filter((x) => matchInVersion(cur, x.version, code)).map((x) => x.role);
+    return hit.includes(area as (typeof hit)[number]) ? area : (hit[0] ?? 'free');
+  };
+  const now: PlanTerm = { term: s.completedTerms + 1, items: enrolled.map((c): PlanItem => ({ kind: 'course', code: c.code, area: areaOf(c.code, c.area ?? 'free'), status: 'enrolled' })) };
+  return { ...made, terms: [...pastTerms(s), now, ...made.terms.filter((t) => t.term > now.term)] };
+}
+
+/** 다른 조합으로 새 로드맵(초안 자동 채우기). current: 이번 학기에 듣는 과목을 읽을 지금 로드맵 */
+export function roadmapFromCombination(s: Student, combo: Change, title: string, current: Pick<Roadmap, 'terms'>): Roadmap {
   const changed = applyChange(s, combo);
-  const draft = draftPlan(s, cur, { combination: combo });
-  return {
+  return withMyTerms(s, current, (me) => ({
     id: newId(),
     title,
     targetJob: s.targetJob,
     program: changed.program,
     slots: changed.slots,
     additions: changed.additions,
-    terms: [...pastTerms(s), ...draft.terms],
+    terms: draftPlan(me, cur, { combination: combo }).terms,
     afterGraduation: [],
     representative: false,
     visibility: 'private',
     origin: { type: 'self' },
-  };
+  }));
 }
 export { newId };
 
@@ -325,7 +389,16 @@ export function withKmoocTodos(list: Todo[], s: Student, today: string, roadmap:
 }
 
 export function todosFor(id: StudentId, s: Student, a: Assessment, today: string = todayIso(), roadmap: Pick<Roadmap, 'terms'> | null = null): Todo[] {
-  return withKmoocTodos(baseTodosFor(id, s, a, today, roadmap), s, today, roadmap);
+  return withKmoocTodos(withSlotsTodo(baseTodosFor(id, s, a, today, roadmap), s, roadmap), s, today, roadmap);
+}
+
+/** 로드맵의 빈칸 채우기(D-058): 고칠 점의 칸 수와 같은 함수로 센다. 마감이 있는 할 일 바로 다음에 둔다 */
+export function withSlotsTodo(list: Todo[], s: Student, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
+  const n = roadmap ? openSlots(s.completedTerms + 1, roadmap).length : 0;
+  if (n === 0) return list;
+  const at = list.findIndex((t) => !t.due);
+  const slots: Todo = { id: 'slots', title: ko.todoScreen.slotsTitle(n), reason: ko.todoScreen.slotsReason, to: 'roadmap' };
+  return at < 0 ? [...list, slots] : [...list.slice(0, at), slots, ...list.slice(at)];
 }
 
 /** 융합보안학과를 부전공으로 더할 때 인정을 확인해야 할 학점(트랙 바꾸면?과 같은 셈, 이번 학기 포함) */
@@ -341,17 +414,20 @@ function baseTodosFor(id: StudentId, s: Student, a: Assessment, today: string, r
       { id: 'cond', title: todoText.cond, reason: todoText.condReason(nextApplicationText('track-select', today)), to: 'change' },
       { id: 'alumni', title: todoText.alumni, reason: todoText.alumniReason, to: 'shared' },
     ];
-  const req = requiredForNextTerm(s, a);
-  const first: Todo = {
-    id: 'req',
-    title: ko.todoScreen.todoTitle,
-    reason: ko.todoScreen.todoReason(requiredGaps(a), req.map((r) => courseName(r.code))),
-    to: 'todo',
-  };
+  // 고를 전공필수가 남았으면 고르기, 로드맵에 다 넣어 두었으면 시간표에 놓기(D-058)
+  const req = nextRequired(s, a, roadmap);
+  const t = ko.todoScreen;
+  const names = (list: NextRequired['open']) => list.map((r) => courseName(r.code));
+  const first: Todo[] =
+    req.open.length > 0
+      ? [{ id: 'req', title: t.todoTitle, reason: t.todoReason(req.gaps, names(req.open)), to: 'todo' }]
+      : req.planned.length > 0
+        ? [{ id: 'req', title: t.placeTitle(req.planned.length), reason: t.placeReason(names(req.planned)), to: 'timetable' }]
+        : [];
   const areas = a.report.liberalDetail?.distribution;
   if (id === 'han')
     return [
-      first,
+      ...first,
       { id: 'liberal', title: todoText.liberal, reason: todoText.liberalReasonHan(areas?.minAreas ?? 0, areas?.doneAreas ?? 0), to: 'requirements' },
       { id: 'minor', title: todoText.minor, reason: todoText.minorReason(minorPending(s, roadmap)), to: 'change' },
     ];
@@ -359,18 +435,18 @@ function baseTodosFor(id: StudentId, s: Student, a: Assessment, today: string, r
     const change = plannedChangeTodo(s, cur, calendar, today);
     return [
       ...(change ? [{ id: change.id, title: change.title, reason: change.reason, to: 'change' as const, due: change.due, consult: { topic: change.topic, questions: change.questions } }] : []),
-      first,
+      ...first,
       { id: 'fill', title: todoText.fill, reason: todoText.fillReason, to: 'roadmap' },
     ];
   }
   if (id === 'kim')
     return [
-      first,
+      ...first,
       exTodo(s, a, roadmap),
       { id: 'track', title: todoText.track, reason: todoText.trackReason(nextApplicationText('track-change', today)), to: 'change' },
     ];
   return [
-    first,
+    ...first,
     exTodo(s, a, roadmap),
     { id: 'design', title: todoText.design, reason: todoText.designReason, to: 'design' },
   ];

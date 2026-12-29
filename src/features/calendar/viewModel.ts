@@ -221,6 +221,11 @@ export function myRecruits(student: Student, cur: Curriculum, catalog: ExCatalog
   return matchRecruits(catalog, contextOf(student, cur, catalog), today);
 }
 
+/** 역량만 맞는 모집은 마감 두 주 전부터 알린다 */
+export const RECRUIT_SOON_DAYS = 14;
+/** 홈과 알림이 먼저 꺼내 말할 모집(D-058): 내 전공과 이어졌거나 마감이 가까운 것. 나머지는 비교과 화면에 있다 */
+export const recruitsToTell = (recruits: readonly MatchedRecruit[]): MatchedRecruit[] => recruits.filter((r) => r.unit !== null || r.daysLeft <= RECRUIT_SOON_DAYS);
+
 export function recruitIcsItems(recruits: readonly MatchedRecruit[], limit = 3): RecruitIcsItem[] {
   return [...recruits]
     .sort((a, b) => a.daysLeft - b.daysLeft)

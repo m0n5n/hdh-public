@@ -252,6 +252,8 @@ export function buildPartners(careers: TrackCareers, units: readonly PairUnit[],
   return { rows, counts: { book: rows.book.length, all: rows.all.length, other: rows.other.length } };
 }
 
+/** 찾은 줄에 보일 진로 수. 나머지는 고르면 아래에 모두 나온다 */
+const FOUND_JOBS = 4;
 export interface SearchRow {
   key: string;
   title: string;
@@ -259,19 +261,41 @@ export interface SearchRow {
   /** 조합이면 두 트랙, 트랙이면 하나 */
   a: string | null;
   b: string;
+  /** 고르면 목표가 될 진로(책자의 글 그대로) */
+  career: string;
+}
+export interface CareerSearchView {
+  rows: SearchRow[];
+  /** 책자에 없는 말이라 같은 뜻의 이 말로 찾았다 */
+  as: string | null;
 }
 /** 진로 이름으로 찾기: 그 진로가 적힌 트랙과 조합. firsts: 제1트랙으로 고를 수 있는 트랙(조합은 한쪽이 여기에 있을 때만, 그쪽을 제1트랙으로) */
-export function buildCareerSearch(careers: TrackCareers, units: readonly PairUnit[], firsts: readonly PairUnit[], query: string): SearchRow[] {
+export function buildCareerSearch(careers: TrackCareers, units: readonly PairUnit[], firsts: readonly PairUnit[], query: string): CareerSearchView {
   const found = searchCareers(careers, units, query);
   const name = new Map(units.map((u) => [u.id, u.name]));
   const first = new Set(firsts.map((u) => u.id));
-  return [
-    ...found.tracks.map((x) => ({ key: x.unit.id, title: x.unit.name, why: x.jobs.join(' · '), a: null, b: x.unit.id })),
+  const rows: SearchRow[] = [
+    ...found.tracks.map((x) => ({ key: x.unit.id, title: x.unit.name, why: t.foundJobs(x.jobs.slice(0, FOUND_JOBS), x.jobs.length), a: null, b: x.unit.id, career: x.jobs[0] })),
     ...found.pairs.flatMap((r): SearchRow[] => {
       const [a, b] = first.has(r.from) ? [r.from, r.to] : [r.to, r.from];
-      return first.has(a) ? [{ key: `${r.from}+${r.to}`, title: `${name.get(a)} + ${name.get(b)}`, why: r.field, a, b }] : [];
+      return first.has(a) ? [{ key: `${r.from}+${r.to}`, title: `${name.get(a)} + ${name.get(b)}`, why: r.field, a, b, career: r.field }] : [];
     }),
   ];
+  return { rows, as: found.as ?? null };
+}
+
+/**
+ * 진로를 찾아 고른 결과를 두 자리에 놓는다(D-058). 조합이면 그대로.
+ * 트랙 하나면: 이미 다니는 학생은 제1트랙을 지키고 제2트랙에, 처음 온 사람은 그 트랙을 제1트랙에 두고 학교 추천 1순위 짝을 곁에 놓는다
+ */
+export function pickFromSearch(row: SearchRow, input: { careers: TrackCareers; units: readonly PairUnit[]; firsts: readonly PairUnit[]; own: string | null }): { a?: string; b?: string } {
+  if (row.a) return { a: row.a, b: row.b };
+  if (row.b === input.own) return {};
+  const unit = input.own ? undefined : input.firsts.find((u) => u.id === row.b);
+  if (!unit) return { b: row.b };
+  const { rows } = buildPartners(input.careers, input.units, unit, row.career);
+  const mate = rows.book[0] ?? rows.all[0];
+  return mate ? { a: unit.id, b: mate.id } : { a: unit.id };
 }
 
 /** 졸업 연월(다른 화면과 같은 "2028년 8월" 꼴) */

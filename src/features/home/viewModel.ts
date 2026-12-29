@@ -297,10 +297,10 @@ export function soonRows(view: InboxView, limit = 3, skip: readonly Pick<HomeTod
 /** 알림 수 배지 글자(상단 종): 99를 넘으면 "99+" */
 export const badgeText = (n: number): string => (n > 99 ? '99+' : String(n));
 
-/** 졸업 내비 경고(알림함 "졸업 내비 경고가 새로 생김"): 놓치면 1년 밀리는 과목, 늦은 과목. id는 과목마다 하나 */
+/** 졸업 내비 경고(알림함 "졸업 내비 경고가 새로 생김"): 놓치면 1년 밀리는데 로드맵에 없거나 늦은 과목(제때 넣어 둔 과목은 알리지 않는다, D-058). id는 과목마다 하나 */
 export function navWarnings(nav: Pick<CriticalPath, 'nodes'>, nameOf: (id: string) => string): { id: string; title: string }[] {
   return nav.nodes.flatMap((n) => [
-    ...(n.oneYear ? [{ id: `${n.id}:one-year`, title: ko.inbox.oneYear(nameOf(n.id)) }] : []),
+    ...(n.oneYear && (n.planned === null || n.late) ? [{ id: `${n.id}:one-year`, title: ko.inbox.oneYear(nameOf(n.id)) }] : []),
     ...(n.late ? [{ id: `${n.id}:late`, title: ko.inbox.late(nameOf(n.id), n.delayTerms) }] : []),
   ]);
 }

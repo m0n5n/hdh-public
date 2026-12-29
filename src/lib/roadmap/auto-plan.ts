@@ -20,7 +20,7 @@ import { balanceUnits, REQUIRED_PER_TERM, type Unit } from './balance';
 import { ADVISORY_PROBLEMS, checkRoadmap, termCreditCapOf, type RoadmapCheck } from './check';
 import { graduationCalendar, type GraduationCalendar } from './critical-path';
 import type { PlanItem, PlanTerm, Roadmap } from './schema';
-import { calendarOf, courseNameKey, isEarlierPart, isOffered, recentOfferingOf, semesterOf, unmetPrerequisites, type CalendarTerm } from './terms';
+import { calendarOf, courseNameKey, isEarlierPart, isOffered, namedInSyllabus, recentOfferingOf, semesterOf, unmetPrerequisites, type CalendarTerm } from './terms';
 
 /** 과목이 그 자리에 들어간 이유(문장은 화면이 만든다) */
 export type AutoReason =
@@ -411,7 +411,7 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
   }
 
   // 학기 고르기(AM-1): 넣은 과목은 그대로 두고 학기만 옮긴다. 처음 배치가 쓴 마지막 학기까지만 써서 졸업이 늦어지지 않는다
-  const relaxed = balance(terms, (code, term) => term >= earliest(code) && isOffered(cur, code, semesterOf(student, term)), (code) => unmetPrerequisites(cur, versions, code, passed, new Set()), (code) => unmetPrerequisites(cur, versions, code, passed, new Set(), 'recommended'), (code) => cur.catalog.get(code)?.name ?? code);
+  const relaxed = balance(terms, (code, term) => term >= earliest(code) && isOffered(cur, code, semesterOf(student, term)), (code) => unmetPrerequisites(cur, versions, code, passed, new Set()), (code) => unmetPrerequisites(cur, versions, code, passed, new Set(), 'recommended'), (code) => cur.catalog.get(code)?.name ?? code, (code, inPlan) => namedInSyllabus(cur, code, inPlan));
   for (const t of terms) for (const i of t.items) if (i.code) placedAt.set(i.code, t.term);
 
   // K-MOOC(학기 한도 밖, 자율교양): 남은 교양 칸(영역 칸 제외)만
@@ -521,7 +521,7 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
 const isRequired = (i: Pick<AutoItem, 'category'>) => i.category === '전공기초' || i.category === '전공필수';
 
 /** 정규 학기에 넣은 칸의 학기를 고르고(terms를 바꾼다) 지키지 못한 권장 조건을 돌려준다 */
-function balance(terms: AutoTerm[], opens: (code: string, term: number) => boolean, prerequisites: (code: string) => string[], recommended: (code: string) => string[], nameOf: (code: string) => string): AutoRelaxed[] {
+function balance(terms: AutoTerm[], opens: (code: string, term: number) => boolean, prerequisites: (code: string) => string[], recommended: (code: string) => string[], nameOf: (code: string) => string, syllabus: (code: string, inPlan: readonly string[]) => string[]): AutoRelaxed[] {
   const used = terms.slice(0, terms.findLastIndex((t) => t.items.length > 0) + 1);
   const items = used.flatMap((t) => t.items.map((item) => ({ item, term: t.term })));
   const indexOf = new Map(items.flatMap(({ item }, i) => (item.code ? [[item.code, i] as const] : [])));
@@ -536,7 +536,7 @@ function balance(terms: AutoTerm[], opens: (code: string, term: number) => boole
       year: item.code ? (courseYearOf(item.code) ?? (item.reason.kind === 'liberal-required' || (item.area === 'liberal' && item.reason.kind === 'one-semester') ? 1 : null)) : null,
       allowed: item.fixed || term > NORMAL_TERMS ? [term] : item.code ? all.filter((t) => opens(item.code!, t)) : all,
       requires: item.code ? prerequisites(item.code).flatMap((c) => indexOf.get(c) ?? []) : [],
-      after: item.code ? [...new Set([...recommended(item.code).flatMap((c) => indexOf.get(c) ?? []), ...items.flatMap(({ item: x }, i) => (x.code && isEarlierPart(nameOf(item.code!), nameOf(x.code)) ? [i] : []))])] : [],
+      after: item.code ? [...new Set([...[...recommended(item.code), ...syllabus(item.code, [...indexOf.keys()])].flatMap((c) => indexOf.get(c) ?? []), ...items.flatMap(({ item: x }, i) => (x.code && isEarlierPart(nameOf(item.code!), nameOf(x.code)) ? [i] : []))])] : [],
     }),
   );
   const at = balanceUnits(units, used);
