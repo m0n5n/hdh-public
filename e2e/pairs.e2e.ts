@@ -9,7 +9,9 @@ const open = async (page: Page, path: string) => {
 
 test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나오고, 바꾸면 주소에 남는다', async ({ page }) => {
   await open(page, '/explore');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('어떤 트랙을 함께 할까요?');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('어떤 일을 하고 싶어요?');
+  // 고르기 전에는 처음 짝이 예시라고 밝히고, 고르면 사라진다(D-058)
+  await expect(page.locator('[data-pair-example]')).toBeVisible();
   await expect(page.locator('[data-pair-field]').first()).toHaveText('경영 데이터 분석가');
   // 체험 학생의 기록이 내 것처럼 보이지 않는다
   await expect(page.locator('[data-pair-mine]')).toHaveCount(0);
@@ -17,6 +19,7 @@ test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나�
   await page.getByLabel('제1트랙', { exact: true }).selectOption({ label: '시각디자인트랙' });
   await page.getByLabel('제2트랙', { exact: true }).selectOption({ label: '빅데이터트랙' });
   await expect(page.locator('[data-pair-label]')).toContainText('학교 책자에 없는 조합이에요');
+  await expect(page.locator('[data-pair-example]')).toHaveCount(0);
   await expect(page).toHaveURL(/\/explore\?a=track-design-5147&b=track-bigdata$/);
   await expect(page.locator('[data-pair-required] [data-pair-course]')).toHaveCount(12);
   // 진로를 누르면 가까운 선택 과목이 바뀐다
@@ -62,6 +65,30 @@ test('진로 이름으로 찾고, 4년 계획을 만들면 보드가 채워진 �
   await expect(goal.locator('[data-goal-fit-verdict]')).toBeInViewport();
   await goal.locator('select').selectOption('book:백엔드 개발자');
   await expect(goal).toContainText('이 진로를 소개한 빅데이터트랙');
+});
+
+test('하고 싶은 일부터: 책자에 없는 말도 같은 뜻으로 찾고, 고르면 트랙 두 개와 목표가 함께 정해진다(D-058)', async ({ page }) => {
+  await open(page, '/explore');
+  // 휴대폰에서도 찾는 칸이 첫 화면 안, 계획 만들기 단추보다 위에 있다
+  const field = page.getByLabel('진로 이름으로 찾기');
+  await expect(field).toBeInViewport();
+  await field.fill('프로그래머');
+  const found = page.locator('[data-pair-found]');
+  await expect(found).toContainText('학교 책자에는 「프로그래머」 대신 「개발자」로 적혀 있어요');
+  await field.fill('승무원');
+  await expect(found).toContainText('그 이름이 적힌 진로가 없어요');
+  await page.locator('[data-career-finder]').getByRole('button', { name: '공무원', exact: true }).click();
+  await found.locator('button[data-partner="track-sclscn-5305"], button[data-partner]').first().click();
+  await expect(page.locator('[data-pair-example]')).toHaveCount(0);
+  await expect(page).toHaveURL(/\?a=.+&b=.+/);
+  const first = (await found.locator('button[data-partner]').first().locator('span span').first().innerText()).trim();
+  await expect(page.getByLabel('제1트랙', { exact: true }).locator('option:checked')).toHaveText(first);
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
+  await page.waitForURL(/\/roadmap/);
+  await ready(page);
+  await expect(page.locator('[data-goal-open]')).toContainText('공무원');
 });
 
 test('재학생: 제1트랙은 소속 학부에서만, 내 학점이 트랙 바꾸면?과 같고, 만든 계획은 되돌릴 수 있다(#song)', async ({ page }) => {

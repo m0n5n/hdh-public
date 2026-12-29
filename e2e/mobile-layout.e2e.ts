@@ -90,15 +90,20 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   expect(degree).toBeTruthy();
   // AN-4: 홈이 짧아져 처음에는 바닥이 바로 보인다. 다음 학기 과목을 전체 보기로 펴서 길게 한 뒤 본다
   await page.locator('[data-home-card="next"]').getByRole('button', { name: '전체 보기' }).first().click();
+  // 목록이 다 펴진 뒤에 내린다(펴지기 전에 내리면 바닥에 걸려 카드가 다 지나가지 않는다)
+  await expect(page.locator('[data-home-card="next"] [data-answer="next"] section').nth(1)).toBeVisible();
   // 카드 바로 아래까지만 내린다: 바닥이 보이면 띠를 숨기기 때문에 끝까지 내리면 안 된다
-  await page.locator('[data-plan-summary]').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
   const mini = page.locator('[data-mini-bar]');
-  await expect(mini).toBeVisible();
+  // 목표 준비를 받는 동안 카드 높이가 바뀔 수 있어, 카드가 다 지나갈 때까지 내린다
+  await expect(async () => {
+    await page.locator('[data-plan-summary]').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().bottom + window.scrollY));
+    await expect(mini).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await expect(mini).toContainText(`${degree} 졸업`);
-  // 졸업 카드의 큰 단추는 로드맵으로 간다(AM-3)
+  // 큰 단추는 옆 문장과 같은 일로 간다(D-058): 송바름은 트랙변경 신청이라 신청 조건
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('[data-answer="now"]').getByRole('button').last().click();
-  await expect(page).toHaveURL(/\/roadmap$/);
+  await expect(page).toHaveURL(/\/change/);
   // 로드맵(AM-2): 학년 탭 네 개(이번 학년이 처음), 고른 학년의 두 학기가 위아래로
   await openTop(page, '로드맵');
   await expect(page).toHaveURL(/\/roadmap$/);
