@@ -71,6 +71,7 @@ export function LiteProvider({ children, upgrade }: { children: ReactNode; upgra
     back: () => router.back(),
     canGoBack: pushes > 0,
     signIn: (id, to, note) => upgrade((c) => c.signIn(id, to, note)),
+    startTrial: (id, as) => upgrade((c) => c.startTrial(id, as)),
     signInAdmin: () => upgrade((c) => c.signInAdmin()),
     signInAdvisor: (to) => upgrade((c) => c.signInAdvisor(to)),
     signOut: () => {},

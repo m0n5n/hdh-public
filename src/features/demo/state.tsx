@@ -6,6 +6,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavContext } from '@/components/nav';
+import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { z } from 'zod';
 import { AreaSchema, StudentSchema, type Student } from '@/lib/curriculum/schema';
@@ -15,7 +16,7 @@ import type { OperatedLog } from '@/lib/extracurricular/operated';
 import { MAX_ROADMAPS, RoadmapSchema, copyOfRoadmap, type Roadmap } from '@/lib/roadmap';
 import { referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
-import { JOB_OF, buildInitialRoadmap, cur, newId, thisSemester, roadmapFromCombination } from './data';
+import { JOB_OF, blankRoadmap, buildInitialRoadmap, cur, newId, thisSemester, roadmapFromCombination } from './data';
 import { currentStudentKey } from './renamed';
 import { reconcileDemoRoadmaps, SEED_VERSION } from './seed';
 import { roadmapFits, studentFits } from './usable';
@@ -428,6 +429,16 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
     signIn: (id, to = 'home', note) => {
       jumpTo(to, { studentId: id, signedIn: true, role: 'student' });
       if (note) showToast(note);
+    },
+    startTrial: (id, as = 'blank') => {
+      const started = (list: Roadmap[] | undefined) => list?.length === 1 && list[0].title === build.title;
+      if (as === 'example') {
+        // 빈 로드맵에서 짜던 것이 있어도 예시는 다 짠 것으로 연다
+        setRoadmapsBy((all) => (started(all[id]) ? { ...all, [id]: undefined } : all));
+        return jumpTo('home', { studentId: id, signedIn: true, role: 'student' });
+      }
+      setRoadmapsBy((all) => (started(all[id]) ? all : { ...all, [id]: [{ ...blankRoadmap(STUDENTS[id], initialFor(id)[0]), title: build.title }] }));
+      jumpTo('roadmap', { studentId: id, signedIn: true, role: 'student' });
     },
     signInAdmin: () => jumpTo('admin', { studentId, signedIn: true, role: 'admin' }),
     signInAdvisor: (to) => {

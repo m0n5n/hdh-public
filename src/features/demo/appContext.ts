@@ -95,6 +95,8 @@ export interface Ctx {
   /** 그 학생으로 들어간다. to를 주면 홈 대신 그 화면으로(첫 화면의 화면 조각, T-2) */
   /** note: 들어간 화면에서 한 번 보일 알림(가벼운 첫 화면에서 띄우면 상태가 바뀌며 사라져 여기로 넘긴다) */
   signIn: (id: StudentId, to?: Destination, note?: string) => void;
+  /** 체험 학생으로 빈 로드맵부터(AO-1): 마친 학기와 지금 듣는 학기만 채워진 채 로드맵을 연다. 이미 짜던 것이 있으면 이어서. example이면 다 짠 예시를 홈에서 */
+  startTrial: (id: DemoStudentId, as?: 'blank' | 'example') => void;
   signInAdmin: () => void;
   /** 지도교수 화면 체험으로 들어간다. to를 주면 그 주소(공유 링크 등)로 간다 */
   signInAdvisor: (to?: string) => void;
