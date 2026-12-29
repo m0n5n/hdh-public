@@ -199,15 +199,11 @@ function bestOf(rows: TrackRow[]): TrackRow | null {
   return null;
 }
 
-export function buildGradViewModel(input: GradInput, data: GradData = gradData()): GradViewModel {
-  const { student, report, roadmap, cur } = input;
-  const rules = combinedRules();
-  const combo = withCombination(student, roadmap);
-  const myUnits = myUnitsOf(student, cur, data);
-  const mine = new Set(myUnits.map((u) => u.unitId));
-  const near = nearDepartments([...mine], data).map((d) => deptCard(d, cur, mine, data));
+/** 학석사연계과정 세 트랙의 자격(로드맵의 "졸업하고 뭘 할까요?"도 같은 값을 쓴다) */
+export function gradEligibility(input: GradInput): TrackEligibility[] {
+  const { student, report } = input;
   const finish = { 7: finishWithin(navOf(input, 7), report, student.completedTerms, 7), 8: finishWithin(navOf(input, 8), report, student.completedTerms, 8) };
-  const elig = combinedEligibility({
+  return combinedEligibility({
     currentTerm: student.completedTerms + 1,
     gpaExact: report.gpaExact,
     transfer: !!input.transfer,
@@ -215,6 +211,16 @@ export function buildGradViewModel(input: GradInput, data: GradData = gradData()
     finish,
     hasFailOrNp: hasFailOrNp(student.records, student.customRecords),
   });
+}
+
+export function buildGradViewModel(input: GradInput, data: GradData = gradData()): GradViewModel {
+  const { student, roadmap, cur } = input;
+  const rules = combinedRules();
+  const combo = withCombination(student, roadmap);
+  const myUnits = myUnitsOf(student, cur, data);
+  const mine = new Set(myUnits.map((u) => u.unitId));
+  const near = nearDepartments([...mine], data).map((d) => deptCard(d, cur, mine, data));
+  const elig = gradEligibility(input);
   const tracks = elig.map((e) => trackRow(e, combo));
   const best = bestOf(tracks);
   const gc = graduateCoursesOf(roadmap, rules);
