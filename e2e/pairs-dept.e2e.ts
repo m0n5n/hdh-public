@@ -1,6 +1,6 @@
 // 학과 학생의 트랙 조합: 제1 칸에서 자기 학과를 고를 수 있고, 로그인한 학과 학생은 자기 학과로 열린다.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, ready } from './helpers';
+import { axe, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
 
 const open = async (page: Page, path: string) => {
   await page.goto(path);
@@ -8,8 +8,9 @@ const open = async (page: Page, path: string) => {
 };
 const first = (page: Page) => page.getByLabel('제1트랙', { exact: true });
 
-test('로그인 없이: 융합보안학과를 제1로 고르고 4년 계획을 만든다', async ({ page }) => {
+test('로그인 없이: 융합보안학과를 제1로 고르고 로드맵을 짠다', async ({ page }) => {
   await open(page, '/explore');
+  await pickTracksDirectly(page);
   await first(page).selectOption('dept-convergence-security');
   await expect(page.locator('[data-pair-label]')).toHaveText('학교가 추천한 조합이에요');
   await expect(page).toHaveURL(/a=dept-convergence-security&b=track-bigdata$/);
@@ -18,9 +19,7 @@ test('로그인 없이: 융합보안학과를 제1로 고르고 4년 계획을 �
   await expect(first(page).locator('option', { hasText: '확인 필요' })).toHaveCount(0);
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
-  await page.waitForURL(/\/roadmap/);
-  await ready(page);
+  await startAndFill(page);
   await expect(page.locator('main')).toContainText('정보보안개론');
   await expect(page.locator('main')).toContainText('컴퓨터프로그래밍');
   // 다시 열어도 만든 조합 그대로이고, 제1은 자기 학과만 나온다
@@ -30,8 +29,9 @@ test('로그인 없이: 융합보안학과를 제1로 고르고 4년 계획을 �
   await expect(page.getByLabel('제2트랙', { exact: true })).toHaveValue('track-bigdata');
 });
 
-test('제2전공 없음: 학과 전공만으로 4년 계획을 만들고, 다시 열어도 없음이다', async ({ page }) => {
+test('제2전공 없음: 학과 전공만으로 로드맵을 짜고, 다시 열어도 없음이다', async ({ page }) => {
   await open(page, '/explore');
+  await pickTracksDirectly(page);
   const second = page.getByLabel('제2트랙', { exact: true });
   // 트랙은 두 개를 골라야 해서 "없음"이 없다
   await expect(second.locator('option[value="none"]')).toHaveCount(0);
@@ -47,9 +47,7 @@ test('제2전공 없음: 학과 전공만으로 4년 계획을 만들고, 다시
   await expect(second).not.toHaveValue('none');
   await first(page).selectOption('dept-convergence-security');
   await second.selectOption('none');
-  await page.getByRole('button', { name: '학과 전공으로 4년 계획 만들기' }).click();
-  await page.waitForURL(/\/roadmap/);
-  await ready(page);
+  await startAndFill(page);
   await expect(page.locator('main')).toContainText('정보보안개론');
   await open(page, '/explore');
   await expect(first(page)).toHaveValue('dept-convergence-security');

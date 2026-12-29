@@ -1,7 +1,7 @@
 // AF-2 휴대폰 전용 배치(768px 미만, 결정 49): 휴대폰 흐름 한 번과 주요 화면 점검(가로 넘침 · 잘림 · 누르는 자리 44px · axe).
 // 휴대폰 프로젝트(375×812)에서만 돈다. 360 · 412 폭은 같은 점검을 뷰포트만 바꿔 한 번 더 본다.
 import { test, expect, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, openTab, openTop, prepare, ready } from './helpers';
+import { axe, noHorizontalScroll, openTab, openTop, pickStudent, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', '휴대폰 전용 배치');
@@ -81,7 +81,8 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   await ready(page);
   await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await page.locator('main').getByRole('button', { name: /송바름/ }).first().click();
+  // 다 짠 예시의 송바름(빈 로드맵에서 시작하는 카드는 e2e/blank-start.e2e.ts)
+  await pickStudent(page, 'song');
   await expect(page).toHaveURL(/\/$/);
   const when = page.locator('[data-answer="when"]').getByRole('heading', { level: 1 });
   await expect(when).toBeVisible({ timeout: 20_000 });

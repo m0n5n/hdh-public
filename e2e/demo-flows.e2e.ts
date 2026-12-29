@@ -148,7 +148,7 @@ test('3-2. 로드맵 더보기: 항목마다 그 화면으로 가고, 뒤로 가
   await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const more = page.getByRole('button', { name: '더보기', exact: true });
   const menu = page.getByRole('dialog', { name: '로드맵 더보기' });
-  for (const name of ['트랙 바꾸면?', '휴학하면?', '졸업 내비', '포트폴리오로 보기', '상담 준비', '내 로드맵 목록', '트랙 추천', '선배 로드맵 가져오기']) {
+  for (const name of ['시간표 짜 보기', '새로 만들기']) {
     await more.click();
     await expect(menu).toBeVisible();
     const item = menu.getByRole('button', { name, exact: true });
@@ -457,7 +457,7 @@ test('운영자 체험을 선택하지 않은 방문자와 학생은 로그인�
 
   await ready(page);
   await page.getByRole('button', { name: /김상상/ }).first().click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/roadmap$/);
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/login$/);
   await expect(dashboard).toHaveCount(0);

@@ -1,6 +1,6 @@
 // 트랙 조합(AN-3): 고르기 → 진로 → 과목 → 4년 계획 만들기 → 되돌리기. 고른 조합은 주소에 남고 학생 정보는 남지 않는다.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, ready } from './helpers';
+import { axe, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
 
 const open = async (page: Page, path: string) => {
   await page.goto(path);
@@ -10,7 +10,9 @@ const open = async (page: Page, path: string) => {
 test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나오고, 바꾸면 주소에 남는다', async ({ page }) => {
   await open(page, '/explore');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('어떤 일을 하고 싶어요?');
-  // 고르기 전에는 처음 짝이 예시라고 밝히고, 고르면 사라진다(D-058)
+  // 처음 온 사람에게는 찾는 칸만(AO-1). 직접 고르면 처음 짝이 예시라고 밝히고, 고르면 사라진다(D-058)
+  await expect(page.locator('[data-pair-picks]')).toHaveCount(0);
+  await pickTracksDirectly(page);
   await expect(page.locator('[data-pair-example]')).toBeVisible();
   await expect(page.locator('[data-pair-field]').first()).toHaveText('경영 데이터 분석가');
   // 체험 학생의 기록이 내 것처럼 보이지 않는다
@@ -33,16 +35,16 @@ test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나�
   expect(await axe(page)).toEqual([]);
 });
 
-test('진로 이름으로 찾고, 4년 계획을 만들면 보드가 채워진 채로 열린다', async ({ page }) => {
+test('진로 이름으로 찾고, 빈 로드맵을 열어 자동으로 채우면 4년 계획이 된다', async ({ page }) => {
   await open(page, '/explore');
   await page.getByLabel('진로 이름으로 찾기').fill('게임');
   await expect(page.locator('[data-pair-found]')).toContainText('게임그래픽디자인트랙');
   await page.getByLabel('진로 이름으로 찾기').fill('없는직업');
   await expect(page.locator('[data-pair-found]')).toContainText('그 이름이 적힌 진로가 없어요');
-  await page.getByLabel('진로 이름으로 찾기').fill('');
-  await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
-  await page.waitForURL(/\/roadmap/);
-  await ready(page);
+  await page.getByLabel('진로 이름으로 찾기').fill('경영 데이터 분석');
+  await page.locator('[data-pair-found]').getByRole('button', { name: /비즈니스애널리틱스트랙 \+ 빅데이터트랙/ }).click();
+  await expect(page.locator('[data-pair-start]')).toContainText('목표: 경영 데이터 분석가');
+  await startAndFill(page);
   await expect(page.locator('main')).toContainText('비즈니스 애널리틱스의 이해');
   await expect(page.locator('main')).toContainText('컴퓨터프로그래밍');
   // 고른 진로가 로드맵의 목표가 되고, 보드 아래에 졸업 → 졸업 후 → 목표가 보인다(D-054)
@@ -85,9 +87,7 @@ test('하고 싶은 일부터: 책자에 없는 말도 같은 뜻으로 찾고, 
   await expect(page.getByLabel('제1트랙', { exact: true }).locator('option:checked')).toHaveText(first);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
-  await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
-  await page.waitForURL(/\/roadmap/);
-  await ready(page);
+  await startAndFill(page);
   await expect(page.locator('[data-goal-open]')).toContainText('공무원');
 });
 

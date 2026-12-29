@@ -89,13 +89,12 @@ test('목표에서 거꾸로 채우기: 놓아 본 안(졸업 시기 먼저) →
 
 test('졸업 후 5년 초안: 목표와 이어지는 선배 로드맵에서 온 줄을 받아 쓰면 지도에 보이고, 목표가 없으면 빈칸 채우기 틀만', async ({ page }) => {
   await openRoadmap(page, 'kim');
-  // AM-2: 졸업 후 5년은 로드맵 ⋯의 "한 장 지도 · 졸업 후 5년" 시트
+  // AO-2: 졸업 후 계획은 보드 아래 한 줄에서 연다
   const go = async () => {
-    await page.getByRole('button', { name: '더보기', exact: true }).click();
-    await page.locator('[data-menu="after"]').click();
+    await page.locator('[data-goal-step="after"] button').last().click();
   };
   await go();
-  const sheet = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' });
+  const sheet = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' });
   const draft = sheet.locator('[data-after-draft]');
   await expect(draft.getByText('가상 동문 예시에서').first()).toBeVisible();
   const line = draft.locator('li').filter({ hasText: '2년 차' });
@@ -106,7 +105,7 @@ test('졸업 후 5년 초안: 목표와 이어지는 선배 로드맵에서 온 
   // 목표가 없는 학생: 틀만
   await openRoadmap(page, 'oh');
   await go();
-  await expect(page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' }).locator('[data-after-template] li')).toHaveCount(5);
+  await expect(page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' }).locator('[data-after-template] li')).toHaveCount(5);
 });
 
 test('선배 로드맵 가져오기: 진단 요약이 보인다(AN-4: 공개하기는 내림)', async ({ page }) => {

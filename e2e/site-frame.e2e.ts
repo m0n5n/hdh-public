@@ -32,10 +32,10 @@ test('모든 화면에 머리(banner)·바닥(contentinfo)·본문 바로 가기
     expect(bottom, `${p}: 아래 고정 막대`).toEqual(mobile ? [['홈', '로드맵', '졸업요건', '비교과', '상담']] : []);
     // 경로(홈 › 묶음 › 화면)는 없다. 길은 위 메뉴와 탭 두 겹뿐
     await expect(page.getByRole('navigation', { name: '지금 위치' }), p).toHaveCount(0);
-    // 탭 한 줄은 많아야 하나, 늘 보이는 탭은 3개까지 + 더 보기
+    // 탭 한 줄은 많아야 하나, 늘 보이는 탭은 4개까지(AO-2) + 더 보기
     const tabs = page.locator('[data-way-tabs]');
     expect(await tabs.count(), `${p}: 탭 줄`).toBeLessThanOrEqual(1);
-    expect(await tabs.locator('[data-way-tab]').count(), `${p}: 탭 수`).toBeLessThanOrEqual(3);
+    expect(await tabs.locator('[data-way-tab]').count(), `${p}: 탭 수`).toBeLessThanOrEqual(4);
   }
 });
 
