@@ -1,11 +1,10 @@
 'use client';
 
-// 트랙 조합(/explore, AN-3): 트랙 두 개를 고르면 진로 → 4년 과목 → 함께 들을 때가 한 화면에 나온다.
+// 트랙 조합(/explore, AN-3 · D-058): 하고 싶은 일로 트랙을 찾거나 트랙 두 개를 고르면 진로 → 4년 과목 → 함께 들을 때가 한 화면에 나온다.
 // 값과 문장은 features/explore/pairs.ts가 만들고 여기서는 그리기만 한다. 고른 조합은 주소(?a=…&b=…)에만 남기고 학생 정보는 넣지 않는다.
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { CATEGORY } from '@/components/palette';
 import { Button, Card, Chip, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
 import { markGuideSeen } from '@/features/home/guide';
 import { singleMajor } from '@/content/singleMajor';
@@ -13,7 +12,6 @@ import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
 import { cur, directory, todayIso } from '@/features/demo/data';
 import { Basis } from '@/features/demo/Basis';
-import { buildInitialRoadmap } from '@/features/demo/data';
 import { admissionYears, freshmanYear, yearRuleNote } from '@/features/entry/viewModel';
 import {
   buildCareerSearch,
@@ -24,21 +22,22 @@ import {
   FIRST_PAIR,
   firstTracks,
   freshPairStudent,
-  groupByCollege,
   isFresh,
   NONE,
+  pickFromSearch,
   withOwnTracks,
+  type CareerSearchView,
   type PartnerFilter,
   type PlaceOf,
+  type SearchRow,
 } from '@/features/explore/pairs';
-import { careerGoal } from '@/content/careerGoal';
-import { loadPackageData } from '@/features/career/usePackageData';
-import { bookGoalId, jobById, withGoalJob } from '@/lib/career';
-import { careerStartPlan } from '@/lib/career/startPlan';
+import { freshCareerPlan } from '@/features/explore/freshPlan';
+import { bookGoalId, withGoalJob } from '@/lib/career';
 import type { Roadmap } from '@/lib/roadmap';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { firstMajorUnits, pairRoadmap, pairUnits, type PairUnit } from '@/lib/pairs';
 import { RecommendBody } from './Plan';
+import { HUE, TrackSelect } from './TrackSelect';
 
 const t = ko.pairs;
 const careers = loadTrackCareers();
@@ -48,35 +47,7 @@ const UNITS = pairUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
 const FIRST_MAJORS = firstMajorUnits(cur, careers, (id) => placeOf(id)?.college ?? null);
 const SHOWN = 8;
 const JOBS_SHOWN = 6;
-/** 제1트랙 파랑, 제2트랙 호박색(AN 결정). 색만으로 나누지 않고 트랙 이름을 늘 함께 적는다 */
-const HUE = { primary: CATEGORY.blue, secondary: CATEGORY.amber } as const;
-
-/** none: 맨 위의 "없음"(학과 학생의 제2전공 칸). check: 학과 옆에 확인할 것이 있다고 붙인다(다른 학과를 제2전공으로 고르는 칸만) */
-function TrackSelect({ label, value, units, off, hue, none, check, onChange }: { label: string; value: string; units: readonly PairUnit[]; off: string; hue: keyof typeof HUE; none?: string; check?: boolean; onChange: (id: string) => void }) {
-  return (
-    <label className="block min-w-0">
-      <span className="flex items-center gap-2 text-caption font-bold text-deep">
-        <Dot className={HUE[hue].solid} />
-        {label}
-      </span>
-      <Select label={label} value={value} onChange={onChange} className="mt-1 w-full font-bold">
-        {none && <option value={NONE}>{none}</option>}
-        {groupByCollege(units).map((g) => (
-          <optgroup key={`${g.college}-${g.units[0].id}`} label={g.college}>
-            {g.units
-              .filter((u) => u.id !== off)
-              .map((u) => (
-                <option key={u.id} value={u.id}>
-                  {check && u.needsCheck ? `${u.name} (${t.needsCheck})` : u.name}
-                </option>
-              ))}
-          </optgroup>
-        ))}
-      </Select>
-    </label>
-  );
-}
-
+const FOUND_SHOWN = 6;
 function Jobs({ title, jobs, places, slot, career, pick }: { title: string; jobs: string[]; places: string | null; slot: keyof typeof HUE | null; career: string | null; pick: (job: string) => void }) {
   const [more, setMore] = useState(false);
   // 고른 진로가 접힌 쪽에 있으면 함께 보인다
@@ -106,14 +77,15 @@ function Jobs({ title, jobs, places, slot, career, pick }: { title: string; jobs
   );
 }
 
-function PartnerRows({ rows, picked, onPick }: { rows: { key: string; title: string; why: string; on: boolean; pick: () => void }[]; picked: string; onPick?: () => void }) {
+/** wide: PC에서 두 줄로(진로 찾기 결과) */
+function PartnerRows({ rows, picked, onPick, wide = false, shownCount = SHOWN }: { wide?: boolean; shownCount?: number; rows: { key: string; title: string; why: string; on: boolean; pick: () => void }[]; picked: string; onPick?: () => void }) {
   const [more, setMore] = useState(false);
-  const shown = more ? rows : rows.filter((r, i) => i < SHOWN || r.on);
+  const shown = more ? rows : rows.filter((r, i) => i < shownCount || r.on);
   return (
     <>
-      <ul className="divide-y divide-line-soft">
+      <ul className={wide ? 'mt-1 grid gap-x-6 md:grid-cols-2' : 'divide-y divide-line-soft'}>
         {shown.map((r) => (
-          <li key={r.key}>
+          <li key={r.key} className={wide ? 'border-b border-line-soft' : undefined}>
             <button
               type="button"
               aria-pressed={r.on}
@@ -138,12 +110,43 @@ function PartnerRows({ rows, picked, onPick }: { rows: { key: string; title: str
           </li>
         ))}
       </ul>
-      {rows.length > SHOWN && (
+      {rows.length > shownCount && (
         <button type="button" aria-expanded={more} onClick={() => setMore((o) => !o)} className="min-h-[44px] w-full text-caption font-bold text-blue">
           {more ? t.less : t.more(rows.length - shown.length)}
         </button>
       )}
     </>
+  );
+}
+
+/**
+ * 하고 싶은 일부터(D-058): 책자의 진로 이름으로 찾으면 그 일이 적힌 트랙과 학교 추천 조합이 나오고, 누르면 두 자리와 목표가 함께 정해진다.
+ * 책자에 없는 말은 같은 뜻의 말로 한 번 더 찾고, 그래도 없으면 없다고 한다(다른 직업으로 돌리지 않는다)
+ */
+function CareerFinder({ text, setText, found, isOn, onPick }: { text: string; setText: (v: string) => void; found: CareerSearchView | null; isOn: (r: SearchRow) => boolean; onPick: (r: SearchRow) => void }) {
+  return (
+    <section aria-label={t.findTitle} className="mb-6 rounded-card border border-line bg-raised p-4 lg:p-6" data-career-finder>
+      <label className="block text-body font-bold text-deep">
+        {t.search}
+        <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t.searchHint} className={`mt-2 w-full font-normal ${FIELD}`} />
+      </label>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.fieldsLabel}>
+        {t.fields.map((f) => (
+          <Chip key={f} on={text.trim() === f} onClick={() => setText(text.trim() === f ? '' : f)}>
+            {f}
+          </Chip>
+        ))}
+      </div>
+      {found && (
+        <div className="mt-4 border-t border-line pt-3" data-pair-found>
+          <p role="status" className="text-caption font-bold text-deep">
+            {found.rows.length > 0 ? t.searchFound(found.rows.length) : t.searchNone}
+            {found.as && found.rows.length > 0 && <span className="block font-normal text-muted">{t.searchAs(text.trim(), found.as)}</span>}
+          </p>
+          <PartnerRows key={text} wide shownCount={FOUND_SHOWN} picked={t.picked} rows={found.rows.map((r) => ({ key: r.key, title: r.title, why: r.why, on: isOn(r), pick: () => onPick(r) }))} />
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -199,6 +202,13 @@ export function Pairs() {
   );
   const partners = useMemo(() => buildPartners(careers, units, a, view.career), [units, a, view.career]);
   const found = useMemo(() => (text.trim() ? buildCareerSearch(careers, units, firsts, text) : null), [units, firsts, text]);
+  const isOn = (r: SearchRow) => (r.a ? (r.a === a.id && r.b === b?.id) || (r.a === b?.id && r.b === a.id) : r.b === a.id || r.b === b?.id);
+  const pickFound = (r: SearchRow) => {
+    choose(pickFromSearch(r, { careers, units, firsts, own: (counted ?? dept) ? a.id : null }));
+    setCareer(r.career);
+  };
+  // 아직 아무것도 고르지 않은 사람에게는 처음 짝이 예시라고 밝힌다(D-058)
+  const isExample = !inScene && !counted && !dept && !picked.a && !picked.b;
   const shownFilter: PartnerFilter = filter === 'book' && partners.counts.book === 0 ? 'all' : filter;
 
   // 기록이 있는 내 정보를 저장해 둔 채 로그인하지 않았으면 덮어쓰지 않고, 이어서 보기를 먼저 권한다
@@ -219,15 +229,10 @@ export function Pairs() {
     // 이미 고른 직무가 있고 진로를 직접 누르지 않았으면 그 직무를 지킨다
     const goal = career || !me?.goals.jobId ? view.career : null;
     const fresh = { ...freshPairStudent(a.id, b?.id ?? null, counted?.admissionYear ?? year, placeOf), ...(goal ? { targetJob: goal } : {}) };
-    const made = pairRoadmap(fresh, buildInitialRoadmap('me', fresh, []), a.id, b?.id ?? null, cur, { prefer, labels });
-    if (!made) return showToast(t.failed);
-    // 진로와 맞는 비교과 · 자격증 준비 · 트랙선택까지 놓는다. 자료를 받지 못하면(인터넷 끊김) 과목 계획과 목표만으로 연다
-    const base = goal ? withGoal(made.roadmap, goal) : made.roadmap;
     setMaking(true);
-    const full = await loadPackageData()
-      .then((data) => careerStartPlan(fresh, base, jobById(base.goalJobId ?? me?.goals.jobId), data, careerGoal))
-      .catch(() => base);
+    const full = await freshCareerPlan(fresh, goal, prefer, me?.goals.jobId);
     setMaking(false);
+    if (!full) return showToast(t.failed);
     saveMe({ student: fresh, enrolled: [], goals: { ...(me?.goals ?? { interests: [] }), ...(goal ? { jobId: undefined, jobText: goal } : {}) }, readCourses: 0 }, 'roadmap', full);
     markGuideSeen(); // 방금 계획을 만든 학생에게 "처음이에요" 안내를 또 보이지 않는다
     showToast(t.madeNew);
@@ -237,10 +242,17 @@ export function Pairs() {
   return (
     <div data-pairs>
       <PageTitle title={t.title} sub={t.sub} crumb={t.page} />
+      <CareerFinder text={text} setText={setText} found={found} isOn={isOn} onPick={pickFound} />
       <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
         <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
         <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
       </div>
+      {isExample && (
+        <p className="mt-2 flex items-center gap-1 text-caption text-muted" data-pair-example>
+          <Icon name="info" size={16} className="flex-none" />
+          {t.example}
+        </p>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
@@ -400,34 +412,15 @@ export function Pairs() {
 
         <aside aria-label={t.partners} className="min-w-0 lg:col-start-1 lg:row-start-1" data-pair-partners>
           <SectionTitle>{t.partners}</SectionTitle>
-          <label className="block text-caption text-muted">
-            {t.search}
-            <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t.searchHint} className={`mt-1 w-full ${FIELD}`} />
-          </label>
-          {found ? (
-            <div className="mt-3" data-pair-found>
-              <p role="status" className="px-2 text-caption font-bold text-deep">
-                {found.length > 0 ? t.searchFound(found.length) : t.searchNone}
-              </p>
-              <PartnerRows
-                key={text}
-                picked={ko.pairs.picked}
-                rows={found.map((r) => ({ key: r.key, title: r.title, why: r.why, on: r.a ? (r.a === a.id && r.b === b?.id) || (r.a === b?.id && r.b === a.id) : r.b === a.id || r.b === b?.id, pick: () => choose(r.a ? { a: r.a, b: r.b } : r.b === a.id ? {} : { b: r.b }) }))}
-              />
-            </div>
-          ) : (
-            <>
-              <div className="my-3 flex flex-wrap gap-2">
-                {(['book', 'all', 'other'] as const).map((id) => (
-                  <Chip key={id} on={shownFilter === id} onClick={() => setFilter(id)}>
-                    {t.filter[id](partners.counts[id])}
-                  </Chip>
-                ))}
-              </div>
-              {partners.counts.book === 0 && <p className="mb-2 px-2 text-caption text-muted">{t.noBook}</p>}
-              <PartnerRows key={`${a.id}-${shownFilter}`} picked={ko.pairs.picked} rows={partners.rows[shownFilter].map((r) => ({ key: r.id, title: r.name, why: r.why, on: r.id === b?.id, pick: () => choose({ b: r.id }) }))} />
-            </>
-          )}
+          <div className="my-3 flex flex-wrap gap-2">
+            {(['book', 'all', 'other'] as const).map((id) => (
+              <Chip key={id} on={shownFilter === id} onClick={() => setFilter(id)}>
+                {t.filter[id](partners.counts[id])}
+              </Chip>
+            ))}
+          </div>
+          {partners.counts.book === 0 && <p className="mb-2 px-2 text-caption text-muted">{t.noBook}</p>}
+          <PartnerRows key={`${a.id}-${shownFilter}`} picked={ko.pairs.picked} rows={partners.rows[shownFilter].map((r) => ({ key: r.id, title: r.name, why: r.why, on: r.id === b?.id, pick: () => choose({ b: r.id }) }))} />
           <button type="button" onClick={() => go('career')} className="mt-2 min-h-[44px] px-2 text-left text-caption font-bold text-blue">
             {t.prepare}
           </button>
