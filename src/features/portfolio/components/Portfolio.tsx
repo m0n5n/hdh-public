@@ -19,6 +19,7 @@ import type { PackageData } from '@/lib/career';
 import { usePackageData } from '@/features/career/usePackageData';
 import { TabLoading } from '@/features/hub/components/TabLoading';
 import { savePng } from '@/features/shared/svgImage';
+import { afterRoad } from '@/content/afterRoad';
 import { ko } from '@/content/ko';
 import { FIELD } from '@/components/ui';
 import { gradeLabelOf, useApp } from '@/features/demo/appContext';
@@ -212,7 +213,7 @@ function PortfolioSheet({ data }: { data: PackageData }) {
 
         {representative.afterGraduation.length > 0 && (
           <section className="mt-4">
-            <h2 className="text-section text-deep">졸업 후 5년</h2>
+            <h2 className="text-section text-deep">졸업 후 5년{representative.afterRoad && ` · ${afterRoad.name[representative.afterRoad]}`}</h2>
             <ul className="mt-1 text-caption">
               {representative.afterGraduation.map((a) => (
                 <li key={a.year}>
