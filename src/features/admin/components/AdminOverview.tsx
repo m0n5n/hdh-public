@@ -12,7 +12,7 @@ import { cur } from '@/features/demo/data';
 import type { FieldRow } from '@/lib/demand/overview';
 import type { DemandFile, OverviewFile } from '@/lib/demand/sample';
 import { saveCsv } from '../csv';
-import { buildOverviewView, type Tile } from '../overviewView';
+import { buildOverviewView, type SeasonalView, type Tile } from '../overviewView';
 
 const file = overviewJson as unknown as OverviewFile;
 const demand = demandJson as unknown as DemandFile;
@@ -42,6 +42,7 @@ export function AdminOverview({ onFail }: { onFail: () => void }) {
   const v = useMemo(() => buildOverviewView(file.overview, demand, cur), []);
   const f = t.field;
   const c = t.combo;
+  const g = t.seasonal;
   const csv = (name: string, text: string) => (
     <Button size="sm" kind="secondary" icon="download" onClick={() => saveCsv(name, text) || onFail()}>
       {t.csv}
@@ -49,7 +50,7 @@ export function AdminOverview({ onFail }: { onFail: () => void }) {
   );
   return (
     <div data-admin-overview>
-      <p className="mb-3 text-caption text-muted">{v.basis}</p>
+      <p className="mb-3 mt-4 text-caption text-muted">{v.basis}</p>
       <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4" data-admin-tiles>
         {v.tiles.map((x) => (
           <li key={x.id}>
@@ -108,6 +109,39 @@ export function AdminOverview({ onFail }: { onFail: () => void }) {
             <p className="mt-1 text-caption text-muted">{v.combo.inBook}</p>
           </Section>
         </div>
+      </div>
+      <div id="admin-seasonal" className="mt-4 scroll-mt-24">
+        <Section card title={g.title} right={csv(g.csvName, v.seasonal.csv)}>
+          <p className="text-body font-semibold text-ink">{v.seasonal.lead}</p>
+          <p className="text-caption text-muted">{v.seasonal.sub}</p>
+          <p className="mb-2 text-caption text-muted">{g.use}</p>
+          <DataTable<SeasonalView>
+            caption={g.title}
+            rowKey={(r) => r.code}
+            rows={v.seasonal.rows}
+            columns={[
+              { key: 'name', label: g.columns.name, cell: (r) => r.name },
+              { key: 'semester', label: g.columns.semester, align: 'right', cell: (r) => r.semester },
+              { key: 'students', label: g.columns.students, align: 'right', cell: (r) => <b className="tabular-nums">{r.students}</b> },
+              { key: 'urgent', label: g.columns.urgent, align: 'right', cell: (r) => <span className="tabular-nums">{r.urgent}</span> },
+              { key: 'open', label: g.columns.open(file.overview.seasonal.minStudents), align: 'right', cell: (r) => <span className={r.enough ? 'font-bold text-blue' : 'text-muted'}>{r.open}</span> },
+            ]}
+            mobileRow={(r) => (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block text-body font-semibold text-ink">{r.name}</span>
+                  <span className="block text-caption text-muted">{g.mobile(r.semester, r.urgent)}</span>
+                </span>
+                <span className="flex-none text-right">
+                  <b className="block tabular-nums text-deep">{r.students}</b>
+                  <span className={`block text-caption ${r.enough ? 'font-bold text-blue' : 'text-muted'}`}>{r.open}</span>
+                </span>
+              </div>
+            )}
+          />
+          {v.seasonal.more && <p className="mt-2 text-caption text-muted">{v.seasonal.more}</p>}
+          {v.seasonal.hidden && <p className="mt-1 text-caption text-muted">{v.seasonal.hidden}</p>}
+        </Section>
       </div>
     </div>
   );

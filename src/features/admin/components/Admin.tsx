@@ -1,9 +1,11 @@
 'use client';
 
-// 관리자 대시보드(센터, D-059): 한눈에 네 칸 → 목표 진로 · 트랙 조합 → 과목별 계획 인원 → 추천 로드맵 올리기 → 사용 빈도와 시점.
+// 관리자 대시보드(센터, D-059 · D-060): 현황(한눈에 네 칸 → 목표 진로 · 트랙 조합 → 과목별 계획 인원) · 추천 로드맵 올리기 · 자료 관리 · 사용 기록. 주소 ?tab=로 바로 연다.
 // 학생 수는 가상 학생 60명의 로드맵에서 센 것, 사용 기록은 이 브라우저에 쌓인 것만 보인다(AN-4: 지어낸 이용 통계는 없다).
+import dynamic from 'next/dynamic';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/features/demo/appContext';
-import { Button, PageTitle, Tag } from '@/components/ui';
+import { Button, PageTitle, Segmented, Skeleton, Tag } from '@/components/ui';
 import { AdminConsult, useConsultDays } from '@/features/consult/components/AdminConsult';
 import { AdminFeedback, useFeedbackAdmin } from '@/features/feedback/components/AdminFeedback';
 import { Section } from '@/components/page';
@@ -13,13 +15,22 @@ import { AdminRoadmaps } from './AdminRoadmaps';
 import { AdminUsage } from './AdminUsage';
 import { adminText } from '@/content/admin';
 import { resetCenter } from '@/features/shared/center';
+import { resetCenterData } from '../dataStore';
 import { ko } from '@/content/ko';
 import { comeBackTaps, returnRates } from '@/features/home/comeBack';
 
 const u = ko.adminUsage;
+// 자료 관리는 표를 읽는 규칙과 교육과정 원본을 함께 받아 무겁다: 그 탭을 열 때만 받는다
+const AdminData = dynamic(() => import('./AdminData').then((m) => m.AdminData), { ssr: false, loading: () => <Skeleton className="mt-4 h-64" /> });
+
+const TABS = ['now', 'roadmaps', 'data', 'usage'] as const;
+type AdminTab = (typeof TABS)[number];
 
 export function Admin() {
   const { events, showToast, resetDemo } = useApp();
+  const router = useRouter();
+  const asked = useSearchParams().get('tab');
+  const tab: AdminTab = TABS.find((x) => x === asked) ?? 'now';
   const returns = returnRates(events);
   const taps = comeBackTaps(events);
   const cb = ko.comeBack.admin;
@@ -38,10 +49,18 @@ export function Admin() {
   return (
     <div>
       <PageTitle title={adminText.title} sub={adminText.sub} right={<Tag tone="warn">{adminText.virtual}</Tag>} />
-      <AdminOverview onFail={cannotSave} />
-      <AdminDemand onFail={cannotSave} />
-      <AdminRoadmaps />
-      <AdminUsage events={events} onFail={cannotSave} />
+      <Segmented label={adminText.tabsLabel} value={tab} options={TABS.map((id) => ({ id, label: adminText.tabs[id] }))} onChange={(id) => router.replace(id === 'now' ? '/admin' : `/admin?tab=${id}`, { scroll: false })} />
+      {tab === 'now' && (
+        <>
+          <AdminOverview onFail={cannotSave} />
+          <AdminDemand onFail={cannotSave} />
+        </>
+      )}
+      {tab === 'roadmaps' && <AdminRoadmaps />}
+      {tab === 'data' && <AdminData onFail={(text) => showToast(text)} />}
+      {tab === 'usage' && (
+        <>
+          <AdminUsage events={events} onFail={cannotSave} />
       <div className="mt-4 space-y-2" data-admin-folds>
       {consultDays.length > 0 && (
         <Section collapsible compact title={ko.consult.adminTitle}>
@@ -81,19 +100,23 @@ export function Admin() {
           {u.empty(empty)}
         </p>
       )}
+      <p className="mt-2 text-caption text-muted" data-admin-usage-note>
+        {u.later}
+      </p>
+        </>
+      )}
       <div className="mt-2">
         <Button size="sm" kind="ghost"
           onClick={() => {
             resetCenter();
             resetDemo();
+            // 적용한 자료는 화면을 여는 동안 한 번만 읽으므로 새로 연다
+            if (resetCenterData()) setTimeout(() => window.location.reload(), 300);
           }}
         >
           체험 데이터 처음으로
         </Button>
       </div>
-      <p className="mt-2 text-caption text-muted" data-admin-usage-note>
-        {u.later}
-      </p>
     </div>
   );
 }
