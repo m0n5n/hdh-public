@@ -5,7 +5,7 @@
 - 생성기: `src/lib/school/dummyGen.ts`(규칙), `scripts/dummy-students.mts`(실행·저장·이 문서의 요약 표)
 - 저장본: `src/data/dummy/students.json`(60명, 한 학생이 한 줄). 손으로 고치지 않는다(`tests/dummy-students.test.ts`가 같은 시드로 다시 만든 값과 비교)
 - 연결 자리: `src/lib/school/dummyData.ts` → `createDummySource`(S-1의 dummy 구현)
-- 쓰는 곳: 운영자 화면(/admin) "더미 60명 기준 통계 체험", 성능 시험(`tests/perf-dummy.test.ts`, 1,000명). 체험 학생 목록(8명)에는 넣지 않는다
+- 쓰는 곳: 만드는 스크립트의 고르게 섞였는지 확인, 성능 시험(`tests/perf-dummy.test.ts`, 1,000명). 체험 학생 목록(8명)에는 넣지 않는다
 
 - 과목별 계획 인원(AL-4)은 이 60명이 아니라 `src/lib/demand/sample.ts`가 세 학부(과)에 모아 만든 다른 60명을 센다. 저장본은 `src/data/dummy/demand.json`(`npm run dummy:demand -- --write`)
 
