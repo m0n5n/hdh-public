@@ -3,10 +3,11 @@
 // 트랙 조합(/explore, AN-3 · D-058): 하고 싶은 일로 트랙을 찾거나 트랙 두 개를 고르면 진로 → 4년 과목 → 함께 들을 때가 한 화면에 나온다.
 // 값과 문장은 features/explore/pairs.ts가 만들고 여기서는 그리기만 한다. 고른 조합은 주소(?a=…&b=…)에만 남기고 학생 정보는 넣지 않는다.
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Button, Card, Chip, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
+import { Button, Card, Chip, Collapse, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
 import { markGuideSeen } from '@/features/home/guide';
+import { interestText } from '@/content/interest';
 import { singleMajor } from '@/content/singleMajor';
 import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
@@ -32,6 +33,7 @@ import {
   type SearchRow,
 } from '@/features/explore/pairs';
 import { freshCareerPlan } from '@/features/explore/freshPlan';
+import { buildInterestSearch, INTEREST_MAX, INTERESTS } from '@/features/explore/interest';
 import { bookGoalId, withGoalJob } from '@/lib/career';
 import type { Roadmap } from '@/lib/roadmap';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
@@ -123,7 +125,7 @@ function PartnerRows({ rows, picked, onPick, wide = false, shownCount = SHOWN }:
  * 하고 싶은 일부터(D-058): 책자의 진로 이름으로 찾으면 그 일이 적힌 트랙과 학교 추천 조합이 나오고, 누르면 두 자리와 목표가 함께 정해진다.
  * 책자에 없는 말은 같은 뜻의 말로 한 번 더 찾고, 그래도 없으면 없다고 한다(다른 직업으로 돌리지 않는다)
  */
-function CareerFinder({ text, setText, found, isOn, onPick }: { text: string; setText: (v: string) => void; found: CareerSearchView | null; isOn: (r: SearchRow) => boolean; onPick: (r: SearchRow) => void }) {
+function CareerFinder({ text, setText, interests, toggleInterest, found, isOn, onPick }: { text: string; setText: (v: string) => void; interests: readonly string[]; toggleInterest: (id: string) => void; found: CareerSearchView | null; isOn: (r: SearchRow) => boolean; onPick: (r: SearchRow) => void }) {
   return (
     <section aria-label={t.findTitle} className="mb-6 rounded-card border border-line bg-raised p-4 lg:p-6" data-career-finder>
       <label className="block text-body font-bold text-deep">
@@ -137,16 +139,42 @@ function CareerFinder({ text, setText, found, isOn, onPick }: { text: string; se
           </Chip>
         ))}
       </div>
+      <InterestPicker picked={interests} onToggle={toggleInterest} />
       {found && (
         <div className="mt-4 border-t border-line pt-3" data-pair-found>
           <p role="status" className="text-caption font-bold text-deep">
             {found.rows.length > 0 ? t.searchFound(found.rows.length) : t.searchNone}
             {found.as && found.rows.length > 0 && <span className="block font-normal text-muted">{t.searchAs(text.trim(), found.as)}</span>}
           </p>
-          <PartnerRows key={text} wide shownCount={FOUND_SHOWN} picked={t.picked} rows={found.rows.map((r) => ({ key: r.key, title: r.title, why: r.why, on: isOn(r), pick: () => onPick(r) }))} />
+          <PartnerRows key={text || interests.join()} wide shownCount={FOUND_SHOWN} picked={t.picked} rows={found.rows.map((r) => ({ key: r.key, title: r.title, why: r.why, on: isOn(r), pick: () => onPick(r) }))} />
         </div>
       )}
     </section>
+  );
+}
+
+/** 하고 싶은 일이 떠오르지 않는 학생(D-060): 해 보고 싶은 활동을 셋까지 고르면 위 칸과 같은 자리에 결과가 나온다 */
+function InterestPicker({ picked, onToggle }: { picked: readonly string[]; onToggle: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="mt-2" data-interests>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
+        {interestText.open}
+        <Icon name="chevron-down" size={16} className="hdh-chevron" />
+      </button>
+      <Collapse open={open} id={id}>
+        <p className="text-caption font-bold text-deep">{interestText.title}</p>
+        <p className="text-caption text-muted">{interestText.sub(INTEREST_MAX)}</p>
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={interestText.title}>
+          {INTERESTS.map((i) => (
+            <Chip key={i.id} on={picked.includes(i.id)} onClick={() => onToggle(i.id)}>
+              {i.text}
+            </Chip>
+          ))}
+        </div>
+      </Collapse>
+    </div>
   );
 }
 
@@ -172,7 +200,18 @@ export function Pairs() {
   const [picked, setPicked] = useState<{ a: string | null; b: string | null }>(() => (inScene ? { a: null, b: null } : { a: query.get('a'), b: query.get('b') }));
   const [career, setCareer] = useState<string | null>(null);
   const [filter, setFilter] = useState<PartnerFilter>('book');
-  const [text, setText] = useState('');
+  const [text, setTextOnly] = useState('');
+  const [interests, setInterests] = useState<readonly string[]>([]);
+  // 이름으로 찾기와 해 보고 싶은 것은 한 번에 하나만 쓴다
+  const setText = (v: string) => {
+    setTextOnly(v);
+    setInterests([]);
+  };
+  const toggleInterest = (id: string) => {
+    if (!interests.includes(id) && interests.length >= INTEREST_MAX) return showToast(interestText.max(INTEREST_MAX));
+    setTextOnly('');
+    setInterests(interests.includes(id) ? interests.filter((x) => x !== id) : [...interests, id]);
+  };
   const [year, setYear] = useState(() => freshmanYear(todayIso()));
 
   const has = (list: readonly PairUnit[], id: string | null | undefined) => list.find((u) => u.id === id);
@@ -201,7 +240,7 @@ export function Pairs() {
     [a, b, year, career, counted, representative],
   );
   const partners = useMemo(() => buildPartners(careers, units, a, view.career), [units, a, view.career]);
-  const found = useMemo(() => (text.trim() ? buildCareerSearch(careers, units, firsts, text) : null), [units, firsts, text]);
+  const found = useMemo(() => (text.trim() ? buildCareerSearch(careers, units, firsts, text) : interests.length > 0 ? buildInterestSearch(careers, units, firsts, interests) : null), [units, firsts, text, interests]);
   const isOn = (r: SearchRow) => (r.a ? (r.a === a.id && r.b === b?.id) || (r.a === b?.id && r.b === a.id) : r.b === a.id || r.b === b?.id);
   const pickFound = (r: SearchRow) => {
     choose(pickFromSearch(r, { careers, units, firsts, own: (counted ?? dept) ? a.id : null }));
@@ -242,7 +281,7 @@ export function Pairs() {
   return (
     <div data-pairs>
       <PageTitle title={t.title} sub={t.sub} crumb={t.page} />
-      <CareerFinder text={text} setText={setText} found={found} isOn={isOn} onPick={pickFound} />
+      <CareerFinder text={text} setText={setText} interests={interests} toggleInterest={toggleInterest} found={found} isOn={isOn} onPick={pickFound} />
       <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
         <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
         <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
