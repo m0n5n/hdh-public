@@ -18,7 +18,7 @@ import { takeOnePageRequest } from '@/features/roadmap/onePageRequest';
 import type { PackageData } from '@/lib/career';
 import { usePackageData } from '@/features/career/usePackageData';
 import { TabLoading } from '@/features/hub/components/TabLoading';
-import { savePng } from '@/features/wrapped/components/Wrapped';
+import { savePng } from '@/features/shared/svgImage';
 import { ko } from '@/content/ko';
 import { FIELD } from '@/components/ui';
 import { gradeLabelOf, useApp } from '@/features/demo/appContext';
