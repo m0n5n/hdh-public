@@ -246,7 +246,11 @@ test('5. 상담 카드 → QR 링크 열기', async ({ page, context }) => {
   await page.goto('/#kim/consult-card');
   await expect(page).toHaveURL(/\/consult\?tab=consult-card$/);
   await ready(page);
-  await page.getByRole('button', { name: '링크 만들기' }).click();
+  // 카드가 먼저, 링크·QR과 상담 기록은 접힌 칸
+  await expect(page.locator('[data-consult-notes] > button')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('button', { name: '링크 만들기', exact: true })).toBeHidden();
+  await page.getByRole('button', { name: /읽기 전용 링크·QR 만들기/ }).click();
+  await page.getByRole('button', { name: '링크 만들기', exact: true }).click();
   const link = page.getByRole('textbox', { name: '링크 복사' });
   await expect(link).toHaveValue(/\/consult\/view#/);
   await expect(page.getByRole('img', { name: '상담 카드 QR 코드' })).toBeVisible();

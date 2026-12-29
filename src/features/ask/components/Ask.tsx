@@ -218,15 +218,6 @@ export function Ask() {
           </ol>
         )}
       </div>
-      {examples.length > 0 && (
-        <div className="mb-3 flex flex-wrap gap-2" data-ask-examples>
-          {examples.map((x) => (
-            <Chip key={x} onClick={() => void ask(x)}>
-              {x}
-            </Chip>
-          ))}
-        </div>
-      )}
       <form onSubmit={submit} className="flex gap-2">
         <input
           ref={input}
@@ -243,6 +234,16 @@ export function Ask() {
         />
         <Button onClick={() => void ask(text)}>{t.send}</Button>
       </form>
+      {/* 묻는 칸이 먼저, 예시 질문은 그 아래 */}
+      {examples.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2" data-ask-examples>
+          {examples.map((x) => (
+            <Chip key={x} onClick={() => void ask(x)}>
+              {x}
+            </Chip>
+          ))}
+        </div>
+      )}
       {turns.length > 0 && (
         <button type="button" onClick={askStore.clear} className="hdh-press mt-1 inline-flex min-h-[44px] items-center px-2 text-caption font-bold text-muted">
           {t.clear}

@@ -81,16 +81,19 @@ test('과제 4 · 비교과 남은 점수 보기: 1번', async ({ page }) => {
   expect(c.count()).toBe(1);
 });
 
-test('과제 5 · 상담 카드 만들기: 3번(상담 → 상담 카드 → 링크 만들기)', async ({ page }) => {
+test('과제 5 · 상담 카드 만들기: 2번(상담 → 상담 카드). 링크는 접힌 칸을 편 뒤 만든다', async ({ page }) => {
   await home(page);
   const c = counter(page);
   await c.top('상담');
   await c.tab('상담 카드');
   await expect(page).toHaveURL(/\/consult\?tab=consult-card$/);
   await ready(page);
-  await c.press(page.getByRole('button', { name: '링크 만들기' }));
-  await expect(page.getByRole('textbox', { name: '링크 복사' })).toHaveValue(/\/consult\/view#/);
+  await expect(page.locator('main').getByRole('article')).toContainText('졸업까지 남은 것');
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
+  // 공유는 카드를 본 다음 일: 칸 펴기 → 링크 만들기
+  await page.getByRole('button', { name: /읽기 전용 링크·QR 만들기/ }).click();
+  await page.getByRole('button', { name: '링크 만들기', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: '링크 복사' })).toHaveValue(/\/consult\/view#/);
 });
 
 test('못 찾을 때: 검색 결과에 위치가 보이고, 옛 이름으로도 찾아지며, 결과가 없으면 가이드·전체 메뉴로', async ({ page }) => {
