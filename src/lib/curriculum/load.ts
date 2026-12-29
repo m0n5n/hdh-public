@@ -6,6 +6,7 @@ import commonJson from '../../data/curriculum/common.json';
 import programsJson from '../../data/curriculum/programs.json';
 import substitutionsJson from '../../data/curriculum/substitutions.json';
 import { unitFiles } from '../../data/curriculum/units';
+import { withCenter } from '../center/override';
 import {
   CatalogSchema,
   ChangeRulesSchema,
@@ -147,17 +148,24 @@ export function parseCurriculum(raw: RawCurriculum): Curriculum {
   };
 }
 
-let cached: Curriculum | null = null;
-/** 저장소에 들어 있는 교육과정 데이터. 화면과 테스트는 모두 이 함수로 읽는다. */
-export function loadCurriculum(): Curriculum {
-  cached ??= parseCurriculum({
-    catalog: catalogJson,
+/** 저장소의 교육과정 파일. 고친 단위와 과목을 주면 그 자리만 바꿔 읽는다(운영 대시보드의 자료 관리) */
+export function curriculumFrom(units: Record<string, unknown> = {}, courses: readonly { code: string }[] = []): Curriculum {
+  const changed = new Map(courses.map((c) => [c.code, c]));
+  const known = new Set(catalogJson.courses.map((c) => c.code));
+  return parseCurriculum({
+    catalog: courses.length === 0 ? catalogJson : { courses: [...catalogJson.courses.map((c) => changed.get(c.code) ?? c), ...courses.filter((c) => !known.has(c.code))] },
     common: commonJson,
     programs: programsJson,
     substitutions: substitutionsJson,
     changeRules: changeRulesJson,
-    units: unitFiles,
+    units: { ...unitFiles, ...units },
   });
+}
+
+let cached: Curriculum | null = null;
+/** 교육과정 데이터. 화면과 테스트는 모두 이 함수로 읽는다. 운영 대시보드에서 적용한 과목표가 있으면 그것을 함께 읽는다 */
+export function loadCurriculum(): Curriculum {
+  cached ??= withCenter('curriculum', (d) => curriculumFrom(d.units, d.courses), () => curriculumFrom());
   return cached;
 }
 
