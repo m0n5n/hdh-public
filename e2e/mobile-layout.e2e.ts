@@ -144,7 +144,8 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   await openTop(page, '상담');
   await openTab(page, '상담 카드');
   await ready(page);
-  await page.getByRole('button', { name: '링크 만들기' }).click();
+  await page.getByRole('button', { name: /읽기 전용 링크·QR 만들기/ }).click();
+  await page.getByRole('button', { name: '링크 만들기', exact: true }).click();
   await expect(page.getByRole('textbox', { name: '링크 복사' })).toHaveValue(/\/consult\/view#/);
   await noHorizontalScroll(page);
   expect(errors).toEqual([]);

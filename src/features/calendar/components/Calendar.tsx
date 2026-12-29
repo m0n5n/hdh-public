@@ -1,11 +1,12 @@
 'use client';
 
-// 내 학사일정(/calendar)과 이수 현황·할 일의 "곧 마감" 카드. 어느 일정이 해당하는지와 남은 날은 lib/calendar, 문장은 viewModel이 만든다.
+// 내 학사일정(/calendar)과 이수 현황의 "곧 마감" 카드. 처음에는 앞으로의 일정과 내려받기 단추만 보이고, 나머지는 "더 보기" 한 칸에 접는다.
+// 어느 일정이 해당하는지와 남은 날은 lib/calendar, 문장은 viewModel이 만든다.
 // 브라우저 푸시 알림은 만들지 않는다(권한 요청 부담). 알림은 화면 안 카드로만 보인다.
 import { useId, useMemo, type ReactNode } from 'react';
 import { consultTodos } from '@/lib/consult';
 import { ko } from '@/content/ko';
-import { Button, Card, Chip, FIELD, Note, PageTitle, SectionTitle, Tag } from '@/components/ui';
+import { Button, Card, Chip, FIELD, MobileFold, Note, PageTitle, SectionTitle, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
@@ -33,7 +34,7 @@ function useCalendarVm() {
 }
 
 /** 휴대폰 캘린더에 넣기(V-3): 아이폰·안드로이드 한 줄씩. 웹 푸시는 서버 키가 필요해 넣지 않는다(docs/web-push.md) */
-export function PhoneCalendarGuide({ className = '' }: { className?: string }) {
+function PhoneCalendarGuide({ className = '' }: { className?: string }) {
   const c = ko.calendar;
   return (
     <section aria-label={c.phoneTitle} className={className} data-phone-guide>
@@ -155,6 +156,8 @@ export function CalendarScreen() {
   const certs = useCertSchedule();
   const allIds = [...vm.items.map((i) => i.id), ...vm.consult.map((x) => x.id), ...certs.ics.map((x) => x.id), ...recruits.map((x) => x.id)];
   const selected = new Set(allIds.filter((id) => !excluded.has(id)));
+  // 접힌 칸의 자격증·비교과 일정도 파일에 들어간다. 몇 개인지 단추 아래에 말한다
+  const folded = [...certs.ics, ...recruits].filter((x) => selected.has(x.id)).length;
   const months = vm.items.reduce<{ month: string; items: CalendarItemView[] }[]>((acc, it) => {
     const last = acc[acc.length - 1];
     if (last && last.month === it.month) last.items.push(it);
@@ -173,22 +176,6 @@ export function CalendarScreen() {
       <div className="mb-3 flex flex-wrap gap-2">
         <FreshBadge kind="calendar" />
       </div>
-      <Card className="mb-4">
-        <label htmlFor="demo-today" className="text-caption font-bold text-muted">
-          {c.demoDate}
-        </label>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <input id="demo-today" type="date" value={today} onChange={(e) => calendarActions.setDemoToday(e.target.value || null)} className={FIELD} />
-          {saved.demoToday && (
-            <Button size="sm" kind="secondary" onClick={() => calendarActions.setDemoToday(null)}>
-              {c.demoDateReset}
-            </Button>
-          )}
-        </div>
-        <p className="mt-1 text-caption text-muted">{c.demoDateHelp}</p>
-      </Card>
-
-      <SoonDeadlines className="mb-6" />
 
       <SectionTitle className="mb-2">{c.listTitle}</SectionTitle>
       {months.length === 0 && <Note tone="info">{c.listEmpty}</Note>}
@@ -224,77 +211,98 @@ export function CalendarScreen() {
         ))}
       </div>
 
-      <SectionTitle className="mb-2 mt-6">{c.consultTitle}</SectionTitle>
-      {vm.consult.length === 0 ? (
-        <p className="text-caption text-muted">{c.consultEmpty}</p>
-      ) : (
-        <ul className="divide-y divide-line rounded-card border border-edge bg-raised px-4">
-          {vm.consult.map((x) => (
-            <li key={x.id}>
-              <Check id={`cal-${x.id}`} checked={selected.has(x.id)} onChange={() => calendarActions.toggle(x.id)}>
-                <span className="block text-body font-bold text-ink">{x.title}</span>
-                <span className="block text-caption tabular-nums text-muted">
-                  {x.period} · {x.left}
-                </span>
-              </Check>
-            </li>
-          ))}
-        </ul>
+      {vm.consult.length > 0 && (
+        <section aria-label={c.consultTitle} className="mt-6">
+          <SectionTitle className="mb-2">{c.consultTitle}</SectionTitle>
+          <ul className="divide-y divide-line rounded-card border border-edge bg-raised px-4">
+            {vm.consult.map((x) => (
+              <li key={x.id}>
+                <Check id={`cal-${x.id}`} checked={selected.has(x.id)} onChange={() => calendarActions.toggle(x.id)}>
+                  <span className="block text-body font-bold text-ink">{x.title}</span>
+                  <span className="block text-caption tabular-nums text-muted">
+                    {x.period} · {x.left}
+                  </span>
+                </Check>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      <SectionTitle className="mb-2 mt-6">{ko.certSchedule.icsTitle}</SectionTitle>
-      <CertScheduleCard className="mb-2" />
-      {certs.ics.length === 0 ? (
-        <p className="text-caption text-muted">{certs.empty ?? ko.certSchedule.icsEmpty}</p>
-      ) : (
-        <ul className="divide-y divide-line rounded-card border border-edge bg-raised px-4">
-          {certs.ics.map((x) => (
-            <li key={x.id}>
-              <Check id={`cal-${x.id}`} checked={selected.has(x.id)} onChange={() => calendarActions.toggle(x.id)}>
-                <span className="block text-body font-bold text-ink">{x.title}</span>
-                <span className="block text-caption tabular-nums text-muted">{ko.calendar.period(x.start, x.end)}</span>
-              </Check>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="mt-6" data-calendar-export>
+        <Button full icon="download" disabled={selected.size === 0} onClick={exportIcs}>
+          {selected.size === 0 ? c.exportNone : c.exportButton(selected.size)}
+        </Button>
+        {folded > 0 && <p className="mt-1 text-caption text-muted">{c.exportFolded(folded)}</p>}
+      </div>
 
-      <SectionTitle className="mb-2 mt-6">{c.recruitTitle}</SectionTitle>
-      <p className="mb-2 text-caption text-muted">{c.recruitSub}</p>
-      {recruits.length === 0 ? (
-        <p className="text-caption text-muted">{c.recruitEmpty}</p>
-      ) : (
-        <ul className="divide-y divide-line rounded-card border border-edge bg-raised px-4">
-          {recruits.map((x) => (
-            <li key={x.id}>
-              <Check id={`cal-${x.id}`} checked={selected.has(x.id)} onChange={() => calendarActions.toggle(x.id)}>
-                <span className="block text-body font-bold text-ink">{x.title}</span>
-                <span className="block text-caption tabular-nums text-muted">{ko.calendar.period(x.start, x.end)}</span>
-              </Check>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <Card className="mt-6" strong>
-        <SectionTitle>{c.exportTitle}</SectionTitle>
-        <p className="text-caption text-muted">{c.exportSub}</p>
-        <div className="mt-2 flex flex-wrap gap-1">
-          <Chip onClick={() => calendarActions.setExcluded([])}>{c.selectAll}</Chip>
-          <Chip onClick={() => calendarActions.setExcluded(allIds)}>{c.selectNone}</Chip>
+      <MobileFold always title={c.moreTitle} summary={c.moreSub} className="mt-4" data-calendar-more="">
+        <div className="space-y-6">
+          <section>
+            <SectionTitle className="mb-2">{c.recruitTitle}</SectionTitle>
+            <p className="mb-2 text-caption text-muted">{c.recruitSub}</p>
+            {recruits.length === 0 ? (
+              <p className="text-caption text-muted">{c.recruitEmpty}</p>
+            ) : (
+              <ul className="divide-y divide-line rounded-card border border-edge bg-raised px-4">
+                {recruits.map((x) => (
+                  <li key={x.id}>
+                    <Check id={`cal-${x.id}`} checked={selected.has(x.id)} onChange={() => calendarActions.toggle(x.id)}>
+                      <span className="block text-body font-bold text-ink">{x.title}</span>
+                      <span className="block text-caption tabular-nums text-muted">{ko.calendar.period(x.start, x.end)}</span>
+                    </Check>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section>
+            <SectionTitle className="mb-2">{ko.certSchedule.icsTitle}</SectionTitle>
+            <CertScheduleCard className="mb-2" />
+            {certs.ics.length === 0 ? (
+              <p className="text-caption text-muted">{certs.empty ?? ko.certSchedule.icsEmpty}</p>
+            ) : (
+              <ul className="divide-y divide-line rounded-card border border-edge bg-raised px-4">
+                {certs.ics.map((x) => (
+                  <li key={x.id}>
+                    <Check id={`cal-${x.id}`} checked={selected.has(x.id)} onChange={() => calendarActions.toggle(x.id)}>
+                      <span className="block text-body font-bold text-ink">{x.title}</span>
+                      <span className="block text-caption tabular-nums text-muted">{ko.calendar.period(x.start, x.end)}</span>
+                    </Check>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section>
+            <SectionTitle className="mb-2">{c.exportTitle}</SectionTitle>
+            <div className="flex flex-wrap gap-1">
+              <Chip onClick={() => calendarActions.setExcluded([])}>{c.selectAll}</Chip>
+              <Chip onClick={() => calendarActions.setExcluded(allIds)}>{c.selectNone}</Chip>
+            </div>
+            <PhoneCalendarGuide className="mt-2" />
+            <p className="mt-2 text-caption text-ink">{c.exportHow}</p>
+            <p className="mt-1 text-caption text-muted">{c.alarmNote}</p>
+            <p className="mt-1 text-caption text-muted">{c.noPush}</p>
+          </section>
+          <Card>
+            <label htmlFor="demo-today" className="text-caption font-bold text-muted">
+              {c.demoDate}
+            </label>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <input id="demo-today" type="date" value={today} onChange={(e) => calendarActions.setDemoToday(e.target.value || null)} className={FIELD} />
+              {saved.demoToday && (
+                <Button size="sm" kind="secondary" onClick={() => calendarActions.setDemoToday(null)}>
+                  {c.demoDateReset}
+                </Button>
+              )}
+            </div>
+            <p className="mt-1 text-caption text-muted">{c.demoDateHelp}</p>
+          </Card>
         </div>
-        <div className="mt-2">
-          <Button full icon="download" disabled={selected.size === 0} onClick={exportIcs}>
-            {selected.size === 0 ? c.exportNone : c.exportButton(selected.size)}
-          </Button>
-        </div>
-        <p className="mt-2 text-caption text-ink">{c.exportHow}</p>
-        <p className="mt-1 text-caption text-muted">{c.alarmNote}</p>
-        <PhoneCalendarGuide className="mt-4" />
-      </Card>
+      </MobileFold>
 
-      <p className="mt-4 text-caption text-muted">{c.noPush}</p>
-      <p className="mt-1 text-caption text-muted">
+      <p className="mt-4 text-caption text-muted">
         {vm.basis} · {c.changeable}
         {vm.source && (
           <>

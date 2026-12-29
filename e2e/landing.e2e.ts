@@ -1,18 +1,8 @@
-// 로그인 전 첫 화면(D-050): 약속 한 문장 + 단추 둘 + 로드맵 그림, 카드 네 장, 믿을 수 있는 까닭 한 줄. 화면 조각 5개 · 더 있어요는 사용법, 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
-import { test, expect, type Page } from '@playwright/test';
+// 로그인 전 첫 화면(D-050): 약속 한 문장 + 단추 둘 + 로드맵 그림, 카드 네 장, 믿을 수 있는 까닭 한 줄. 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
+import { test, expect } from '@playwright/test';
 import { axe, noHorizontalScroll, openFooterLink, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
-
-const CORE = ['plan', 'left', 'change', 'miss', 'consult'] as const;
-
-/** 조각을 하나씩 화면에 넣어 모두 불러온다 */
-async function loadAllFragments(page: Page) {
-  for (const id of CORE) {
-    await page.locator(`[data-fragment-slot="${id}"]`).scrollIntoViewIfNeeded();
-    await expect(page.locator(`[data-fragment="${id}"]`)).toBeVisible({ timeout: 15_000 });
-  }
-}
 
 test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인다', async ({ page }) => {
   await page.goto('/');
@@ -71,17 +61,6 @@ for (const [id, url] of [
     if (id === 'roadmap' || id === 'change') await expect(page.getByRole('banner').getByText(/송바름/).first()).toBeVisible();
   });
 
-test('사용법의 화면 조각은 보일 때 불러온다(AN-4: 첫 화면에서 옮김)', async ({ page }) => {
-  await page.goto('/how-to-use');
-  await ready(page);
-  // 맨 아래 조각(상담 준비 카드)은 스크롤 전에는 자리(뼈대)만 있다
-  await expect(page.locator('[data-fragment-slot="consult"]')).toBeAttached();
-  await expect(page.locator('[data-fragment="consult"]')).toHaveCount(0);
-  await page.locator('[data-fragment-slot="consult"]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-fragment="consult"]')).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('[data-fragment="consult"]')).toContainText('상담 준비 카드');
-});
-
 test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보기 → 체험 학생 고르기, 시연 주소 → 투어', async ({ page }) => {
   await page.goto('/');
   await ready(page);
@@ -95,46 +74,7 @@ test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보
   await expect(page.getByRole('dialog', { name: '시연 안내' })).toBeVisible({ timeout: 20_000 });
 });
 
-test('화면 조각 = 체험 학생의 실제 화면 값, 누르면 그 화면 체험으로', async ({ page }) => {
-  await page.goto('/how-to-use');
-  await ready(page);
-  await loadAllFragments(page);
-  const plan = page.locator('[data-fragment="plan"]');
-  const change = page.locator('[data-fragment="change"]');
-  await expect(plan).toContainText('지금 계획이면 2028년 8월 졸업이에요');
-  await expect(plan).toContainText('2028년 2월에 졸업하려면 융합보안학과로 바꾸고 계절학기 6학점을 더 들어요');
-  await expect(change).toContainText('융합보안학과');
-  await expect(page.locator('[data-fragment="miss"]')).toContainText(/놓치면 1년 밀리는 과목 \d+개/);
-  await noHorizontalScroll(page);
-
-  // 트랙 바꾸면? 조각을 누르면 송바름으로 그 화면
-  await change.getByRole('button', { name: '트랙 바꾸면? 체험으로 열기' }).click();
-  await expect(page).toHaveURL(/\/change$/);
-  await expect(page.getByRole('banner').getByText(/송바름/).first()).toBeVisible();
-
-  // 같은 학생의 홈: 조각과 같은 졸업 시기
-  await page.goto('/#song');
-  await ready(page);
-  await expect(page.locator('[data-answer="when"]').getByRole('heading', { level: 1 })).toHaveText('지금 계획이면 2028년 8월 졸업이에요');
-});
-
-test('더 있어요·신뢰 숫자(AN-4: 더 있어요는 사용법, 신뢰 숫자는 소개로 옮김)', async ({ page }) => {
-  await page.goto('/how-to-use');
-  await ready(page);
-  // AA: 제목은 숫자를 앞세우지 않고, 묶음마다 대표 기능 2개만 보인다. 나머지는 "그 밖에 n개 기능 모두 보기"를 눌러 편다
-  await expect(page.getByRole('heading', { name: '필요할 때 꺼내 쓰는 기능들' })).toBeVisible();
-  await expect(page.getByText(/기능은 모두 \d+개예요/)).toHaveCount(0);
-  for (const g of ['plan', 'check', 'act', 'help']) await expect(page.locator(`[data-more-group="${g}"] > li`)).toHaveCount(2);
-  await expect(page.locator('[data-more-rest]')).toHaveCount(0);
-  const toggle = page.locator('[data-more-toggle]');
-  await expect(toggle).toHaveText(/^그 밖에 \d+개 기능 모두 보기$/);
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  const rest = Number(((await toggle.textContent()) ?? '').replace(/[^0-9]/g, ''));
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  expect(await page.locator('[data-more-rest] > li').count()).toBe(rest);
-  // 휴학 타임머신은 졸업 내비의 탭(V-2)이라 현황 묶음에 있다
-  await expect(page.locator('[data-more-rest="check"]')).toContainText('휴학 타임머신');
+test('신뢰 숫자(AN-4: 소개로 옮김)', async ({ page }) => {
   await page.goto('/about');
   await ready(page);
   // W-2: 신뢰 숫자는 짙은 남색 숫자 띠로 옮겼고 체험 학생 수가 더해져 네 개다
@@ -147,12 +87,11 @@ test('더 있어요·신뢰 숫자(AN-4: 더 있어요는 사용법, 신뢰 숫�
   await expect(page.locator('[data-privacy]')).toHaveText('이름·학번은 저장 안 해요. 성적은 이 브라우저에만 둬요');
 });
 
-test('axe: 첫 화면·사용법(조각 모두 불러온 뒤)', async ({ page }) => {
+test('axe: 첫 화면·사용법', async ({ page }) => {
   test.setTimeout(90_000);
   for (const path of ['/', '/how-to-use']) {
     await page.goto(path);
     await ready(page);
-    if (path !== '/') await loadAllFragments(page);
     await page.waitForTimeout(400);
     await noHorizontalScroll(page);
     const violations = await axe(page);

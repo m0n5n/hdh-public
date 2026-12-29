@@ -2,17 +2,14 @@
 
 // 사용법 한 페이지(/how-to-use, AK-1): Step 1 목표 고르기 → Step 2 내 상태 넣기 → Step 3 로드맵에 과목 넣기 + 추가 기능 둘.
 // 사용 가이드 9장 · 기능 한눈에 · 첫 방문 시트를 이 한 장으로 합쳤다(옛 주소 /guide · /help/features는 next.config.ts가 여기로 넘긴다).
+// 처음 온 사람이 할 일만 남긴다: 기능 소개와 기능 목록은 두지 않는다(지도교수 의견, 2026-12-29).
 // 그림은 실제 앱 화면(체험 가상 학생). 처음 방문자도 보는 화면이라 학생 값을 읽지 않는다(LiteProvider)
-import dynamic from 'next/dynamic';
 import { ko } from '@/content/ko';
 import { useApp, pathOf } from '@/features/demo/appContext';
 import { Icon } from '@/components/icons';
 import { PageTitle, buttonClass } from '@/components/ui';
-import { HOW_TO_EXTRAS, HOW_TO_MORE, HOW_TO_STEPS } from '../steps';
+import { HOW_TO_EXTRAS, HOW_TO_STEPS } from '../steps';
 import type { Destination } from '@/features/demo/screens';
-
-const Core = dynamic(() => import('@/features/landing/components/Sections').then((m) => m.Core), { ssr: false });
-const More = dynamic(() => import('@/features/landing/components/Sections').then((m) => m.More), { ssr: false });
 
 const t = ko.howTo;
 
@@ -65,20 +62,6 @@ export function HowTo() {
           ))}
         </ul>
       </section>
-      {/* AN-4: 첫 화면에 있던 기능 카드 다섯(실제 화면 조각)과 기능 목록 */}
-      <Core />
-      <More />
-      <nav aria-label={t.moreTitle} className="mt-10 border-t border-line-soft pt-4">
-        <ul className="flex flex-wrap gap-x-6">
-          {HOW_TO_MORE.map((to) => (
-            <li key={to}>
-              <a {...link(to)} className="inline-flex min-h-[44px] items-center text-caption font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
-                {t.more[to as keyof typeof t.more]}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   );
 }

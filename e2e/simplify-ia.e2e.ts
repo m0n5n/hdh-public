@@ -77,9 +77,10 @@ test('사용법 한 장: 3단계 · 그림 3장 · 추가 기능 2개. 가이드
   await expect(page.locator('[data-how-to-step]')).toHaveCount(3);
   for (const img of await page.locator('[data-how-to-step] img').all()) expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   await expect(page.locator('[data-how-to-extras] li')).toHaveCount(2);
-  // AN-4: 첫 화면에서 옮겨 온 기능 다섯과 더 있어요. 누르면 제자리로 돌아오는 단추(1분 가이드 · 사용 가이드)는 없다
-  await expect(page.locator('[data-core]')).toHaveCount(5);
-  await expect(page.locator('main [data-guide-link]')).toHaveCount(0);
+  // 세 단계와 추가 기능 두 줄이 전부다: 기능 소개(화면 조각) · 기능 목록은 없다(지도교수 의견, 2026-12-29)
+  for (const gone of ['[data-core]', '[data-fragment-slot]', '[data-more-group]', '[data-more-toggle]', '[data-guide-link]']) await expect(page.locator('main').locator(gone), gone).toHaveCount(0);
+  await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['목표 고르기', '내 상태 넣기', '로드맵에 과목 넣기', '추가 기능']);
+  await expect(page.locator('main').getByRole('link')).toHaveCount(5);
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
 });

@@ -114,7 +114,8 @@ for (const s of STUDENTS) {
     await openTab(page, '상담 카드');
     await expect(page).toHaveURL(/\/consult\?tab=consult-card$/);
     await ready(page);
-    await page.getByRole('button', { name: '링크 만들기' }).click();
+    await page.getByRole('button', { name: /읽기 전용 링크·QR 만들기/ }).click();
+    await page.getByRole('button', { name: '링크 만들기', exact: true }).click();
     const link = page.getByRole('textbox', { name: '링크 복사' });
     await expect(link).toHaveValue(/\/consult\/view#/);
     const url = await link.inputValue();

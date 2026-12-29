@@ -6,14 +6,14 @@ import { PageInfoPortal } from '@/components/pageInfo';
 import { useEffect, useMemo, useState } from 'react';
 import { guideFor, TOPIC_IDS, type TopicId } from '@/lib/consult';
 import { ko } from '@/content/ko';
-import { Button, Card, Chip, IconBadge, Note, SectionTitle, SURFACE } from '@/components/ui';
+import { Card, Chip, IconBadge, Note, SectionTitle, SURFACE } from '@/components/ui';
 import { SourceBadge } from '@/components/source';
 import { datasetHref } from '@/features/sources/viewModel';
 import { Icon, type IconName } from '@/components/icons';
 import { todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { buildFinderViewModel } from '../viewModel';
-import { calendar, consultData, usePrepare } from '../useConsult';
+import { calendar, consultData } from '../useConsult';
 import { consultActions, useConsultStore } from '../store';
 
 /** 주제 카드의 아이콘 배지(D-013). 모든 주제를 같은 색·같은 크기로 둔다 */
@@ -52,7 +52,6 @@ export function ConsultFinder() {
   const all = more || (topic !== null && !COMMON.includes(topic));
   const today = todayIso();
   const vm = useMemo(() => (topic ? buildFinderViewModel(consultData, guideFor(consultData, calendar, topic, today)) : null), [topic, today]);
-  const prepare = usePrepare();
   const c = ko.consult;
   useEffect(() => {
     if (topic) document.getElementById('consult-guide')?.scrollIntoView({ block: 'nearest' });
@@ -171,11 +170,6 @@ export function ConsultFinder() {
                 <p className="mt-2 text-body text-muted">{c.periodNone}</p>
               )}
             </Card>
-            {role === 'student' && (
-              <Button full icon="list" onClick={() => prepare(null)}>
-                {c.makeCard}
-              </Button>
-            )}
           </div>
         </div>
       )}

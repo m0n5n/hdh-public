@@ -6,7 +6,7 @@ import { isMerged, isRetired, liveOf, MERGED, ownPathOf, pathOf, RETIRED, type D
 import { allFeatures, groupFeatures } from '../src/features/hub/groups';
 import { FOOTER_LINKS, siteMenu } from '../src/features/hub/siteMenu';
 import { moreGroups, sectionTabs, tabsOf, TOP_IDS, whereOf } from '../src/features/hub/wayfinding';
-import { HOW_TO_MORE } from '../src/features/howto/steps';
+import { HOW_TO_EXTRAS, HOW_TO_STEPS } from '../src/features/howto/steps';
 
 const ids = Object.keys(RETIRED) as Destination[];
 
@@ -23,7 +23,7 @@ describe('내린 기능(AN-4)', () => {
         ...TOP_IDS.flatMap((id) => [...(sectionTabs(id, isDept)?.main ?? []), ...(sectionTabs(id, isDept)?.more ?? [])].map((t) => t.to)),
         ...(tabsOf('todo')?.main.map((t) => t.to) ?? []),
         ...moreGroups().flatMap((g) => g.items.map((i) => i.to)),
-        ...HOW_TO_MORE,
+        ...[...HOW_TO_STEPS, ...HOW_TO_EXTRAS].map((s) => s.to),
         ...Object.values(groupFeatures(isDept)).flatMap((l) => l.flatMap((f) => (f.screen ? [f.screen] : []))),
       ];
       for (const s of seen) expect(isRetired(s), s).toBe(false);

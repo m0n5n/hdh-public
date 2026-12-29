@@ -1,6 +1,6 @@
 'use client';
 
-// 상담 준비 카드(/consult/card): 지난 상담에서 정한 것 → 한 장짜리 카드(인쇄·PDF) → 읽기 전용 링크·QR → 상담 기록과 할 일.
+// 상담 준비 카드(/consult/card): 한 장짜리 카드(인쇄·PDF)가 먼저, 읽기 전용 링크·QR과 상담 기록은 그 아래 접힌 칸. 지난 상담에서 정한 것은 있을 때만 맨 위에 보인다.
 import { useMemo, useState } from 'react';
 import {
   DECISIONS_MAX,
@@ -23,7 +23,7 @@ import {
 import { termLabel } from '@/lib/engine';
 import { regularTermNumbers } from '@/lib/roadmap';
 import { ko } from '@/content/ko';
-import { Button, Card, Chip, FIELD, Note, PageTitle, SectionTitle, Segmented, Select, Tag } from '@/components/ui';
+import { Button, Card, Chip, FIELD, MobileFold, Note, PageTitle, SectionTitle, Segmented, Select, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { Basis } from '@/features/demo/Basis';
 import { courseName, cur, todayIso } from '@/features/demo/data';
@@ -45,6 +45,8 @@ export function ConsultPrep() {
   const ask = useAsk();
   const c = ko.consult;
   const [name, setName] = useState('');
+  // 교수님 제안을 받아들이면 접힌 상담 기록을 편다(옮겨진 할 일이 바로 보이게)
+  const [accepted, setAccepted] = useState(0);
   const questions = store.questions ?? defaultQuestions(card.signals);
   const setQuestions = (q: (number | string)[]) => consultActions.setQuestions(studentId, q);
   // 내 카드 화면은 범위를 모두 고른 요약판으로 그린다(공유받는 사람이 보는 모양과 같다)
@@ -62,6 +64,7 @@ export function ConsultPrep() {
     const withDue: ConsultNote = { ...note, decisions: note.decisions.map((d) => (d.todo ? { ...d, todo: { ...d.todo, due: suggestDue(calendar, d.todo.link, today)?.date ?? null } } : d)) };
     consultActions.saveNote(studentId, withDue);
     consultActions.accept(studentId, p.id);
+    setAccepted((n) => n + 1);
     log('consult_note_create', { from: 'advisor' });
     showToast(c.proposalAccepted);
   };
@@ -82,7 +85,7 @@ export function ConsultPrep() {
   };
 
   return (
-    <div data-tour="consult-card" data-guide="consult-card" data-print-card>
+    <div data-tour="consult-card" data-guide="consult-card" data-print-card className="lg:max-w-[820px]">
       <PageTitle
         title={c.cardTitle}
         sub={role === 'student' && signedIn ? c.cardSub : c.cardSample}
@@ -129,84 +132,85 @@ export function ConsultPrep() {
           ))}
         </div>
       )}
-      <div className="print-single grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <article className="print-sheet rounded-card border border-edge bg-raised p-4 lg:p-6">
-          <h2 className="mb-2 text-section text-deep">
-            {c.cardTitle}
-            <span className="ml-2 text-caption font-semibold text-muted">{todayIso()}</span>
-          </h2>
-          <label className="no-print mb-2 block text-caption text-muted">
-            {c.nameLabel}
-            <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} className={`mt-1 w-full ${FIELD}`} autoComplete="off" />
-            <span className="mt-1 block">{c.nameHint}</span>
-          </label>
-          <CardView
-            vm={fullVm}
-            preview
-            name={name.trim() || undefined}
-            onAsk={(s) => ask(s.topic)}
-            questions={<QuestionsEditor questions={questions} onChange={setQuestions} signals={card.signals} />}
-            extra={
-              <>
-              {store.compare && store.compare.length > 0 && (
-                <section className="break-inside-avoid border-t border-line-soft pt-2">
-                  <h3 className="text-caption font-bold text-muted">{ko.whatIf.attachTitle}</h3>
-                  <p className="text-caption text-muted">{ko.whatIf.attachSub}</p>
-                  <ul className="mt-1 space-y-1 text-caption text-ink">
-                    {store.compare.map((b) => (
-                      <li key={b.name}>
-                        <span className="font-bold">{b.name}</span> · {b.graduation} · {b.remaining} · {b.outcome}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="no-print">
-                    <Button size="sm" kind="ghost" onClick={() => consultActions.detachCompare(studentId)}>
-                      {ko.whatIf.attachRemove}
-                    </Button>
-                  </span>
-                </section>
-              )}
-              {card.unverified.length > 0 ? (
-                <section className="break-inside-avoid border-t border-line-soft pt-2">
-                  <h3 className="text-caption font-bold text-muted">{c.unverifiedCardTitle}</h3>
-                  <p className="text-caption text-muted">{c.unverifiedCardSub}</p>
-                  <ul className="mt-1 list-disc space-y-1 pl-6 text-caption text-ink">
-                    {plainNotes(card.unverified).map((u) => (
-                      <li key={u}>{u}</li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-              </>
-            }
-          />
-        </article>
-        <div className="no-print space-y-4">
-          <SharePanel card={card} questions={questions} shares={store.shares} onAdvisor={(url) => signInAdvisor(url.slice(url.indexOf('/consult/view')))} />
-        </div>
-      </div>
-      <div className="no-print">
-        <NoteEditor key={store.notes.length} studentId={studentId} />
-        {store.notes.length > 0 && (
-          <Card className="mt-4">
-            <SectionTitle>{c.noteTitle}</SectionTitle>
-            <ul className="mt-2 space-y-4">
-              {store.notes.map((n) => (
-                <li key={n.id}>
-                  <p className="text-caption font-bold text-muted">
-                    {n.date} · {n.place}
-                    {n.fromAdvisor && <Tag tone="blue">{c.recommended}</Tag>}
-                  </p>
-                  <ul className="mt-1 space-y-2">
-                    {n.decisions.map((d) => (
-                      <DecisionRow key={d.id} studentId={studentId} note={n} d={d} completedTerms={student.completedTerms} onPlace={() => placeToRoadmap(n.id, d)} />
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
+      <article className="print-sheet rounded-card border border-edge bg-raised p-4 lg:p-6">
+        <h2 className="mb-2 text-section text-deep">
+          {c.cardTitle}
+          <span className="ml-2 text-caption font-semibold text-muted">{todayIso()}</span>
+        </h2>
+        <label className="no-print mb-2 block text-caption text-muted">
+          {c.nameLabel}
+          <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} className={`mt-1 w-full ${FIELD}`} autoComplete="off" />
+          <span className="mt-1 block">{c.nameHint}</span>
+        </label>
+        <CardView
+          vm={fullVm}
+          preview
+          name={name.trim() || undefined}
+          onAsk={(s) => ask(s.topic)}
+          questions={<QuestionsEditor questions={questions} onChange={setQuestions} signals={card.signals} />}
+          extra={
+            <>
+            {store.compare && store.compare.length > 0 && (
+              <section className="break-inside-avoid border-t border-line-soft pt-2">
+                <h3 className="text-caption font-bold text-muted">{ko.whatIf.attachTitle}</h3>
+                <p className="text-caption text-muted">{ko.whatIf.attachSub}</p>
+                <ul className="mt-1 space-y-1 text-caption text-ink">
+                  {store.compare.map((b) => (
+                    <li key={b.name}>
+                      <span className="font-bold">{b.name}</span> · {b.graduation} · {b.remaining} · {b.outcome}
+                    </li>
+                  ))}
+                </ul>
+                <span className="no-print">
+                  <Button size="sm" kind="ghost" onClick={() => consultActions.detachCompare(studentId)}>
+                    {ko.whatIf.attachRemove}
+                  </Button>
+                </span>
+              </section>
+            )}
+            {card.unverified.length > 0 ? (
+              <section className="break-inside-avoid border-t border-line-soft pt-2">
+                <h3 className="text-caption font-bold text-muted">{c.unverifiedCardTitle}</h3>
+                <p className="text-caption text-muted">{c.unverifiedCardSub}</p>
+                <ul className="mt-1 list-disc space-y-1 pl-6 text-caption text-ink">
+                  {plainNotes(card.unverified).map((u) => (
+                    <li key={u}>{u}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            </>
+          }
+        />
+      </article>
+      <div className="no-print mt-4 space-y-3">
+        <MobileFold always title={c.shareTitle} summary={c.shareSub} data-guide="consult-share">
+          <div className="space-y-4">
+            <SharePanel card={card} questions={questions} shares={store.shares} onAdvisor={(url) => signInAdvisor(url.slice(url.indexOf('/consult/view')))} />
+          </div>
+        </MobileFold>
+        <MobileFold key={accepted} defaultOpen={accepted > 0} always title={c.noteTitle} summary={c.noteSub} data-consult-notes="">
+          <NoteEditor key={store.notes.length} studentId={studentId} />
+          {store.notes.length > 0 && (
+            <Card className="mt-4">
+              <ul className="space-y-4" aria-label={c.noteTitle}>
+                {store.notes.map((n) => (
+                  <li key={n.id}>
+                    <p className="text-caption font-bold text-muted">
+                      {n.date} · {n.place}
+                      {n.fromAdvisor && <Tag tone="blue">{c.recommended}</Tag>}
+                    </p>
+                    <ul className="mt-1 space-y-2">
+                      {n.decisions.map((d) => (
+                        <DecisionRow key={d.id} studentId={studentId} note={n} d={d} completedTerms={student.completedTerms} onPlace={() => placeToRoadmap(n.id, d)} />
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </MobileFold>
       </div>
       <Basis />
     </div>
@@ -279,10 +283,8 @@ function SharePanel({ card, questions, shares, onAdvisor }: { card: ReturnType<t
   const current = made ? (shares.find((s) => s.id === made.id) ?? made) : null;
   return (
     <>
-      <Card guide="consult-share">
-        <SectionTitle>{c.shareTitle}</SectionTitle>
-        <p className="text-caption text-muted">{c.shareSub}</p>
-        <fieldset className="mt-2">
+      <Card>
+        <fieldset>
           <legend className="text-caption font-bold text-muted">{c.scopesLabel}</legend>
           <div className="mt-1 grid grid-cols-2 gap-1">
             {SHARE_SCOPES.map((s) => (
@@ -369,10 +371,8 @@ function NoteEditor({ studentId }: { studentId: string }) {
     showToast(c.noteSaved);
   };
   return (
-    <Card className="mt-4">
-      <SectionTitle>{c.noteTitle}</SectionTitle>
-      <p className="text-caption text-muted">{c.noteSub}</p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-[auto_1fr]">
+    <Card>
+      <div className="grid gap-2 sm:grid-cols-[auto_1fr]">
         <label className="text-caption text-muted">
           {c.noteDate}
           <input type="date" value={date} onChange={(e) => setDate(e.target.value || todayIso())} className={`mt-1 w-full ${FIELD}`} />
