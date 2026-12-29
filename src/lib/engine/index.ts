@@ -7,6 +7,5 @@ export * from './trace';
 export * from './reassign';
 export * from './liberal';
 export { BundleError } from '../curriculum/load';
-export * from './bingo';
 export * from './credit-sources';
 export * from '../curriculum/credit-sources';

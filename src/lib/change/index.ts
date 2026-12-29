@@ -368,3 +368,4 @@ export function plannedRequest(student: Pick<Student, 'plannedChange'>): ChangeR
 
 export * from './fill';
 export * from './auto';
+export * from './rest';

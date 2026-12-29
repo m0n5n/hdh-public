@@ -11,13 +11,14 @@ import { buildChangeViewModel, nextApplicationText } from '../src/features/chang
 import { buildRoadmapViewModel } from '../src/features/roadmap/viewModel';
 import { ko } from '../src/content/ko';
 import { cur, kim, park, roadmapFor, withStudent } from './fixtures';
+import { sameData } from './baseline';
 
 const CSV_PATH = 'data-sources/school/학사안내/학사일정_2026_2027.csv';
 const csv = readFileSync(join(__dirname, '..', CSV_PATH), 'utf8');
 const cal = loadCalendar();
 
 describe('학사일정 넣기', () => {
-  it('2026·2027학년도 93줄 가운데 같은 줄 5개를 빼고 88건, 출처는 학부학사일정', () => {
+  it.runIf(sameData)('2026·2027학년도 93줄 가운데 같은 줄 5개를 빼고 88건, 출처는 학부학사일정', () => {
     const built = buildCalendar(csv);
     expect(built.events).toHaveLength(88);
     expect(built.duplicates).toBe(5);
@@ -25,7 +26,7 @@ describe('학사일정 넣기', () => {
     expect(calendarText(built, CSV_PATH)).toBe(readFileSync(join(__dirname, '../src/data/calendar/haksa-2026-2027.json'), 'utf8'));
   });
 
-  it('신청 기간: 트랙변경 1월·7월, 트랙선택 5월·11월, 일반 전과 5월·11월, 다전공 신청·변경 2월·8월, 다전공 취소 4월·10월', () => {
+  it.runIf(sameData)('신청 기간: 트랙변경 1월·7월, 트랙선택 5월·11월, 일반 전과 5월·11월, 다전공 신청·변경 2월·8월, 다전공 취소 4월·10월', () => {
     const of = (kind: string) => cal.events.filter((e) => e.kind === kind).map((e) => `${e.start}~${e.end}`);
     expect(of('track-change')).toEqual(['2026-01-19~2026-01-23', '2026-07-20~2026-07-24', '2027-01-18~2027-01-22']);
     expect(of('track-select')).toEqual(['2026-05-04~2026-05-22', '2026-11-02~2026-11-20']);

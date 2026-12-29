@@ -2,7 +2,9 @@
 import { z } from 'zod';
 import programsJson from '../../data/extracurricular/programs.json';
 import talentProgramsJson from '../../data/extracurricular/talent-programs.json';
+import { withCenter } from '../center/override';
 import { loadCurriculum, type Curriculum } from '../curriculum/load';
+import { withRecruiting, type RecruitFile, type RecruitItem } from './recruitTable';
 import { ExCatalogSchema, TalentProgramsSchema, type Competency, type ExProgram, type Recruiting, type TalentArea, type TalentPrograms } from './schema';
 
 /** 영역 기준(programs.json talent)에 가이드북의 기준 교과목과 지정 프로그램을 붙인 것 */
@@ -61,9 +63,16 @@ ${z.prettifyError(t.error)}`);
   return { updatedAt: data.updatedAt, competencies: data.competencies, programs: data.programs, talent, recruiting: data.recruiting, byId };
 }
 
+/** 저장소의 비교과 파일(형식 검사 전) */
+export const PROGRAMS_FILE = programsJson;
+
 let cached: ExCatalog | null = null;
-/** 저장소에 들어 있는 프로그램 목록(저장소의 교육과정 데이터와 맞춰 검사한다). 한 번 검사한 것을 다시 쓴다 */
+/** 비교과 목록(교육과정 데이터와 맞춰 검사한다). 한 번 검사한 것을 다시 쓴다. 운영 대시보드에서 적용한 모집 목록이 있으면 그것을 읽는다 */
 export function loadExCatalog(): ExCatalog {
-  cached ??= parseExCatalog(programsJson, loadCurriculum());
+  cached ??= withCenter(
+    'recruiting',
+    (d) => parseExCatalog(withRecruiting(programsJson as unknown as RecruitFile, d.items as RecruitItem[], d.asOf), loadCurriculum()),
+    () => parseExCatalog(programsJson, loadCurriculum()),
+  );
   return cached;
 }

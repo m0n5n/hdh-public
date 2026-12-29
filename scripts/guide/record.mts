@@ -26,7 +26,7 @@ interface Chapter {
 }
 const dir = join(process.cwd(), 'src/data/guide/scenes');
 // 장 순서는 src/features/guide/scenes.ts와 같다
-const ORDER = ['start', 'transcript', 'quick', 'roadmap', 'timetable', 'change', 'status', 'activities', 'consult'];
+const ORDER = ['start', 'transcript', 'roadmap', 'timetable', 'change', 'status', 'activities', 'consult'];
 const chapters = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as Chapter)

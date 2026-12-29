@@ -10,7 +10,7 @@ export type GuideGroup = (typeof GUIDE_GROUPS)[number];
 const DestinationSchema = z.enum([...SCREEN_IDS, ...MERGED_IDS]);
 
 /** 장면 틀(player/Stage.tsx)이 그릴 수 있는 화면. 장면의 screen은 이 화면이거나 이 화면의 탭이어야 한다 */
-export const STAGE_SCREENS = ['login', 'input', 'home', 'plan-quick', 'roadmap', 'timetable', 'change', 'status', 'activities', 'todo', 'consult'] as const;
+export const STAGE_SCREENS = ['login', 'input', 'home', 'roadmap', 'timetable', 'change', 'status', 'activities', 'todo', 'consult'] as const;
 export type StageScreen = (typeof STAGE_SCREENS)[number];
 
 export const FeatureSchema = z.object({

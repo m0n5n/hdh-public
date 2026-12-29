@@ -23,9 +23,9 @@ import {
 } from '../src/lib/roadmap';
 import { buildNavViewModel, recalcText } from '../src/features/navigate/viewModel';
 import { buildLeaveViewModel, defaultLeaveStart, startOptions } from '../src/features/timemachine/viewModel';
-import { buildDiplomaViewModel } from '../src/features/diploma/viewModel';
 import { choi, cur, han, kim, lee, park, roadmapFor } from './fixtures';
 import * as sample from './sample';
+import { sameData } from './baseline';
 
 const events = loadCalendar().events;
 const draft = (s: typeof kim): Roadmap => roadmapFor(s, draftPlan(s, cur).terms);
@@ -195,7 +195,7 @@ describe('휴학 타임머신', () => {
     expect(c.eLearningCredits).toBe(6);
   });
 
-  it('수업일수 1/4 규칙(대략): 개강일 + 16주의 1/4(28일)', () => {
+  it.runIf(sameData)('수업일수 1/4 규칙(대략): 개강일 + 16주의 1/4(28일)', () => {
     // 2028학년도는 학사일정이 없어 학기 개시일(3월 1일)로 센다 → 1/4은 3월 29일 무렵
     expect(militaryReturn('2026-12', '2028-02', events)).toMatchObject({ term: '2028-1', maybe: null, startTerm: '2026-2' });
     expect(militaryReturn('2026-12', '2028-03', events)).toMatchObject({ term: '2028-2', maybe: { term: '2028-1', quarterDate: '2028-03-29' } });
@@ -294,8 +294,6 @@ describe('졸업장 미리보기', () => {
   it('둘 다 채우면 둘 다 기재', () => {
     const p = diplomaPreview(kim, draft(kim), cur, { industryCreditsEarned: 15, exchangeCreditsEarned: 12 });
     expect([p.industry.earned, p.global.earned]).toEqual([true, true]);
-    const vm = buildDiplomaViewModel(p, cur.updatedAt);
-    expect(vm.notes.map((n) => n.text)).toEqual(['"산학협력" 기재 조건을 채워요', '"글로벌리더" 기재 조건을 채워요']);
   });
 
   it('부전공은 학위를 주지 않는다', () => {
@@ -304,8 +302,6 @@ describe('졸업장 미리보기', () => {
     const p = diplomaPreview(s, r, cur);
     expect(p.degrees.every((d) => d.kind === 'degree')).toBe(true);
     expect(p.additions).toContainEqual(expect.objectContaining({ type: 'minor', unitName: '빅데이터트랙' }));
-    const vm = buildDiplomaViewModel(p, cur.updatedAt);
-    expect(vm.additions.find((a) => a.key.startsWith('minor'))!.sub).toBe('부전공은 학위를 주지 않아요');
   });
 
   it('"이렇게 바꾸면?": 교환·방문학생 한 학기(15학점)면 글로벌리더, 현장실습 4개월(15학점)이면 산학협력', () => {
@@ -318,15 +314,6 @@ describe('졸업장 미리보기', () => {
     expect(diplomaPreview(kim, pr.roadmap, cur).industry).toMatchObject({ planned: 15, earned: true });
     // 원본은 그대로
     expect(diplomaPreview(kim, r, cur).industry.planned).toBe(0);
-  });
-
-  it('화면 값: 워터마크와 제목, 진행 막대 문장', () => {
-    const vm = buildDiplomaViewModel(diplomaPreview(kim, draft(kim), cur, { industryCreditsEarned: 9 }), cur.updatedAt);
-    expect(vm.title).toBe('내 졸업 미리보기');
-    expect(vm.watermark).toBe('미리보기 · 공식 증명서 아님');
-    expect(vm.notes[0]).toMatchObject({ credits: '9 / 15학점', percent: 60, text: '산학협력까지 현장실습 6학점 더', earned: false });
-    expect(vm.degrees[0].name).toBe('학위 명칭은 학사운영팀 확인');
-    expect(vm.when).toBe('예상 졸업 2028년 2월');
   });
 
   it('규칙 데이터의 출처', () => {

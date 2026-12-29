@@ -17,7 +17,6 @@ import { Morph } from '@/components/depth';
 import { buildNavViewModel, recalcText, type NavViewModel } from '../viewModel';
 import { creditFillPlan, graduationOutlook } from '@/lib/change';
 import { seasonalFillTweaks } from '@/lib/compare';
-import { AddToCompare } from '@/features/compare/components/AddToCompare';
 import { inProgressOf } from '@/lib/roadmap';
 import { buildFillViewModel } from '@/features/creditSources/viewModel';
 import { FillCard } from '@/features/creditSources/components/CreditSources';
@@ -272,7 +271,6 @@ export function Navigate() {
                   <FillCard vm={fill} />
                   {fillPlan && fillPlan.tweaks.length > 0 && (
                     <div className="mt-2">
-                      <AddToCompare name={ko.whatIf.fillName(fillPlan.tweaks.reduce((a, t) => a + (t.kind === 'seasonal' ? t.credits : 0), 0))} tweaks={fillPlan.tweaks} />
                     </div>
                   )}
                 </div>

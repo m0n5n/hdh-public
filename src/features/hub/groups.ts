@@ -55,10 +55,8 @@ export function allFeatures(isDept: boolean): Record<HubGroupId, HubFeature[]> {
     plan: [
       m('roadmap', 'roadmap', 'roadmap'),
       // T-1: 질문 3개로 끝나는 계획 만들기(/plan/quick). 홈·로드맵·온보딩에서도 들어간다
-      m('quickPlan', 'plan-quick', 'check'),
       m('explore', isDept ? 'design' : 'explore', 'compass'),
       m('change', 'change', 'swap'),
-      m('compare', 'compare', 'list'),
       // AF-6: 시간표 짜 보기(로드맵 학기 시트 · 홈 "다음 학기 과목"에서도 들어간다)
       f('timetable', 'timetable', 'calendar'),
       m('career', 'career', 'target'),
@@ -72,20 +70,15 @@ export function allFeatures(isDept: boolean): Record<HubGroupId, HubFeature[]> {
       m('checklist', 'todo', 'check'),
       // 이수 현황·졸업 내비·할 일의 탭과 화면 안 구역(V-2)
       f('requirements', 'requirements', 'list'),
-      f('bingo', 'liberal-bingo', 'check'),
       f('timemachine', 'timemachine', 'calendar'),
       // AK-3 재수강 계산기(졸업요건 › 만약에)
       f('retake', 'retake', 'credits'),
       f('fill', 'navigate', 'plus'),
-      f('diploma', 'diploma-preview', 'award'),
       f('calendar', 'calendar', 'calendar'),
-      f('wrapped', 'wrapped', 'star'),
       f('style', 'roadmap', 'star'),
     ],
     act: [
       m('activities', 'activities', 'award'),
-      m('notices', 'notices', 'news'),
-      m('overseas', 'overseas', 'compass'),
       // 진로 목표의 탭(V-2)
       f('grad', 'grad', 'target'),
       // 비교과·자격증에서 이어지는 화면(V-2 내리기: 진로 로드맵 더보기·기능 한눈에·검색)
@@ -107,7 +100,6 @@ export function allFeatures(isDept: boolean): Record<HubGroupId, HubFeature[]> {
       f('settings', 'settings', 'settings'),
       f('myData', 'my-data', 'download'),
       f('privacy', 'privacy', 'info'),
-      f('changes', 'changes', 'news'),
       // 서비스 소개(W-2): 바닥·로그인 전 위 메뉴로 가는 화면
       f('about', 'about', 'info'),
       // 트랙 바꾸면?에서 이어지는 화면(V-2 내리기)

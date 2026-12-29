@@ -39,9 +39,10 @@ describe('메뉴 크기(V-2 목표)', () => {
 describe('합친 화면 = 품은 화면의 탭', () => {
   it('합친 화면마다 품은 화면의 탭 목록에 있고, 품은 화면은 메뉴에 있다', () => {
     const menu = new Set(siteMenu(false).flatMap((g) => g.items.map((i) => i.screen)));
+    // 지운 화면(RETIRED)은 옛 주소를 넘길 이름만 남아 탭에 없다
     for (const id of MERGED_IDS) {
       const host = MERGED[id].screen as TabHost;
-      expect(SCREEN_TABS[host] as readonly string[], id).toContain(id);
+      expect((SCREEN_TABS[host] as readonly string[]).includes(id), id).toBe(!isRetired(id));
       expect(menu.has(host), host).toBe(true);
       expect(screenOfDestination(id)).toBe(host);
     }

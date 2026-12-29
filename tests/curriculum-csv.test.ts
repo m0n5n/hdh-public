@@ -27,7 +27,7 @@ describe('CSV 읽기', () => {
   });
   it('모르는 머리글이나 빠진 머리글을 알려 준다', () => {
     expect(() => toRows(parseCsv('단위ID,과목\n'))).toThrow(/모르는 머리글/);
-    expect(() => toRows(parseCsv('단위ID,과목코드\n'))).toThrow(/머리글이 빠졌다/);
+    expect(() => toRows(parseCsv('단위ID,과목코드\n'))).toThrow(/머리글이 빠졌어요/);
   });
 });
 
@@ -83,10 +83,10 @@ describe('규칙 데이터로 묶기', () => {
   it('같은 과목의 학점이 줄마다 다르거나, 학번 판의 기간이 겹치면 막는다', () => {
     expect(() =>
       build(csv('a-unit,가,트랙,사회과학부,,2023,,R09F101,거시경제학,3,전필,2,,', 'b-unit,나,트랙,사회과학부,,2023,,R09F101,거시경제학,2,전선,2,,')),
-    ).toThrow(/과목명·학점·개설학기가 다르다/);
+    ).toThrow(/과목명·학점·개설학기가 달라요/);
     expect(() =>
       build(csv('a-unit,가,트랙,사회과학부,,2023,,R09F101,거시경제학,3,전필,2,,', 'a-unit,가,트랙,사회과학부,,2026,,R09F101,거시경제학,3,전선,2,,')),
-    ).toThrow(/적용 기간이 겹친다/);
+    ).toThrow(/적용 기간이 겹쳐요/);
   });
 
   it('없는 선수과목을 막는다', () => {
@@ -95,7 +95,7 @@ describe('규칙 데이터로 묶기', () => {
 
   it('과목 사전에 있던 과목의 값이 바뀌면 경고한다', () => {
     const r = build(csv('a-unit,가,트랙,사회과학부,,2023,,CTS0013,경제원론I(미시경제기초),3,전기,1,,'), { courses: catalogJson.courses as Course[], units: [] });
-    expect(r.warnings).toEqual(['CTS0013: 과목 사전의 값을 바꾼다(경제원론I(미시경제기초) 3학점 1·2학기 → 경제원론I(미시경제기초) 3학점 1학기).']);
+    expect(r.warnings).toEqual(['CTS0013: 과목 사전의 값을 바꿔요(경제원론I(미시경제기초) 3학점 1·2학기 → 경제원론I(미시경제기초) 3학점 1학기).']);
   });
 
   it('템플릿 파일(docs/templates)을 그대로 읽을 수 있다', () => {
@@ -142,7 +142,7 @@ describe('시간표로 만든 과목표를 넣을 때(2026-11-27)', () => {
     const old: Course = { code: 'CTA0008', name: '인테리어디자인과 코디네이션', credits: 3, offered: [2], liberalArts: true, retired: true, lastOffered: '2017-2' };
     const r = build(csv('a-unit,가,트랙,디자인대학,,2023,,CTA0008,인테리어디자인과 코디네이션,3,전기,1·2,,'), { courses: [old], units: [] });
     expect(r.courses[0]).toEqual({ code: 'CTA0008', name: '인테리어디자인과 코디네이션', credits: 3, offered: [1, 2] });
-    expect(r.warnings.some((w) => w.includes('전공 과목으로 바꾼다'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('전공 과목으로 바꿔요'))).toBe(true);
   });
 
   it('다른 도구가 넣은 선수과목(source가 있는 것)은 다시 넣어도 남긴다. 과목이 빠진 판으로는 옮기지 않는다', () => {

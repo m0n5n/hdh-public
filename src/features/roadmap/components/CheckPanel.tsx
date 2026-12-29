@@ -2,7 +2,6 @@
 
 // 진로 로드맵 졸업 점검판(M-0) "이 로드맵대로 하면". 값은 모두 viewModel(../checkPanel.ts)이 만든다. 이 파일은 그리기만 한다.
 // D-044: 목표 머리의 "점검 보기"로 여는 시트 하나(CheckPanelBody). 같은 내용이던 PC 오른쪽 접힌 칸은 뺐다.
-import { isRetired } from '@/features/demo/screens';
 import { type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { useAfterFirstPaint, useEnterClass } from '@/components/motion';
@@ -18,7 +17,6 @@ export interface CheckPanelActions {
   onAdd: (term: number, code: string, area: Area, toast: string) => void;
   onJump: (term: number) => void;
   onChange: () => void;
-  onCompare: () => void;
 }
 
 /** 값이 바뀌면 한 번 옅게 깜빡인다(처음 그릴 때는 그대로). key를 값으로 주어 바뀔 때만 다시 그린다 */
@@ -39,10 +37,6 @@ function Body({ view, actions }: { view: CheckPanelView; actions: CheckPanelActi
           <Icon name="swap" size={16} />
           {q.toChange}
         </button>
-        {!isRetired('compare') && <button type="button" onClick={actions.onCompare} className="inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
-          <Icon name="list" size={16} />
-          {q.toCompare}
-        </button>}
       </div>
     </div>
   ) : null;

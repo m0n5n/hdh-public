@@ -4,20 +4,18 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useInViewOnce } from '@/components/motion';
 import { barRatio, buildStatusViewModel, statusSummary, statusTable, type StatusTableRow } from '@/features/status/viewModel';
-import { checkChangeWith, plannedRequest } from '@/lib/change';
 import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
 import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, nextRequired, offeredText, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
-import { isRetired } from '@/features/demo/screens';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { GOAL_PREP_TODO, goalPrepTodo, useGoalBrief } from '@/features/roadmap/goalBrief';
 import { requestGoalSheet } from '@/features/roadmap/goalRequest';
 import { selectBundle } from '@/lib/curriculum/load';
 import { retakeChip } from '@/features/retake/viewModel';
 import { SeasonalCard, SeasonalPullLine } from '@/features/creditSources/components/SeasonalCard';
-import { Bar, Button, SURFACE, Card, Cells, Chip, Details, EmptyState, FIELD, MobileFold, Note, PageTitle, Row, SectionTitle, Segmented, Stat, Tag, Dot } from '@/components/ui';
+import { Bar, Button, SURFACE, Card, Cells, Details, EmptyState, FIELD, MobileFold, Note, PageTitle, SectionTitle, Segmented, Stat, Tag, Dot } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { Morph } from '@/components/depth';
 import { CATEGORY, TOTAL, liberalAreaClass } from '@/components/palette';
@@ -505,12 +503,6 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
             right={
               <span className="flex flex-wrap items-center gap-1">
                 <Tag tone={vm.liberal.done ? 'success' : 'warn'}>{vm.liberal.done ? q.liberalAllDone : vm.liberal.summary}</Tag>
-                {!isRetired('liberal-bingo') && (
-                  <Chip tone="action" onClick={() => go('liberal-bingo')}>
-                    {ko.bingo.open}
-                    <Icon name="chevron-right" size={16} />
-                  </Chip>
-                )}
               </span>
             }
           >

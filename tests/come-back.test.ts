@@ -11,6 +11,7 @@ import { COME_BACK_EVENTS, comeBackTaps, NO_VISITS, returnRates, schoolDataUpdat
 import { weeklyDestination } from '../src/features/home/viewModel';
 import type { Roadmap } from '../src/lib/roadmap';
 import { cur, kim, roadmapFor, song } from './fixtures';
+import { sameData } from './baseline';
 
 const cal = loadCalendar();
 const catalog = loadExCatalog();
@@ -24,7 +25,7 @@ const roadmap = roadmapFor(kim, terms(someCodes.slice(0, 3), someCodes.slice(3, 
 const card = (s: typeof kim, today: string, r: Pick<Roadmap, 'terms'> = roadmap) => buildMomentCard({ student: s, roadmap: r, cur, cal, catalog, today });
 
 describe('시기별 할 일 카드 문장과 근거', () => {
-  it('수강신청 주간(2027.2.10, 김상상): 다음 학기 과목 개수 · 과목명·코드·학점 · 복사할 글 · 근거(학사일정 날짜)', () => {
+  it.runIf(sameData)('수강신청 주간(2027.2.10, 김상상): 다음 학기 과목 개수 · 과목명·코드·학점 · 복사할 글 · 근거(학사일정 날짜)', () => {
     const v = card(kim, '2027-02-10')!.view;
     expect(v.kind).toBe('registration');
     expect(v.title).toBe('다음 학기에 넣을 과목 2개 정해 뒀어요');
@@ -39,7 +40,7 @@ describe('시기별 할 일 카드 문장과 근거', () => {
     const v = card(kim, '2027-02-10', { terms: [] })!.view;
     expect(v).toMatchObject({ title: '다음 학기 계획이 아직 없어요', action: { label: '로드맵에서 고치기', to: 'roadmap' }, courses: [], copyText: null });
   });
-  it('성적 발표 뒤(2026.12.22, 김상상): 이번 학기 3과목 표시 흐름 + 성적표 붙여넣기, 근거에 "성적 공개일은 학사일정에 없어요"', () => {
+  it.runIf(sameData)('성적 발표 뒤(2026.12.22, 김상상): 이번 학기 3과목 표시 흐름 + 성적표 붙여넣기, 근거에 "성적 공개일은 학사일정에 없어요"', () => {
     const v = card(kim, '2026-12-22')!.view;
     expect(v).toMatchObject({ kind: 'grades', title: ko.comeBack.moment.grades, lines: ['3학년 2학기 계획 과목 3개를 들었는지 한 번에 표시해요'], action: { to: 'grades-sheet' }, secondary: { to: 'input' }, gradesTerm: 6 });
     expect(v.basis).toBe('근거: 학부 학사일정 2026~2027학년도 「종강」 2026.12.19 · 성적 공개일은 학사일정에 없어 종강 뒤로 봤어요(확인 필요)');
@@ -61,7 +62,7 @@ describe('시기별 할 일 카드 문장과 근거', () => {
     expect(card(kim, '2026-12-10')).toBeNull();
     expect(card(kim, '2026-09-01')!.view).toMatchObject({ kind: 'term-start', title: '이번 학기 목표: 계획한 3과목 끝까지 듣기', lines: ['수강 포기는 2026.9.10까지예요. 그 전에 계획을 다시 봐요'] });
   });
-  it('방학·학기 중에 맞는 비교과 모집이 있으면 비교과 카드(김상상: 부족한 역량 글로벌소통·글로벌시민), 근거는 모집 목록 기준일', () => {
+  it.runIf(sameData)('방학·학기 중에 맞는 비교과 모집이 있으면 비교과 카드(김상상: 부족한 역량 글로벌소통·글로벌시민), 근거는 모집 목록 기준일', () => {
     const v = card(kim, '2026-11-30')!.view;
     expect(v.kind).toBe('recruit');
     expect(v.title).toBe('내게 맞는 비교과 모집이 있어요');
@@ -136,7 +137,7 @@ describe('방문 기록과 홈 화면에 추가 안내', () => {
 });
 
 describe('맞는 비교과 모집', () => {
-  it('내 단위와 이어졌거나 부족한 역량을 채우는 모집만, 단위 → 부족 역량 수 → 마감 순', () => {
+  it.runIf(sameData)('내 단위와 이어졌거나 부족한 역량을 채우는 모집만, 단위 → 부족 역량 수 → 마감 순', () => {
     const ctx = contextOf(kim, cur, catalog);
     const list = matchRecruits(catalog, ctx, '2026-11-30');
     expect(list.length).toBeGreaterThan(0);

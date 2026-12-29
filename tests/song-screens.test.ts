@@ -1,25 +1,22 @@
-// 송바름(#song) 화면 값: 내 현황, 트랙 바꾸면?, 졸업 내비, 휴학 타임머신, 교양 빙고, 졸업장 미리보기, Wrapped, 상담 준비 카드, 로드맵, 학사일정이
+// 송바름(#song) 화면 값: 내 현황, 트랙 바꾸면?, 졸업 내비, 휴학 타임머신, 상담 준비 카드, 로드맵, 학사일정이
 // 계산 오류 없이 만들어지는지와, 이 학생에게 새로 붙인 값(졸업 가능 여부, 트랙변경 알림·할 일, 지난 휴학)을 확인한다.
 // 체험 모드의 대표 로드맵(features/demo/data.ts buildInitialRoadmap)과 같은 방법으로 로드맵을 만든다: 2026-2는 수강 중 7과목, 그 뒤는 초안.
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
-import { buildBingoViewModel } from '../src/features/bingo/viewModel';
 import { buildCalendarViewModel, calendarFile, plannedChangeTodo } from '../src/features/calendar/viewModel';
 import { buildChangeViewModel, buildOutlookViewModel } from '../src/features/change/viewModel';
 import { signalQuestion } from '../src/features/consult/viewModel';
-import { buildDiplomaViewModel } from '../src/features/diploma/viewModel';
 import { buildActivitiesViewModel } from '../src/features/extracurricular/viewModel';
 import { buildNavViewModel } from '../src/features/navigate/viewModel';
 import { buildRoadmapViewModel } from '../src/features/roadmap/viewModel';
 import { buildCreditsBoard } from '../src/features/status/boardViewModel';
 import { buildStatusViewModel } from '../src/features/status/viewModel';
 import { buildLeaveViewModel } from '../src/features/timemachine/viewModel';
-import { buildWrappedViewModel } from '../src/features/wrapped/viewModel';
 import { loadCalendar } from '../src/lib/calendar';
 import { checkChange, graduationOutlook, plannedRequest } from '../src/lib/change';
 import { buildCard, collectSignals } from '../src/lib/consult';
 import { assess } from '../src/lib/engine';
-import { checkRoadmap, compareLeave, criticalPath, diplomaPreview, draftPlan, inProgressOf, usedLeaveTerms, withInProgress, type InProgressCourse, type Roadmap } from '../src/lib/roadmap';
+import { checkRoadmap, compareLeave, criticalPath, draftPlan, inProgressOf, usedLeaveTerms, withInProgress, type InProgressCourse, type Roadmap } from '../src/lib/roadmap';
 import { cur, roadmapFor, withStudent, song } from './fixtures';
 
 const cal = loadCalendar();
@@ -58,14 +55,10 @@ describe('송바름 화면: 계산 오류 없이 열린다', () => {
     expect(() => buildRoadmapViewModel(check, roadmap, cur)).not.toThrow();
   });
 
-  it('졸업 내비·교양 빙고·졸업장 미리보기·Wrapped·비교과가 만들어진다(비교과는 졸업 기준 채움)', () => {
+  it('졸업 내비 · 비교과가 만들어진다(비교과는 졸업 기준 채움)', () => {
     const nav = criticalPath(song, roadmap, cur, { check });
     expect(nav.combinationError).toBeNull();
     expect(() => buildNavViewModel(nav, song, roadmap, cur)).not.toThrow();
-    expect(() => buildBingoViewModel({ student: song, roadmap, cur })).not.toThrow();
-    expect(() => buildDiplomaViewModel(diplomaPreview(song, roadmap, cur), cur.updatedAt)).not.toThrow();
-    const wrapped = buildWrappedViewModel({ student: song, roadmap, cur, today: '2026-11-27', cal, todos: [], showGpa: true });
-    expect(wrapped.cards.length).toBeGreaterThan(0);
     // 역량별 포인트 자료가 없어도 맞춤 추천이 오류 없이 돈다
     expect(song.competencyPoints).toBeUndefined();
     const ex = buildActivitiesViewModel(song, roadmap, cur);

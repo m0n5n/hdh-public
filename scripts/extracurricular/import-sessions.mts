@@ -14,7 +14,6 @@
 // 같은 입력이면 같은 파일이 나온다. 이 파일은 src의 소스 파일을 가져오지 않는다.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-// @ts-expect-error -- node --experimental-strip-types로 돌리려면 확장자를 적어야 한다(tsc는 .mts 확장자 가져오기를 막는다)
 import { decode, idOf, parseCsv } from './import-annual.mts';
 
 const DEFAULT_MATCH = 'data-sources/school/비교과프로그램/연간목록_실제역량_매칭_2026-11-27.csv';

@@ -13,12 +13,10 @@ import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { graduationCalendar, withCombination } from '@/lib/roadmap';
 import type { Roadmap } from '@/lib/roadmap';
 import { cur, todayIso } from '@/features/demo/data';
-import { isRetired } from '@/features/demo/screens';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { requestGoalSheet } from '@/features/roadmap/goalRequest';
 import { TabLoading } from '@/features/hub/components/TabLoading';
 import { calendarProfile } from '@/features/calendar/viewModel';
-import { useAddToCompare } from '@/features/compare/useCompare';
 import { GradLinks } from '@/features/grad/components/GradChip';
 import { Button, Card, Mark, Note, SectionTitle, Select, Tag } from '@/components/ui';
 import { Section } from '@/components/page';
@@ -120,7 +118,6 @@ export function GoalPackage({
     const d = graduationCalendar(withCombination(student, roadmap), term).degree;
     return ko.checkPanel.date(d.year, d.month);
   };
-  const addVariant = useAddToCompare();
 
   const confirm = () => {
     if (!plan || plan.added === 0 || !job) return;
@@ -204,16 +201,6 @@ export function GoalPackage({
                 <Button disabled={plan.added === 0} onClick={confirm}>
                   {f.accept}
                 </Button>
-                {!isRetired('compare') && <Button
-                  kind="secondary"
-                  icon="list"
-                  disabled={plan.added === 0}
-                  onClick={() => {
-                    if (addVariant(c.variantName(job.name), [], plan.roadmap)) setPreview(false);
-                  }}
-                >
-                  {c.asVariant}
-                </Button>}
                 <Button kind="ghost" onClick={() => setPreview(false)}>
                   {c.cancel}
                 </Button>

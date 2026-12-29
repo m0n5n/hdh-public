@@ -8,9 +8,9 @@ import type { GuideChapter } from './schema';
 
 /** 맨 위 큰 카드 3장 = 재생 목록(장 id를 본 순서대로) */
 export const PLAYLISTS = [
-  { id: 'first', art: 'signpost', chapters: ['start', 'transcript', 'quick'] },
+  { id: 'first', art: 'signpost', chapters: ['start', 'transcript', 'roadmap'] },
   { id: 'left', art: 'checklist', chapters: ['status', 'roadmap', 'activities'] },
-  { id: 'change', art: 'chat', chapters: ['change', 'quick', 'consult'] },
+  { id: 'change', art: 'chat', chapters: ['change', 'consult'] },
 ] as const;
 export type PlaylistId = (typeof PLAYLISTS)[number]['id'];
 

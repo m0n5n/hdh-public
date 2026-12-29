@@ -20,7 +20,7 @@ describe('기능 목록(features.json)', () => {
   it('형식에 맞고, 기능마다 이름·한 줄 설명·누구에게·들어가는 곳·걸리는 시간·묶음·가이드 장이 있다', () => {
     const { list, groups } = loadFeatures();
     expect(Object.keys(groups)).toEqual([...GUIDE_GROUPS]);
-    expect(list.length).toBeGreaterThanOrEqual(40);
+    expect(list.length).toBeGreaterThanOrEqual(35);
     for (const f of list) {
       expect(f.name.length, f.key).toBeGreaterThan(1);
       expect(f.desc.length, f.key).toBeLessThanOrEqual(40);
@@ -87,7 +87,7 @@ describe('기능 목록(features.json)', () => {
 
 describe('장면(scenes/*.json)', () => {
   it('장 9개: 시작하기 → 성적표 → 질문 3개 → 로드맵 → 시간표 → 트랙 변경 → 이수 현황 → 비교과 → 상담. 장마다 단계 3~5개', () => {
-    expect(CHAPTERS.map((c) => c.id)).toEqual(['start', 'transcript', 'quick', 'roadmap', 'timetable', 'change', 'status', 'activities', 'consult']);
+    expect(CHAPTERS.map((c) => c.id)).toEqual(['start', 'transcript', 'roadmap', 'timetable', 'change', 'status', 'activities', 'consult']);
     for (const c of CHAPTERS) {
       expect(c.steps.length, c.id).toBeGreaterThanOrEqual(3);
       expect(c.steps.length, c.id).toBeLessThanOrEqual(5);

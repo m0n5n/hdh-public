@@ -15,6 +15,8 @@ export const SeasonalRulesSchema = z.object({
   announceMonths: z.object({ summer: z.number().int().min(1).max(12), winter: z.number().int().min(1).max(12) }),
   registerMonths: z.object({ summer: z.array(z.number().int().min(1).max(12)), winter: z.array(z.number().int().min(1).max(12)) }),
   classDays: z.number().int().positive(),
+  /** 희망강좌조사(열렸으면 하는 과목을 적는 조사)의 달과 출처 */
+  wish: z.object({ months: z.object({ summer: z.number().int().min(1).max(12), winter: z.number().int().min(1).max(12) }), source: z.string().url(), asOf: z.string().regex(DATE) }),
   minEnrollment: z.object({ major: z.number().int(), liberal: z.number().int() }),
   points: z.array(z.string().min(1)).min(1),
   apply: z.string().min(1),
@@ -69,4 +71,12 @@ export function seasonalNow(cal: Calendar, today: string, rules: SeasonalRules =
   // 다음 계절: 1~4월이면 여름, 7~10월이면 겨울(수강신청 달 앞)
   const season: Season = month <= 6 ? 'summer' : 'winter';
   return { kind: 'next', season, start: upcoming(season), announceMonth: rules.announceMonths[season] };
+}
+
+/** 오늘 달이 희망강좌조사 달이면 그 계절, 아니면 다음 조사의 달 */
+export function seasonalWishTime(today: string, rules: SeasonalRules = seasonalRules()): { open: Season | null; nextMonth: number } {
+  const month = Number(today.slice(5, 7));
+  const { summer, winter } = rules.wish.months;
+  const open = month === summer ? 'summer' : month === winter ? 'winter' : null;
+  return { open, nextMonth: open ? month : month < summer || month > winter ? summer : winter };
 }

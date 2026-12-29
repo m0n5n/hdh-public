@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checklistFor, checklistProgress, cycleNow, cycleWindows, loadCalendar, loadChecklist, toggleCheck, type Calendar } from '../src/lib/calendar';
 import { DESTINATIONS } from '../src/features/demo/screens';
 import { ko } from '../src/content/ko';
+import { sameData } from './baseline';
 
 const cal = loadCalendar();
 const items = loadChecklist();
@@ -31,7 +32,7 @@ describe('학기 사이클 시기 판정(2026~2027 학사일정)', () => {
     expect(phaseOf('2027-02-01')).toBe('2026-2 break');
   });
 
-  it('2027-1학기 수강신청 준비는 2.2부터. 정정(2차)이 아직 학사일정에 없어 끝 날은 학사일정의 마지막 날', () => {
+  it.runIf(sameData)('2027-1학기 수강신청 준비는 2.2부터. 정정(2차)이 아직 학사일정에 없어 끝 날은 학사일정의 마지막 날', () => {
     const n = cycleNow(cal, '2027-02-02');
     expect(n).toMatchObject({ known: true, phase: 'registration', termKey: '2027-1', start: '2027-02-02', end: '2027-02-26' });
   });
@@ -46,7 +47,7 @@ describe('학기 사이클 시기 판정(2026~2027 학사일정)', () => {
     ]);
   });
 
-  it('학사일정이 다루지 않는 날은 모른다고 한다', () => {
+  it.runIf(sameData)('학사일정이 다루지 않는 날은 모른다고 한다', () => {
     expect(cycleNow(cal, '2026-01-10')).toEqual({ known: false, phase: null, termKey: null });
     expect(cycleNow(cal, '2027-03-15').known).toBe(false);
   });

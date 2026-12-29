@@ -20,7 +20,7 @@ test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인
   const hero = page.locator('[data-landing-hero]');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(hero.getByRole('link', { name: '하고 싶은 일로 찾기' }).or(hero.getByRole('button', { name: '하고 싶은 일로 찾기' }))).toBeInViewport({ ratio: 1 });
+  await expect(hero.getByRole('link', { name: '내 로드맵 짜기' }).or(hero.getByRole('button', { name: '내 로드맵 짜기' }))).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('button', { name: '내 성적표로 시작' })).toBeInViewport({ ratio: 1 });
   await expect(hero.getByRole('link', { name: '체험 학생으로 둘러보기' })).toBeInViewport({ ratio: 1 });
   // 시연 투어는 첫 화면 버튼이 아니라 시연 주소(/?tour=1)로만 연다(AK-1)
@@ -184,14 +184,14 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
 });
 
 // 체험해 보기 → 체험 학생 고르기 → 홈, 서비스 소개, 움직임 줄이기
-test('체험해 보기 → 체험 학생 고르기 → 홈까지', async ({ page }) => {
+test('체험해 보기 → 체험 학생 고르기 → 빈 로드맵까지', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator('main').getByRole('button', { name: /김상상/ }).first().click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('[data-answer="when"]').getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/roadmap$/);
+  await expect(page.locator('[data-tray]')).toBeVisible({ timeout: 20_000 });
 });
 
 test('서비스 소개(/about): 열리고, 위 메뉴·바닥에서 갈 수 있고, 연표와 만든 사람들(역할만)이 보인다', async ({ page }) => {

@@ -8,31 +8,23 @@ import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { Sheet, useSheetState } from '@/components/sheet';
 import { useMedia } from '@/components/depth';
-import type { RoadmapMenuGroup, RoadmapMenuItem } from '@/features/roadmap/menu';
+import type { RoadmapMenuItem } from '@/features/roadmap/menu';
 
 const ROW = 'hdh-press flex min-h-[48px] w-full items-center gap-2 rounded-box px-2 text-left text-body text-ink hover:bg-tint2';
 
 /** 더보기 안의 내용(시트·드롭다운 같은 것) */
-function MenuBody({ groups, onPick }: { groups: RoadmapMenuGroup[]; onPick: (item: RoadmapMenuItem) => void }) {
+function MenuBody({ items, onPick }: { items: RoadmapMenuItem[]; onPick: (item: RoadmapMenuItem) => void }) {
   return (
-    <div className="space-y-4 p-4">
-      {groups.map((g) => (
-        <section key={g.id} aria-label={g.title}>
-          <h3 className="mb-1 text-caption font-bold text-muted">{g.title}</h3>
-          <ul>
-            {g.items.map((it) => (
-              <li key={it.id}>
-                <button type="button" data-menu={it.id} onClick={() => onPick(it)} className={ROW}>
-                  <Icon name={it.icon} size={20} className="flex-none text-blue" />
-                  <span className="min-w-0 flex-1">{it.label}</span>
-                  {it.action.kind === 'go' || it.action.kind === 'prepare' ? <Icon name="chevron-right" size={16} className="flex-none text-muted" /> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <ul className="p-2">
+      {items.map((it) => (
+        <li key={it.id}>
+          <button type="button" data-menu={it.id} onClick={() => onPick(it)} className={ROW}>
+            <Icon name={it.icon} size={20} className="flex-none text-blue" />
+            <span className="min-w-0 flex-1">{it.label}</span>
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -40,7 +32,7 @@ function MenuBody({ groups, onPick }: { groups: RoadmapMenuGroup[]; onPick: (ite
  * "⋯ 더보기" 아이콘과 그 메뉴. 휴대폰(1024px 미만)은 아래에서 올라오는 시트(뒤로 가기로 닫힘), PC는 아이콘 아래 드롭다운.
  * run(item)은 항목의 일을 한다. 다른 화면으로 가는 항목은 시트 기록을 되돌린 뒤에 간다(closeThen).
  */
-export function MoreMenu({ groups, run }: { groups: RoadmapMenuGroup[]; run: (item: RoadmapMenuItem) => void }) {
+export function MoreMenu({ items, run }: { items: RoadmapMenuItem[]; run: (item: RoadmapMenuItem) => void }) {
   const pc = useMedia('(min-width: 1024px)');
   const sheet = useSheetState();
   const [drop, setDrop] = useState(false);
@@ -74,7 +66,7 @@ export function MoreMenu({ groups, run }: { groups: RoadmapMenuGroup[]; run: (it
       run(item);
     } else sheet.closeThen(() => run(item));
   };
-  const body = <MenuBody groups={groups} onPick={pick} />;
+  const body = <MenuBody items={items} onPick={pick} />;
   return (
     <div ref={wrap} className="relative">
       <button
@@ -91,7 +83,7 @@ export function MoreMenu({ groups, run }: { groups: RoadmapMenuGroup[]; run: (it
         <Icon name="more" size={20} />
       </button>
       {pc && drop && (
-        <div id={panelId} role="dialog" aria-label={ko.roadmapSimple.moreTitle} className="absolute right-0 top-full z-40 mt-2 max-h-[75vh] w-80 overflow-y-auto rounded-card border border-line-soft bg-overlay shadow-e3">
+        <div id={panelId} role="dialog" aria-label={ko.roadmapSimple.moreTitle} className="absolute right-0 top-full z-40 mt-2 max-h-[75vh] w-64 overflow-y-auto rounded-card border border-line-soft bg-overlay shadow-e3">
           {body}
         </div>
       )}

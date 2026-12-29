@@ -12,7 +12,7 @@ import { loadPackageData } from '@/features/career/usePackageData';
 import { consultActions } from '@/features/consult/store';
 import { useConsultCard } from '@/features/consult/useConsult';
 import { nowMs, randomId } from '@/features/consult/time';
-import { savePng } from '@/features/wrapped/components/Wrapped';
+import { savePng } from '@/features/shared/svgImage';
 import { loadCertCatalog } from '@/lib/certifications';
 import { encodeShare, makeSnapshot } from '@/lib/consult';
 import { buildOnePage, onePageSvg } from '../onePage';

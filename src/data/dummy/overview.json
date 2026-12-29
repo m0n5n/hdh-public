@@ -99,6 +99,287 @@
      "inBook": true
     }
    ]
+  },
+  "seasonal": {
+   "waiting": {
+    "value": 37,
+    "hidden": false
+   },
+   "minStudents": 10,
+   "enough": 4,
+   "rows": [
+    {
+     "code": "V020026",
+     "semester": 1,
+     "students": 18,
+     "urgent": {
+      "value": 17,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V023004",
+     "semester": 1,
+     "students": 13,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "V023009",
+     "semester": 1,
+     "students": 12,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "V023006",
+     "semester": 1,
+     "students": 10,
+     "urgent": {
+      "value": 10,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V022005",
+     "semester": 1,
+     "students": 9,
+     "urgent": {
+      "value": 8,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V022003",
+     "semester": 1,
+     "students": 9,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "V022008",
+     "semester": 1,
+     "students": 8,
+     "urgent": {
+      "value": 6,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V023008",
+     "semester": 1,
+     "students": 8,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "T012010",
+     "semester": 1,
+     "students": 7,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "Y040012",
+     "semester": 2,
+     "students": 7,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "Y040018",
+     "semester": 1,
+     "students": 7,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "T012011",
+     "semester": 1,
+     "students": 6,
+     "urgent": {
+      "value": 6,
+      "hidden": false
+     }
+    },
+    {
+     "code": "T013012",
+     "semester": 1,
+     "students": 6,
+     "urgent": {
+      "value": 6,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V021005",
+     "semester": 1,
+     "students": 6,
+     "urgent": {
+      "value": 6,
+      "hidden": false
+     }
+    },
+    {
+     "code": "T013010",
+     "semester": 1,
+     "students": 6,
+     "urgent": {
+      "value": 5,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V021008",
+     "semester": 1,
+     "students": 6,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "Y040014",
+     "semester": 2,
+     "students": 6,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "T013011",
+     "semester": 1,
+     "students": 6,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "T013013",
+     "semester": 2,
+     "students": 6,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V022006",
+     "semester": 2,
+     "students": 6,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V024006",
+     "semester": 1,
+     "students": 5,
+     "urgent": {
+      "value": 5,
+      "hidden": false
+     }
+    },
+    {
+     "code": "Y040029",
+     "semester": 1,
+     "students": 5,
+     "urgent": {
+      "value": 5,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V024008",
+     "semester": 1,
+     "students": 5,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "Y040006",
+     "semester": 1,
+     "students": 5,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "Y040033",
+     "semester": 2,
+     "students": 5,
+     "urgent": {
+      "value": null,
+      "hidden": true
+     }
+    },
+    {
+     "code": "T012012",
+     "semester": 2,
+     "students": 5,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "T013006",
+     "semester": 2,
+     "students": 5,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V021003",
+     "semester": 2,
+     "students": 5,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V021004",
+     "semester": 1,
+     "students": 5,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    },
+    {
+     "code": "V023003",
+     "semester": 2,
+     "students": 5,
+     "urgent": {
+      "value": 0,
+      "hidden": false
+     }
+    }
+   ],
+   "hidden": 13
   }
  }
 }

@@ -1,12 +1,12 @@
 'use client';
 
 // 서비스 소개(/about, W-2 D-022). 맨 위 큰 영어 한 줄 + 한글 한 줄(움직이는 바탕), 그 아래 2단 편집 배치 구역들:
-// 왜 만들었나 / 어떻게 계산하나 / 지키는 것 / 지금까지(연표) / 만든 사람들(팀 이름과 역할만, 실명·학번·사진 없음).
+// 왜 만들었나 / 무엇부터 만들었나(학교 신문 조사 → 만든 것, D-060) / 어떻게 계산하나 / 지키는 것 / 지금까지(연표) / 만든 사람들(팀 이름과 역할만, 실명·학번·사진 없음).
 // 글은 ko.about(문서에 있는 사실만), 연표는 ../viewModel.ts.
+import { evidenceText as e } from '@/content/evidence';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { AuroraBackdrop, ArrowButton, CallToAction, Panel, PillButton, Reveal, Scene } from '@/components/site';
-import { isRetired } from '@/features/demo/screens';
 import { useApp } from '@/features/demo/appContext';
 import { aboutTimeline } from '../viewModel';
 import { Illustration, type IllustrationName } from '@/components/illustrations/Isometric';
@@ -56,6 +56,29 @@ export function About({ stats }: { stats?: LandingStats }) {
             </Reveal>
           ))}
         </div>
+      </Scene>
+
+      <Scene name={e.name} title={e.title} lead={e.lead} tone="wash" bleed headingId="about-evidence" width="wide">
+        <ul className="grid gap-4 md:grid-cols-2" data-about-evidence>
+          {e.items.map((x, i) => (
+            <Reveal as="li" key={x.why} delay={i * 80}>
+              <Panel tone="card" className="flex h-full flex-col">
+                <p className="font-display text-heading tabular-nums text-deep">{x.percent}</p>
+                <p className="mt-2 text-lead font-semibold text-ink">{x.why}</p>
+                <p className="text-caption text-muted">{x.who}</p>
+                <p className="mt-4 flex-1 border-t border-line pt-4 text-body text-ink">
+                  <span className="mr-2 font-bold text-blue">{e.so}</span>
+                  {x.so}
+                </p>
+                <a href={e.articles[x.article].url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1 self-start text-caption font-semibold text-blue underline underline-offset-4">
+                  {e.articles[x.article].label}
+                  <Icon name="external" size={16} />
+                </a>
+              </Panel>
+            </Reveal>
+          ))}
+        </ul>
+        <p className="mt-4 text-caption text-muted">{e.basis}</p>
       </Scene>
 
       <Scene name={a.how.name} title={a.how.title} tone="band" bleed headingId="about-how" width="wide">
@@ -110,11 +133,6 @@ export function About({ stats }: { stats?: LandingStats }) {
             </Reveal>
           ))}
         </ol>
-        {!isRetired('changes') && (
-          <ArrowButton onClick={() => go('changes')} className="mt-4">
-            {a.history.link}
-          </ArrowButton>
-        )}
       </Scene>
 
       <Scene name={a.team.name} title={a.team.title} lead={a.team.lead} tone="page" bleed headingId="about-team" width="wide">

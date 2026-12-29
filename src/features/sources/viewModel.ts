@@ -2,7 +2,7 @@
 // 오늘 날짜(인자)로 "다시 받을 때가 지났는지"를 붙이고 문장을 만든다.
 import { ko } from '../../content/ko';
 import raw from '../../data/sources/sources.json';
-import haksa from '../../data/calendar/haksa-2026-2027.json';
+import { loadCalendar } from '../../lib/calendar';
 import { addDays, freshness, FRESH_KINDS, type CalendarEventLike, type FreshKind } from '../../lib/freshness';
 
 export type Refresh = 'days7' | 'term' | 'year' | 'change';
@@ -52,7 +52,7 @@ export interface SourcesView {
 
 const t = ko.trust;
 
-const EVENTS: readonly CalendarEventLike[] = haksa.events;
+const EVENTS: readonly CalendarEventLike[] = loadCalendar().events;
 
 /** 기준일 배지 종류 → 자료 신뢰의 자료(기준일은 그 자료의 확인일) */
 export const FRESH_DATASET: Record<FreshKind, string> = {

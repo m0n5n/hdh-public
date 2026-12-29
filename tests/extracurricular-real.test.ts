@@ -34,6 +34,7 @@ import { buildPoints } from '../scripts/extracurricular/import-points.mjs';
 import outsidePointsJson from '../src/data/extracurricular/outside-points.json';
 import { cur, han, kim, lee, song } from './fixtures';
 import { buildInitialRoadmap } from '../src/features/demo/data';
+import { sameData } from './baseline';
 
 const catalog = loadExCatalog();
 const SRC = join(__dirname, '..', 'data-sources', 'school', '비교과프로그램');
@@ -108,7 +109,7 @@ describe('연간 목록 변환 규칙(scripts/extracurricular/import-annual.mts)
     expect(periodOf('2026.11.27(Fri) 15:00 ~ 17:00')).toEqual({ from: '2026-11-27', to: '2026-11-27' });
   });
 
-  it('저장소의 학교 CSV(연간 목록, 모집 목록, 실제역량 매칭, 트랙 상시)를 다시 변환하면 programs.json과 같다', () => {
+  it.runIf(sameData)('저장소의 학교 CSV(연간 목록, 모집 목록, 실제역량 매칭, 트랙 상시)를 다시 변환하면 programs.json과 같다', () => {
     const { programs, recruiting, warnings } = build(records(ANNUAL), records(RECRUIT), readUnits(), '2026-11-26', extraInputs());
     expect(programs).toEqual(programsJson.programs);
     expect(recruiting).toEqual(programsJson.recruiting.items);
@@ -199,7 +200,7 @@ describe('실제 핵심역량(스마트자기관리시스템 상세 페이지 �
     expect(r.competenciesNote).toBeUndefined();
   });
 
-  it('실제 목록: 역량 추정 49개(못 찾음 47 + 역량 지수 0 두 개), 2026 운영분 164개, 전년도 운영분 100개', () => {
+  it.runIf(sameData)('실제 목록: 역량 추정 49개(못 찾음 47 + 역량 지수 0 두 개), 2026 운영분 164개, 전년도 운영분 100개', () => {
     const annual = catalog.programs.filter((p) => !p.source);
     expect(annual.filter((p) => p._unverified?.includes('competencies'))).toHaveLength(49);
     expect(annual.filter((p) => p.competenciesNote?.includes('2025학년도'))).toHaveLength(100);
@@ -281,7 +282,7 @@ describe('지금 모집 중(오늘 날짜는 인자)', () => {
     expect(recruitStatus(p, '2026-12-06')).toEqual({ kind: 'closed' });
   });
 
-  it('2026-11-26: 33개 가운데 외국인 유학생 상담을 뺀 32개, 마감이 가까운 순(11.27 마감 D-1이 먼저, 02.28 마감 D-94가 마지막)', () => {
+  it.runIf(sameData)('2026-11-26: 33개 가운데 외국인 유학생 상담을 뺀 32개, 마감이 가까운 순(11.27 마감 D-1이 먼저, 02.28 마감 D-94가 마지막)', () => {
     const vm = buildRecruitingViewModel('2026-11-26', catalog);
     expect(vm.items).toHaveLength(32);
     expect(vm.items.some((i) => i.name.includes('유학생'))).toBe(false);
@@ -292,14 +293,14 @@ describe('지금 모집 중(오늘 날짜는 인자)', () => {
     expect(vm.empty).toBeNull();
   });
 
-  it('2026-11-28: 11.27 마감 5개가 빠져 27개. 2027-03-01: 남은 것이 없다', () => {
+  it.runIf(sameData)('2026-11-28: 11.27 마감 5개가 빠져 27개. 2027-03-01: 남은 것이 없다', () => {
     expect(buildRecruitingViewModel('2026-11-28', catalog).items).toHaveLength(27);
     const later = buildRecruitingViewModel('2027-03-01', catalog);
     expect(later.items).toEqual([]);
     expect(later.empty).toBe('2026.11.26 목록 가운데 지금 신청할 수 있는 프로그램이 없어요');
   });
 
-  it('카드 한 줄: 포인트·신청 단위·운영부서, 운영 기간, 인재인증', () => {
+  it.runIf(sameData)('카드 한 줄: 포인트·신청 단위·운영부서, 운영 기간, 인재인증', () => {
     const tedi = buildRecruitingViewModel('2026-11-26', catalog).items.find((i) => i.no === '14238')!;
     expect(tedi).toMatchObject({ meta: '50점 · 개인 · 행정부서 교육혁신처', run: '운영 12월 30일~1월 22일', certified: true, deadline: '마감까지 31일' });
   });

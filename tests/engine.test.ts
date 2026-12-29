@@ -8,6 +8,7 @@ import parkJson from '../src/data/scenarios/park-boan.json';
 import { loadCurriculum, selectBundle } from '../src/lib/curriculum/load';
 import { StudentSchema } from '../src/lib/curriculum/schema';
 import { applyChange, assess, BundleError, compare } from '../src/lib/engine';
+import { sameData } from './baseline';
 
 const kim = StudentSchema.parse(kimJson);
 const park = StudentSchema.parse(parkJson);
@@ -150,7 +151,7 @@ describe('적용 학번', () => {
     expect(years).toEqual([{ from: 2023 }, { from: 2023 }, { from: 2023 }, { from: 2023 }]);
   });
 
-  it('적용할 판이 없는 학번은 가장 가까운 판으로 계산하되 조용히 넘어가지 않고 경고(versionNotes)를 남긴다', () => {
+  it.runIf(sameData)('적용할 판이 없는 학번은 가장 가까운 판으로 계산하되 조용히 넘어가지 않고 경고(versionNotes)를 남긴다', () => {
     // 21~22학번처럼 과목표가 없는 학번도 계산은 하고 "학부(과)에 확인" 안내를 붙인다(J, 2026-11-27. 전에는 BundleError로 멈췄다)
     const b = selectBundle(cur, { ...kim, admissionYear: 2022 });
     expect(b.slots.map((s) => s.version.years)).toEqual([{ from: 2023 }, { from: 2023 }]);

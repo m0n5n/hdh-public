@@ -11,7 +11,6 @@ import { calendarLabel, calendarOf, compareLeave, LEAVE_KINDS, usedLeaveTerms, w
 import { cur, newId, todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { useAsk, usePrepare } from '@/features/consult/useConsult';
-import { AddToCompare } from '@/features/compare/components/AddToCompare';
 import { Button, Card, FIELD, Lead, Note, PageTitle, SectionTitle, Segmented, Select, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { buildLeaveViewModel, defaultLeaveStart, LEAVE_KIND_LABEL, startOptions } from '../viewModel';
@@ -275,7 +274,6 @@ export function TimeMachine() {
             <Button onClick={save} disabled={!cmp.calculated} icon="plus">
               {t.save}
             </Button>
-            {!military && <AddToCompare name={t.savedTitle(LEAVE_KIND_LABEL[kind], t.termText(start))} tweaks={cmp.calculated ? [{ kind: 'leave', leave: kind, start, terms }] : []} />}
             <Button kind="secondary" icon="question" onClick={() => ask('leave')}>
               {t.askLeave}
             </Button>

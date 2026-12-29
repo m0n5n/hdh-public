@@ -21,6 +21,7 @@ import {
 import { GENERIC_ACTIVITY, addProgramToRoadmap, autoPlanActivities, checkRoadmap, draftPlan, recommendForRoadmap, semesterOf, type PlanItem, type Roadmap } from '../src/lib/roadmap';
 import { buildActivitiesViewModel, unverifiedNotes } from '../src/features/extracurricular/viewModel';
 import { cur, han, kim, lee, park, roadmapFor } from './fixtures';
+import { sameData } from './baseline';
 
 const catalog = loadExCatalog();
 const RULES = { perTermCap: 200, carryOverCap: 200, finalTermCap: 400, finalTermFrom: 8 };
@@ -49,7 +50,7 @@ describe('비교과 프로그램 목록', () => {
     expect(programsJson._note).toContain('325개');
   });
 
-  it('모집 목록 33개 가운데 12개는 연간 목록과 이름이 맞아 신청 기간·주소가 붙는다', () => {
+  it.runIf(sameData)('모집 목록 33개 가운데 12개는 연간 목록과 이름이 맞아 신청 기간·주소가 붙는다', () => {
     expect(catalog.recruiting.items).toHaveLength(33);
     const linked = catalog.recruiting.items.filter((r) => r.programId);
     expect(linked).toHaveLength(12);

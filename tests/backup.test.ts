@@ -143,7 +143,7 @@ describe('코드 안 저장 키가 모두 목록에 있다', () => {
     const found = new Set<string>();
     for (const f of files) {
       const src = readFileSync(f, 'utf8');
-      if (!src.includes('store.')) continue;
+      if (!src.includes('store.') && !src.includes('localStorage')) continue;
       for (const m of src.matchAll(/(?:KEY|PREFIX)\s*=\s*'(hdh-[^']+)'/g)) found.add(m[1]);
     }
     expect(found.size).toBeGreaterThan(5);

@@ -10,18 +10,18 @@
       "screen": "login",
       "guest": true,
       "coach": {
-        "target": "pick-song",
+        "target": "trial-examples",
         "mode": "click"
       },
-      "caption": "체험 학생을 누르면 그 학생의 화면이 열려요.",
+      "caption": "다 짠 예시에서 체험 학생 한 명의 화면을 열어 볼게요.",
       "actions": [
         {
           "type": "move",
-          "target": "pick-song"
+          "target": "trial-examples"
         },
         {
           "type": "click",
-          "target": "pick-song",
+          "target": "trial-examples",
           "real": true
         }
       ]

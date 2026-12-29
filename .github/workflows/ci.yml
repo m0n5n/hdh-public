@@ -6,6 +6,7 @@ name: ci
 # - 같은 브랜치에 새로 푸시하면 이전 실행을 취소한다.
 # - main 푸시: test 작업의 타입 검사 · 코드 규칙 · 테스트만. 빌드 · 예산 · security · db-smoke · e2e는 PR에서만.
 # - e2e는 main으로 가는 PR에서만. Lighthouse는 CI에 없다(측정 스크립트는 손으로 돌림). 넣게 되면 e2e와 같은 조건을 쓴다.
+# - 자료만 바꾼 PR(src/data): 값에 묶인 시험은 건너뛰고 e2e는 모든 화면이 열리는지만 본다(D-060).
 # - 캐시: npm(setup-node), Playwright 브라우저(~/.cache/ms-playwright, 버전별).
 # - e2e 다시 돌리기는 Playwright retries 1(playwright.config.ts)뿐이다. 작업 다시 돌리기도 한 번까지만.
 on:
@@ -26,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      data: ${{ steps.diff.outputs.data }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +46,10 @@ jobs:
           echo "$files"
           code="$(printf '%s\n' "$files" | grep -vE '^docs/|\.md$' | grep -v '^$' || true)"
           if [ -n "$code" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "문서만 바뀌었어요: 검사를 건너뛰어요"; echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          # 자료만 바꾼 PR(D-060, 운영 대시보드의 자료 관리에서 받은 파일): 값에 묶인 시험은 건너뛰고(tests/baseline.ts) 화면은 모두 열리는지만 본다
+          data="$(printf '%s\n' "$code" | grep '^src/data/' || true)"
+          rest="$(printf '%s\n' "$code" | grep -v '^src/data/' | grep -v '^$' || true)"
+          if [ -z "$data" ]; then echo "data=none" >> "$GITHUB_OUTPUT"; elif [ -z "$rest" ]; then echo "data=only" >> "$GITHUB_OUTPUT"; else echo "data=mixed" >> "$GITHUB_OUTPUT"; fi
 
   test:
     needs: changes
@@ -61,6 +67,8 @@ jobs:
       - name: 코드 규칙 검사
         run: npm run lint
       - name: 계산·데이터·화면 값 테스트
+        env:
+          DATA_DIFF: ${{ needs.changes.outputs.data }}
         run: npm test
       - name: 빌드(모든 화면이 정적 파일로 만들어지는지)
         if: github.event_name == 'pull_request'
@@ -160,7 +168,9 @@ jobs:
       - name: 빌드
         run: npm run build
       - name: 끝-끝 테스트(PC·휴대폰, axe 접근성, 실패한 테스트는 한 번만 다시)
-        run: npm run e2e
+        env:
+          DATA_DIFF: ${{ needs.changes.outputs.data }}
+        run: if [ "$DATA_DIFF" = "only" ]; then npm run e2e:data; else npm run e2e; fi
       - name: 화면 글자 수(목표의 120%를 넘으면 경고만, AC-3)
         if: always()
         continue-on-error: true

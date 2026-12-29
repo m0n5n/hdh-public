@@ -4,7 +4,6 @@
 // 계산은 lib/change의 checkChange, 문장은 features/change/viewModel이 만든다.
 import { useMemo, useState } from 'react';
 import { buildChangeChecks, buildChangeImpact, buildChangeViewModel, buildOutlookViewModel, buildReassignViewModel, conditionCounts, seasonFigure, type ChangeImpactRow, type OutlookViewModel } from '@/features/change/viewModel';
-import { AddToCompare } from '@/features/compare/components/AddToCompare';
 import { changeRoadmap, changeTargets, checkChangeWith, graduationOutlook, type ChangeRequest } from '@/lib/change';
 import { inProgressOf } from '@/lib/roadmap';
 import { suggestReassignment } from '@/lib/engine';
@@ -108,7 +107,7 @@ export function Change() {
   return (
     <div>
       {/* D-016 P-5: 머리 오른쪽은 "비교함에 담기" 하나(상담 준비는 결과 아래로). 용어 줄·안내 문단은 ⓘ → 기준·출처 시트 */}
-      <PageHeader crumb={ko.roadmapTools.changeCrumb(isDept)} title={isDept ? c3.titleDept : c3.title} primary={<AddToCompare name={vm?.title ?? ''} tweaks={check && !check.error ? [{ kind: 'change', request: check.request }] : []} />} />
+      <PageHeader crumb={ko.roadmapTools.changeCrumb(isDept)} title={isDept ? c3.titleDept : c3.title} />
       <PageInfoPortal>
         <div className="space-y-2">
           {!isDept && <TermsLine ids={['track', 'track-1-2', 'free-elective', 'track-3']} />}

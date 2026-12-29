@@ -16,7 +16,9 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { name: '어떤 학생인가요?' })).toBeVisible();
   await expect(page.locator('[data-trial-type]')).toHaveCount(3);
-  await page.locator('[data-trial-type="freshman"]').click();
+  // 다 짠 예시의 1학년 이새로이(빈 로드맵에서 시작하는 카드는 e2e/blank-start.e2e.ts)
+  await page.locator('[data-trial-others] summary').click();
+  await page.locator('[data-guide="pick-lee"]').click();
   await expect(page).toHaveURL(/\/$/);
   await ready(page);
   // 신입생 홈(AM-3): 졸업 카드가 맨 위, 할 일은 한 곳에 세 줄까지, 트랙 고르기도 그 안의 한 줄
@@ -59,20 +61,20 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   await noHorizontalScroll(page);
 });
 
-test('체험 시작: 다른 학생 보기는 접혀 있고, 펴면 나머지 체험 학생 · 운영자 · 통합 로그인은 단추가 아닌 한 줄(AN-4)', async ({ page }) => {
+test('체험 시작: 다 짠 예시 보기는 접혀 있고, 펴면 체험 학생 여덟 명 · 운영자 · 통합 로그인은 단추가 아닌 한 줄(AN-4)', async ({ page }) => {
   await page.goto('/login');
   await ready(page);
   const others = page.locator('[data-trial-others]');
   await expect(others).not.toHaveAttribute('open', '');
   await others.locator('summary').click();
   await expect(others.locator('[data-guide="pick-park"]')).toBeVisible();
-  await expect(others.locator('[data-guide="pick-lee"]')).toHaveCount(0);
+  await expect(others.locator('[data-guide^="pick-"]')).toHaveCount(8);
   await expect(page.locator('[data-trial-sso]')).toHaveText('한성대 통합 로그인 · 학교 연동 뒤 열려요');
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
 });
 
-test('신입생 시작: 트랙을 직접 고르면 4년 계획이 홈에. 성적표 이야기는 하지 않는다', async ({ page }) => {
+test('신입생 시작: 트랙을 직접 고르면 빈 로드맵이 열리고, 채우면 졸업 시기가 나온다. 성적표 이야기는 하지 않는다', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/input');
   await ready(page);
@@ -80,11 +82,11 @@ test('신입생 시작: 트랙을 직접 고르면 4년 계획이 홈에. 성적
   const form = page.locator('[data-freshman-form]');
   await expect(form).toBeVisible();
   // 트랙은 저절로 고르지 않는다(AN-1): 소속을 고른 뒤 두 칸을 직접 고를 때까지 단추가 잠긴다
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('4년 계획 만들기');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('내 로드맵 짜기');
   // 숨긴 단계 막대(재학생 입력용)는 빼고 보이는 글자만 본다
   expect(await page.locator('main').innerText()).not.toContain('성적표');
   await expect(form.locator('[data-year-note]')).toHaveText('2027학번 요건이 나오면 바뀔 수 있어요. 지금은 2024~2026학번 기준이에요');
-  const finish = page.getByRole('button', { name: '4년 계획 만들기' });
+  const finish = page.getByRole('button', { name: '빈 로드맵 열기' });
   await expect(finish).toBeDisabled();
   await form.getByLabel('소속 학부·학과').selectOption('IT융합공학부');
   await expect(form.getByLabel('제1트랙')).toHaveValue('');
@@ -93,7 +95,13 @@ test('신입생 시작: 트랙을 직접 고르면 4년 계획이 홈에. 성적
   await form.getByLabel('제2트랙').selectOption({ label: '사이버보안트랙' });
   await form.getByRole('button', { name: '침해사고 대응 담당자' }).click();
   await finish.click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/roadmap$/);
+  await ready(page);
+  await expect(page.locator('[data-term-empty]')).toHaveCount(8);
+  await expect(page.locator('[data-goal-open]')).toContainText('침해사고 대응 담당자');
+  await page.locator('[data-tray-fill]').click();
+  await expect(page.locator('[data-tray]')).toHaveCount(0);
+  await page.goto('/');
   await ready(page);
   await expect(page.locator('main')).not.toContainText(/성적표|0과목|목표 없음/);
   await expect(page.locator('[data-plan-summary] [data-year-note]')).toHaveCount(1);
@@ -132,10 +140,9 @@ test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 내보내기 �
   await page.locator('[data-export="image"]').click();
   expect((await dl).suggestedFilename()).toMatch(/\.png$/);
   await expect(page.getByRole('dialog', { name: '내보내기' })).toHaveCount(0);
-  // AM-2: 졸업 후 5년은 로드맵 ⋯의 "한 장 지도 · 졸업 후 5년" 시트
-  await page.getByRole('button', { name: '더보기', exact: true }).click();
-  await page.locator('[data-menu="after"]').click();
-  const after = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' }).locator('[data-after-graduation]');
+  // AO-2: 졸업 후 계획은 보드 아래 한 줄에서 연다
+  await page.locator('[data-goal-step="after"] button').last().click();
+  const after = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' }).locator('[data-after-graduation]');
   const boxes = after.locator('textarea');
   const filled = await after.evaluate((el) => [...el.querySelectorAll('textarea')].filter((t) => (t as HTMLTextAreaElement).value.trim()).length);
   // 빈 칸은 하나만

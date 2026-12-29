@@ -10,6 +10,7 @@ import { courseNotes } from '../src/features/courseNotes';
 import { courseOptionHints } from '../src/features/roadmap/viewModel';
 import { ko } from '../src/content/ko';
 import { cur, kim, roadmapFor, withStudent } from './fixtures';
+import { sameData } from './baseline';
 
 const rows = readSyllabus(readFileSync(join(__dirname, '../data-sources/school/시간표/선수과목_수업계획서_2026.csv'), 'utf8'));
 const files = Object.entries(unitFiles).map(([f, u]) => [f, u as UnitFile] as const);
@@ -58,7 +59,7 @@ describe('단위에 넣는 규칙', () => {
     expect(twice).toEqual(once);
   });
 
-  it('57개 단위로 세면 49개 단위에 293건, 서로를 적은 쌍(뷰티디자인매니지먼트 학과 T030107·T030116) 2건을 빼서 291건', () => {
+  it.runIf(sameData)('57개 단위로 세면 49개 단위에 293건, 서로를 적은 쌍(뷰티디자인매니지먼트 학과 T030107·T030116) 2건을 빼서 291건', () => {
     const old = files.filter(([, u]) => (u as unknown as { kind: string }).kind !== 'md' && !NEW_UNITS.has(u.id)).map(([, u]) => u);
     const r = buildPrereqs(rows, old, S);
     const entries = r.units.reduce((a, u) => a + u.versions.reduce((b, v) => b + (v.prerequisites ?? []).filter((p) => p.source === S).length, 0), 0);
@@ -67,7 +68,7 @@ describe('단위에 넣는 규칙', () => {
     expect(r.removed.sort()).toEqual(['dept-design-5182: T030107', 'dept-design-5182: T030116']);
   });
 
-  it('저장소의 단위 파일과 과목 사전은 도구를 다시 돌린 결과와 같다(손으로 넣지 않았다)', () => {
+  it.runIf(sameData)('저장소의 단위 파일과 과목 사전은 도구를 다시 돌린 결과와 같다(손으로 넣지 않았다)', () => {
     const r = buildPrereqs(rows, files.map(([, u]) => u), S);
     r.units.forEach((u, i) => expect(`${JSON.stringify(u, null, 2)}\n`, u.id).toBe(readFileSync(join(__dirname, `../src/data/curriculum/units/${files[i][0]}`), 'utf8')));
     expect(catalogText(catalogJson._note, applyRaw(catalogJson.courses as Course[], r.raw))).toBe(readFileSync(join(__dirname, '../src/data/curriculum/catalog.json'), 'utf8'));

@@ -8,13 +8,17 @@
 //
 // programs.json의 programs, recruiting, updatedAt만 새로 쓰고 competencies, talent는 그대로 둔다.
 // 같은 CSV를 다시 넣으면 같은 파일이 나온다(id는 운영부서와 프로그램명의 해시).
-// 이 파일은 src의 다른 소스 파일을 가져오지 않는다(Node가 바로 실행할 수 있게). 단위 이름과 키워드는 단위 JSON에서 읽는다.
+// 모집 목록을 읽는 규칙은 src/lib/extracurricular/recruitTable.ts에 있고 운영 대시보드의 자료 관리도 같은 것을 쓴다. 단위 이름과 키워드는 단위 JSON에서 읽는다.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { decode, parseCsv } from '../../src/lib/center/csv.ts';
+import { bySchoolOrder, competenciesFromText, matchRecruit, pointsOf, programsText, recruitItem, RECRUIT_HEADERS, typeOf, type Period, type RecruitItem } from '../../src/lib/extracurricular/recruitTable.ts';
 
-export interface Period { from: string; to: string }
+export * from '../../src/lib/extracurricular/recruitTable.ts';
+export { decode, parseCsv };
+
 export type Unverified = 'competencies' | 'offered' | 'grades' | 'units' | 'type' | 'copied';
 
 export interface Program {
@@ -43,65 +47,11 @@ export interface Program {
   _unverified?: Unverified[];
 }
 
-export interface Recruiting {
-  no: string;
-  name: string;
-  department: string;
-  points: number;
-  applyUnit: string;
-  applyPeriod: Period;
-  runPeriod: Period;
-  competencies: string[];
-  category: string;
-  certified: boolean;
-  url: string;
-  programId: string | null;
-}
+export type Recruiting = RecruitItem;
 
 export interface UnitInfo { id: string; name: string; keywords: string[] }
 
 // ---------- CSV ----------
-
-/** 따옴표 안의 쉼표·줄바꿈·따옴표와 BOM을 처리한다. 빈 줄은 버린다 */
-export function parseCsv(text: string): string[][] {
-  const t = text.replace(/^﻿/, '');
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let quoted = false;
-  for (let i = 0; i < t.length; i++) {
-    const c = t[i];
-    if (quoted) {
-      if (c === '"') {
-        if (t[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else quoted = false;
-      } else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ',') {
-      row.push(field);
-      field = '';
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && t[i + 1] === '\n') i++;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = '';
-    } else field += c;
-  }
-  if (field || row.length) {
-    row.push(field);
-    rows.push(row);
-  }
-  return rows.filter((r) => r.some((x) => x.trim() !== ''));
-}
-
-/** UTF-8로 읽고, 깨지면 엑셀 "CSV"(CP949)로 읽는다 */
-export function decode(bytes: Uint8Array): string {
-  const utf8 = new TextDecoder('utf-8').decode(bytes);
-  return utf8.includes('�') ? new TextDecoder('euc-kr').decode(bytes) : utf8;
-}
 
 function toRecords(table: string[][], required: string[], file: string): Record<string, string>[] {
   const [head, ...body] = table;
@@ -114,14 +64,7 @@ function toRecords(table: string[][], required: string[], file: string): Record<
 export const ANNUAL_HEADERS = ['영역', '운영부서', '프로그램명', '중분류', '학기', '포인트', '기타'];
 export const MATCH_HEADERS = ['운영부서', '프로그램명', '실제핵심역량', '기준연도', '인재인증(시스템)', '학년(시스템)', '맞춘방법'];
 export const TRACK_HEADERS = ['단위', '운영부서', '프로그램명', '중분류', '학기', '포인트', '포인트기준', '내용', '출처', '메모'];
-export const RECRUIT_HEADERS = ['프로그램번호', '프로그램명', '운영부서', '비교과포인트', '신청단위', '신청기간', '운영기간', '핵심역량', '분류', '인재인증', '상세주소'];
-
 // ---------- 바꾸는 규칙 ----------
-
-/** 학교 표의 가운뎃점(· U+00B7, ‧ U+2027)을 앱의 유형 표기(ㆍ U+318D)로 */
-export function typeOf(middle: string): string {
-  return middle.normalize('NFC').replace(/[·‧・]/g, 'ㆍ').trim();
-}
 
 /** 학기 표기 → offered. 방학 활동은 규정상 하계는 1학기, 동계는 2학기에 든다. 미정·상시는 [1, 2]로 두고 확인 필요 */
 export function offeredOf(label: string): { offered: (1 | 2)[]; unverified: boolean } {
@@ -140,42 +83,10 @@ export function offeredOf(label: string): { offered: (1 | 2)[]; unverified: bool
 }
 
 /** "30" → 30, "10~50" → 10(범위는 pointsNote) */
-export function pointsOf(text: string): { points: number; pointsNote?: string } {
-  const s = text.replace(/\s/g, '');
-  const m = /^(\d+)(?:[~\-–](\d+))?$/.exec(s);
-  if (!m) throw new Error(`모르는 포인트 표기: "${text}"`);
-  const lo = Number(m[1]);
-  if (m[2] === undefined) return { points: lo };
-  return { points: Math.min(lo, Number(m[2])), pointsNote: `${m[1]}~${m[2]}` };
-}
-
 /** "p26-" + 운영부서와 프로그램명의 sha1 앞 8자리 */
 export function idOf(department: string, name: string): string {
   const key = `${department.normalize('NFC').trim()}|${name.normalize('NFC').trim()}`;
   return `p26-${createHash('sha1').update(key, 'utf8').digest('hex').slice(0, 8)}`;
-}
-
-/** 핵심역량 이름 → id(programs.json competencies와 같은 순서) */
-export const COMPETENCY_IDS: [string, string][] = [
-  ['창의력', 'creativity'],
-  ['융합능력', 'convergence'],
-  ['자기관리능력', 'self-management'],
-  ['대인관계능력', 'interpersonal'],
-  ['글로벌소통능력', 'global-communication'],
-  ['글로벌시민의식', 'global-citizenship'],
-];
-const ORDER = COMPETENCY_IDS.map(([, id]) => id);
-const bySchoolOrder = (ids: Iterable<string>) => [...new Set(ids)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
-
-/** 모집 목록의 "융합능력·자기관리능력" → ['convergence', 'self-management'] */
-export function competenciesFromText(text: string): string[] {
-  const ids = text.split(/[·‧,ㆍ]/).map((t) => {
-    const n = t.replace(/\s/g, '');
-    const hit = COMPETENCY_IDS.find(([name]) => name === n);
-    if (!hit) throw new Error(`모르는 핵심역량: "${t}"`);
-    return hit[1];
-  });
-  return bySchoolOrder(ids);
 }
 
 /**
@@ -314,40 +225,6 @@ export function aliasUnitsOf(name: string, linked: string[], affiliations: Affil
 
 // ---------- 모집 목록 ----------
 
-/** "2026.10.02(Fri) ~ 2026.11.27(Fri)", "2026.11.27(Fri) 15:00 ~ 17:00" → { from, to } */
-export function periodOf(text: string): Period {
-  const dates = [...text.matchAll(/(\d{4})\.(\d{2})\.(\d{2})/g)].map((m) => `${m[1]}-${m[2]}-${m[3]}`);
-  if (dates.length === 0) throw new Error(`기간을 읽지 못했다: "${text}"`);
-  return { from: dates[0], to: dates.at(-1)! };
-}
-
-/** 이름 맞추기: 앞의 [말머리], 연도·학기(2026학년도 2학기, 26-2, 2026-동계 등), 띄어쓰기·기호를 뗀다 */
-export function nameKey(name: string): string {
-  return name
-    .normalize('NFC')
-    .replace(/^\s*(\[[^\]]*\]\s*)+/, '')
-    .replace(/^(20)?26(학년도|년도|년)?\s*(-\s*)?((\d)\s*(학기)?|동계|하계|여름|겨울)?(\s*(\d)학기)?(\s*(동계|하계|여름|겨울))?/, '')
-    .replace(/[^0-9A-Za-z가-힣]/g, '')
-    .toLowerCase();
-}
-
-/** 방학 이름(동계·하계·여름·겨울)이 있으면 그 방학, 없으면 학기 */
-const seasonOf = (text: string) => (/동계|겨울/.test(text) ? 'winter' : /하계|여름/.test(text) ? 'summer' : 'term');
-const labelSeason = (label: string) => (/^동계/.test(label) ? 'winter' : /^하계방학/.test(label) ? 'summer' : /방학/.test(label) ? 'vacation' : 'term');
-
-/** 모집 프로그램과 이름이 같은 연간 프로그램. 여럿이면 방학·학기가 맞는 것, 그래도 여럿이면 파일 순서 첫째 */
-export function matchRecruit(name: string, candidates: { name: string; semesterLabel: string; id: string }[]): string | null {
-  const key = nameKey(name);
-  const hits = candidates.filter((c) => nameKey(c.name) === key);
-  if (hits.length <= 1) return hits[0]?.id ?? null;
-  const season = seasonOf(name);
-  const same = hits.filter((h) => {
-    const s = labelSeason(h.semesterLabel);
-    return seasonOf(h.name) === season && (s === season || s === 'vacation' || (season === 'term' && s === 'term'));
-  });
-  return (same[0] ?? hits[0]).id;
-}
-
 // ---------- 만들기 ----------
 
 export interface BuildResult {
@@ -475,20 +352,7 @@ export function build(annual: Record<string, string>[], recruit: Record<string, 
   const recruiting: Recruiting[] = recruit.map((r) => {
     const name = r['프로그램명'].normalize('NFC');
     const programId = matchRecruit(name, labels);
-    const item: Recruiting = {
-      no: r['프로그램번호'],
-      name,
-      department: r['운영부서'].normalize('NFC'),
-      points: pointsOf(r['비교과포인트']).points,
-      applyUnit: r['신청단위'],
-      applyPeriod: periodOf(r['신청기간']),
-      runPeriod: periodOf(r['운영기간']),
-      competencies: competenciesFromText(r['핵심역량']),
-      category: typeOf(r['분류']),
-      certified: r['인재인증'].trim().toUpperCase() === 'Y',
-      url: r['상세주소'],
-      programId,
-    };
+    const item = recruitItem(r, programId);
     const p = programId ? byId.get(programId) : undefined;
     if (p) {
       if (p.url) warnings.push(`모집 목록 두 줄이 같은 프로그램을 가리킴(뒤의 것을 씀): ${p.name}`);
@@ -526,15 +390,6 @@ export function readAffiliations(file = DIRECTORY_FILE): Affiliation[] {
   const map = new Map<string, string[]>();
   for (const u of dir.units) if (u.unitId && u.affiliation.endsWith('학부')) map.set(u.affiliation, [...(map.get(u.affiliation) ?? []), u.unitId]);
   return [...map].map(([name, units]) => ({ name, units }));
-}
-
-/** 한 프로그램을 한 줄로 쓴다(검토할 때 줄 단위로 비교하기 쉽게) */
-export function programsText(file: Record<string, unknown>): string {
-  const { programs, recruiting, ...head } = file as { programs: unknown[]; recruiting: { items: unknown[] } & Record<string, unknown> };
-  const { items, ...recruitHead } = recruiting;
-  const headText = JSON.stringify(head, null, 2).replace(/\n}$/, '');
-  const recruitText = `  "recruiting": {\n${Object.entries(recruitHead).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}\n    "items": [\n${items.map((i) => `      ${JSON.stringify(i)}`).join(',\n')}\n    ]\n  }`;
-  return `${headText},\n${recruitText},\n  "programs": [\n${programs.map((p) => `    ${JSON.stringify(p)}`).join(',\n')}\n  ]\n}\n`;
 }
 
 const NOTE = {

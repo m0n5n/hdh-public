@@ -5,7 +5,8 @@ import { BundleError, matchInVersion, selectBundle } from '@/lib/curriculum/load
 import { clientSchoolData, DEMO_ENROLLMENTS } from '@/lib/school';
 import type { Area, Category, Student } from '@/lib/curriculum/schema';
 import { applyChange, assess, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
-import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, seasonalWishes, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap, type SeasonalWish } from '@/lib/roadmap';
+import { seasonalWishTime } from '@/lib/calendar/seasonal';
 import { currentSemester, loadCalendar, nextPeriod, schoolDate } from '@/lib/calendar';
 import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
@@ -292,6 +293,19 @@ export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProg
 }
 
 /**
+ * 빈 로드맵에서 시작하기(AO-1): 마친 학기와 지금 듣는 학기만 두고 다음 학기부터 비운다. 1학년이 처음 짜면 여덟 학기가 모두 빈칸이다.
+ * chosen이라 자동 배치가 채우지 않는다(lib/change referenceRoadmap). 목표 · 조합은 그대로 두고, 졸업 뒤 계획은 비운다
+ */
+export function blankRoadmap(s: Pick<Student, 'completedTerms'>, full: Roadmap): Roadmap {
+  const now = s.completedTerms + 1;
+  const enrolled = full.terms.some((t) => t.term === now && t.items.some((i) => (i.kind === 'course' || i.kind === 'custom') && i.status === 'enrolled'));
+  const last = enrolled ? now : s.completedTerms;
+  const { afterFor: _after, ...rest } = full;
+  void _after;
+  return { ...rest, chosen: true, afterGraduation: [], terms: full.terms.filter((t) => t.term <= last).map((t) => (t.term === now ? { term: t.term, items: t.items.filter((i) => i.kind !== 'credits') } : t)) };
+}
+
+/**
  * 새로 짜거나 가져온 로드맵에 내 지난 학기와 이번 학기를 그대로 둔다(D-059). 이번 학기에 듣는 과목은 마쳤다고 보고(withInProgress) 다음 학기부터 짠다.
  * make는 그 학생으로 다음 학기부터의 로드맵을 만든다. 이번 학기 과목은 새 조합에서의 자리로 옮긴다
  */
@@ -389,7 +403,22 @@ export function withKmoocTodos(list: Todo[], s: Student, today: string, roadmap:
 }
 
 export function todosFor(id: StudentId, s: Student, a: Assessment, today: string = todayIso(), roadmap: Pick<Roadmap, 'terms'> | null = null): Todo[] {
-  return withKmoocTodos(withSlotsTodo(baseTodosFor(id, s, a, today, roadmap), s, roadmap), s, today, roadmap);
+  return withKmoocTodos(withWishTodo(withSlotsTodo(baseTodosFor(id, s, a, today, roadmap), s, roadmap), s, today, roadmap), s, today, roadmap);
+}
+
+/** 계절학기 희망강좌조사(D-060): 조사하는 달(4월 · 10월)에만, 한 학기만 열리는 필수 과목이 남았으면 할 일 두 번째에 둔다 */
+export function withWishTodo(list: Todo[], s: Student, today: string, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
+  if (!roadmap || !seasonalWishTime(today).open) return list;
+  const full = { ...roadmap, program: s.program, slots: s.slots, additions: s.additions, id: 'now', title: '', representative: true } as Roadmap;
+  let wishes: SeasonalWish[];
+  try {
+    wishes = seasonalWishes(s, full, cur);
+  } catch {
+    return list;
+  }
+  if (wishes.length === 0) return list;
+  const w = ko.seasonal.wish;
+  return [...list.slice(0, 1), { id: 'seasonal-wish', title: w.todo(wishes.slice(0, 2).map((x) => courseName(x.code)).join(', ')), reason: w.todoReason, to: 'requirements' }, ...list.slice(1)];
 }
 
 /** 로드맵의 빈칸 채우기(D-058): 고칠 점의 칸 수와 같은 함수로 센다. 마감이 있는 할 일 바로 다음에 둔다 */

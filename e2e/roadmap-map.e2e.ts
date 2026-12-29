@@ -46,9 +46,8 @@ for (const id of STUDENTS) {
     await expect(page.locator('[data-term-detail="1"]')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    // 한 장 지도와 표로 보기는 ⋯의 "한 장 지도 · 졸업 후 5년"에 남아 있다
-    await page.getByRole('button', { name: '더보기', exact: true }).click();
-    await page.locator('[data-menu="after"]').click();
+    // 한 장 지도와 표로 보기는 보드 아래 "졸업 후 계획"에 남아 있다
+    await page.locator('[data-goal-step="after"] button').last().click();
     await expect(page.locator('[data-roadmap-map] [data-map-strip]')).toBeVisible();
     expect(errors, '화면 오류가 없어야 한다').toEqual([]);
   });
@@ -104,14 +103,13 @@ test('옛 진로 목표 패키지 주소(/career)는 로드맵의 목표 시트�
   await expect(sheet.locator('[data-goal-prep]').first()).toBeVisible();
 });
 
-test('졸업 후 5년은 ⋯ 시트: 적으면 위의 한 장 지도에 보이고, 새로 열어도 남는다', async ({ page }) => {
+test('졸업 후 계획은 보드 아래 한 줄에서: 적으면 위의 한 장 지도에 보이고, 새로 열어도 남는다', async ({ page }) => {
   await openRoadmap(page, 'oh');
   const open = async () => {
-    await page.getByRole('button', { name: '더보기', exact: true }).click();
-    await page.locator('[data-menu="after"]').click();
+    await page.locator('[data-goal-step="after"] button').last().click();
   };
   await open();
-  const sheet = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 5년' });
+  const sheet = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' });
   // AK-2: 시트의 빈 칸은 첫 빈 해 하나(1년 차)만 보인다
   await sheet.getByRole('textbox', { name: '1년 차' }).fill('데이터 분석 자격 준비');
   await expect(sheet.locator('[data-map-after="1"]').first()).toContainText('데이터 분석 자격 준비');

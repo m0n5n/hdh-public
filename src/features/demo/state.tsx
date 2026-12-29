@@ -6,6 +6,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavContext } from '@/components/nav';
+import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { z } from 'zod';
 import { AreaSchema, StudentSchema, type Student } from '@/lib/curriculum/schema';
@@ -15,7 +16,7 @@ import type { OperatedLog } from '@/lib/extracurricular/operated';
 import { MAX_ROADMAPS, RoadmapSchema, copyOfRoadmap, type Roadmap } from '@/lib/roadmap';
 import { referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
-import { JOB_OF, buildInitialRoadmap, cur, newId, thisSemester, roadmapFromCombination } from './data';
+import { JOB_OF, blankRoadmap, buildInitialRoadmap, cur, newId, thisSemester, roadmapFromCombination } from './data';
 import { currentStudentKey } from './renamed';
 import { reconcileDemoRoadmaps, SEED_VERSION } from './seed';
 import { roadmapFits, studentFits } from './usable';
@@ -168,6 +169,9 @@ function fromHash(): (Session & { screen: Destination }) | null {
   return { studentId: a as StudentId, signedIn: true, role: 'student', screen: b ? destinationOf(b) : 'home' };
 }
 
+/** 바로가기가 지금 보는 화면이면 고른 탭(?tab=)을 그대로 둔다: /admin?tab=data#admin */
+const keepTab = (path: string) => (window.location.pathname === path ? path + window.location.search : path);
+
 /** 되돌리기 한 칸: 그 학생의 로드맵 목록과 비교함 판 목록 */
 interface UndoSnap {
   roadmaps: Roadmap[];
@@ -289,13 +293,13 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
   // 바로가기(#kim/roadmap)로 들어왔거나 보는 중에 주소 끝을 바꾸면 그 학생, 그 화면으로 옮긴다.
   useEffect(() => {
     if (scene) return;
-    if (boot.jump) router.replace(pathOf(boot.jump));
+    if (boot.jump) router.replace(keepTab(pathOf(boot.jump)));
     const onHash = () => {
       const h = fromHash();
       if (!h) return;
       setSession({ studentId: h.studentId, signedIn: h.signedIn, role: h.role });
       setPushes(0);
-      router.replace(pathOf(h.screen));
+      router.replace(keepTab(pathOf(h.screen)));
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -425,6 +429,16 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
     signIn: (id, to = 'home', note) => {
       jumpTo(to, { studentId: id, signedIn: true, role: 'student' });
       if (note) showToast(note);
+    },
+    startTrial: (id, as = 'blank') => {
+      const started = (list: Roadmap[] | undefined) => list?.length === 1 && list[0].title === build.title;
+      if (as === 'example') {
+        // 빈 로드맵에서 짜던 것이 있어도 예시는 다 짠 것으로 연다
+        setRoadmapsBy((all) => (started(all[id]) ? { ...all, [id]: undefined } : all));
+        return jumpTo('home', { studentId: id, signedIn: true, role: 'student' });
+      }
+      setRoadmapsBy((all) => (started(all[id]) ? all : { ...all, [id]: [{ ...blankRoadmap(STUDENTS[id], initialFor(id)[0]), title: build.title }] }));
+      jumpTo('roadmap', { studentId: id, signedIn: true, role: 'student' });
     },
     signInAdmin: () => jumpTo('admin', { studentId, signedIn: true, role: 'admin' }),
     signInAdvisor: (to) => {

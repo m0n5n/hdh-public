@@ -40,8 +40,7 @@ describe('코치 단계 데이터', () => {
       expect(list.length, c.id).toBe(c.steps.length);
       list.forEach((s, i) => expect(s.target, s.id).toBe(c.steps[i].coach?.target ?? c.steps[i].actions.at(-1)!.target));
     }
-    expect(coachSteps('start')[0]).toMatchObject({ id: 'start:pick', target: 'pick-song', mode: 'click', guest: true, title: '시작하기' });
-    expect(coachSteps('quick').filter((s) => s.mode === 'click').map((s) => s.target)).toEqual(['quick-next', 'quick-next', 'quick-next']);
+    expect(coachSteps('start')[0]).toMatchObject({ id: 'start:pick', target: 'trial-examples', mode: 'click', guest: true, title: '시작하기' });
     expect(coachSteps('없는장')).toEqual([]);
   });
   it('단계를 볼 상태(시연 투어): 로그인 전 단계는 학생에서 나오고, 나머지는 시연 학생으로 들어간다', () => {

@@ -20,6 +20,7 @@ export const STORE_KEYS: Readonly<Record<string, BackupKind>> = {
   'hdh-timetable-v1': 'timetable',
   'hdh-community-v1': 'community',
   'hdh-center-v1': 'community',
+  'hdh-center-data-v1': 'community',
   'hdh-hub-v1': 'hub',
   'hdh-visits-v1': 'hub',
   'hdh-calendar-v1': 'calendar',
