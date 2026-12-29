@@ -2,6 +2,7 @@
 // 오늘 날짜는 읽지 않는다(화면이 넘겨 준다). data만 가져온다.
 import { z } from 'zod';
 import haksa20262027 from '../../data/calendar/haksa-2026-2027.json';
+import { withCenter } from '../center/override';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const CalendarEventSchema = z.object({ start: DATE, end: DATE, name: z.string().min(1), kind: z.string().optional() });
@@ -28,8 +29,14 @@ export type CalendarKind =
   | 'midterm'
   | 'final';
 
-/** 학사일정 파일을 모두 합친다(학년도마다 파일을 더하면 여기에 한 줄 더한다) */
-export function loadCalendar(raws: unknown[] = [haksa20262027]): Calendar {
+/** 저장소의 학사일정 파일(학년도마다 파일을 더하면 여기에 더한다) */
+export const CALENDAR_FILES: readonly unknown[] = [haksa20262027];
+
+/** 학사일정. 운영 대시보드에서 적용한 표가 있으면 그것을 읽는다(center/override.ts) */
+export const loadCalendar = (): Calendar => withCenter('calendar', (d) => parseCalendar([d]), () => parseCalendar(CALENDAR_FILES));
+
+/** 학사일정 파일을 모두 합친다 */
+export function parseCalendar(raws: readonly unknown[]): Calendar {
   const parsed = raws.map((r) => CalendarSchema.parse(r));
   return {
     source: parsed[0]?._source[0] ?? null,
