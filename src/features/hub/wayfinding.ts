@@ -82,7 +82,7 @@ export interface WayTab {
   label: string;
 }
 export interface WayTabs {
-  /** 한 줄에 늘 보이는 탭(최대 3개) */
+  /** 한 줄에 늘 보이는 탭(최대 4개) */
   main: WayTab[];
   /** "더 보기" 안 */
   more: WayTab[];
@@ -92,14 +92,14 @@ const t = (to: Destination, label: string): WayTab => ({ to, label });
 
 /**
  * 위 메뉴 한 곳의 화면 안 탭 한 줄(AN-4: 카드만 있던 "비교하기 · 만약에" 첫 화면을 없애고 그 안의 기능을 바로 탭으로).
- * 늘 보이는 탭은 셋까지, 나머지 하나는 "더 보기". 탭이 하나뿐인 곳(비교과)은 줄을 그리지 않는다.
+ * AO-2: 로드맵은 탭 넷을 모두 보인다. 탭이 하나뿐인 곳(비교과)은 줄을 그리지 않는다.
  * isDept: 학과 소속이면 트랙 조합 대신 전공 설계
  */
 export function sectionTabs(top: TopId, isDept = false): WayTabs | null {
   const w = ko.way.tabs;
   switch (top) {
     case 'roadmap':
-      return { main: [t('roadmap', w.roadmap), isDept ? t('design', w.design) : t('explore', w.explore), t('change', isDept ? w.changeDept : w.change)], more: [t('shared', w.shared)] };
+      return { main: [t('roadmap', w.roadmap), isDept ? t('design', w.design) : t('explore', w.explore), t('change', isDept ? w.changeDept : w.change), t('shared', w.shared)], more: [] };
     case 'grad':
       return { main: [t('requirements', w.requirements), t('navigate', w.navigate), t('retake', w.retake)], more: [t('timemachine', w.timemachine)] };
     case 'consult':
