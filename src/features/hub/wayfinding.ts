@@ -204,27 +204,6 @@ export function moreGroups(): WayGroup[] {
 }
 
 /**
- * 카드 화면(AK-1): 비교하기 · 만약에 · 더 보기. 카드를 누르면 그 기능으로 간다(기능 코드는 그대로, 들어가는 길만 모았다).
- * AN-4: 세 화면 모두 내렸다(screens.ts RETIRED). 되살릴 때 쓰도록 카드 목록은 남긴다
- */
-export type CardPageId = 'roadmap-compare' | 'whatif' | 'lab';
-export function cardPage(id: CardPageId, isDept: boolean): WayItem[] {
-  switch (id) {
-    case 'roadmap-compare':
-      return [item('change', 'change', 'swap'), item('shared', 'shared', 'download'), item('explore', isDept ? 'design' : 'explore', 'compass'), item('quickPlan', 'plan-quick', 'check')];
-    case 'whatif':
-      return [item('navigate', 'navigate', 'roadmap'), item('timemachine', 'timemachine', 'calendar'), item('retake', 'retake', 'credits')];
-    case 'lab':
-      return [
-        item('bingo', 'liberal-bingo', 'check'),
-        item('diploma', 'diploma-preview', 'award'),
-        item('overseas', 'overseas', 'compass'),
-        item('compare', 'compare', 'list'),
-      ];
-  }
-}
-
-/**
  * 어디에 있는지 한 줄(검색 결과의 위치): "로드맵", "로드맵 > 더 보기", "전체 메뉴 > 도움·자료".
  * 길이 없는 곳(운영자·교수 화면 등)은 null
  */
