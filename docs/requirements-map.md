@@ -8,7 +8,7 @@
 | 요구 | 화면 주소 | 확인하는 시험 | 상태 |
 |---|---|---|---|
 | 1~4학년 계획 | `/login` 1학년 · 3학년 카드 → `/roadmap` 빈 로드맵에서 끌어 놓기 | `tests/blank-start.test.ts`, `e2e/blank-start.e2e.ts`, `tests/roadmap-map.test.ts` | 되는 것 |
-| 졸업 후 5년 계획 | `/roadmap` 보드 아래 "졸업 후 계획 한 줄 적기(선택)" | `tests/after-rows.test.ts`, `e2e/roadmap-map.e2e.ts` | 되는 것. 쓰는 학생이 적다고 보아 한 줄로 줄임(결정 72) |
+| 졸업 후 5년 계획 | `/roadmap` 보드 아래 "졸업하고 뭘 할까요?" › 취업 · 대학원 | `tests/after-road.test.ts`, `e2e/roadmap-map.e2e.ts` | 되는 것. 고르면 3 · 4학년에 할 일이 들어가고 졸업 뒤 5년이 이어짐(결정 73) |
 | 교과 · 비교과 · 학사제도 · 교외활동 | `/roadmap` 지도의 줄 4개 | `tests/roadmap-map.test.ts` | 되는 것 |
 | 개설 학기 · 학점 한도 · 졸업요건에 맞는 과목만 | `/roadmap` 과목 넣기, 점검 보기 | `tests/roadmap.test.ts`, `tests/check-panel.test.ts` | 되는 것(규칙 자료가 있는 트랙 · 학과) |
 | 여러 개 만들고 대표 정하기 | `/roadmap` 제목 옆 이름 → 고르기, `/roadmap?tab=roadmaps` 전체 관리 | `tests/roadmap-manage.test.ts`, `e2e/center-priorities.e2e.ts` | 되는 것(10개까지) |
