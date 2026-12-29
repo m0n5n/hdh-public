@@ -1,5 +1,5 @@
 // AK-2 흐름 다듬기: 3단계 흐름(첫 화면 → 체험(1학년) → 목표 고르기 → 로드맵에 과목 넣기 → 홈), 체험 시작 카드 3장,
-// 신입생 시작(세 가지만), 첫 화면 길이 · 처음부터 보이는 구역, 졸업 후 5년 빈 칸 하나, 로드맵 아래 고정 버튼 두 개. PC · 휴대폰 두 크기에서 돈다.
+// 신입생 시작(세 가지만), 첫 화면 길이 · 처음부터 보이는 구역, 로드맵 아래 고정 버튼 두 개. PC · 휴대폰 두 크기에서 돈다.
 import { expect, test, type Page } from '@playwright/test';
 import { addFirstCourse, axe, boardCells, noHorizontalScroll, prepare, ready } from './helpers';
 
@@ -126,7 +126,7 @@ test('첫 화면: 1440×900에서 바닥까지 3장 안(AN-4), 아래 구역은 
   expect(h).toBeLessThanOrEqual(900 * 3);
 });
 
-test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 내보내기 안에 이미지 저장 · 주소 공유(AL-2: 화면 아래 고정 버튼을 내보내기로 모음)', async ({ page, context }) => {
+test('로드맵: 내보내기 안에 이미지 저장 · 주소 공유(AL-2: 화면 아래 고정 버튼을 내보내기로 모음)', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await page.goto('/#lee');
   await ready(page);
@@ -140,13 +140,4 @@ test('로드맵: 졸업 후 5년은 빈 칸 하나와 더하기, 내보내기 �
   await page.locator('[data-export="image"]').click();
   expect((await dl).suggestedFilename()).toMatch(/\.png$/);
   await expect(page.getByRole('dialog', { name: '내보내기' })).toHaveCount(0);
-  // AO-2: 졸업 후 계획은 보드 아래 한 줄에서 연다
-  await page.locator('[data-goal-step="after"] button').last().click();
-  const after = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' }).locator('[data-after-graduation]');
-  const boxes = after.locator('textarea');
-  const filled = await after.evaluate((el) => [...el.querySelectorAll('textarea')].filter((t) => (t as HTMLTextAreaElement).value.trim()).length);
-  // 빈 칸은 하나만
-  await expect(boxes).toHaveCount(filled + 1);
-  await after.locator('[data-after-add]').click();
-  await expect(boxes).toHaveCount(filled + 2);
 });

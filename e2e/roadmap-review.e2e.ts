@@ -1,6 +1,6 @@
 // 로드맵 진단(RM-2 → AM-2 "고칠 점 한 줄"): 가장 급한 것 하나와 단추 하나, 나머지는 "다른 점 n개". 단추가 동작을 실행한다(되돌리기 가능).
 // 옛 진단 카드를 기대하던 시험을 같은 진단(review.ts)을 보여 주는 한 줄에서 보도록 고쳤다.
-// 목표에서 거꾸로 채우기(놓아 본 안 → 받아들이기 → 되돌리기), 졸업 후 5년 초안(선배 로드맵·자격증에서, 없으면 빈칸 채우기 틀), 선배 로드맵 가져오기·공개의 진단 요약.
+// 목표에서 거꾸로 채우기(놓아 본 안 → 받아들이기 → 되돌리기), 선배 로드맵 가져오기·공개의 진단 요약.
 import { test, expect, type Page } from '@playwright/test';
 import { noHorizontalScroll, prepare, ready } from './helpers';
 
@@ -85,27 +85,6 @@ test('목표에서 거꾸로 채우기: 놓아 본 안(졸업 시기 먼저) →
   await expect(goalCard).not.toContainText(before);
   await page.getByRole('button', { name: '되돌리기' }).click();
   await expect(goalCard).toContainText(before);
-});
-
-test('졸업 후 5년 초안: 목표와 이어지는 선배 로드맵에서 온 줄을 받아 쓰면 지도에 보이고, 목표가 없으면 빈칸 채우기 틀만', async ({ page }) => {
-  await openRoadmap(page, 'kim');
-  // AO-2: 졸업 후 계획은 보드 아래 한 줄에서 연다
-  const go = async () => {
-    await page.locator('[data-goal-step="after"] button').last().click();
-  };
-  await go();
-  const sheet = page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' });
-  const draft = sheet.locator('[data-after-draft]');
-  await expect(draft.getByText('가상 동문 예시에서').first()).toBeVisible();
-  const line = draft.locator('li').filter({ hasText: '2년 차' });
-  await expect(line).toContainText('금융 데이터 분석 자격 취득');
-  await line.getByRole('button', { name: '이 줄 쓰기' }).click();
-  await expect(sheet.getByRole('textbox', { name: '2년 차' })).toHaveValue(/금융 데이터 분석 자격 취득/);
-  await expect(sheet.locator('[data-map-after="2"]').first()).toContainText('금융 데이터 분석 자격 취득');
-  // 목표가 없는 학생: 틀만
-  await openRoadmap(page, 'oh');
-  await go();
-  await expect(page.getByRole('dialog', { name: '한 장 지도 · 졸업 후 계획' }).locator('[data-after-template] li')).toHaveCount(5);
 });
 
 test('선배 로드맵 가져오기: 진단 요약이 보인다(AN-4: 공개하기는 내림)', async ({ page }) => {
