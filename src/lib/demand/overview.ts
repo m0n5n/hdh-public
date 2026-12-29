@@ -4,7 +4,8 @@
 import { careerPackage, bookGoalId, bookGoalName, jobById, type PackageData } from '../career';
 import { hasWord, topicsIn, topicWeight } from '../career/topics';
 import { NORMAL_TERMS } from '../engine/graduation';
-import { checkRoadmap } from '../roadmap';
+import { seasonalRules } from '../calendar/seasonal';
+import { checkRoadmap, seasonalWishes, withCombination } from '../roadmap';
 import { MIN_GROUP, safeCount, type DemandPlan, type SafeCount } from './index';
 
 export interface FieldRow {
@@ -22,6 +23,16 @@ export interface ComboRow {
   /** 트랙가이드북이 추천한 조합 */
   inBook: boolean;
 }
+export interface SeasonalRow {
+  code: string;
+  /** 이 학기에만 열린다 */
+  semester: 1 | 2;
+  /** 아직 듣지 않은 학생 */
+  students: number;
+  /** 다음에 열릴 때 못 들으면 졸업이 밀리는 학생 */
+  urgent: SafeCount;
+}
+
 export interface Overview {
   count: number;
   /** 지금 계획이면 언제 졸업하는지 */
@@ -46,6 +57,17 @@ export interface Overview {
     inBook: SafeCount;
     rows: ComboRow[];
   };
+  /** 계절학기에 열 만한 과목(D-060): 한 학기에만 열리는 필수 과목을 아직 듣지 않은 학생 */
+  seasonal: {
+    /** 이런 과목이 남은 학생 */
+    waiting: SafeCount;
+    /** 전공과목 최소 개설 인원(학교 계절학기 폐강 기준) */
+    minStudents: number;
+    /** 최소 개설 인원을 채우는 과목 수 */
+    enough: number;
+    rows: SeasonalRow[];
+    hidden: number;
+  };
 }
 
 const pairKey = (a: string, b: string): [string, string] => (a < b ? [a, b] : [b, a]);
@@ -60,8 +82,16 @@ export function buildOverview(plans: readonly DemandPlan[], data: PackageData): 
   const combos = new Map<string, { units: [string, string]; students: number }>();
   let set = 0;
   let noProgram = 0;
+  const wishes = new Map<string, { code: string; semester: 1 | 2; students: number; urgent: number }>();
+  let waiting = 0;
   for (const { student, roadmap } of plans) {
     late[Math.min(2, Math.max(0, checkRoadmap(student, roadmap, cur).graduationTerm - NORMAL_TERMS))] += 1;
+    const wish = seasonalWishes(withCombination(student, roadmap), roadmap, cur);
+    if (wish.length > 0) waiting += 1;
+    for (const w of wish) {
+      const r = wishes.get(w.code) ?? { code: w.code, semester: w.semester, students: 0, urgent: 0 };
+      wishes.set(w.code, { ...r, students: r.students + 1, urgent: r.urgent + Number(w.urgent) });
+    }
     const { primary, secondary } = roadmap.slots;
     if (secondary) {
       const units = pairKey(primary, secondary);
@@ -88,6 +118,8 @@ export function buildOverview(plans: readonly DemandPlan[], data: PackageData): 
   const list = [...combos.values()].sort((a, b) => b.students - a.students || a.units.join().localeCompare(b.units.join()));
   const shown = list.filter((c) => c.students >= MIN_GROUP);
   const few = list.filter((c) => c.students < MIN_GROUP);
+  const minStudents = seasonalRules().minEnrollment.major;
+  const wanted = [...wishes.values()].filter((w) => w.students >= MIN_GROUP).sort((a, b) => b.students - a.students || b.urgent - a.urgent || a.code.localeCompare(b.code));
   const sum = (xs: readonly { students: number }[]) => xs.reduce((n, x) => n + x.students, 0);
   const rows = [...fields.entries()].map(([word, f]): FieldRow => ({ word, students: f.students, courses: f.courses.size, programs: f.programs.size, certs: f.certs.size }));
   return {
@@ -106,6 +138,13 @@ export function buildOverview(plans: readonly DemandPlan[], data: PackageData): 
       aloneKinds: few.length,
       inBook: safeCount(sum(list.filter((c) => inBook(c.units)))),
       rows: shown.map((c) => ({ units: c.units, students: c.students, inBook: inBook(c.units) })),
+    },
+    seasonal: {
+      waiting: safeCount(waiting),
+      minStudents,
+      enough: wanted.filter((w) => w.students >= minStudents).length,
+      rows: wanted.map((w) => ({ ...w, urgent: safeCount(w.urgent) })),
+      hidden: wishes.size - wanted.length,
     },
   };
 }
