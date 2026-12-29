@@ -43,7 +43,7 @@ export type ReviewAction =
   | { kind: 'fit-goal' }
   /** 트랙 바꾸면? 화면(신청 자격·시기) */
   | { kind: 'check-change' }
-  /** 졸업 후 5년 적기 */
+  /** 졸업 뒤 길 고르기 */
   | { kind: 'edit-after' };
 
 interface Base {
@@ -87,7 +87,7 @@ export type ReviewItem =
   | (Base & { id: 'goal'; total: number; done: number; planned: number; missing: { kind: string; key: string; name: string }[] })
   /** ⑥ 학사제도 시기: 계획한 제도의 신청 가능 학기가 로드맵 학기와 맞는가 */
   | (Base & { id: 'timing'; plans: (ReviewTiming & { ok: boolean })[] })
-  /** ⑦ 졸업 뒤: 졸업 후 5년이 한 줄이라도 있는가, 4학년에 취업 준비가 있는가 */
+  /** ⑦ 졸업 뒤: 졸업 뒤 길을 골랐는가, 4학년에 취업 · 대학원 준비가 있는가 */
   | (Base & { id: 'after'; filled: number; seniorPrep: number });
 
 /** 계획한 학사제도 하나: 신청하려는 학기와 신청할 수 있는 학기 범위(신청 기준·학사일정에 있는 것만) */
@@ -254,7 +254,7 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
 
   // ⑦ 졸업 뒤
   const filled = roadmap.afterGraduation.filter((a) => a.text.trim()).length;
-  const seniorPrep = roadmap.terms.filter((t) => t.term >= SENIOR_FROM).reduce((a, t) => a + t.items.filter((i) => i.kind === 'external' && i.status !== 'dropped').length, 0);
+  const seniorPrep = roadmap.terms.filter((t) => t.term >= SENIOR_FROM).reduce((a, t) => a + t.items.filter((i) => (i.kind === 'external' || (i.kind === 'custom' && i.graduate)) && i.status !== 'dropped').length, 0);
   items.push({ id: 'after', status: filled > 0 && seniorPrep > 0 ? 'good' : 'look', filled, seniorPrep, terms: [], action: filled === 0 ? { kind: 'edit-after' } : seniorPrep === 0 ? { kind: 'open-term', term: Math.max(current, SENIOR_FROM) } : null });
 
   const counts: Record<ReviewStatus, number> = { good: 0, look: 0, fix: 0 };

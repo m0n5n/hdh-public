@@ -95,9 +95,7 @@ export function MapStrip({
       </div>
       {after && (
         <dl className="mt-2 grid gap-x-4 gap-y-1 text-small sm:grid-cols-[auto_1fr]">
-          {view.after
-            .filter((a) => a.text.trim())
-            .map((a) => (
+          {view.after.map((a) => (
               <div key={a.year} className="contents">
                 <dt className="font-bold text-muted">
                   {m.after} {a.label}

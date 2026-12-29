@@ -11,7 +11,7 @@ import { buildCheckPanel } from '../src/features/roadmap/checkPanel';
 import { buildReviewView, reviewOf, reviewSummary, reviewTiming } from '../src/features/roadmap/review';
 import { JOB_OF } from '../src/features/demo/data';
 import { calendarProfile } from '../src/features/calendar/viewModel';
-import { afterDraft, afterFromOther, bookGoalId, jobById, withGoalJob, careerPackage, fitGoal, goalLinks, loadJobs, roadmapGoal, type PackageData } from '../src/lib/career';
+import { afterFromOther, withGoalJob, careerPackage, fitGoal, goalLinks, loadJobs, roadmapGoal, type PackageData } from '../src/lib/career';
 import { loadCalendar } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
 import { loadCourseStyles } from '../src/lib/curriculum/style-data';
@@ -190,7 +190,7 @@ describe('⑤ 목표 연결 · ⑥ 학사제도 시기 · ⑦ 졸업 뒤', () =>
     expect(item(reviewRoadmap(inputOf('song', (x) => x, { timing: [plan(8)] })).items, 'timing')).toMatchObject({ status: 'fix', action: { kind: 'check-change' }, plans: [{ ok: false }] });
   });
 
-  it('졸업 뒤: 졸업 후 5년이 비어 있으면 살펴봐요(고치기 = 졸업 후 5년 적기), 한 줄 있고 4학년에 교외활동이 있으면 좋아요', () => {
+  it('졸업 뒤: 졸업 뒤 길이 비어 있으면 살펴봐요(고치기 = 길 고르기), 정했고 4학년에 준비가 있으면 좋아요', () => {
     const empty = item(reviewRoadmap(inputOf('oh')).items, 'after')!;
     expect(empty).toMatchObject({ status: 'look', filled: 0, action: { kind: 'edit-after' } });
     const prep = { kind: 'external' as const, name: '포트폴리오 정리', status: 'planned' as const };
@@ -326,40 +326,8 @@ describe('목표에서 거꾸로 채우기(fitGoal)', () => {
   });
 });
 
-describe('졸업 후 5년 초안(afterDraft): 자료에 있는 것만', () => {
-  const job = (id: string) => loadJobs().find((j) => j.id === id)!;
-
-  it('목표와 같은 희망 진로의 졸업 동문 로드맵이 있으면 그 졸업 후 계획을 원문 그대로 연차에 둔다', () => {
-    const { pkg, links } = screenReview('kim');
-    const d = afterDraft(job('fin-data'), pkg!, links);
-    const alumni = loadSharedRoadmaps().find((r) => r.id === 'shared-alumni-findata')!;
-    const shared = d.lines.filter((l) => l.kind === 'shared');
-    expect(shared.map((l) => [l.year, l.kind === 'shared' ? l.text : ''])).toEqual(alumni.afterGraduation.map((a) => [a.year, a.text]));
-    for (const l of shared) if (l.kind === 'shared') expect(l.origin).toBe('alumni');
-    // 한 연차에 한 줄, 1~5년 안
-    expect(new Set(d.lines.map((l) => l.year)).size).toBe(d.lines.length);
-    for (const l of d.lines) expect(l.year >= 1 && l.year <= 5).toBe(true);
-  });
-
-  it('자격증·대학원 줄은 목표 패키지에 있는 이름만 쓴다', () => {
-    for (const id of ['kim', 'song', 'park', 'choi'] as const) {
-      const { pkg, links, goal } = screenReview(id);
-      if (goal.kind !== 'job') continue;
-      const d = afterDraft(goal.job, pkg!, links);
-      for (const l of d.lines) {
-        if (l.kind === 'cert') expect(pkg!.certs.map((c) => c.name), id).toContain(l.name);
-        if (l.kind === 'grad') expect(pkg!.grad.map((g) => g.name), id).toContain(l.name);
-      }
-    }
-  });
-
-  it('이어지는 자료가 하나도 없으면 비어 있다고 알려 준다(화면은 빈칸 채우기 틀만)', () => {
-    const d = afterDraft(job('museum'), { certs: [], grad: [] }, null, []);
-    expect(d).toEqual({ lines: [], empty: true });
-    expect(ko.roadmapReview.afterDraft.template).toHaveLength(5);
-    // 희망 진로가 다른 로드맵의 계획은 낱말이 겹쳐도 가져오지 않는다(D-055)
-    expect(afterDraft(jobById(bookGoalId('글로벌 데이터서비스 전문가'))!, { certs: [], grad: [] }, null).lines).toEqual([]);
-    // 목표를 바꾸면 예전 목표에서 적은 5년 계획이라고 알리고, 되돌리면 알리지 않는다
+describe('목표를 바꾸면 졸업 뒤 길을 다시 보라고 알린다(D-055)', () => {
+  it('예전 목표 이름을 남기고, 되돌리거나 정한 것이 없으면 알리지 않는다', () => {
     const kim = screenReview('kim').roadmap;
     const moved = withGoalJob(kim, 'ux');
     expect(afterFromOther(moved)).toBe('금융 데이터 분석가');

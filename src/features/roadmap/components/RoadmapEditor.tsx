@@ -6,6 +6,7 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { afterRoad } from '@/content/afterRoad';
 import { build } from '@/content/build';
 import { careerGoal } from '@/content/careerGoal';
 import { ko } from '@/content/ko';
@@ -47,6 +48,7 @@ import { takeGoalSheetRequest } from '../goalRequest';
 import { roadmapMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
 import { requestNewRoadmap } from '../onePageRequest';
 import { buildReviewView, reviewOf } from '../review';
+import type { RoadId } from '../roads';
 import { buildTray, hasMissing, isBuilding, placeRest, trayChoices, trayTarget, withTerms, type TrayItem } from '../tray';
 import { problemText } from '../viewModel';
 import { BoardHead } from './BoardHead';
@@ -64,7 +66,7 @@ import { PICK_ATTR, usePickUp, type DropHint, type Dropped } from './pickUp';
 // 눌러야 열리는 시트의 내용은 열 때 받는다
 const TermSheetBody = dynamic(() => import('./TermSheet').then((m) => m.TermSheetBody));
 const CheckSheetBody = dynamic(() => import('./CheckSheet').then((m) => m.CheckSheetBody));
-const AfterSheetBody = dynamic(() => import('./AfterSheet').then((m) => m.AfterSheetBody));
+const AfterRoadBody = dynamic(() => import('./AfterRoad').then((m) => m.AfterRoadBody));
 const AutoPlanSection = dynamic(() => import('./AutoPlan').then((m) => m.AutoPlanSection));
 const GoalPackage = dynamic(() => import('@/features/career/components/Career').then((m) => m.GoalPackage));
 
@@ -143,6 +145,12 @@ export function RoadmapEditor() {
   const checkSheet = useSheetState();
   const afterSheet = useSheetState();
   const exportSheet = useSheetState();
+  const [road, setRoad] = useState<RoadId>('job');
+  const openRoad = (id: RoadId) => {
+    setRoad(id);
+    afterSheet.show();
+  };
+  const degree = panel.outcome ? (panel.outcome.later ?? panel.outcome.date) : null;
   const [sel, setSel] = useState<{ term: number; index: number } | null>(null);
   const [termSel, setTermSel] = useState(current);
   const [need, setNeed] = useState<string | null>(null);
@@ -294,7 +302,7 @@ export function RoadmapEditor() {
       goalSheet.show();
     } else if (a.kind === 'check-change') go('change');
     else if (a.kind === 'calendar') go('calendar');
-    else if (a.kind === 'edit-after') afterSheet.show();
+    else if (a.kind === 'edit-after') openRoad(roadmap.afterRoad ?? 'job');
   };
   const opens: Record<RoadmapMenuOpen, () => void> = {
     timetable: () => toTimetable(planTerm),
@@ -500,7 +508,7 @@ export function RoadmapEditor() {
       </div>
 
       {!building && (
-        <GoalLane goal={goal} links={links} graduation={panel.outcome ? (panel.outcome.later ?? panel.outcome.date) : null} after={roadmap.afterGraduation} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onAfter={afterSheet.show} />
+        <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}
 
       <OverseasPanel roadmap={roadmap} />
@@ -569,8 +577,19 @@ export function RoadmapEditor() {
       <Sheet open={checkSheet.open} onClose={checkSheet.close} title={q.checkTitle} closeLabel={q.close} wide>
         <CheckSheetBody roadmap={roadmap} check={check} panel={panel} actions={panelActions} />
       </Sheet>
-      <Sheet open={afterSheet.open} onClose={afterSheet.close} title={b.map} closeLabel={q.close} wide>
-        <AfterSheetBody roadmap={roadmap} panel={panel} places={places} path={path} goal={goal} pkg={pkg} links={links} onGrad={() => afterSheet.closeThen(() => go('grad'))} />
+      <Sheet open={afterSheet.open} onClose={afterSheet.close} title={afterRoad.title} closeLabel={q.close} wide>
+        <AfterRoadBody
+          roadmap={roadmap}
+          road={road}
+          onRoad={setRoad}
+          goal={goal.kind === 'job' ? goal.job.name : goal.kind === 'text' ? goal.text : null}
+          pkg={pkg}
+          data={packData}
+          degree={degree}
+          onGoal={() => afterSheet.closeThen(goalSheet.show)}
+          onGrad={() => afterSheet.closeThen(() => go('grad'))}
+          onTaken={afterSheet.close}
+        />
       </Sheet>
       <RoadmapExport sheet={exportSheet} />
     </div>

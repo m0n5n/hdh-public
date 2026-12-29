@@ -85,8 +85,7 @@ export function onePageSvg(view: RoadmapMapView, text: OnePageText): { svg: stri
   // 졸업 뒤
   y += 26;
   t(pad, y, m.after, 20, C.muted, 700);
-  const after = view.after.filter((a) => a.text.trim());
-  const line = after.length > 0 ? after.map((a) => `${a.label} ${a.text}`).join('  ·  ') : m.afterEmpty;
+  const line = view.after.length > 0 ? view.after.map((a) => `${a.label} ${a.text}`).join('  ·  ') : m.afterEmpty;
   wrapText(line, 88)
     .slice(0, 2)
     .forEach((l, i) => t(pad + labelW + 60, y + i * 28, l, 18, C.ink));

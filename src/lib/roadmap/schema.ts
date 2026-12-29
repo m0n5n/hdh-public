@@ -138,9 +138,11 @@ export const RoadmapSchema = z.object({
    * 점검할 때 학생의 plannedLeaves로 넘긴다(check.ts withCombination).
    */
   leaves: z.array(z.object({ afterTerm: z.number().int().min(0), terms: z.number().int().min(1).max(12), kind: z.enum(['general', 'military', 'startup', 'maternity']) })).optional(),
-  /** 졸업 후 5년 계획. year 1 = 졸업한 해 */
+  /** 졸업 후 5년 계획. year 1 = 졸업한 해. 졸업 뒤 길을 고르면 자료에서 채운다(D-062, 직접 적는 칸은 없앴다) */
   afterGraduation: z.array(z.object({ year: z.number().int().min(1).max(5), text: z.string().max(500) })).default([]),
-  /** 졸업 후 5년을 적을 때의 목표 이름. 그 뒤 목표를 바꿨을 때만 있다(D-055). 5년 계획을 고치면 지운다 */
+  /** 고른 졸업 뒤 길: job 취업, grad 대학원 */
+  afterRoad: z.enum(['job', 'grad']).optional(),
+  /** 졸업 후 5년을 정할 때의 목표 이름. 그 뒤 목표를 바꿨을 때만 있다(D-055). 길을 다시 고르면 지운다 */
   afterFor: z.string().max(100).optional(),
   representative: z.boolean().default(false),
   /** anonymous면 이름 없이 다른 학생에게 공개한다 */
