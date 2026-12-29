@@ -13,7 +13,8 @@ import { rebaseRoadmap } from '../roadmap/rebase';
 import type { Roadmap } from '../roadmap/schema';
 import { courseNameKey, recentOfferingOf } from '../roadmap/terms';
 import type { PairRecommend, TrackCareers } from '../career/trackCareers';
-import { topicsIn } from '../career/topics';
+import aliasJson from '../../data/career/career-alias.json';
+import { topicWeight, topicsIn } from '../career/topics';
 
 const NORMAL_TERMS = 8;
 /** 트랙마다 보여 줄 진로에 가까운 전공선택 수 */
@@ -126,9 +127,26 @@ export interface CareerSearch {
   tracks: { unit: PairUnit; jobs: string[] }[];
   /** 진로 분야에 그 말이 있는 책자 추천 짝(양쪽 표에 있으면 하나) */
   pairs: PairRecommend[];
+  /** 책자에 없는 말이라 같은 뜻의 이 말로 찾았다(프로그래머 → 개발자) */
+  as?: string;
+}
+
+/** 이름 그대로 찾은 결과가 없을 때 바꿔 찾는 같은 뜻의 말(HDH가 고른 말, 학교 공식 아님) */
+const SAME_MEANING = (aliasJson as { words: { say: string[]; as: string }[] }).words;
+/** 학생이 쓴 말 → 책자의 말. 없으면 null */
+export function bookWordFor(query: string): string | null {
+  const q = squash(query);
+  return q.length < 2 ? null : (SAME_MEANING.find((w) => w.say.some((s) => q === squash(s) || (q.length > 2 && q.includes(squash(s)))))?.as ?? null);
 }
 
 export function searchCareers(careers: TrackCareers, units: readonly PairUnit[], query: string): CareerSearch {
+  const exact = searchExact(careers, units, query);
+  if (exact.tracks.length + exact.pairs.length > 0) return exact;
+  const as = bookWordFor(query);
+  return as ? { ...searchExact(careers, units, as), as } : exact;
+}
+
+function searchExact(careers: TrackCareers, units: readonly PairUnit[], query: string): CareerSearch {
   const q = squash(query);
   if (q.length === 0) return { tracks: [], pairs: [] };
   const byId = new Map(units.map((u) => [u.id, u]));
@@ -173,7 +191,7 @@ export function nearElectives(cur: Curriculum, admissionYear: number, unitId: st
       const own = new Set(topicsIn(course.name).map((t) => t.word));
       const hit = topics.filter((t) => own.has(t.word)).map((t) => t.word);
       const words = hit.filter((w) => !hit.some((o) => o !== w && o.includes(w)));
-      return hit.length > 0 ? [{ code: c.code, name: courseNameKey(course.name), words, n: hit.length, stale: !!recentOfferingOf(cur, c.code), i }] : [];
+      return hit.length > 0 ? [{ code: c.code, name: courseNameKey(course.name), words, n: hit.reduce((sum, w) => sum + topicWeight(w), 0), stale: !!recentOfferingOf(cur, c.code), i }] : [];
     })
     .sort((x, y) => Number(x.stale) - Number(y.stale) || y.n - x.n || x.i - y.i)
     .filter((x) => !names.has(x.name) && !!names.add(x.name))
