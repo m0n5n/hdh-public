@@ -139,9 +139,8 @@ describe('한 장 지도', () => {
       expect(map.terms.filter((t) => t.now).map((t) => t.term), id).toEqual([student.completedTerms + 1]);
       for (const t of map.terms) expect(Object.keys(t.cells)).toEqual([...LANES]);
       expect(map.years.flatMap((y) => y.terms), id).toEqual(map.terms.map((t) => t.term));
-      // AK-2: 졸업 후 5년은 적은 해 모두와 첫 빈 해 하나(다 적었으면 빈 칸 없음)
-      const filled = map.after.filter((a) => a.text.trim()).length;
-      expect(map.after.length - filled, id).toBe(filled === 5 ? 0 : 1);
+      // 졸업 후 5년은 정한 해만(D-062)
+      expect(map.after.every((a) => a.text.trim()), id).toBe(true);
       expect(map.after.map((a) => a.year), id).toEqual([...map.after.map((a) => a.year)].sort((a, b) => a - b));
     }
   });
@@ -227,8 +226,7 @@ describe('한 장 지도', () => {
 
   it('졸업 후 5년은 지도의 끝 구간: 적은 연차만 채워지고 목표 이름이 끝에 온다', () => {
     const { map, roadmap } = viewOf('kim');
-    expect(map.after.filter((a) => a.text).map((a) => a.year)).toEqual(roadmap.afterGraduation.map((a) => a.year));
-    expect(map.afterFilled).toBe(roadmap.afterGraduation.length);
+    expect(map.after.map((a) => a.year)).toEqual(roadmap.afterGraduation.map((a) => a.year));
     expect(map.goal).toBe(loadJobs().find((j) => j.id === JOB_OF.kim)!.name);
   });
 });
