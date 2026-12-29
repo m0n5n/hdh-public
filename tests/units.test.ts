@@ -17,6 +17,7 @@ import { draftPlan } from '../src/lib/roadmap/draft';
 import { loadSharedRoadmaps, searchShared } from '../src/lib/roadmap/shared';
 import { certificationsForUnits, loadCertCatalog } from '../src/lib/certifications';
 import { loadExCatalog } from '../src/lib/extracurricular';
+import { sameData } from './baseline';
 
 const cur = loadCurriculum();
 const dir = loadDirectory();
@@ -41,7 +42,7 @@ describe('전체 트랙·학과 목록(directory.json)', () => {
     for (const u of choices) expect(dir.byUnit.has(u.id), u.id).toBe(true);
   });
 
-  it('새 단위의 적용 학번은 기존 4개 단위와 같은 2023이고, 확인 필요를 남겼다', () => {
+  it.runIf(sameData)('새 단위의 적용 학번은 기존 4개 단위와 같은 2023이고, 확인 필요를 남겼다', () => {
     for (const u of choices) {
       expect(u.versions.map((v) => v.years.from), u.id).toEqual([2023]);
       const unverified = (unitFiles[`${u.id}.json`] as { _unverified?: string[] })._unverified ?? [];

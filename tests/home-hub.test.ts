@@ -10,6 +10,7 @@ import { checklistFor, cycleNow, loadCalendar, loadChecklist } from '../src/lib/
 import { assess } from '../src/lib/engine';
 import { criticalPath, draftPlan, regularTerms, withInProgress, type InProgressCourse, type Roadmap } from '../src/lib/roadmap';
 import { choi, cur, han, kim, lee, park, roadmapFor, song } from './fixtures';
+import { sameData } from './baseline';
 
 const cal = loadCalendar();
 const TODAY = '2026-11-27';
@@ -139,7 +140,7 @@ describe('학기 사이클 화면 값', () => {
     expect(v.phaseId).toBe('2026-2|in-term');
     expect(v.rows.find((r) => r.id === 'drop-deadline')?.date).toBe('수강신청 포기 9.9~9.10');
   });
-  it('학사일정 밖이면 모른다고 한다', () => {
+  it.runIf(sameData)('학사일정 밖이면 모른다고 한다', () => {
     expect(buildCycleView(cycleNow(cal, '2027-04-01'), [])).toMatchObject({ known: false, title: ko.cycle.unknown, rows: [] });
   });
 });

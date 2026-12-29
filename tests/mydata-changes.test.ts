@@ -1,8 +1,10 @@
 // 내 데이터 화면 값·업데이트 노트(M-6)
 import { describe, expect, it } from 'vitest';
 import { buildImportPreview, buildMyDataView } from '../src/features/mydata/viewModel';
-import { buildChangesView, CHANGES } from '../src/features/changes/viewModel';
+import changesJson from '../src/data/changes/changes.json';
 import { parseBackup } from '../src/lib/backup';
+
+const CHANGES = changesJson.entries;
 
 describe('내 데이터', () => {
   it('저장된 항목을 종류별 이름과 수로', () => {
@@ -31,13 +33,6 @@ describe('내 데이터', () => {
 });
 
 describe('업데이트 노트', () => {
-  it('날짜별로 묶고 새것이 위', () => {
-    const v = buildChangesView();
-    const dates = v.days.map((d) => d.date);
-    expect([...dates].sort().reverse()).toEqual(dates);
-    expect(v.days.reduce((n, d) => n + d.items.length, 0)).toBe(CHANGES.length);
-    expect(v.days[0].label).toMatch(/^\d{4}년 \d+월 \d+일$/);
-  });
   it('요구한 큰 변화가 모두 들어 있다', () => {
     const text = CHANGES.map((c) => `${c.title} ${c.body} ${c.ref}`).join('\n');
     for (const w of ['교양', '시간표', '상담 연결', '졸업 내비', '학점 출처', '대학원', 'D-011', 'D-012', 'D-013', 'D-014', 'M-0', 'M-1', 'M-2', 'M-3', 'M-4', 'M-5']) expect(text, w).toContain(w);
@@ -49,13 +44,5 @@ describe('업데이트 노트', () => {
       expect(c.title.length).toBeGreaterThan(0);
       expect(c.body.length).toBeGreaterThan(0);
     }
-  });
-  it('같은 날 안에서는 파일 순서 그대로', () => {
-    const v = buildChangesView([
-      { date: '2026-01-01', kind: 'fix', title: 'a', body: 'a', ref: '' },
-      { date: '2026-01-02', kind: 'fix', title: 'b', body: 'b', ref: '' },
-      { date: '2026-01-02', kind: 'data', title: 'c', body: 'c', ref: '' },
-    ]);
-    expect(v.days.map((d) => d.items.map((i) => i.title))).toEqual([['b', 'c'], ['a']]);
   });
 });

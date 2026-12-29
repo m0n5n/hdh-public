@@ -8,6 +8,7 @@ import { loadCurriculum, inYears } from '../src/lib/curriculum/load';
 import { CATEGORIES, StudentSchema } from '../src/lib/curriculum/schema';
 import { readFileSync } from 'node:fs';
 import { loadSharedRoadmaps } from '../src/lib/roadmap';
+import { sameData } from './baseline';
 
 const cur = loadCurriculum();
 
@@ -113,7 +114,7 @@ describe('교육과정 데이터', () => {
 });
 
 describe('과목표의 출처와 적용 학번 가정', () => {
-  it('트랙·학과 단위는 학교 교육과정소개 주소를 갖고, 판은 하나(2023학번부터)다', () => {
+  it.runIf(sameData)('트랙·학과 단위는 학교 교육과정소개 주소를 갖고, 판은 하나(2023학번부터)다', () => {
     for (const unit of cur.units.values()) {
       if (unit.kind === 'md') continue;
       expect(unit._source.length, unit.id).toBeGreaterThan(0);

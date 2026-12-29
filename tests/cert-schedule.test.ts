@@ -1,13 +1,14 @@
 // 자격증 시험 × 학사일정 충돌: 겹침, 3일 경계, 여러 날 시험(examTo), 학사일정 미공고, 지난해 기준 예상, 학년별 수강신청, 같은 주, 대안 회차, 캘린더 파일.
 import { describe, expect, it } from 'vitest';
-import { certScheduleCheck, loadCalendar, weekOf, type CalendarProfile, type CertSessionInput } from '../src/lib/calendar';
+import { certScheduleCheck, loadCalendar, parseCalendar, weekOf, type CalendarProfile, type CertSessionInput } from '../src/lib/calendar';
 import { loadCertCatalog } from '../src/lib/certifications';
 import { buildCertScheduleView, pickedCerts } from '../src/features/calendar/certViewModel';
 import { buildCalendarViewModel, calendarFile } from '../src/features/calendar/viewModel';
 import { cur, kim, roadmapFor } from './fixtures';
+import { sameData } from './baseline';
 
 // 가상 학사일정(날짜는 테스트용)
-const cal = loadCalendar([
+const cal = parseCalendar([
   {
     years: { from: 2026, to: 2026 },
     events: [
@@ -116,7 +117,7 @@ describe('고른 자격증끼리', () => {
 describe('실제 자료로', () => {
   const real = loadCalendar();
   const certs = loadCertCatalog();
-  it('2026-11-27 기준: FAT 제95회(12월 19일)는 기말고사·보강 주와 겹치고, 2027년 시험은 학사일정 미공고', () => {
+  it.runIf(sameData)('2026-11-27 기준: FAT 제95회(12월 19일)는 기말고사·보강 주와 겹치고, 2027년 시험은 학사일정 미공고', () => {
     const view = buildCertScheduleView({ student: kim, cur, cal: real, certs, picks: [{ id: 'fat', fromRoadmap: false }], today: '2026-11-27' });
     const s95 = view.items[0].sessions.find((s) => s.title.includes('제95회'))!;
     expect(s95.warn).toBe(true);

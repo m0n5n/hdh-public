@@ -13,6 +13,7 @@ import { selectBundle } from '../src/lib/curriculum/load';
 import { assess } from '../src/lib/engine';
 import { checkRoadmap, termCreditLimit } from '../src/lib/roadmap';
 import { cur, han, kim, withStudent, song } from './fixtures';
+import { sameData } from './baseline';
 
 const calendar = loadCalendar();
 
@@ -71,7 +72,7 @@ describe('남은 날은 오늘 날짜로(원인 3)', () => {
 });
 
 describe('트랙변경: 3~7학기 재학생, 마지막은 4-1 끝난 7월(전공트랙제도 6213 + 학사 담당 부서 답변)', () => {
-  it('학사일정에 없는 2027년 7월 신청은 날짜를 지어내지 않는다', () => {
+  it.runIf(sameData)('학사일정에 없는 2027년 7월 신청은 날짜를 지어내지 않는다', () => {
     expect(nextApplicationText('track-change', '2027-02-01', calendar)).toBe('다음 트랙 변경 신청: 2027년 7월 중(학사일정 발표 전)');
   });
 

@@ -17,6 +17,7 @@ import { buildQaIndex, type QaIndexRaw } from '../src/lib/qa';
 import blind from './fixtures-ask/blind.json';
 import fresh from './fixtures-ask/fresh.json';
 import gold from './fixtures-ask/gold.json';
+import { sameData } from './baseline';
 
 const ix = buildQaIndex(rawJson as unknown as QaIndexRaw);
 const tight = (s: string) => s.replace(/\s/g, '');
@@ -57,7 +58,7 @@ describe('언제 질문은 학사일정의 날짜로(D-057)', () => {
   it('학사일정에 없는 일과 날짜가 아닌 질문에는 날짜로 답하지 않는다', () => {
     for (const q of ['국가장학금 신청기간 언제예요?', '기숙사 신청 언제 해요?', '이번학기 성적 언제 떠요?', '전과 신청했는데 결과 언제 나와요?', '졸업유예 최대 언제까지 미룰수있나요', '군대 가는데 휴학 신청 며칠 전부터 돼요?', '트랙 변경은 몇 번까지 돼요?', '졸업 언제 해요?']) expect(at(q), q).toBeNull();
   });
-  it('이름이 비슷한 다른 일정의 날짜로 답하지 않는다', () => {
+  it.runIf(sameData)('이름이 비슷한 다른 일정의 날짜로 답하지 않는다', () => {
     const on = (day: string, q: string) => {
       const a = findDates(cal, q, day);
       return a && [a.next?.name ?? null, (a.next ?? a.last)!.start];

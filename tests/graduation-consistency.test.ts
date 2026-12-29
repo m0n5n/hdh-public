@@ -1,11 +1,10 @@
-// X-1(2026-12-01): 화면마다 다른 졸업 시기(#76), 비교과만 모자랄 때의 결론(#77), Wrapped 학기 경계(#80).
+// X-1(2026-12-01): 화면마다 다른 졸업 시기(#76), 비교과만 모자랄 때의 결론(#77).
 // 체험 학생의 처음 대표 로드맵은 앱과 같은 함수(features/demo/data.ts buildInitialRoadmap)로 만든다.
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { buildNavViewModel } from '../src/features/navigate/viewModel';
 import { expectedGraduation } from '../src/features/numbers';
-import { buildQuickResult, prefillAnswers } from '../src/features/quickPlan/viewModel';
 import { buildAutoPlan } from '../src/features/roadmap/autoPlan';
 import { planSummaryBase, planSummaryOf } from '../src/features/summary/compute';
 import { planHeadline, whenAnswer } from '../src/features/summary/viewModel';
@@ -14,9 +13,7 @@ import { buildCard } from '../src/lib/consult/card';
 import type { Student } from '../src/lib/curriculum/schema';
 import { assess } from '../src/lib/engine';
 import { demoStudents, DEMO_STUDENT_IDS, type DemoStudentId } from '../src/lib/school';
-import { checkRoadmap, graduationCalendar, inProgressOf, regularTerms, studentThrough, withCombination, type Roadmap } from '../src/lib/roadmap';
-import { loadCourseStyles } from '../src/lib/curriculum/style-data';
-import { termWrapped } from '../src/lib/roadmap/wrapped';
+import { checkRoadmap, graduationCalendar, inProgressOf, regularTerms, withCombination, type Roadmap } from '../src/lib/roadmap';
 import { cur, kim, roadmapFor, withStudent } from './fixtures';
 
 const STUDENTS = demoStudents();
@@ -35,12 +32,11 @@ function screensOf(id: DemoStudentId) {
   const base = planSummaryBase({ student: s, representative: roadmap, reference: ref, isDept: false, cur });
   const home = planSummaryOf({ student: s, representative: roadmap, reference: ref, isDept: false, cur }, base);
   const auto = buildAutoPlan({ student: s, roadmap, cur, basis: 'now' });
-  const quick = buildQuickResult({ student: s, roadmap, cur, isDept: false, answers: { ...prefillAnswers(s), change: null } });
   // 트랙 바꾸면?의 "지금 그대로"(before): 어느 단위로 바꾸는 요청이든 같다
   const other = [...cur.units.keys()].find((u) => u.startsWith('track-') && !Object.values(s.slots).includes(u))!;
   const change = checkChange(s, { type: 'slot', role: s.slots.secondary ? 'secondary' : 'primary', unit: other }, cur, { inProgress: inProgressOf(s, roadmap) });
   const check = checkRoadmap(s, roadmap, cur);
-  return { s, roadmap, ref, base, home, auto, quick, change, check };
+  return { s, roadmap, ref, base, home, auto, change, check };
 }
 
 describe('#76 졸업 시기는 화면마다 같다(홈 = 로드맵 자동 배치 = 질문 3개 계획 = 트랙 바꾸면? 지금 = 졸업 내비 = 상담 카드)', () => {
@@ -62,7 +58,6 @@ describe('#76 졸업 시기는 화면마다 같다(홈 = 로드맵 자동 배치
     expect(home, '홈').toBe(expected[id]);
     expect(x.home.when.degree, '홈 3문장').toBe(home);
     expect(degreeOf(x.s, x.auto.plan.verdict.graduation.term), '로드맵 자동 배치').toBe(home);
-    expect(degreeOf(x.s, x.quick.screen.plan.verdict.graduation.term), '질문 3개 계획(바꾸지 않음·가장 빠르게·18학점)').toBe(home);
     expect(degreeOf(x.s, x.change.graduation!.before), '트랙 바꾸면?(지금 그대로)').toBe(home);
     expect(buildNavViewModel(x.base.nav, x.s, x.roadmap, cur).degreeText, '졸업 내비').toContain(home);
     expect(degreeOf(x.s, x.check.graduationTerm), '로드맵 점검').toBe(home);
@@ -143,28 +138,5 @@ describe('#77 결론 문장', () => {
     expect(r.main.verdict.points).toBeGreaterThan(0);
     expect(r.alternatives).toBeNull();
     expect(r.main.verdict.graduation.term).toBe(regularTerms(s, roadmap).target);
-  });
-});
-
-describe('#80 Wrapped: 학기 전/후 진행률에 뒤 학기의 직접 입력 학점이 들어가지 않는다', () => {
-  // 김상상(5학기 마침)에게 2025-2(4번째 학기)에 K-MOOC 3학점 직접 입력 과목을 더한다
-  const custom = { id: 'custom-test-kmooc', term: '2025-2', name: 'K-MOOC 강좌', credits: 3, grade: 'P' as const, source: 'kmooc' as const, recognition: 'liberal' as const, majorApproved: false, slot: 'primary' as const };
-  const s = withStudent(kim, { customRecords: [custom] });
-  const total = (x: Student) => assess(x, cur).report.total.earned;
-
-  it('studentThrough: 3번째 학기까지는 없고, 4번째 학기부터 들어간다', () => {
-    expect(studentThrough(s, 3).customRecords).toEqual([]);
-    expect(studentThrough(s, 4).customRecords).toEqual([custom]);
-    expect(total(studentThrough(s, 3))).toBe(total(studentThrough(kim, 3)));
-    expect(total(studentThrough(s, 4))).toBe(total(studentThrough(kim, 4)) + 3);
-  });
-
-  it('학기 경계: 3번째 학기의 전/후는 직접 입력 과목이 없을 때와 같고, 4번째 학기의 "후"부터 3학점이 더해진다', () => {
-    const styles = loadCourseStyles();
-    const plain = (term: number) => termWrapped(kim, null, cur, term, styles)!;
-    const mine = (term: number) => termWrapped(s, null, cur, term, styles)!;
-    expect([mine(3).before.earned, mine(3).after.earned]).toEqual([plain(3).before.earned, plain(3).after.earned]);
-    expect([mine(4).before.earned, mine(4).after.earned]).toEqual([plain(4).before.earned, plain(4).after.earned + 3]);
-    expect(mine(5).before.earned).toBe(plain(5).before.earned + 3);
   });
 });

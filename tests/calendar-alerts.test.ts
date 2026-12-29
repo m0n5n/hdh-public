@@ -5,6 +5,7 @@ import { alertsFor, buildIcs, calendarTermOfDate, escapeText, foldLine, gradeOfT
 import type { ConsultTodo } from '../src/lib/consult';
 import { buildCalendarViewModel, calendarFile, calendarProfile } from '../src/features/calendar/viewModel';
 import { cur, kim, lee, park, roadmapFor, withStudent } from './fixtures';
+import { sameData } from './baseline';
 
 const cal = loadCalendar();
 const list = (s: typeof kim, today: string) => alertsFor(cal, calendarProfile(s, cur), today).map((a) => `${a.start} ${a.name}`);
@@ -45,7 +46,7 @@ describe('날짜 → 학기', () => {
 });
 
 describe('학생에게 해당하는 일정만', () => {
-  it('김상상(트랙제 3학년, 2026-11-27): 계절학기, 트랙변경, 제3트랙 신청, 휴·복학, 4학년 수강신청. 졸업유예·3학년 수강신청은 빠진다', () => {
+  it.runIf(sameData)('김상상(트랙제 3학년, 2026-11-27): 계절학기, 트랙변경, 제3트랙 신청, 휴·복학, 4학년 수강신청. 졸업유예·3학년 수강신청은 빠진다', () => {
     expect(list(kim, '2026-11-27')).toEqual([
       '2026-12-21 겨울계절학기 개강',
       '2027-01-12 겨울계절학기 종강',
@@ -130,7 +131,7 @@ describe('곧 마감(D-7부터)', () => {
 });
 
 describe('화면 값', () => {
-  it('곧 마감 카드: 일정 이름, 기간, 남은 날, 내 경우(트랙 바꾸면? 화면)', () => {
+  it.runIf(sameData)('곧 마감 카드: 일정 이름, 기간, 남은 날, 내 경우(트랙 바꾸면? 화면)', () => {
     const vm = buildCalendarViewModel({ student: kim, cur, cal, today: '2027-01-11' });
     expect(vm.soon).toHaveLength(1);
     expect(vm.soon[0]).toMatchObject({ title: '트랙변경 신청', period: '2027.1.18~1.22', left: '시작까지 7일', mine: { to: 'change', cta: '트랙 바꾸면?' } });

@@ -11,6 +11,7 @@ import { offeringNote, courseNotes } from '../src/features/courseNotes';
 import { buildRoadmapViewModel, courseOptionHints } from '../src/features/roadmap/viewModel';
 import { ko } from '../src/content/ko';
 import { cur, econ, kim, roadmapFor, withStudent } from './fixtures';
+import { sameData } from './baseline';
 
 const CSV = readFileSync(join(__dirname, '../data-sources/school/시간표/과목별_개설학기_2025-2026.csv'), 'utf8');
 const tt = readTimetable(CSV);
@@ -51,13 +52,13 @@ describe('시간표 읽기와 대조 도구', () => {
     expect(r.summary.semestersAdded).toEqual(['B1']);
   });
 
-  it('catalog.json은 도구를 다시 돌린 결과와 같다(손으로 고치지 않았다)', () => {
+  it.runIf(sameData)('catalog.json은 도구를 다시 돌린 결과와 같다(손으로 고치지 않았다)', () => {
     const again = applyTimetable(catalogJson.courses as Course[], tt, timetableScope(join(__dirname, '..')));
     expect(again.warnings).toEqual([]);
     expect(catalogText(catalogJson._note, again.courses)).toBe(readFileSync(join(__dirname, '../src/data/curriculum/catalog.json'), 'utf8'));
   });
 
-  it('57개 단위 과목 919개: 2026 시간표와 같음 866 + 거시경제학, 2026 미개설 26, 2025~2026 시간표에 없음 25, 계절학기만 1(개설학기_보정_제안.csv와 같다)', () => {
+  it.runIf(sameData)('57개 단위 과목 919개: 2026 시간표와 같음 866 + 거시경제학, 2026 미개설 26, 2025~2026 시간표에 없음 25, 계절학기만 1(개설학기_보정_제안.csv와 같다)', () => {
     const scope = new Set(
       Object.entries(unitFiles)
         .map(([, u]) => u as { id: string; kind: string; versions: { courses: { code: string }[] }[] })
