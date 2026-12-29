@@ -5,8 +5,8 @@ name: ci
 #   건너뛴 작업은 "skipped"로 남아 PR을 막지 않는다(paths-ignore는 워크플로 전체가 안 떠서 확인이 "대기"로 남을 수 있어 쓰지 않는다).
 # - 같은 브랜치에 새로 푸시하면 이전 실행을 취소한다.
 # - main 푸시: test 작업의 타입 검사 · 코드 규칙 · 테스트만. 빌드 · 예산 · security · db-smoke · e2e는 PR에서만.
-# - e2e는 main으로 가는 PR에서만. Lighthouse는 CI에 없다(측정 스크립트는 손으로 돌림). 넣게 되면 e2e와 같은 조건을 쓴다.
-# - 자료만 바꾼 PR(src/data): 값에 묶인 시험은 건너뛰고 e2e는 모든 화면이 열리는지만 본다(D-060).
+# - e2e는 main으로 가는 PR에서만. 네 조각(e2e-part)으로 나눠 동시에 돌리고, 모두 통과해야 마지막 작업 "e2e"가 초록이 된다. Lighthouse는 CI에 없다(측정 스크립트는 손으로 돌림). 넣게 되면 e2e와 같은 조건을 쓴다.
+# - 자료만 바꾼 PR(src/data): 값에 묶인 시험은 건너뛰고 e2e는 나누지 않고 한 번만, 모든 화면이 열리는지만 본다(D-060).
 # - 캐시: npm(setup-node), Playwright 브라우저(~/.cache/ms-playwright, 버전별).
 # - e2e 다시 돌리기는 Playwright retries 1(playwright.config.ts)뿐이다. 작업 다시 돌리기도 한 번까지만.
 on:
@@ -28,6 +28,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
       data: ${{ steps.diff.outputs.data }}
+      shards: ${{ steps.diff.outputs.shards }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +41,7 @@ jobs:
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "비교할 커밋이 없어 모두 검사해요"; echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+            echo "비교할 커밋이 없어 모두 검사해요"; echo "code=true" >> "$GITHUB_OUTPUT"; echo "shards=[1,2,3,4]" >> "$GITHUB_OUTPUT"; exit 0
           fi
           files="$(git diff --name-only "$BASE...$HEAD")"
           echo "$files"
@@ -50,6 +51,8 @@ jobs:
           data="$(printf '%s\n' "$code" | grep '^src/data/' || true)"
           rest="$(printf '%s\n' "$code" | grep -v '^src/data/' | grep -v '^$' || true)"
           if [ -z "$data" ]; then echo "data=none" >> "$GITHUB_OUTPUT"; elif [ -z "$rest" ]; then echo "data=only" >> "$GITHUB_OUTPUT"; else echo "data=mixed" >> "$GITHUB_OUTPUT"; fi
+          # e2e 조각 수: 자료만 바꾼 PR은 한 번, 나머지는 넷
+          if [ -n "$data" ] && [ -z "$rest" ]; then echo "shards=[1]" >> "$GITHUB_OUTPUT"; else echo "shards=[1,2,3,4]" >> "$GITHUB_OUTPUT"; fi
 
   test:
     needs: changes
@@ -139,10 +142,16 @@ jobs:
         run: bash supabase/tests/plain-postgres/run.sh
 
   # 시연 흐름 끝-끝 테스트와 접근성 검사(M-6). main으로 가는 PR에서만. 비밀 값을 쓰지 않는다.
-  e2e:
+  # 시험 파일을 조각 수만큼 나눠 동시에 돌린다(Playwright --shard). 한 조각이 실패해도 나머지는 끝까지 돌아 실패를 한 번에 본다.
+  e2e-part:
+    name: e2e-part (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: changes
     if: github.event_name == 'pull_request' && github.base_ref == 'main' && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.changes.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -170,8 +179,20 @@ jobs:
       - name: 끝-끝 테스트(PC·휴대폰, axe 접근성, 실패한 테스트는 한 번만 다시)
         env:
           DATA_DIFF: ${{ needs.changes.outputs.data }}
-        run: if [ "$DATA_DIFF" = "only" ]; then npm run e2e:data; else npm run e2e; fi
-      - name: 화면 글자 수(목표의 120%를 넘으면 경고만, AC-3)
-        if: always()
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: if [ "$DATA_DIFF" = "only" ]; then npm run e2e:data; else npm run e2e -- --shard="$SHARD"; fi
+      - name: 화면 글자 수(목표의 120%를 넘으면 경고만, AC-3. 첫 조각에서만)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         continue-on-error: true
         run: npm run text-budget -- --check
+
+  # 조각이 모두 통과했을 때만 초록. 이름은 나누기 전과 같은 "e2e"로 둔다(PR 확인 목록에서 이 줄만 보면 된다)
+  e2e:
+    needs: [changes, e2e-part]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'main' && needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 조각이 모두 통과했는지
+        env:
+          RESULT: ${{ needs.e2e-part.result }}
+        run: echo "e2e 조각 결과 $RESULT"; [ "$RESULT" = "success" ]
