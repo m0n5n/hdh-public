@@ -3,6 +3,7 @@
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { SafeCount } from '../../lib/demand';
 import type { DemandFile } from '../../lib/demand/sample';
+import { csvOf } from './csv';
 import { ko } from '../../content/ko';
 
 const d = ko.adminDemand;
@@ -28,11 +29,6 @@ export interface DemandView {
   csv: string;
 }
 const count = (c: SafeCount) => (c.hidden ? (c.derived ? d.masked : d.under) : d.people(c.value));
-/** CSV 칸: 쉼표·따옴표·줄바꿈은 따옴표로 감싸고, 수식으로 읽힐 글자로 시작하면 작은따옴표를 붙인다 */
-const cell = (v: string) => {
-  const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
-  return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-};
 
 export function buildDemandView(file: DemandFile, affiliation: string, cur: Curriculum): DemandView {
   const group = file.groups.find((g) => (g.affiliation ?? '') === affiliation) ?? file.groups[0];
@@ -53,6 +49,6 @@ export function buildDemandView(file: DemandFile, affiliation: string, cur: Curr
     rows: all.slice(0, DEMAND_TOP),
     hidden: group.result.hiddenCourses > 0 ? d.hidden(group.result.hiddenCourses) : null,
     csvName: `hdh-demand-${file.term}.csv`,
-    csv: [[d.csvNote(file.count)], head, ...all.map((r) => [r.code, r.name, r.planned, r.required, r.delayed, r.sections, r.perSection])].map((r) => r.map(cell).join(',')).join('\n'),
+    csv: csvOf([[d.csvNote(file.count)], head, ...all.map((r) => [r.code, r.name, r.planned, r.required, r.delayed, r.sections, r.perSection])]),
   };
 }
