@@ -3,7 +3,7 @@
 import type { Curriculum } from '../curriculum/load';
 import type { Student } from '../curriculum/schema';
 import type { CertCatalog } from '../certifications';
-import { checkRoadmap, loadSharedRoadmaps, type PlanItem, type Roadmap, type SharedRoadmap } from '../roadmap';
+import { checkRoadmap, type PlanItem, type Roadmap } from '../roadmap';
 import { jobById, loadJobs, placePackage, type CareerPackage, type Job, type PackageData, type PackagePlan, type PlaceContext } from './index';
 
 /** 학생이 목표를 비웠을 때 로드맵에 적는 값 */
@@ -116,57 +116,4 @@ export function fitGoal(pkg: CareerPackage, student: Student, roadmap: Roadmap, 
     delayedTerms: Math.max(0, a.graduationTerm - b.graduationTerm),
     terms,
   };
-}
-
-/** 졸업 후 5년 초안의 한 줄. 자료에 있는 것만: 선배·추천 로드맵의 졸업 후 계획(원문 그대로), 목표 패키지의 자격증·가까운 대학원 학과 이름 */
-export type AfterDraftLine =
-  /** 선배·추천 로드맵에 적힌 문장 그대로 */
-  | { year: number; kind: 'shared'; text: string; origin: SharedRoadmap['origin']['type']; sourceTitle: string }
-  /** 목표 패키지의 자격증(이름만 자료에서, 문장은 화면이 만든다) */
-  | { year: number; kind: 'cert'; name: string }
-  /** 가까운 대학원 학과(이름만 자료에서) */
-  | { year: number; kind: 'grad'; name: string };
-
-export interface AfterDraft {
-  lines: AfterDraftLine[];
-  /** 자료가 하나도 없으면 true: 화면은 예시 문장 틀(빈칸 채우기)만 준다 */
-  empty: boolean;
-}
-
-/**
- * 졸업 후 5년 초안(RM-2). 목표 직무와 이어지는 선배·추천 로드맵(희망 진로·키워드에 직무의 찾는 낱말이 있는 것)의 졸업 후 계획을 연차별로 한 줄씩(졸업 동문 → 학과 추천 → 재학생, 가져간 수 순),
- * 선배 자료가 없는 연차에 아직 준비하지 않은 자격증(2년 차부터)과 가까운 대학원 학과(남은 가장 이른 연차)를 둔다. 취업처·연봉 같은 값은 만들지 않는다.
- */
-export function afterDraft(job: Job, pkg: Pick<CareerPackage, 'certs' | 'grad'>, links: Pick<GoalLinks, 'items'> | null, shared: readonly SharedRoadmap[] = loadSharedRoadmaps()): AfterDraft {
-  const rank: Record<SharedRoadmap['origin']['type'], number> = { alumni: 0, recommended: 1, student: 2, self: 3 };
-  const matched = shared
-    .filter((r) => r.afterGraduation.length > 0)
-    // 희망 진로가 목표와 같은 로드맵만(D-055). 낱말이 겹치는 다른 직무의 계획은 목표와 어긋난다
-    .filter((r) => norm(r.targetJob ?? '') === norm(job.name))
-    .sort((x, y) => rank[x.origin.type] - rank[y.origin.type] || x.title.localeCompare(y.title, 'ko'));
-  const lines: AfterDraftLine[] = [];
-  const taken = new Set<number>();
-  for (const r of matched) {
-    for (const a of r.afterGraduation) {
-      if (taken.has(a.year) || !a.text.trim()) continue;
-      taken.add(a.year);
-      lines.push({ year: a.year, kind: 'shared', text: a.text, origin: r.origin.type, sourceTitle: r.title });
-    }
-  }
-  const free = (from: number) => [1, 2, 3, 4, 5].find((y) => y >= from && !taken.has(y)) ?? null;
-  const prepared = new Set((links?.items ?? []).filter((i) => i.kind === 'cert' && i.state !== 'missing').map((i) => i.key));
-  const cert = pkg.certs.find((c) => !prepared.has(c.id));
-  const certYear = cert ? free(2) : null;
-  if (cert && certYear !== null) {
-    taken.add(certYear);
-    lines.push({ year: certYear, kind: 'cert', name: cert.name });
-  }
-  const grad = pkg.grad[0];
-  const gradYear = grad ? free(3) : null;
-  if (grad && gradYear !== null) {
-    taken.add(gradYear);
-    lines.push({ year: gradYear, kind: 'grad', name: grad.name });
-  }
-  lines.sort((a, b) => a.year - b.year);
-  return { lines, empty: lines.length === 0 };
 }
