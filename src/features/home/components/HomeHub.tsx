@@ -425,11 +425,11 @@ export function HomeHub() {
     setOpenTodo(t);
     sheet.show();
   };
-  // D-058: 로드맵에 없는 목표 준비를 가장 급한 할 일 바로 다음에
+  // D-058: 로드맵에 없는 목표 준비를 할 일 목록의 둘째 줄에. 목표 준비는 자료를 받은 뒤에 나와서, 첫 줄에 끼우면 누르려던 줄이 밀린다
   const brief = useGoalBrief();
   const prep = goalPrepTodo(brief);
   const [top, ...others] = hub.allTodos;
-  const rest = prep ? [prep, ...others] : others;
+  const rest = prep ? [...others.slice(0, 1), prep, ...others.slice(1)] : others;
   const back = useComeBack(hub.periods);
   // 수강신청 카드가 다음 학기 과목(과목명·코드·학점)을 보이면 아래 "다음 학기에 들을 과목"은 그리지 않는다(같은 사실은 한 번, D-016)
   const nextInCard = back.moment?.view.kind === 'registration' && back.moment.view.courses.length > 0;
