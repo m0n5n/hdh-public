@@ -1,0 +1,57 @@
+// "졸업하고 뭘 할까요?"(D-062)의 문구. 로드맵 화면만 쓰는 글이라 ko.ts에 두지 않는다(careerGoal.ts와 같은 까닭).
+export const afterRoad = {
+  title: '졸업하고 뭘 할까요?',
+  choose: '졸업 뒤 길',
+  name: { job: '취업', grad: '대학원' },
+  /** 보드 아래 한 줄 */
+  lane: {
+    after: '졸업 후',
+    open: '졸업 뒤 길 보기',
+    stale: (name: string) => `${name}일 때 고른 길이에요. 지금 목표로 다시 맞춰 보세요`,
+    keep: '그대로 둘게요',
+  },
+  before: '졸업 전에 할 일',
+  graduate: (date: string | null) => (date ? `${date} 졸업` : '졸업'),
+  later: '졸업한 뒤',
+  year: (n: number) => `${n}년 차`,
+  state: { done: '했어요', have: '있어요', new: '넣을 것' },
+  noGoal: '목표 직무를 고르면 자격증과 진출 분야까지 이어져요',
+  goalPick: '목표 고르기',
+  gradOpen: '학과 · 교수 연구 분야 보기',
+  take: (n: number) => (n > 0 ? `이 길로 정하고 로드맵에 ${n}개 넣기` : '이 길로 정하기'),
+  taken: '이 길로 정했어요',
+  toast: (road: string, n: number) => (n > 0 ? `${road} 준비 ${n}개를 로드맵에 넣었어요. 마음에 안 들면 되돌리기를 누르세요` : `졸업 뒤 길을 ${road}으로 정했어요`),
+  drops: (names: readonly string[]) => `다른 길의 할 일은 빼요: ${names.join(', ')}`,
+  /** 취업 */
+  job: {
+    portfolio: '포트폴리오 · 이력서 정리',
+    from: { school: '학교 비교과', cert: '학교 소개 페이지의 자격증', hdh: 'HDH 제안' },
+    start: (names: readonly string[]) => `${names.join(' · ')} 같은 곳에서 시작`,
+    startFrom: (pages: readonly number[]) => `트랙가이드북 ${pages.join(' · ')}쪽, 내 전공의 진출 분야`,
+    startAny: (goal: string | null) => (goal ? `첫 직장에서 ${goal} 일 시작` : '첫 직장에서 일 시작'),
+    cert: (name: string) => `${name} 준비`,
+    study: (name: string) => `더 배우고 싶으면 대학원 ${name}`,
+    studyFrom: '내 전공과 가까운 대학원 학과',
+  },
+  /** 대학원 */
+  grad: {
+    apply: (track: string) => `학석사연계과정 지원(${track})`,
+    applyGpa: (min: string, now: string | null, thisTerm: boolean) => `${thisTerm ? '이번 학기에 지원해요. ' : ''}평점 ${min} 이상${now ? `, 지금 ${now}` : ''}`,
+    course: '대학원 과목',
+    courseNote: '재학 중 2과목 6학점 이상 들어요',
+    pick: '지원할 대학원 학과와 연구 분야 정하기',
+    submit: '대학원 원서 접수 기간 확인하고 지원',
+    why: {
+      blocked: '학석사연계과정은 편입생 · 외국인 유학생이 지원할 수 없어 일반 입학으로 준비해요',
+      missed: '학석사연계과정 지원 학기가 지나 일반 입학으로 준비해요',
+      short: '지금 평점이나 졸업 시기로는 학석사연계과정이 어려워 일반 입학으로 준비해요',
+    },
+    master: (names: readonly string[]) => (names.length > 0 ? `${names.slice(0, 2).join(' · ')} 석사과정 시작` : '지원한 학과에서 석사과정 시작'),
+    masterFrom: '한성대 일반대학원에서 내 전공과 가까운 학과',
+    finish: '석사과정 마치기',
+    finishFrom: '학석사연계과정이면 대학원 1.5년',
+    then: (goal: string) => `전공을 살려 ${goal}에 지원`,
+  },
+  goalLine: (goal: string) => `목표: ${goal}`,
+  goalFrom: '이 로드맵의 목표',
+} as const;
