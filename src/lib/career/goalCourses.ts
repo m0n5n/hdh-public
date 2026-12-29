@@ -7,6 +7,7 @@ import type { Student } from '../curriculum/schema';
 import { passedCodes } from '../engine';
 import { withCombination, type Roadmap } from '../roadmap';
 import { bookGoalName, bookKeywords, wordHits } from './bookGoal';
+import { topicWeight } from './topics';
 
 interface JobKeywords {
   id: string;
@@ -17,7 +18,7 @@ const JOBS: readonly JobKeywords[] = (jobsJson as { jobs: JobKeywords[] }).jobs;
 const NONE = 'none';
 
 /**
- * 목표 과목 코드(먼저 넣을 순서: 이름에 맞은 키워드가 많은 과목, 같으면 과목표 순서). 목표가 없거나 대응표에 없거나 조합 오류면 빈 목록.
+ * 목표 과목 코드(먼저 넣을 순서: 이름에 맞은 키워드의 무게가 큰 과목(좁은 낱말 3 · 넓은 낱말 1), 같으면 과목표 순서). 목표가 없거나 대응표에 없거나 조합 오류면 빈 목록.
  * jobId를 주지 않으면 로드맵의 목표(goalJobId)
  */
 export function goalCourseCodes(student: Student, roadmap: Pick<Roadmap, 'slots' | 'additions' | 'program' | 'goalJobId'>, cur: Curriculum, jobId: string | undefined = roadmap.goalJobId): string[] {
@@ -41,7 +42,7 @@ export function goalCourseCodes(student: Student, roadmap: Pick<Roadmap, 'slots'
       if (seen.has(c.code) || passed.has(c.code)) continue;
       const name = cur.catalog.get(c.code)?.name;
       if (!name) continue;
-      const n = wordHits(jobId, name, keywords).length;
+      const n = wordHits(jobId, name, keywords).reduce((sum, k) => sum + topicWeight(k), 0);
       if (n === 0) continue;
       seen.add(c.code);
       hits.push({ code: c.code, n });

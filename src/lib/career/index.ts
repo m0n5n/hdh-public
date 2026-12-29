@@ -16,6 +16,7 @@ import type { ExCatalog } from '../extracurricular';
 import type { OperatedCatalog } from '../extracurricular/operated';
 import { nearDepartments, type GradData, type GradDepartment } from '../grad';
 import { bookGoalName, bookKeywords, wordHits } from './bookGoal';
+import { topicWeight } from './topics';
 import { isForUnits, isPreparation } from './programFit';
 import type { TrackCareers } from './trackCareers';
 import { goalItemOf } from './goal';
@@ -181,8 +182,8 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
       });
     }
   }
-  // 이름이 맞은 키워드가 많은 과목, 아직 듣지 않은 과목을 앞에(같으면 과목표 순서)
-  const score = (c: PackageCourse) => c.reasons.filter((r) => r.kind === 'name').length * 2 + c.reasons.length + (c.passed ? -10 : 0);
+  // 이름이 맞은 키워드의 무게가 큰 과목(좁은 낱말이 먼저, D-058), 아직 듣지 않은 과목을 앞에(같으면 과목표 순서)
+  const score = (c: PackageCourse) => c.reasons.reduce((n, r) => n + (r.kind === 'name' ? topicWeight(r.keyword) * 2 : 1), 0) + (c.passed ? -30 : 0);
   courses.sort((a, b) => score(b) - score(a));
 
   // 책자 진로인데 이름이 맞는 과목이 없으면: 책자가 이 진로를 소개한 내 전공의 전공필수(이수했거나 로드맵에 있는 것부터). 근거는 책자의 쪽수(D-055)
@@ -219,6 +220,14 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
     }
   }
 
+  // 로드맵에 직접 넣은 자격증도 목표와 이름이 이어지면 준비로 센다(D-058). 소개 페이지에 없어도 보드에는 과녁이 붙어, 세지 않으면 두 화면이 다른 말을 한다
+  const written = (roadmap?.terms ?? []).flatMap((t) => t.items.flatMap((i) => (i.kind === 'external' && i.status !== 'dropped' ? [i.name.toLowerCase().replace(/\s+/g, '')] : [])));
+  const own = [...data.certs.byId.values()].flatMap((cert): PackageCert[] => {
+    if (certMap.has(cert.id) || !written.some((w) => w.includes(cert.name.toLowerCase().replace(/\s+/g, '')))) return [];
+    const hits = keywordHits(cert.name, job.keywords);
+    return hits.length === 0 ? [] : [{ id: cert.id, name: cert.name, listedBy: [], reasons: hits.map((k) => ({ kind: 'name' as const, keyword: k })), route: cert.route }];
+  });
+
   // 진로 안내: 소개 페이지 careers 가운데 직무 낱말이 들어간 문장(그대로)
   const careers: CareerLines[] = pages
     .map((u) => ({ unitName: u.name, lines: u.careers.filter((line) => keywordHits(line, job.careerWords).length > 0), source: u._source }))
@@ -245,7 +254,7 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
     combinationError: null,
     careers,
     courses: introducedIn.length > 0 ? courses : courses.slice(0, PACKAGE_LIMITS.courses),
-    certs: [...certMap.values()].slice(0, PACKAGE_LIMITS.certs),
+    certs: [...own, ...certMap.values()].slice(0, PACKAGE_LIMITS.certs),
     programs,
     operated,
     grad: nearDepartments(ids, data.grad),
