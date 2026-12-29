@@ -2,9 +2,9 @@
 // 시기는 lib/calendar/seasonal(오늘은 인자), 당김은 lib/roadmap/seasonal(seasonalPullForward)이 센 값. 상대 경로만 쓴다(테스트가 바로 가져온다).
 import { ko } from '../../content/ko';
 import type { Calendar } from '../../lib/calendar';
-import { seasonalNow, seasonalRules, type SeasonalRules } from '../../lib/calendar/seasonal';
+import { seasonalNow, seasonalRules, seasonalWishTime, type SeasonalRules } from '../../lib/calendar/seasonal';
 import { academicNotices, type NoticeData } from '../../lib/notices';
-import { SEASONAL_ELIGIBLE_TERMS, nextCustomId, type PlanItem, type Roadmap, type SeasonalPull } from '../../lib/roadmap';
+import { SEASONAL_ELIGIBLE_TERMS, nextCustomId, type PlanItem, type Roadmap, type SeasonalPull, type SeasonalWish } from '../../lib/roadmap';
 
 const t = ko.seasonal;
 
@@ -61,6 +61,20 @@ export function buildSeasonalCard(input: {
     notices: recent.map((n) => ({ id: n.id, date: n.postedAt, title: n.title, url: n.url })),
     noticesEmpty: recent.length === 0 ? t.noticesEmpty(input.notices.asOf) : null,
     basis: t.basis(rules.updated),
+  };
+}
+
+/** 희망강좌조사에 적을 과목(D-060): 급한 것부터 셋까지. 없으면 null */
+export function seasonalWishView(wishes: readonly SeasonalWish[], nameOf: (code: string) => string, today: string): { title: string; why: string; courses: string[]; more: string | null; when: string } | null {
+  if (wishes.length === 0) return null;
+  const w = t.wish;
+  const time = seasonalWishTime(today);
+  return {
+    title: w.title,
+    why: w.why,
+    courses: wishes.slice(0, 3).map((x) => w.course(nameOf(x.code), x.semester, x.urgent)),
+    more: wishes.length > 3 ? w.more(wishes.length - 3) : null,
+    when: time.open ? w.now : w.next(time.nextMonth),
   };
 }
 
