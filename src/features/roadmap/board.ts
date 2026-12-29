@@ -302,7 +302,8 @@ export interface NextView {
 }
 
 const REVIEW_BEFORE = ['graduation', 'critical'] as const;
-const REVIEW_AFTER = ['load', 'early', 'points', 'open', 'goal', 'after'] as const;
+// 졸업 뒤 계획은 고칠 점이 아니다(AO-2: 적고 싶은 학생만 보드 아래에서 적는다)
+const REVIEW_AFTER = ['load', 'early', 'points', 'open', 'goal'] as const;
 
 export interface NextInput {
   roadmap: Roadmap;
@@ -373,7 +374,7 @@ export function buildNext({ roadmap, cur, check, review, view, notices, current 
     ...REVIEW_AFTER.flatMap(cardIssue),
     ...confirmIssue(cur, check, current, openCourse),
   ];
-  return { issues, good: view.cards.filter((c) => c.status === 'good').map((c) => ({ name: c.name, text: c.text })) };
+  return { issues, good: view.cards.filter((c) => c.status === 'good' && c.id !== 'after').map((c) => ({ name: c.name, text: c.text })) };
 }
 
 /** 학과에 확인할 과목(AN-1): 최근 시간표에 없는 과목과, 과목표의 필수가 모자라 비워 둔 칸. 졸업 판정을 막지 않는다 */

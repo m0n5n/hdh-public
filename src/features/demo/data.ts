@@ -293,6 +293,19 @@ export function buildInitialRoadmap(id: StudentId, s: Student, enrolled?: InProg
 }
 
 /**
+ * 빈 로드맵에서 시작하기(AO-1): 마친 학기와 지금 듣는 학기만 두고 다음 학기부터 비운다. 1학년이 처음 짜면 여덟 학기가 모두 빈칸이다.
+ * chosen이라 자동 배치가 채우지 않는다(lib/change referenceRoadmap). 목표 · 조합은 그대로 두고, 졸업 뒤 계획은 비운다
+ */
+export function blankRoadmap(s: Pick<Student, 'completedTerms'>, full: Roadmap): Roadmap {
+  const now = s.completedTerms + 1;
+  const enrolled = full.terms.some((t) => t.term === now && t.items.some((i) => (i.kind === 'course' || i.kind === 'custom') && i.status === 'enrolled'));
+  const last = enrolled ? now : s.completedTerms;
+  const { afterFor: _after, ...rest } = full;
+  void _after;
+  return { ...rest, chosen: true, afterGraduation: [], terms: full.terms.filter((t) => t.term <= last).map((t) => (t.term === now ? { term: t.term, items: t.items.filter((i) => i.kind !== 'credits') } : t)) };
+}
+
+/**
  * 새로 짜거나 가져온 로드맵에 내 지난 학기와 이번 학기를 그대로 둔다(D-059). 이번 학기에 듣는 과목은 마쳤다고 보고(withInProgress) 다음 학기부터 짠다.
  * make는 그 학생으로 다음 학기부터의 로드맵을 만든다. 이번 학기 과목은 새 조합에서의 자리로 옮긴다
  */

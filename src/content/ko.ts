@@ -772,7 +772,7 @@ export const ko = {
       pair: (fixed: number, required: number) => `${fixed}/${required}`,
       left: (n: number) => `${n}학점은 과목을 골라야 해요`,
       done: '과목을 모두 정했어요',
-      short: (n: number) => `${n}학점이 모자라요`,
+      short: (n: number) => `${n}학점 더 넣어야 해요`,
       aria: (name: string, text: string, note: string, done: number) => `${name} ${text} ${note}. 마친 학점 ${done}. 누르면 이 칸만 진하게 보여요`,
     },
     next: {
@@ -868,7 +868,7 @@ export const ko = {
       goal: '학기 목표',
     },
     added: (name: string, term: string) => `${eul(name)} ${term}에 넣었어요`,
-    map: '한 장 지도 · 졸업 후 5년',
+    map: '한 장 지도 · 졸업 후 계획',
     mapTitle: '한 장 지도',
     check1: '학기마다 열리는 과목, 먼저 들을 과목, 학기당 18학점, 비교과 학기당 200점을 지켰고, 계획을 다 마치면 졸업요건이 채워져요.',
     check2: '학기 ⋯를 누르면 고칠 곳이 보여요.',
@@ -938,7 +938,7 @@ export const ko = {
   /** 로그인 전 첫 화면(/, T-2): 약속 한 문장 → 대신 해 주는 것 5개(실제 화면 조각) → 더 있어요 → 어떻게 시작해요 */
   contestDesign: {
     title: '나만의 진로·졸업 계획',
-    intro: '하고 싶은 일을 고르면 맞는 트랙과 4년 과목을 함께 보여 드려요.',
+    intro: '하고 싶은 일을 고르고, 빈 로드맵에 과목을 하나씩 놓아 보세요.',
     demo: '체험 학생으로 둘러보기',
     timetable: '시간표 짜 보기',
     reflected: '반영한 로드맵 보기',
@@ -948,7 +948,7 @@ export const ko = {
     promise: '졸업까지 뭘 들어야 하는지, 대신 계산해 드려요',
     sub: '성적표 넣으면 졸업까지 한 장',
     mine: '내 성적표로 시작',
-    findPair: '하고 싶은 일로 찾기',
+    findPair: '내 로드맵 짜기',
     /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
     art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문으로 이어지는 그림' },
     cardsLabel: '바로 해 보기',
@@ -2076,7 +2076,6 @@ export const ko = {
     make: '이 조합으로 4년 계획 만들기',
     makeYear: '입학연도',
     made: (a: string, b: string) => `${a} + ${ro(b)} 채웠어요. 되돌리기를 누르면 전 계획으로 가요`,
-    madeNew: '4년 계획을 만들었어요. 이 브라우저에만 저장돼요',
     failed: '이 조합은 아직 계산할 수 없어요',
     saved: '저장해 둔 내 정보가 있어요',
     savedGo: '내 정보로 이어서 보기',
@@ -3542,15 +3541,16 @@ export const ko = {
     /** 체험 시작(AK-2): 어떤 학생인가요? 카드 3장 */
     trial: {
       title: '어떤 학생인가요?',
-      lead: '비슷한 학생을 고르면 그 가상 학생으로 바로 홈을 열어요. 2027년 1월 기준 예시예요',
+      lead: '고르면 바로 로드맵을 짜 볼 수 있어요. 2027년 1월 기준이에요',
       types: {
-        freshman: { name: '1학년', line: '성적표가 거의 없어요. 4년 계획부터 봐요' },
-        current: { name: '재학생', line: '트랙을 듣는 중이에요. 남은 것과 할 일을 봐요' },
-        returning: { name: '복학생', line: '휴학 뒤 돌아왔어요. 졸업 시기부터 봐요' },
+        freshman: { name: '1학년', line: '빈 로드맵에서 처음부터 짜요' },
+        current: { name: '3학년', line: '1 · 2학년은 채워져 있어요. 남은 학기를 짜요' },
+        returning: { name: '복학생', line: '휴학 뒤 돌아왔어요. 남은 학기를 짜요' },
       },
       who: (name: string, grade: string) => `가상 학생 ${name} · ${grade}`,
-      others: '다른 학생 보기',
-      othersSub: '다른 학부 · 운영자 · 상담 교수 체험',
+      whoNew: '하고 싶은 일부터 골라요',
+      others: '다 짠 예시 보기',
+      othersSub: '가상 학생 여덟 명 · 운영자 · 상담 교수',
       sso: '한성대 통합 로그인',
       ssoLine: '학교 연동 뒤 열려요',
     },
@@ -3567,7 +3567,7 @@ export const ko = {
     /** 신입생 시작(AK-2): 성적표 없이 입학연도 · 학부 · 관심 진로 세 가지 */
     freshman: {
       toggle: '신입생이에요',
-      pageTitle: '4년 계획 만들기',
+      pageTitle: '내 로드맵 짜기',
       title: '입학연도와 트랙(전공)만 고르면 돼요',
       sub: '제1트랙은 소속 학부에서, 제2트랙은 학교 전체에서 골라요. 나중에 바꿀 수 있어요',
       subDept: '제2전공은 안 골라도 돼요. 나중에 바꿀 수 있어요',
@@ -3576,7 +3576,7 @@ export const ko = {
       slotDept: { primary: '학과 전공', secondary: '제2전공' },
       unsure: '아직 모르겠어요 · 트랙부터 맞춰 보기',
       job: '관심 진로(골라도, 비워도 돼요)',
-      finish: '4년 계획 만들기',
+      finish: '빈 로드맵 열기',
     },
     basic: {
       title: '입학년도와 소속을 골라 주세요',

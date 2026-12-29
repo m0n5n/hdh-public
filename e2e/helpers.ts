@@ -95,14 +95,14 @@ export async function openMenuItem(page: Page, item: string) {
   await expect(dialog).toHaveCount(0);
 }
 
-/** 체험 시작(/login, AK-2)에서 가상 학생을 고른다: 카드 3장(1학년 · 재학생 · 복학생)에 없으면 "다른 학생 보기"를 펴고 고른다 */
+/** 체험 시작(/login, AK-2)에서 가상 학생을 고른다: 카드 3장은 빈 로드맵부터라(AO-1) "다 짠 예시 보기"를 펴고 고른다 */
 export async function pickStudent(page: Page, id: string) {
   const target = page.locator(`main [data-guide="pick-${id}"]`);
   if (!(await target.isVisible())) await page.locator('[data-trial-others] summary').click();
   await target.click();
 }
 
-/** 체험 시작의 "다른 학생 보기"를 편다(운영자 · 상담 교수 체험이 그 안에 있다) */
+/** 체험 시작의 "다 짠 예시 보기"를 편다(운영자 · 상담 교수 체험이 그 안에 있다) */
 export async function openOtherStudents(page: Page) {
   const others = page.locator('[data-trial-others]');
   if ((await others.getAttribute('open')) === null) await others.locator('summary').click();
@@ -120,10 +120,42 @@ export async function showTerm(page: Page, term: number) {
   return box;
 }
 
-/** 로드맵 ⋯ › 과목 넣기 › 첫 과목. 넣으면 시트가 닫히고 보드의 칸이 하나 늘어난다 */
+/** 트랙 조합에 처음 온 사람(AO-1): 찾는 칸만 보인다. 트랙을 직접 고르는 칸을 연다 */
+export async function pickTracksDirectly(page: Page) {
+  await page.locator('[data-pair-direct]').click();
+  await expect(page.locator('[data-pair-picks]')).toBeVisible();
+}
+
+/** 넣을 과목의 첫 줄을 그 학기에 놓는다: PC는 끌어서, 휴대폰은 눌러서(AO-1) */
+export async function placeFirst(page: Page) {
+  const item = page.locator('[data-tray-item]').first();
+  if (page.viewportSize()!.width < 1024) return item.click();
+  const term = await page.locator('[data-tray]').getAttribute('data-tray');
+  const from = (await item.boundingBox())!;
+  const to = (await page.locator(`[data-board-term="${term}"]`).boundingBox())!;
+  await page.mouse.move(from.x + 40, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 60, from.y + 30, { steps: 3 });
+  await page.mouse.move(to.x + to.width / 2, to.y + 60, { steps: 8 });
+  await page.mouse.up();
+}
+
+/** 고른 조합으로 빈 로드맵을 열고, 남은 학기를 자동으로 채운다(AO-1) */
+export async function startAndFill(page: Page) {
+  await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
+  await page.waitForURL(/\/roadmap/);
+  await ready(page);
+  await expect(page.locator('[data-term-empty="1"]')).toBeVisible();
+  await page.locator('[data-tray-fill]').click();
+  await expect(page.locator('[data-tray]')).toHaveCount(0);
+}
+
+/** 다음 학기 ⋯ › 첫 과목. 넣으면 시트가 닫히고 보드의 칸이 하나 늘어난다 */
 export async function addFirstCourse(page: Page) {
-  await page.getByRole('button', { name: '더보기', exact: true }).click();
-  await page.locator('[data-menu="add"]').click();
+  // 다음 학기: 이번 학기(수강 중) 다음 칸
+  const now = Number(await page.locator('[data-board-term]').evaluateAll((els) => els.find((e) => e.className.includes('border-blue'))?.getAttribute('data-board-term') ?? '0'));
+  await showTerm(page, now + 1);
+  await page.locator(`[data-term-menu="${now + 1}"]`).click();
   await page.getByTestId('course-option').first().click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }

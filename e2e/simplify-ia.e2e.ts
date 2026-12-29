@@ -15,10 +15,10 @@ async function asSong(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => location.hash === '');
 }
 
-test('위 메뉴의 탭: 로드맵 셋 · 졸업요건 셋 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
+test('위 메뉴의 탭: 로드맵 넷 · 졸업요건 셋 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
   await asSong(page);
   for (const [path, tabs] of [
-    ['/roadmap', ['내 로드맵', '트랙 조합', '트랙 바꾸면?']],
+    ['/roadmap', ['내 로드맵', '트랙 조합', '트랙 바꾸면?', '선배 로드맵']],
     ['/status?tab=requirements', ['졸업요건', '졸업 내비', '재수강']],
     ['/activities', []],
     ['/consult', ['물어보기', '상담 카드']],

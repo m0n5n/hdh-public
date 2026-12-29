@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
-import { prepare, ready } from './helpers';
+import { placeFirst, prepare, ready } from './helpers';
 
 interface Row {
   order: number;
@@ -32,11 +32,12 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
   const rows = demoRows();
   expect(rows.map((r) => r.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   for (const r of rows) {
-    // 1~3번은 한 흐름: 주소를 치지 않고 단추로 넘어간다(고른 두 트랙이 그대로 이어지는지 본다)
-    if (r.path === '/explore') await page.locator('[data-landing-hero]').getByRole('link', { name: '하고 싶은 일로 찾기' }).click();
-    else if (r.path === '/roadmap') await page.getByRole('button', { name: '이 조합으로 4년 계획 만들기' }).click();
+    // 1~4번은 한 흐름: 주소를 치지 않고 단추로 넘어간다(고른 두 트랙이 빈 로드맵으로 이어지는지 본다)
+    if (r.order === 2) await page.locator('[data-landing-hero]').getByRole('link', { name: '내 로드맵 짜기' }).click();
+    else if (r.order === 3) await page.getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
+    else if (r.order === 4) await page.locator('[data-tray-fill]').click();
     else await page.goto(r.path);
-    if (r.path === '/explore' || r.path === '/roadmap') await page.waitForURL(new RegExp(`${r.path}(\\?|$)`));
+    if (r.order >= 2 && r.order <= 4) await page.waitForURL(new RegExp(`${r.path}(\\?|$)`));
     await ready(page);
     const main = page.locator('main').first();
     if (r.path === '/explore') {
@@ -55,14 +56,14 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
       await main.getByRole('button', { name: '보내기' }).click();
       await expect(main.locator('[data-ask-answer="none"] [data-ask-draft]')).toBeVisible();
     }
-    if (r.path === '/#lee/roadmap') {
-      // 로드맵 차례(AM-4): 고칠 점 한 줄 → 단추 한 번 → 못 고른 칸 하나 채우기 → 막대가 찬다. 표의 "할 일" 칸에 적은 전 값부터 본다
-      const text = async () => (await main.innerText()).replace(/\s+/g, ' ');
-      await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 12개(33학점)');
-      expect(await text()).toContain('교양 16/31');
-      await main.getByRole('button', { name: '첫 칸 고르기' }).click();
-      await page.locator('[data-pick-course]').first().click();
-      await expect(page.getByRole('dialog')).toHaveCount(0);
+    if (r.order === 3) {
+      // 여덟 학기가 모두 빈칸이고, 첫 과목을 놓으면 그 막대가 찬다
+      await expect(main.locator('[data-term-empty]')).toHaveCount(8);
+      const before = await main.locator('[data-need-text]').allInnerTexts();
+      expect(before.every((x) => x.startsWith('0/'))).toBe(true);
+      await placeFirst(page);
+      await expect(main.locator('[data-term-empty]')).toHaveCount(7);
+      await expect.poll(() => main.locator('[data-need-text]').allInnerTexts()).not.toEqual(before);
     }
     // 화면에 보이는 글(innerText, 칸 사이 띄어쓰기 포함)로 본다
     for (const v of r.values) await expect.poll(async () => (await main.innerText()).replace(/\s+/g, ' '), { message: `${r.order}. ${r.path}: ${v}` }).toContain(v);
@@ -75,4 +76,18 @@ test('시간이 남으면: 시간표 추천을 그대로 쓰면 6과목 18학점
   const main = page.locator('main').first();
   await main.getByRole('button', { name: '이대로 쓰기' }).click();
   await expect(main).toContainText('6과목 18학점을 놓았어요');
+});
+
+test('시간이 남으면: 1학년 이새로이의 못 고른 칸 하나를 채우면 교양 막대가 찬다', async ({ page }) => {
+  await page.goto('/#lee/roadmap');
+  await ready(page);
+  const main = page.locator('main').first();
+  const text = async () => (await main.innerText()).replace(/\s+/g, ' ');
+  await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 12개(33학점)');
+  expect(await text()).toContain('교양 16/31');
+  await main.getByRole('button', { name: '첫 칸 고르기' }).click();
+  await page.locator('[data-pick-course]').first().click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 11개(30학점)');
+  expect(await text()).toContain('교양 19/31');
 });

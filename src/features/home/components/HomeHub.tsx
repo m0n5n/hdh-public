@@ -9,7 +9,9 @@
 import { RoadmapBrief } from '@/features/roadmap/components/RoadmapBrief';
 import { GOAL_PREP_TODO, goalPrepTodo, useGoalBrief, type GoalBrief } from '@/features/roadmap/goalBrief';
 import { requestGoalSheet } from '@/features/roadmap/goalRequest';
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { isBuilding } from '@/features/roadmap/tray';
+import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { cur } from '@/features/demo/data';
@@ -21,7 +23,7 @@ import { WelcomeNotice } from '@/features/entry/components/WelcomeNotice';
 import { Basis } from '@/features/demo/Basis';
 import { Chip } from '@/components/ui';
 import { plannedRequest } from '@/lib/change';
-import { openSlots } from '@/lib/roadmap';
+import { checkRoadmap, openSlots } from '@/lib/roadmap';
 import { useAsk, usePrepare } from '@/features/consult/useConsult';
 import { InfoButton, Sheet, useSheetState } from '@/components/page';
 import { Stars, useFirstTime } from '@/components/celebrate';
@@ -268,6 +270,8 @@ function PlanBand({ plan, hero, top, onOpen, moment, brief }: { brief: GoalBrief
   const warn = plan.when.tone === 'warn';
   const yearNote = yearRuleNote(cur, student.admissionYear);
   const drum = useGradShift(studentId, plan.when.lateTerms);
+  // 빈 로드맵에서 짜는 중이면(AO-1) 아직 정해지지 않은 졸업 시기 대신 이어서 짜기 하나만
+  const building = useMemo(() => isBuilding(student, representative, checkRoadmap(student, representative, cur)), [student, representative]);
   return (
     <section aria-label={m.label} data-tour="home-hero" data-guide="home-plan" data-plan-summary data-contest-home className="hdh-wash relative -mx-4 px-4 py-8 sm:mx-0 sm:rounded-panel sm:px-8 lg:px-12 lg:py-14">
       {/* U-2(design.md: 제목 위 작은 라벨 없음): "내 졸업 계획 · 기준" 라벨은 아래 줄 오른쪽 끝의 기준 한 줄로 옮겼다. 구역 이름은 aria-label */}
@@ -296,10 +300,10 @@ function PlanBand({ plan, hero, top, onOpen, moment, brief }: { brief: GoalBrief
         <li data-answer="when">
           {/* 첫 문장은 화면 제목 크기로 크게(W-3) */}
           <h1 className="pr-10 font-display text-title text-deep">
-            <Drum text={plan.when.text} play={drum.play} />
+            {building ? build.home.when : <Drum text={plan.when.text} play={drum.play} />}
           </h1>
-          {plan.when.late && <p className="mt-3 text-caption font-bold text-warn">{plan.when.late}</p>}
-          {plan.when.points > 0 && (
+          {!building && plan.when.late && <p className="mt-3 text-caption font-bold text-warn">{plan.when.late}</p>}
+          {!building && plan.when.points > 0 && (
             <button type="button" data-points-go onClick={() => go('activities')} className="hdh-press mt-1 inline-flex min-h-[44px] items-center gap-1 text-body font-bold text-blue">
               {ko.autoPlan.pointsGo}
               <Icon name="chevron-right" size={16} />
@@ -311,7 +315,9 @@ function PlanBand({ plan, hero, top, onOpen, moment, brief }: { brief: GoalBrief
           <p className="sr-only">{plan.creditLine ?? hero.ringLabel}</p>
         </li>
         <li data-answer="now" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {top ? (
+          {building ? (
+            <p className="min-w-0 flex-1 text-section font-bold text-ink lg:text-title">{build.home.now}</p>
+          ) : top ? (
             <button type="button" aria-haspopup="dialog" onClick={() => onOpen(top)} className="hdh-press min-h-[44px] min-w-0 flex-1 text-left text-section font-bold text-ink lg:text-title">
               {/* 문장 길이의 "지금 할 일"(버튼 이름이 아니라 답 문장): 좁은 폭에서 두 줄이 되는 게 맞다(docs/hallmark/decisions.md) */}
               <span className="block underline decoration-field underline-offset-4">{plan.now.text}</span>
@@ -329,8 +335,8 @@ function PlanBand({ plan, hero, top, onOpen, moment, brief }: { brief: GoalBrief
           ) : (
             <p className="min-w-0 flex-1 text-section font-bold text-ink lg:text-title">{plan.now.text}</p>
           )}
-          <button type="button" onClick={() => go(top?.to ?? 'roadmap')} data-build className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[52px] flex-none items-center gap-1 px-7 text-body font-bold text-on-blue">
-            {actionOf(top, slotsLeft)}
+          <button type="button" onClick={() => go(building ? 'roadmap' : (top?.to ?? 'roadmap'))} data-build className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[52px] flex-none items-center gap-1 px-7 text-body font-bold text-on-blue">
+            {building ? build.home.go : actionOf(top, slotsLeft)}
             <Icon name="chevron-right" size={16} />
           </button>
         </li>

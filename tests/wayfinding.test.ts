@@ -36,11 +36,11 @@ describe('위 메뉴 다섯', () => {
 
 describe('화면 안 탭 한 줄', () => {
   for (const isDept of [false, true]) {
-    it(`늘 보이는 탭은 3개까지 + 더 보기(${isDept ? '학과 소속' : '트랙제'})`, () => {
+    it(`늘 보이는 탭은 4개까지 + 더 보기(${isDept ? '학과 소속' : '트랙제'})`, () => {
       for (const id of TOP_IDS) {
         const tabs = sectionTabs(id, isDept);
         if (!tabs) continue;
-        expect(tabs.main.length).toBeLessThanOrEqual(3);
+        expect(tabs.main.length).toBeLessThanOrEqual(4);
         for (const t of [...tabs.main, ...tabs.more]) {
           expect(DESTINATIONS).toContain(t.to);
           // 탭이 가는 화면은 그 위 메뉴에 속한다(밑줄이 옮겨 가지 않는다)
@@ -51,12 +51,11 @@ describe('화면 안 탭 한 줄', () => {
     });
   }
 
-  it('AN-4: 카드만 있던 첫 화면(비교하기 · 만약에) 대신 실제 화면이 바로 탭이다. 비교과의 공지 탭은 내렸다', () => {
+  it('AN-4: 카드만 있던 첫 화면(비교하기 · 만약에) 대신 실제 화면이 바로 탭이다. 로드맵은 넷을 다 보인다(AO-2)', () => {
     const labels = TOP_IDS.flatMap((id) => sectionTabs(id, false)?.main.map((t) => t.label) ?? []);
-    expect(labels).toEqual(['내 로드맵', '트랙 조합', '트랙 바꾸면?', '졸업요건', '졸업 내비', '재수강', '물어보기', '상담 카드']);
-    // 재학생이 가끔 쓰는 두 화면만 더 보기에 둔다
-    expect(TOP_IDS.flatMap((id) => sectionTabs(id, false)?.more.map((t) => t.label) ?? [])).toEqual(['선배 로드맵', '휴학하면?']);
-    expect(sectionTabs('roadmap', true)?.main.map((t) => t.label)).toEqual(['내 로드맵', '전공 설계', '전공 바꾸면?']);
+    expect(labels).toEqual(['내 로드맵', '트랙 조합', '트랙 바꾸면?', '선배 로드맵', '졸업요건', '졸업 내비', '재수강', '물어보기', '상담 카드']);
+    expect(TOP_IDS.flatMap((id) => sectionTabs(id, false)?.more.map((t) => t.label) ?? [])).toEqual(['휴학하면?']);
+    expect(sectionTabs('roadmap', true)?.main.map((t) => t.label)).toEqual(['내 로드맵', '전공 설계', '전공 바꾸면?', '선배 로드맵']);
   });
 
   it('옛 탭 주소는 새 자리의 탭이 켜진다(리다이렉트 표)', () => {

@@ -11,7 +11,7 @@ import { interestText } from '@/content/interest';
 import { singleMajor } from '@/content/singleMajor';
 import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
-import { cur, directory, todayIso } from '@/features/demo/data';
+import { blankRoadmap, cur, directory, todayIso } from '@/features/demo/data';
 import { Basis } from '@/features/demo/Basis';
 import { admissionYears, freshmanYear, yearRuleNote } from '@/features/entry/viewModel';
 import {
@@ -32,6 +32,7 @@ import {
   type PlaceOf,
   type SearchRow,
 } from '@/features/explore/pairs';
+import { build } from '@/content/build';
 import { freshCareerPlan } from '@/features/explore/freshPlan';
 import { buildInterestSearch, INTEREST_MAX, INTERESTS } from '@/features/explore/interest';
 import { bookGoalId, withGoalJob } from '@/lib/career';
@@ -213,6 +214,7 @@ export function Pairs() {
     setInterests(interests.includes(id) ? interests.filter((x) => x !== id) : [...interests, id]);
   };
   const [year, setYear] = useState(() => freshmanYear(todayIso()));
+  const [direct, setDirect] = useState(false);
 
   const has = (list: readonly PairUnit[], id: string | null | undefined) => list.find((u) => u.id === id);
   const a = has(firsts, picked.a) ?? has(firsts, (counted ?? dept)?.slots.primary) ?? has(firsts, FIRST_PAIR[0]) ?? firsts[0];
@@ -272,199 +274,221 @@ export function Pairs() {
     const full = await freshCareerPlan(fresh, goal, prefer, me?.goals.jobId);
     setMaking(false);
     if (!full) return showToast(t.failed);
-    saveMe({ student: fresh, enrolled: [], goals: { ...(me?.goals ?? { interests: [] }), ...(goal ? { jobId: undefined, jobText: goal } : {}) }, readCourses: 0 }, 'roadmap', full);
+    saveMe({ student: fresh, enrolled: [], goals: { ...(me?.goals ?? { interests: [] }), ...(goal ? { jobId: undefined, jobText: goal } : {}) }, readCourses: 0 }, 'roadmap', { ...blankRoadmap(fresh, full), title: build.title }); // 빈 로드맵에서 하나씩 짠다(AO-1). 다 짠 계획은 로드맵의 "자동으로 채우기"가 같은 계산으로 만든다
     markGuideSeen(); // 방금 계획을 만든 학생에게 "처음이에요" 안내를 또 보이지 않는다
-    showToast(t.madeNew);
+    showToast(build.started);
   };
 
   const yearNote = counted ? null : yearRuleNote(cur, year);
+  // 처음 온 사람(AO-1): 일을 고르기 전에는 찾는 칸만, 고르면 조합과 시작 단추가 맨 위에
+  const early = isExample && !career && !direct;
+  const maker = (
+      <div className="flex flex-wrap items-end gap-3" data-pair-make>
+        {savedMine ? (
+          <>
+            <p className="w-full text-caption text-muted">{t.saved}</p>
+            <Button onClick={() => signIn('me', 'explore')}>{t.savedGo}</Button>
+          </>
+        ) : deptOnly ? (
+          <Button onClick={() => go('design')}>{t.deptGo}</Button>
+        ) : (
+          <>
+            {!counted && (
+              <label className="text-caption text-muted">
+                {t.makeYear}
+                <Select label={t.makeYear} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 block">
+                  {admissionYears(cur, freshmanYear(todayIso())).map((y) => (
+                    <option key={y} value={y}>
+                      {ko.entry.basic.yearOption(y)}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            )}
+            <Button onClick={() => void make()} disabled={making}>{!counted || isFresh(counted) ? build.start : b ? t.make : singleMajor.make}</Button>
+            {yearNote && <p className="w-full text-caption text-muted">{yearNote}</p>}
+          </>
+        )}
+      </div>
+  );
   return (
     <div data-pairs>
       <PageTitle title={t.title} sub={t.sub} crumb={t.page} />
       <CareerFinder text={text} setText={setText} interests={interests} toggleInterest={toggleInterest} found={found} isOn={isOn} onPick={pickFound} />
-      <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
-        <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
-        <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
-      </div>
-      {isExample && (
-        <p className="mt-2 flex items-center gap-1 text-caption text-muted" data-pair-example>
-          <Icon name="info" size={16} className="flex-none" />
-          {t.example}
-        </p>
-      )}
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
-          <section aria-label={t.career} data-pair-career>
-            <Card>
-              <p className={`text-caption font-bold ${view.inBook ? 'text-blue' : 'text-muted'}`} data-pair-label>
-                {view.label}
-              </p>
-              {mergeFields(view.fields).map((f) => (
-                <div key={f.text} className="mt-1">
-                  <button type="button" aria-pressed={view.career === f.text} onClick={() => setCareer(f.text)} className="block min-h-[44px] text-left text-section text-deep [overflow-wrap:anywhere]" data-pair-field>
-                    {f.text}
-                  </button>
-                  {f.sources.map((x) => (
-                    <p key={x} className="text-caption text-muted">
-                      {x}
-                    </p>
-                  ))}
-                </div>
-              ))}
-              {view.shared.length > 0 && (
-                <div className="mt-4" data-pair-shared-jobs>
-                  <Jobs key={`${a.id}-${b?.id}-shared`} title={t.sharedJobs} jobs={view.shared} places={null} slot={null} career={view.career} pick={setCareer} />
-                </div>
-              )}
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                {view.groups.map((g, i) => (
-                  <Jobs key={`${i === 0 ? a.id : b?.id}-${g.slot}`} title={g.title} jobs={g.jobs} places={g.places} slot={g.slot} career={view.career} pick={setCareer} />
-                ))}
-              </div>
-              {view.careerSource && (
-                <p className="mt-4 text-caption text-muted">
-                  {view.careerSource}
-                  {view.career ? ` · ${t.careerHint}` : ''}
-                </p>
-              )}
-            </Card>
-          </section>
-
-          <section data-pair-required>
-            <SectionTitle>{t.required}</SectionTitle>
-            <p className="mb-3 text-caption text-muted">{view.requiredNote}</p>
-            <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {view.years.map((y) => (
-                <li key={y.title} className="hdh-card min-w-0 rounded-card border border-edge bg-raised px-3 py-3">
-                  <h3 className="text-body font-bold text-deep">{y.title}</h3>
-                  {y.items.length === 0 && <p className="mt-2 text-caption text-muted">{t.none}</p>}
-                  <ul className="mt-2 space-y-3">
-                    {y.items.map((c) => (
-                      <li key={c.code} className={`border-l-4 pl-2 ${HUE[c.slot].stripe}`} data-pair-course={c.code}>
-                        <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
-                        <span className="block text-caption text-muted">
-                          {c.when} · {c.track}
-                        </span>
-                        {c.note && <span className="block text-caption font-semibold text-warn">{c.note}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section data-pair-near>
-            <SectionTitle>{t.near}</SectionTitle>
-            {view.career && !view.nearNone && <p className="mb-3 text-caption text-muted">{t.nearFor(view.career)}</p>}
-            {view.nearNone ? (
-              <p className="text-body text-ink" data-pair-near-none>
-                {view.nearNone}
-              </p>
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {view.electives.map((e) => (
-                  <div key={e.slot} className="min-w-0">
-                    <h3 className="flex items-center gap-2 text-caption font-bold text-deep">
-                      <Dot className={HUE[e.slot].solid} />
-                      {e.track}
-                    </h3>
-                    {e.items.length === 0 && <p className="mt-2 text-caption text-muted">{t.nearNoneTrack}</p>}
-                    <ul className="mt-2 space-y-2">
-                      {e.items.map((c) => (
-                        <li key={c.code} data-pair-elective={c.code}>
-                          <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
-                          <span className="block text-caption text-muted">{c.why}</span>
-                          {c.note && <span className="block text-caption font-semibold text-warn">{c.note}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section data-pair-facts>
-            <SectionTitle>{b ? t.together : singleMajor.together}</SectionTitle>
-            <dl className="grid gap-4 md:grid-cols-3">
-              {view.facts.map((f) => (
-                <div key={f.id} data-pair-fact={f.id}>
-                  <dt className="text-body font-bold text-deep">{f.title}</dt>
-                  <dd className="text-caption text-muted">{f.text}</dd>
-                </div>
-              ))}
-            </dl>
-            {view.sharedNames.length > 0 && (
-              <details className="mt-2">
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-caption font-bold text-blue">{t.sharedList}</summary>
-                <p className="text-caption text-ink">{view.sharedNames.join(' · ')}</p>
-              </details>
-            )}
-            {view.checks.map((c) => (
-              <p key={c} className="mt-2 flex items-start gap-1 text-caption text-ink">
-                <Icon name="alert" size={16} className="mt-1 flex-none text-warn" />
-                {c}
-              </p>
-            ))}
-          </section>
-
-          {view.mine && (
-            <Card>
-              <div data-pair-mine>
-                <p className="text-caption font-bold text-muted">{t.mine}</p>
-                <p className="text-section text-deep">{view.mine.title}</p>
-                <p className="text-caption text-muted">{view.mine.text}</p>
-              </div>
-            </Card>
+      {early ? (
+        <button type="button" onClick={() => setDirect(true)} data-pair-direct className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-body font-bold text-blue">
+          {build.direct}
+          <Icon name="chevron-right" size={16} />
+        </button>
+      ) : (
+        <>
+          {(!counted || isFresh(counted)) && !(isExample && !career) && (
+            <section aria-label={build.pick} data-pair-start className="mb-6 rounded-card border-2 border-blue bg-card p-4 lg:p-6">
+              <p className="text-caption font-bold text-blue">{build.pick}</p>
+              <p className="text-section text-deep [overflow-wrap:anywhere]">{b ? `${a.name} + ${b.name}` : a.name}</p>
+              {view.career && <p className="mb-3 text-body text-ink">{build.pickGoal(view.career)}</p>}
+              {maker}
+            </section>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
+            <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
+            <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
+          </div>
+          {isExample && (
+            <p className="mt-2 flex items-center gap-1 text-caption text-muted" data-pair-example>
+              <Icon name="info" size={16} className="flex-none" />
+              {t.example}
+            </p>
           )}
 
-          <div className="flex flex-wrap items-end gap-3" data-pair-make>
-            {savedMine ? (
-              <>
-                <p className="w-full text-caption text-muted">{t.saved}</p>
-                <Button onClick={() => signIn('me', 'explore')}>{t.savedGo}</Button>
-              </>
-            ) : deptOnly ? (
-              <Button onClick={() => go('design')}>{t.deptGo}</Button>
-            ) : (
-              <>
-                {!counted && (
-                  <label className="text-caption text-muted">
-                    {t.makeYear}
-                    <Select label={t.makeYear} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 block">
-                      {admissionYears(cur, freshmanYear(todayIso())).map((y) => (
-                        <option key={y} value={y}>
-                          {ko.entry.basic.yearOption(y)}
-                        </option>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
+              <section aria-label={t.career} data-pair-career>
+                <Card>
+                  <p className={`text-caption font-bold ${view.inBook ? 'text-blue' : 'text-muted'}`} data-pair-label>
+                    {view.label}
+                  </p>
+                  {mergeFields(view.fields).map((f) => (
+                    <div key={f.text} className="mt-1">
+                      <button type="button" aria-pressed={view.career === f.text} onClick={() => setCareer(f.text)} className="block min-h-[44px] text-left text-section text-deep [overflow-wrap:anywhere]" data-pair-field>
+                        {f.text}
+                      </button>
+                      {f.sources.map((x) => (
+                        <p key={x} className="text-caption text-muted">
+                          {x}
+                        </p>
                       ))}
-                    </Select>
-                  </label>
-                )}
-                <Button onClick={() => void make()} disabled={making}>{b ? t.make : singleMajor.make}</Button>
-                {yearNote && <p className="w-full text-caption text-muted">{yearNote}</p>}
-              </>
-            )}
-          </div>
-        </div>
+                    </div>
+                  ))}
+                  {view.shared.length > 0 && (
+                    <div className="mt-4" data-pair-shared-jobs>
+                      <Jobs key={`${a.id}-${b?.id}-shared`} title={t.sharedJobs} jobs={view.shared} places={null} slot={null} career={view.career} pick={setCareer} />
+                    </div>
+                  )}
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    {view.groups.map((g, i) => (
+                      <Jobs key={`${i === 0 ? a.id : b?.id}-${g.slot}`} title={g.title} jobs={g.jobs} places={g.places} slot={g.slot} career={view.career} pick={setCareer} />
+                    ))}
+                  </div>
+                  {view.careerSource && (
+                    <p className="mt-4 text-caption text-muted">
+                      {view.careerSource}
+                      {view.career ? ` · ${t.careerHint}` : ''}
+                    </p>
+                  )}
+                </Card>
+              </section>
 
-        <aside aria-label={t.partners} className="min-w-0 lg:col-start-1 lg:row-start-1" data-pair-partners>
-          <SectionTitle>{t.partners}</SectionTitle>
-          <div className="my-3 flex flex-wrap gap-2">
-            {(['book', 'all', 'other'] as const).map((id) => (
-              <Chip key={id} on={shownFilter === id} onClick={() => setFilter(id)}>
-                {t.filter[id](partners.counts[id])}
-              </Chip>
-            ))}
+              <section data-pair-required>
+                <SectionTitle>{t.required}</SectionTitle>
+                <p className="mb-3 text-caption text-muted">{view.requiredNote}</p>
+                <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {view.years.map((y) => (
+                    <li key={y.title} className="hdh-card min-w-0 rounded-card border border-edge bg-raised px-3 py-3">
+                      <h3 className="text-body font-bold text-deep">{y.title}</h3>
+                      {y.items.length === 0 && <p className="mt-2 text-caption text-muted">{t.none}</p>}
+                      <ul className="mt-2 space-y-3">
+                        {y.items.map((c) => (
+                          <li key={c.code} className={`border-l-4 pl-2 ${HUE[c.slot].stripe}`} data-pair-course={c.code}>
+                            <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
+                            <span className="block text-caption text-muted">
+                              {c.when} · {c.track}
+                            </span>
+                            {c.note && <span className="block text-caption font-semibold text-warn">{c.note}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              <section data-pair-near>
+                <SectionTitle>{t.near}</SectionTitle>
+                {view.career && !view.nearNone && <p className="mb-3 text-caption text-muted">{t.nearFor(view.career)}</p>}
+                {view.nearNone ? (
+                  <p className="text-body text-ink" data-pair-near-none>
+                    {view.nearNone}
+                  </p>
+                ) : (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {view.electives.map((e) => (
+                      <div key={e.slot} className="min-w-0">
+                        <h3 className="flex items-center gap-2 text-caption font-bold text-deep">
+                          <Dot className={HUE[e.slot].solid} />
+                          {e.track}
+                        </h3>
+                        {e.items.length === 0 && <p className="mt-2 text-caption text-muted">{t.nearNoneTrack}</p>}
+                        <ul className="mt-2 space-y-2">
+                          {e.items.map((c) => (
+                            <li key={c.code} data-pair-elective={c.code}>
+                              <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
+                              <span className="block text-caption text-muted">{c.why}</span>
+                              {c.note && <span className="block text-caption font-semibold text-warn">{c.note}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section data-pair-facts>
+                <SectionTitle>{b ? t.together : singleMajor.together}</SectionTitle>
+                <dl className="grid gap-4 md:grid-cols-3">
+                  {view.facts.map((f) => (
+                    <div key={f.id} data-pair-fact={f.id}>
+                      <dt className="text-body font-bold text-deep">{f.title}</dt>
+                      <dd className="text-caption text-muted">{f.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {view.sharedNames.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="flex min-h-[44px] cursor-pointer items-center text-caption font-bold text-blue">{t.sharedList}</summary>
+                    <p className="text-caption text-ink">{view.sharedNames.join(' · ')}</p>
+                  </details>
+                )}
+                {view.checks.map((c) => (
+                  <p key={c} className="mt-2 flex items-start gap-1 text-caption text-ink">
+                    <Icon name="alert" size={16} className="mt-1 flex-none text-warn" />
+                    {c}
+                  </p>
+                ))}
+              </section>
+
+              {view.mine && (
+                <Card>
+                  <div data-pair-mine>
+                    <p className="text-caption font-bold text-muted">{t.mine}</p>
+                    <p className="text-section text-deep">{view.mine.title}</p>
+                    <p className="text-caption text-muted">{view.mine.text}</p>
+                  </div>
+                </Card>
+              )}
+
+              {counted && !isFresh(counted) && maker}
+            </div>
+
+            <aside aria-label={t.partners} className="min-w-0 lg:col-start-1 lg:row-start-1" data-pair-partners>
+              <SectionTitle>{t.partners}</SectionTitle>
+              <div className="my-3 flex flex-wrap gap-2">
+                {(['book', 'all', 'other'] as const).map((id) => (
+                  <Chip key={id} on={shownFilter === id} onClick={() => setFilter(id)}>
+                    {t.filter[id](partners.counts[id])}
+                  </Chip>
+                ))}
+              </div>
+              {partners.counts.book === 0 && <p className="mb-2 px-2 text-caption text-muted">{t.noBook}</p>}
+              <PartnerRows key={`${a.id}-${shownFilter}`} picked={ko.pairs.picked} rows={partners.rows[shownFilter].map((r) => ({ key: r.id, title: r.name, why: r.why, on: r.id === b?.id, pick: () => choose({ b: r.id }) }))} />
+              <button type="button" onClick={() => go('career')} className="mt-2 min-h-[44px] px-2 text-left text-caption font-bold text-blue">
+                {t.prepare}
+              </button>
+            </aside>
           </div>
-          {partners.counts.book === 0 && <p className="mb-2 px-2 text-caption text-muted">{t.noBook}</p>}
-          <PartnerRows key={`${a.id}-${shownFilter}`} picked={ko.pairs.picked} rows={partners.rows[shownFilter].map((r) => ({ key: r.id, title: r.name, why: r.why, on: r.id === b?.id, pick: () => choose({ b: r.id }) }))} />
-          <button type="button" onClick={() => go('career')} className="mt-2 min-h-[44px] px-2 text-left text-caption font-bold text-blue">
-            {t.prepare}
-          </button>
-        </aside>
-      </div>
+        </>
+      )}
 
       {counted && (
         <details className="mt-10 border-t border-line pt-4" data-pair-record>

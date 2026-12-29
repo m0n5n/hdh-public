@@ -121,6 +121,10 @@ export interface AutoPlanOptions {
   extras?: Partial<AutoExtras>;
   /** 학생이 고른 과목(그 학기에 그대로 둔다) */
   fixed?: AutoFixed[];
+  /** 학생이 이미 놓은 학점 칸(교양 · 일반선택 · 전공선택). 그 학기 자리를 차지하고, 남은 칸에서 그만큼 뺀다(AO-1) */
+  fixedSlots?: { term: number; area: Area; credits: number; category?: Category; liberalArea?: string }[];
+  /** 더 넣지 않을 학기: 학생이 이미 다 짠 학기(AO-1) */
+  closed?: number[];
   /** 넣지 않을 과목(바꾸기로 뺀 과목) */
   exclude?: string[];
   /** 전공선택·일반선택을 고를 때 먼저 넣을 과목(진로 패키지·관심 키워드 과목) */
@@ -269,6 +273,22 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
   const taken = passedCodes(cur, withFixed);
 
   const tasks = collectTasks(cur, bundle, report, taken, new Set(opts.exclude ?? []), opts.prefer ?? [], semesterOf(student, first));
+  // 학생이 놓은 학점 칸만큼 남은 칸을 줄인다: 같은 영역부터, 남으면 같은 자리의 칸
+  const fixedSlots = (opts.fixedSlots ?? []).filter((f) => f.term >= first && f.term <= targetTerm && f.credits > 0);
+  if (fixedSlots.length > 0) {
+    const have = fixedSlots.map((f) => ({ ...f }));
+    for (const exact of [true, false])
+      for (const t of tasks) {
+        if (t.code) continue;
+        for (const f of have) {
+          if (t.credits === 0 || f.credits === 0 || f.area !== t.area || (exact && ((f.liberalArea ?? null) !== t.liberalArea || (f.category ?? null) !== t.category))) continue;
+          const n = Math.min(t.credits, f.credits);
+          t.credits -= n;
+          f.credits -= n;
+        }
+      }
+    for (let i = tasks.length - 1; i >= 0; i--) if (!tasks[i].code && tasks[i].credits === 0) tasks.splice(i, 1);
+  }
   // 계획에 넣은 과목의 공식 선수과목이 빠져 있으면 함께 넣는다
   for (let i = 0; i < tasks.length; i++) {
     const code = tasks[i].code;
@@ -319,11 +339,13 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
   const ready = (code: string, term: number) => term >= earliest(code) && isOffered(cur, code, semesterOf(student, term)) && unmetPrerequisites(cur, versions, code, passed, before(term)).length === 0;
   let pending = tasks;
   for (let term = first; term <= targetTerm; term++) {
-    const cap = capOf(term);
     const items: AutoItem[] = fixed
       .filter((f) => f.term === term)
       .map((f) => ({ code: f.code, credits: cur.catalog.get(f.code)?.credits ?? 0, area: f.area, category: f.category, liberalArea: null, reason: { kind: 'fixed' }, offeringCheck: !!recentOfferingOf(cur, f.code), fixed: true, source: 'regular' }));
+    for (const f of fixedSlots)
+      if (f.term === term) items.push({ code: null, credits: f.credits, area: f.area, category: f.category ?? null, liberalArea: f.liberalArea ?? null, reason: { kind: 'fixed' }, offeringCheck: false, fixed: true, source: 'regular' });
     let used = items.reduce((a, i) => a + i.credits, 0);
+    const cap = opts.closed?.includes(term) ? used : capOf(term);
     const rest: Task[] = [];
     for (const t of pending) {
       const room = cap - used;

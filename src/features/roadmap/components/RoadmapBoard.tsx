@@ -4,6 +4,7 @@
 // PC(1024px부터)는 한 격자에 학년이 열, 1 · 2학기가 행이고 다 마친 학년은 좁은 열로 접힌다. 그보다 좁으면 학년 탭으로 한 학년씩.
 import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { ko } from '@/content/ko';
+import { build } from '@/content/build';
 import { careerGoal } from '@/content/careerGoal';
 import { Icon } from '@/components/icons';
 import { CATEGORY, type HueClasses } from '@/components/palette';
@@ -12,7 +13,7 @@ import { DROP_ATTR, PICK_ATTR } from './pickUp';
 
 const b = ko.roadmapBoard;
 const FREE: HueClasses = { text: 'text-ck-free', bg: 'bg-ck-free-bg', border: 'border-ck-free', solid: 'bg-ck-free', soft: 'bg-ck-free-line', mid: 'bg-ck-free/50', stripe: 'border-l-ck-free' };
-const toneOf = (t: BoardTone): HueClasses => (t === 'free' ? FREE : CATEGORY[t]);
+export const toneOf = (t: BoardTone): HueClasses => (t === 'free' ? FREE : CATEGORY[t]);
 
 /** 남은 학점 막대: 마침(진함) → 정한 과목(중간) → 못 고른 칸(빗금). 누르면 그 칸만 진하게 */
 export function NeedBars({ bars, picked, onPick }: { bars: NeedBar[]; picked: string | null; onPick: (id: string | null) => void }) {
@@ -99,6 +100,8 @@ export interface BoardActions {
   onOpen: (term: number, index: number) => void;
   onMenu: (term: number) => void;
   onGrab: (e: ReactPointerEvent<HTMLElement>, term: number, index: number) => void;
+  /** 짜는 중(AO-1): 빈 학기에서 그 학기의 추천 과목을 연다. 추천이 있는 학기만 */
+  onFillTerm?: { terms: ReadonlySet<number>; run: (term: number) => void };
 }
 
 function Cell({ cell, need, guide, actions }: { cell: BoardCell; need: string | null; guide: boolean; actions: BoardActions }) {
@@ -163,7 +166,18 @@ function Term({ term, need, landed, guide, actions }: { term: BoardTerm; need: s
         {term.cells.map((c, i) => (
           <Cell key={`${c.index}:${c.name}`} cell={c} need={need} guide={guide && i === 0} actions={actions} />
         ))}
-        {term.cells.length === 0 && <p className="px-2 py-2 text-caption text-muted">{b.empty}</p>}
+        {term.cells.length === 0 &&
+          (actions.onFillTerm?.terms.has(term.term) ? (
+            <button type="button" data-term-empty={term.term} onClick={() => actions.onFillTerm!.run(term.term)} className="hdh-press flex min-h-[96px] w-full flex-col items-center justify-center gap-1 rounded-box border border-dashed border-line px-2 text-center lg:min-h-[132px]">
+              <span className="text-caption text-muted max-lg:hidden">{build.term.empty}</span>
+              <span className="inline-flex items-center gap-1 text-caption font-bold text-blue">
+                <Icon name="plus" size={16} />
+                {build.term.pick}
+              </span>
+            </button>
+          ) : (
+            <p className="px-2 py-2 text-caption text-muted">{b.empty}</p>
+          ))}
       </div>
       {term.etc && (
         <div className="mt-auto pt-[2px]">

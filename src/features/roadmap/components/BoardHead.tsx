@@ -33,7 +33,7 @@ export function BoardHead({ view, name, onGoal, picker, right }: { view: GoalHea
           </p>
         </div>
         {picker}
-        <div className="[&>nav]:mt-0 max-md:[&_a]:px-3 max-md:[&_button]:px-3">{tabs}</div>
+        <div className="[&>nav]:mt-0 max-md:order-last max-md:[&_a]:px-3 max-md:[&_button]:px-3">{tabs}</div>
         <div className="ml-auto flex items-center gap-1">{right}</div>
       </div>
     </div>
