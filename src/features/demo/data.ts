@@ -5,7 +5,8 @@ import { BundleError, matchInVersion, selectBundle } from '@/lib/curriculum/load
 import { clientSchoolData, DEMO_ENROLLMENTS } from '@/lib/school';
 import type { Area, Category, Student } from '@/lib/curriculum/schema';
 import { applyChange, assess, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
-import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, seasonalWishes, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap, type SeasonalWish } from '@/lib/roadmap';
+import { seasonalWishTime } from '@/lib/calendar/seasonal';
 import { currentSemester, loadCalendar, nextPeriod, schoolDate } from '@/lib/calendar';
 import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
@@ -389,7 +390,22 @@ export function withKmoocTodos(list: Todo[], s: Student, today: string, roadmap:
 }
 
 export function todosFor(id: StudentId, s: Student, a: Assessment, today: string = todayIso(), roadmap: Pick<Roadmap, 'terms'> | null = null): Todo[] {
-  return withKmoocTodos(withSlotsTodo(baseTodosFor(id, s, a, today, roadmap), s, roadmap), s, today, roadmap);
+  return withKmoocTodos(withWishTodo(withSlotsTodo(baseTodosFor(id, s, a, today, roadmap), s, roadmap), s, today, roadmap), s, today, roadmap);
+}
+
+/** 계절학기 희망강좌조사(D-060): 조사하는 달(4월 · 10월)에만, 한 학기만 열리는 필수 과목이 남았으면 할 일 두 번째에 둔다 */
+export function withWishTodo(list: Todo[], s: Student, today: string, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
+  if (!roadmap || !seasonalWishTime(today).open) return list;
+  const full = { ...roadmap, program: s.program, slots: s.slots, additions: s.additions, id: 'now', title: '', representative: true } as Roadmap;
+  let wishes: SeasonalWish[];
+  try {
+    wishes = seasonalWishes(s, full, cur);
+  } catch {
+    return list;
+  }
+  if (wishes.length === 0) return list;
+  const w = ko.seasonal.wish;
+  return [...list.slice(0, 1), { id: 'seasonal-wish', title: w.todo(wishes.slice(0, 2).map((x) => courseName(x.code)).join(', ')), reason: w.todoReason, to: 'requirements' }, ...list.slice(1)];
 }
 
 /** 로드맵의 빈칸 채우기(D-058): 고칠 점의 칸 수와 같은 함수로 센다. 마감이 있는 할 일 바로 다음에 둔다 */

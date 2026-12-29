@@ -87,9 +87,9 @@ export const screenOfDestination = (d: Destination): ScreenId => (isMerged(d) ? 
 /** 탭을 가진 화면과 탭 순서(첫 탭 = 화면 자신). 탭 이름은 ko.tabs */
 export const SCREEN_TABS = {
   roadmap: ['roadmap', 'roadmaps', 'shared'],
-  status: ['status', 'requirements', 'liberal-bingo'],
-  navigate: ['navigate', 'timemachine', 'diploma-preview'],
-  todo: ['todo', 'calendar', 'wrapped'],
+  status: ['status', 'requirements'],
+  navigate: ['navigate', 'timemachine'],
+  todo: ['todo', 'calendar'],
   career: ['career', 'grad'],
   consult: ['consult', 'consult-card', 'questions'],
 } as const satisfies Partial<Record<ScreenId, readonly Destination[]>>;
@@ -106,8 +106,8 @@ export function tabOf(host: TabHost, tab: string | null): TabId {
 export const NESTED: Partial<Record<ScreenId, string>> = { 'consult-view': '/consult/view', 'plan-quick': '/plan/quick', 'help-features': '/help/features', 'roadmap-compare': '/roadmap/compare' };
 
 /**
- * 내린 기능(AN-4, docs/decisions.md 66) → 대신 여는 곳. 코드와 화면 파일은 그대로 두고 메뉴 · 검색 · 화면 안 단추에서만 뺀다.
- * 옛 주소와 바로가기는 이 표대로 넘어간다(next.config.ts retiredRedirects, pathOf). 되살릴 때는 이 표에서 한 줄을 지운다(docs/feature-audit.md "AN-4")
+ * 내린 기능(AN-4, docs/decisions.md 66) → 대신 여는 곳. 화면 코드는 지웠고(D-060) 이름은 옛 주소를 넘기는 데만 쓴다.
+ * 옛 주소와 바로가기는 이 표대로 넘어간다(next.config.ts retiredRedirects, pathOf). 되살리려면 D-060 앞의 기록에서 가져온다(docs/feature-audit.md)
  */
 export const RETIRED: Partial<Record<Destination, Destination>> = {
   'liberal-bingo': 'requirements',

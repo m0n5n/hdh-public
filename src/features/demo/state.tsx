@@ -168,6 +168,9 @@ function fromHash(): (Session & { screen: Destination }) | null {
   return { studentId: a as StudentId, signedIn: true, role: 'student', screen: b ? destinationOf(b) : 'home' };
 }
 
+/** 바로가기가 지금 보는 화면이면 고른 탭(?tab=)을 그대로 둔다: /admin?tab=data#admin */
+const keepTab = (path: string) => (window.location.pathname === path ? path + window.location.search : path);
+
 /** 되돌리기 한 칸: 그 학생의 로드맵 목록과 비교함 판 목록 */
 interface UndoSnap {
   roadmaps: Roadmap[];
@@ -289,13 +292,13 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
   // 바로가기(#kim/roadmap)로 들어왔거나 보는 중에 주소 끝을 바꾸면 그 학생, 그 화면으로 옮긴다.
   useEffect(() => {
     if (scene) return;
-    if (boot.jump) router.replace(pathOf(boot.jump));
+    if (boot.jump) router.replace(keepTab(pathOf(boot.jump)));
     const onHash = () => {
       const h = fromHash();
       if (!h) return;
       setSession({ studentId: h.studentId, signedIn: h.signedIn, role: h.role });
       setPushes(0);
-      router.replace(pathOf(h.screen));
+      router.replace(keepTab(pathOf(h.screen)));
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
