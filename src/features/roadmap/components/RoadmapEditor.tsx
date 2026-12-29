@@ -250,7 +250,6 @@ export function RoadmapEditor() {
     add: () => openTerm(planTerm),
     timetable: () => toTimetable(planTerm),
     check: checkSheet.show,
-    compare: () => go('compare'),
     export: exportSheet.show,
     after: afterSheet.show,
     create: () => {
@@ -277,7 +276,6 @@ export function RoadmapEditor() {
     },
     onJump: (term) => checkSheet.closeThen(() => openTerm(term)),
     onChange: () => checkSheet.closeThen(() => go('change')),
-    onCompare: () => checkSheet.closeThen(() => go('compare')),
   };
   const setGoalJob = (id: string) => {
     const name = jobById(id)?.name ?? null;
