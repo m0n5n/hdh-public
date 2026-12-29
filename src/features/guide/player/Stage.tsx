@@ -17,7 +17,6 @@ const SCREENS: Record<StageScreen, ComponentType> = {
   login: dynamic(() => import('@/features/entry/components/Entry').then((m) => m.Login), { ssr: false, loading: wait }),
   input: dynamic(() => import('@/features/entry/components/Entry').then((m) => m.Input), { ssr: false, loading: wait }),
   home: dynamic(() => import('@/features/home/components/HomeHub').then((m) => m.HomeHub), { ssr: false, loading: wait }),
-  'plan-quick': dynamic(() => import('@/features/quickPlan/components/QuickPlan').then((m) => m.QuickPlan), { ssr: false, loading: wait }),
   roadmap: dynamic(() => import('@/features/roadmap/components/RoadmapScreen').then((m) => m.RoadmapScreen), { ssr: false, loading: wait }),
   timetable: dynamic(() => import('@/features/timetable/components/Timetable').then((m) => m.Timetable), { ssr: false, loading: wait }),
   change: dynamic(() => import('@/features/change/components/Change').then((m) => m.Change), { ssr: false, loading: wait }),
