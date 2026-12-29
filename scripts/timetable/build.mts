@@ -9,7 +9,6 @@
 // 같은 과목코드가 여러 개설 단위에 있으면 하나로 합치고, 분반(bunban)은 겹치지 않게 모은다. 읽지 못한 표기가 있으면 쓰지 않고 멈춘다.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-// @ts-expect-error -- node --experimental-strip-types로 돌리려면 확장자를 적어야 한다(tsc는 .mts 확장자 가져오기를 막는다)
 import { parseClassroom, type PeriodTable } from './classroom.mts';
 
 function parseCsv(text: string): string[][] {
