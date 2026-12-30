@@ -33,7 +33,6 @@ describe('내 현황 화면 값', () => {
   it('할 일 상세의 문장: 전공필수는 남은 과목 가운데에서 골라 듣는다고 알린다', async () => {
     const { ko } = await import('../src/content/ko');
     const gaps = [{ slotLabel: '제1트랙', credits: 6 }, { slotLabel: '제2트랙', credits: 6 }];
-    expect(ko.todoScreen.gaps(gaps)).toBe('제1트랙 6학점, 제2트랙 6학점 남음 · 아래에서 골라요');
     expect(ko.todoScreen.todoReason(gaps, ['조세경제학', '노동경제학', '법경제학', '보험시장론'])).toBe('제1트랙 6학점, 제2트랙 6학점 남음 · 조세경제학, 노동경제학, 법경제학 등이 열려요');
     expect(ko.basis(2024, 2026, 11, 26)).toBe('2024학번 졸업요건 · 과목표는 학교 홈페이지 현재 교육과정(적용 학번 확인 필요) · 규칙 갱신 2026. 11. 26. · 가상 학생');
   });

@@ -2,12 +2,12 @@
 
 // 졸업 내비게이션(/navigate), 이수 현황 위의 "졸업 내비" 띠, 로드맵 편집의 "경로 다시 계산" 한 줄.
 // 계산은 lib/roadmap/critical-path.ts, 문장은 ../viewModel.ts. 이 파일은 그리기만 한다.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { cur } from '@/features/demo/data';
 import { useApp, useBasisView } from '@/features/demo/state';
 import { useAsk } from '@/features/consult/useConsult';
-import { calendarLabel, calendarOf, criticalPath, earliestTermFor, withCombination, withCourse, type GraduationCalendar, type Roadmap } from '@/lib/roadmap';
+import { calendarLabel, calendarOf, criticalPath, earliestTermFor, withCombination, withCourse, type CriticalPath, type GraduationCalendar, type Roadmap } from '@/lib/roadmap';
 import type { Student } from '@/lib/curriculum/schema';
 import { Button, Collapse, Tag } from '@/components/ui';
 import { PageGrid, PageHeader, Section } from '@/components/page';
@@ -109,22 +109,13 @@ function Timeline({ vm }: { vm: NavViewModel }) {
   );
 }
 
-export function Navigate() {
+/**
+ * 꼭 제때 들어야 하는 과목 목록(놓치면 늦어지는 순서). 졸업 내비 화면과 졸업요건 맨 아래 접힌 칸(AO-2)이 함께 쓴다.
+ * 줄을 누르면 그 과목의 개설·여유·선수과목과 "로드맵에 넣기"를 펼친다(D-016 P-5). 처음 3개 + "더 보기"(K-5)
+ */
+export function NavCourseList({ nav, vm }: { /** 부르는 화면이 이미 계산한 값(두 번 세지 않게) */ nav: CriticalPath; vm: NavViewModel }) {
   const { student, representative, updateRoadmap, showToast, log } = useApp();
-  const { nav, vm } = useNav(representative, student);
-  const basisView = useBasisView();
   const ask = useAsk();
-  // 학점 채우는 방법: 이번 학기 수강 중인 과목을 마쳤다고 보고 정규 학기 기본 한도로 모자라는지 센다(lib/change/fill.ts)
-  const fillPlan = useMemo(() => {
-    try {
-      const outlook = graduationOutlook(student, cur, { inProgress: inProgressOf(student, representative) });
-      const plan = creditFillPlan(outlook, student);
-      return { vm: buildFillViewModel(plan), tweaks: plan.needed ? seasonalFillTweaks(outlook, plan.gap) : [] };
-    } catch {
-      return null;
-    }
-  }, [student, representative]);
-  const fill = fillPlan?.vm ?? null;
   const s = withCombination(student, representative);
   const termName = (t: number) => n.termText(calendarLabel(calendarOf(s, t)));
   const add = (id: string) => {
@@ -145,6 +136,89 @@ export function Navigate() {
   const [allRows, setAllRows] = useState(false);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const rows = allRows ? vm.rows : vm.rows.slice(0, 3);
+  // 과목 id에 빈칸이 들 수 있어(교양 영역 이름) 펼침 칸 id는 순번으로 만든다(aria-controls가 한 id만 가리키게)
+  const panelBase = useId();
+  return (
+    <>
+      {vm.rows.length === 0 && <p className="text-caption text-muted">{n.empty}</p>}
+      <ul>
+        {rows.map((row, i) => {
+          const open = openRow === row.id;
+          const panel = `${panelBase}-row-${i}`;
+          return (
+            <li key={row.id} data-list-row className="border-b border-line-soft last:border-b-0">
+              <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpenRow(open ? null : row.id)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 py-2 text-left">
+                <Icon name={row.emphasize ? 'alert' : 'calendar'} size={20} className={`flex-none ${row.emphasize ? 'text-danger' : 'text-deep'}`} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-body font-semibold text-ink" data-course-name>
+                    {row.name}
+                  </span>
+                  <span className={`block truncate text-caption ${row.emphasize ? 'font-semibold text-danger' : 'text-muted'}`}>{row.chips[0]?.text ?? row.slackText}</span>
+                </span>
+                <Icon name="chevron-down" size={20} className={`flex-none text-blue ${open ? 'rotate-180' : ''}`} />
+              </button>
+              <Collapse open={open} id={panel}>
+                <div className="space-y-1 px-2 pb-4 pl-10 text-caption text-muted">
+                  <p className="text-ink">
+                    {row.sourceText} · {row.credits}학점
+                  </p>
+                  {row.chips.slice(1).map((c) => (
+                    <p key={c.kind}>{c.text}</p>
+                  ))}
+                  <p className="text-ink">
+                    {row.offeredText} · {row.windowText}
+                  </p>
+                  <p>
+                    {row.plannedText} · {row.slackText}
+                  </p>
+                  {row.requiresText && <p>{row.requiresText}</p>}
+                  {row.recommendedText && <p>{row.recommendedText}</p>}
+                  {(row.emphasize || row.canAdd) && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {row.canAdd && (
+                        <Button size="sm" icon="plus" onClick={() => add(row.id)}>
+                          {n.add}
+                        </Button>
+                      )}
+                      <Button size="sm" kind="secondary" icon="question" onClick={() => ask('course-plan')}>
+                        {n.ask}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </Collapse>
+            </li>
+          );
+        })}
+        {vm.rows.length > 3 && !allRows && (
+          <li data-list-row>
+            <button type="button" onClick={() => setAllRows(true)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 text-left text-caption font-bold text-blue">
+              {ko.board.showMore(vm.rows.length - 3)}
+              <Icon name="chevron-down" size={16} />
+            </button>
+          </li>
+        )}
+      </ul>
+    </>
+  );
+}
+
+export function Navigate() {
+  const { student, representative } = useApp();
+  const { nav, vm } = useNav(representative, student);
+  const basisView = useBasisView();
+  const ask = useAsk();
+  // 학점 채우는 방법: 이번 학기 수강 중인 과목을 마쳤다고 보고 정규 학기 기본 한도로 모자라는지 센다(lib/change/fill.ts)
+  const fillPlan = useMemo(() => {
+    try {
+      const outlook = graduationOutlook(student, cur, { inProgress: inProgressOf(student, representative) });
+      const plan = creditFillPlan(outlook, student);
+      return { vm: buildFillViewModel(plan), tweaks: plan.needed ? seasonalFillTweaks(outlook, plan.gap) : [] };
+    } catch {
+      return null;
+    }
+  }, [student, representative]);
+  const fill = fillPlan?.vm ?? null;
   return (
     <div>
       <PageHeader title={n.title} crumb={n.crumb} />
@@ -183,65 +257,7 @@ export function Navigate() {
         </Morph>
 
         <Section title={n.listTitle}>
-          {vm.rows.length === 0 && <p className="text-caption text-muted">{n.empty}</p>}
-          <ul>
-            {rows.map((row) => {
-              const open = openRow === row.id;
-              const panel = `nav-row-${row.id}`;
-              return (
-                <li key={row.id} data-list-row className="border-b border-line-soft last:border-b-0">
-                  <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpenRow(open ? null : row.id)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 py-2 text-left">
-                    <Icon name={row.emphasize ? 'alert' : 'calendar'} size={20} className={`flex-none ${row.emphasize ? 'text-danger' : 'text-deep'}`} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-body font-semibold text-ink" data-course-name>
-                        {row.name}
-                      </span>
-                      <span className={`block truncate text-caption ${row.emphasize ? 'font-semibold text-danger' : 'text-muted'}`}>{row.chips[0]?.text ?? row.slackText}</span>
-                    </span>
-                    <Icon name="chevron-down" size={20} className={`flex-none text-blue ${open ? 'rotate-180' : ''}`} />
-                  </button>
-                  <Collapse open={open} id={panel}>
-                    <div className="space-y-1 px-2 pb-4 pl-10 text-caption text-muted">
-                      <p className="text-ink">
-                        {row.sourceText} · {row.credits}학점
-                      </p>
-                      {row.chips.slice(1).map((c) => (
-                        <p key={c.kind}>{c.text}</p>
-                      ))}
-                      <p className="text-ink">
-                        {row.offeredText} · {row.windowText}
-                      </p>
-                      <p>
-                        {row.plannedText} · {row.slackText}
-                      </p>
-                      {row.requiresText && <p>{row.requiresText}</p>}
-                      {row.recommendedText && <p>{row.recommendedText}</p>}
-                      {(row.emphasize || row.canAdd) && (
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {row.canAdd && (
-                            <Button size="sm" icon="plus" onClick={() => add(row.id)}>
-                              {n.add}
-                            </Button>
-                          )}
-                          <Button size="sm" kind="secondary" icon="question" onClick={() => ask('course-plan')}>
-                            {n.ask}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </Collapse>
-                </li>
-              );
-            })}
-            {vm.rows.length > 3 && !allRows && (
-              <li data-list-row>
-                <button type="button" onClick={() => setAllRows(true)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 rounded-box px-2 text-left text-caption font-bold text-blue">
-                  {ko.board.showMore(vm.rows.length - 3)}
-                  <Icon name="chevron-down" size={16} />
-                </button>
-              </li>
-            )}
-          </ul>
+          <NavCourseList nav={nav} vm={vm} />
         </Section>
 
         {/* 자세히(접힘) 하나: 학기 부담·학점 채우는 방법(학기초과 등록금 경고 포함) → 학기 타임라인 */}

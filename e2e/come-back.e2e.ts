@@ -133,7 +133,22 @@ test('이번 주 할 일은 결론 바로 아래, "할 일 전체"는 할 일 �
   await expect(weekly).toBeVisible();
   await weekly.getByRole('button', { name: '전체 보기' }).click();
   await expect(page).toHaveURL(/\/todo$/);
-  await expect(page.getByRole('button', { name: /휴대폰 캘린더에 넣기/ })).toBeVisible();
+  // AO-2: 할 일 화면은 할 일 목록 하나(휴대폰 캘린더에 넣기는 학사일정 탭)
+  const row = page.locator('[data-todo-list] [data-todo-row]').filter({ hasText: '트랙변경 신청' });
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('시작까지 6일');
+});
+
+test('할 일 화면(AO-2): 수강신청 날에는 일정 이름과 오늘 마감이 맨 앞 줄에, 누르면 홈과 같은 시트(#kim)', async ({ page }) => {
+  await at(page, '2027-02-16');
+  await page.goto('/#kim/todo');
+  const first = page.locator('[data-todo-list] [data-todo-row]').first();
+  await expect(first).toContainText('4학년 수강신청 · 오늘 마감', { timeout: 20_000 });
+  await first.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).toHaveURL(/\/todo$/);
+  // 누른 일정은 알림함에서도 읽음
+  expect(await page.evaluate(() => localStorage.getItem('hdh-hub-v1'))).toContain('calendar-deadline|2027-02-16|4학년 수강신청');
 });
 
 test('수강신청 카드는 PC·휴대폰 폭 모두 가로 스크롤 없이', async ({ page }) => {

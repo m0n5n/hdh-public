@@ -1,7 +1,7 @@
 'use client';
 
-// 비교과 화면 맨 위 포인트 6칸 요약과 "내가 한 활동 기록하기"(운영 기록). 값은 viewModel에서만 받는다.
-// 운영 기록 자료(1,079개)는 이 카드가 보일 때만 불러온다(useOperatedCatalog).
+// 비교과 화면의 사라지는 점수 경고, 접힌 칸 안의 포인트 6칸 요약과 "내가 한 활동 기록하기"(운영 기록). 값은 viewModel에서만 받는다.
+// 운영 기록 자료(1,079개)는 따로 나눈 파일이라 비교과 화면을 연 뒤에 불러온다(useOperatedCatalog).
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { cur } from '@/features/demo/data';
@@ -35,40 +35,44 @@ export function useOperatedCatalog(): OperatedCatalog | null {
   return catalog;
 }
 
-/**
- * 학교 스마트자기관리시스템 화면처럼 6칸: 이번 학기 취득, 지난 학기 이월, 다음 학기 이월, 소멸, 전체 누적, 졸업 인정.
- * D-016 P-5: 비교과 화면에서는 "비교과 포인트" 접힌 줄 안에 한 줄 목록으로(카드 안 칸 카드 대신). 경고는 늘 보인다
- */
-export function PointSummaryCard({ planLost, said = false }: { planLost: number; /** 바로 위 줄이 이미 졸업 인정 점수를 말했으면 접힌 줄에 되풀이하지 않는다 */ said?: boolean }) {
+/** 이번 학기 한도를 넘겨 사라지는 점수 경고. 접힌 칸 밖에서 늘 보인다(AO-2) */
+export function PointWarnings({ planLost }: { planLost: number }) {
   const { student } = useApp();
   const vm = useMemo(() => buildPointSummaryViewModel(student, cur, planLost), [student, planLost]);
-  const recognized = vm.cells.find((c) => c.key === 'recognized');
+  if (vm.warnings.length === 0) return null;
   return (
-    <>
-      {vm.warnings.length > 0 && (
-        <p className="flex flex-wrap gap-1">
-          {vm.warnings.map((w) => (
-            <Tag key={w} tone="warn" icon="alert">
-              {w}
-            </Tag>
-          ))}
-        </p>
-      )}
-      <Section collapsible title={vm.title} summary={recognized && !said ? `${recognized.label} ${recognized.value}점` : undefined}>
-        <p className="px-2 text-caption text-muted">{vm.term}</p>
-        <ul className="grid gap-x-6 sm:grid-cols-2">
-          {vm.cells.map((c) => (
-            <ListRow key={c.key} as="li" title={c.label} value={`${c.value}점`} />
-          ))}
-        </ul>
-        <Details className="mt-1">
-          <p>{vm.cap}</p>
-          {vm.notes.map((n) => (
-            <p key={n}>{n}</p>
-          ))}
-        </Details>
-      </Section>
-    </>
+    <p className="flex flex-wrap gap-1" data-point-warnings>
+      {vm.warnings.map((w) => (
+        <Tag key={w} tone="warn" icon="alert">
+          {w}
+        </Tag>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * 학교 스마트자기관리시스템 화면처럼 6칸: 이번 학기 취득, 지난 학기 이월, 다음 학기 이월, 소멸, 전체 누적, 졸업 인정.
+ * AO-2: 비교과 화면의 "점수 기록과 핵심역량" 접힌 칸 안에 한 줄 목록으로. 경고는 PointWarnings가 칸 밖에서 보인다
+ */
+export function PointSummaryCard({ planLost }: { planLost: number }) {
+  const { student } = useApp();
+  const vm = useMemo(() => buildPointSummaryViewModel(student, cur, planLost), [student, planLost]);
+  return (
+    <Section card title={vm.title}>
+      <p className="px-2 text-caption text-muted">{vm.term}</p>
+      <ul>
+        {vm.cells.map((c) => (
+          <ListRow key={c.key} as="li" title={c.label} value={`${c.value}점`} />
+        ))}
+      </ul>
+      <Details className="mt-1">
+        <p>{vm.cap}</p>
+        {vm.notes.map((n) => (
+          <p key={n}>{n}</p>
+        ))}
+      </Details>
+    </Section>
   );
 }
 

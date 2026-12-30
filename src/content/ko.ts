@@ -268,10 +268,9 @@ export const ko = {
   fold: {
     navLoad: '학기 부담과 학점 채우는 방법',
     navTimeline: '학기 타임라인',
-    pointPlan: '포인트 계획·운영 기록',
     certs: '자격증과 시험 일정',
-    competency: '핵심역량과 인재인증',
-    outside: '교외 활동',
+    /** AO-2: 포인트 6칸 · 운영 기록 · 포인트 계획 · 핵심역량 · 인재인증 · 교외 활동을 한 칸에 */
+    records: '점수 기록과 핵심역량',
   },
   /** 출처 칩(D-012). 같은 뜻에는 모든 화면에서 같은 칩 */
   source: {
@@ -1183,20 +1182,12 @@ export const ko = {
     designReason: '졸업 시기는 그대로예요',
   },
   todoScreen: {
-    title: (n: number) => `다음 학기에 열리는 남은 전공필수가 ${n}과목 있어요`,
-    whyTitle: '왜 지금인가요?',
-    emptyTitle: '다음 학기에 꼭 들을 전공필수가 없어요',
-    emptyText: '다음 학기에 열리는 남은 전공필수가 없어요',
-    why: '한 학기에만 열리는 전공필수는 놓치면 1년 기다려요',
-    gaps: (gaps: { slotLabel: string; credits: number }[]) => `${gaps.map((g) => `${g.slotLabel} ${g.credits}학점`).join(', ')} 남음 · 아래에서 골라요`,
-    followers: (n: number) => `뒤에 이어지는 과목 ${n}개`,
-    add: '로드맵에서 고르기',
-    cap: '학기당 18학점까지',
+    /** 시기별 할 일 줄의 날짜(AO-2): "4학년 수강신청 · 마감까지 1일" */
+    eventWhen: (event: string, left: string) => `${event} · ${left}`,
     todoTitle: '다음 학기에 들을 전공필수 고르기',
     /** 로드맵에 다 넣어 둔 때(D-058) */
     placeTitle: (n: number) => `다음 학기 전공필수 ${n}과목 시간표에 놓기`,
     placeReason: (names: string[]) => `로드맵에 넣어 둔 과목이에요: ${names.join(', ')}`,
-    plannedTitle: (n: number) => `다음 학기 전공필수 ${n}과목을 로드맵에 넣어 두었어요`,
     slotsTitle: (n: number) => `로드맵에 빈칸 ${n}개가 남았어요`,
     slotsReason: '교양과 일반선택은 직접 골라요. 칸을 누르면 그 학기에 열리는 과목만 나와요',
     todoReason: (gaps: { slotLabel: string; credits: number }[], names: string[]) =>
@@ -1209,6 +1200,16 @@ export const ko = {
     areasTitle: '영역별 남은 학점',
     detailTitle: '자세한 표',
     detailHint: '교양 영역 · 다른 방법 · 이수 현황',
+    /** AO-2: 총 이수 학점 카드의 "자세히"에 모은 "왜?" 앞 글 */
+    whenWhy: '졸업 시기',
+    slotWhy: (label: string, unit: string) => `${label} ${unit} 학점`,
+    pointsWhy: '비교과 점수',
+    /** AO-2: 맨 아래 접힌 칸 */
+    fold: {
+      critical: '꼭 제때 들어야 하는 과목',
+      retake: '재수강하면 평점이 얼마나 오르나',
+      leave: '휴학하면 졸업이 언제로 밀리나',
+    },
     total: '총 이수 학점',
     remaining: (credits: number, major: number) => `남은 ${credits}학점 · 전공 ${major}학점`,
     liberalAllDone: '모두 채웠어요',
@@ -2853,6 +2854,8 @@ export const ko = {
     gradeTag: (grade: string, credits: number) => `${grade} · ${credits}학점`,
     limit: (left: number, total: number) => `재수강 ${total}학점 중 ${left}학점 남았어요`,
     limitNote: 'F 재수강과 계절학기 재수강은 이 한도에 세지 않아요',
+    /** 졸업요건 접힌 칸(AO-2)에서 계산기로 가는 단추 */
+    quickOpen: '재수강 계산기에서 과목 고르기',
     listTitle: '다시 들을 수 있는 과목',
     expectLabel: (name: string) => `${name} 재수강 예상 성적`,
     gain: (text: string) => `평점 ${text}`,
@@ -2910,6 +2913,9 @@ export const ko = {
     startLabel: '시작 학기',
     termsLabel: '쉬는 학기 수',
     termsOption: (n: number) => `${n}학기`,
+    /** 졸업요건 접힌 칸(AO-2)의 옮겨지는 과목 펼침 · 전체 화면으로 가는 단추 */
+    quickMoved: (n: number) => `옮겨지는 과목 ${n}개`,
+    quickOpen: '다른 휴학 종류 · 판 저장은 휴학 타임머신에서',
     enlistLabel: '입영 월',
     dischargeLabel: '전역 예정 월',
     serviceNote: '입영 월과 전역 예정 월을 넣어요',

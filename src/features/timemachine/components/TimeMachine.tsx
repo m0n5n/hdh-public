@@ -4,14 +4,14 @@
 // 지금 로드맵을 복사한 "휴학 판"을 만들고 지금 판과 나란히 비교한다. 지금 판은 바꾸지 않는다.
 // 계산은 lib/roadmap/leave.ts, 문장은 ../viewModel.ts.
 import { PageInfoPortal } from '@/components/pageInfo';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { loadCalendar } from '@/lib/calendar';
-import { calendarLabel, calendarOf, compareLeave, LEAVE_KINDS, usedLeaveTerms, withCombination, type LeaveKind, type LeaveRequest } from '@/lib/roadmap';
+import { calendarLabel, calendarOf, compareLeave, currentTerm, LEAVE_KINDS, usedLeaveTerms, withCombination, type LeaveKind, type LeaveRequest } from '@/lib/roadmap';
 import { cur, newId, todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { useAsk, usePrepare } from '@/features/consult/useConsult';
-import { Button, Card, FIELD, Lead, Note, PageTitle, SectionTitle, Segmented, Select, Tag } from '@/components/ui';
+import { Button, Card, Collapse, FIELD, Lead, MoreChip, Note, PageTitle, SectionTitle, Segmented, Select, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { buildLeaveViewModel, defaultLeaveStart, LEAVE_KIND_LABEL, startOptions } from '../viewModel';
 
@@ -295,6 +295,75 @@ export function TimeMachine() {
           <PageInfoPortal><p>{vm.basis}</p></PageInfoPortal>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * 졸업요건 맨 아래 접힌 칸 "휴학하면 졸업이 언제로 밀리나"(AO-2): 일반휴학의 시작 학기 · 쉬는 학기 수 두 개만 고르고 결론 한 문장.
+ * 옮겨지는 과목 목록은 안에서 한 번 더 접는다. 계산은 휴학 타임머신과 같다(compareLeave · buildLeaveViewModel). 다른 휴학 종류 · 저장은 휴학 타임머신 화면에서
+ */
+export function LeaveQuick() {
+  const { student, representative, isDept, go } = useApp();
+  const upcoming = calendarLabel(calendarOf(withCombination(student, representative), currentTerm(student)));
+  const first = defaultLeaveStart(todayIso(), upcoming);
+  const [start, setStart] = useState(first);
+  const [terms, setTerms] = useState(1);
+  const [movedOpen, setMovedOpen] = useState(false);
+  const movedId = useId();
+  const vm = useMemo(() => {
+    const request: LeaveRequest = { kind: 'general', start, terms, usedGeneral: usedLeaveTerms(student, 'general'), usedStartup: usedLeaveTerms(student, 'startup'), leavePoints: 0 };
+    return buildLeaveViewModel(compareLeave(student, representative, cur, request, events), cur, isDept);
+  }, [student, representative, start, terms, isDept]);
+  return (
+    <div className="space-y-4" data-leave-quick>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="text-caption text-muted">
+          {t.startLabel}
+          <Select label={t.startLabel} value={start} onChange={setStart} className="mt-1 w-full">
+            {startOptions(first, 6).map((x) => (
+              <option key={x} value={x}>
+                {t.termText(x)}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className="text-caption text-muted">
+          {t.termsLabel}
+          <Select label={t.termsLabel} value={String(terms)} onChange={(v) => setTerms(Number(v))} className="mt-1 w-full">
+            {[1, 2, 3, 4].map((x) => (
+              <option key={x} value={x}>
+                {t.termsOption(x)}
+              </option>
+            ))}
+          </Select>
+        </label>
+      </div>
+      <p className="text-body font-bold text-deep" role="status" aria-live="polite" data-leave-lead>
+        {vm.lead}
+      </p>
+      {/* 쉴 수 없는 경우(통산 학기를 다 씀 등)는 결론과 함께 보여야 한다 */}
+      {vm.issues.map((x) => (
+        <p key={x} className="flex items-start gap-2 text-caption text-warn">
+          <Icon name="alert" size={16} className="mt-0.5 flex-none" />
+          {x}
+        </p>
+      ))}
+      {vm.moved.length > 0 && (
+        <div>
+          <MoreChip open={movedOpen} onToggle={() => setMovedOpen((o) => !o)} controls={movedId} label={t.quickMoved(vm.moved.length)} />
+          <Collapse open={movedOpen} id={movedId} className="mt-1 space-y-1 text-caption text-ink">
+            <ul className="space-y-1" data-leave-moved>
+              {vm.moved.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </Collapse>
+        </div>
+      )}
+      <Button kind="secondary" size="sm" onClick={() => go('timemachine')}>
+        {t.quickOpen}
+      </Button>
     </div>
   );
 }
