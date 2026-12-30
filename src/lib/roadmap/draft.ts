@@ -5,11 +5,10 @@ import type { Area, Category, Student, UnitVersion } from '../curriculum/schema'
 import { applyChange, type Change } from '../engine/assess';
 import { evaluate, hasPassed, passedCodes, remainingMajor, type Report } from '../engine/evaluate';
 import { NORMAL_TERMS } from '../engine/graduation';
-import { offeringSemester } from '../engine/liberal';
-import { collegeOf } from '../curriculum/directory';
 import { requireStyles, styleFit, type CourseStyles, type StudyStyle } from '../curriculum/style';
 import { consecutiveTerms, contextOf, gradeOf, loadExCatalog, planPoints, rankPrograms, recognizePoints, termCap, type ExCatalog, type FutureTerm, type TermRecognition } from '../extracurricular';
 import type { PlanItem, PlanTerm } from './schema';
+import { freshmanLiberalTerm } from './freshman-liberal';
 import { isOffered, recentOfferingOf, semesterOf, unmetPrerequisites } from './terms';
 
 export interface DraftOptions {
@@ -160,19 +159,12 @@ export function draftPlan(student: Student, cur: Curriculum, opts: DraftOptions 
   };
 }
 
-/**
- * 1학년 교양필수의 일괄 등록 학기(단과대학별). 아직 1학년(1~2번째 학기)이 남은 학생에게만 학기를 정해 준다.
- * 그 뒤 학기에는 두 학기 모두 열리므로 학기를 정하지 않는다.
- */
+/** 1학년 교양필수의 일괄 등록 학기(freshman-liberal.ts). 아직 1학년이 남은 학생에게만 학기를 정해 준다 */
 function requiredLiberalSemester(s: Student, bundle: Bundle, first: number): (code: string) => 1 | 2 | undefined {
-  const rules = bundle.common.liberalRules;
-  const college = collegeOf(s);
-  const freshmanSemesters = new Set<1 | 2>();
-  for (let t = first; t <= 2; t++) freshmanSemesters.add(semesterOf(s, t));
+  const termOf = freshmanLiberalTerm(s, bundle, first);
   return (code) => {
-    if (!rules) return undefined;
-    const sem = offeringSemester(rules, college, code);
-    return sem && freshmanSemesters.has(sem) ? sem : undefined;
+    const term = termOf(code);
+    return term ? semesterOf(s, term) : undefined;
   };
 }
 

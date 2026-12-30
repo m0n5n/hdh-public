@@ -80,7 +80,7 @@
 | 같은 과목도 학기마다 영역이 바뀜(2020년 이후 10개). 들은 학기의 영역으로 판정 | 시간표 조회 2016~2026 | `engine/liberal.ts` `areaAt` |
 | 19~23학번: 2024 이전에 교양필수로 들은 디자인씽킹·삶과 꿈·상상력이노베이터와 '글로벌 시민의식 및 사회봉사' 과목군은 표의 영역 학점으로 인정 | 학업이수가이드 p.19 | `liberalRules.legacyAreaCredit` |
 | 영어 우수자 영어커뮤니케이션 면제(교양 31학점은 그대로), 상상력인재학부(2025학번부터) 한성 이마기난스 → 창의융합 전공탐색·AI＋X 전공탐색 | 학업이수가이드 p.16~17 | `englishExemption`, `variants`, 학생 정보 `englishExempt` |
-| 1학년 교양필수의 단과대학별 일괄 등록 학기 | 학업이수가이드 p.16 | `offeringByCollege`, 로드맵 초안 |
+| 1학년 교양필수의 단과대학별 일괄 등록 학기 | 학업이수가이드 p.16 | `offeringByCollege`, 로드맵 초안과 자동 배치(`src/lib/roadmap/freshman-liberal.ts`). 표에 없는 글로벌인재대학 · 미래플러스대학은 학기를 정하지 않는다 |
 | 평점 A+ 4.5 ~ F 0, 총 평점평균 = 총 평점계 / 총 신청학점수(11학번 이후 F 포함) | [성적](https://www.hansung.ac.kr/hansung/6231/subview.do) | `evaluate.ts` GRADE_POINT |
 | AI 활용 마이크로디그리 과목코드: AI와 SW 기초 GEN0926, 생활속의 빅데이터 GEN0726, 생활속의 인공지능 GEN0727, 생성형 AI의 활용 GEN0960 | 상상력교양대학 교육과정소개 | `units/md-ai.json` |
 | 교과목명 변경·대체 인정 관계 | 학업이수가이드 p.20~25 | `substitutions.json` |
