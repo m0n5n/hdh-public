@@ -72,7 +72,7 @@ function RoadmapForm({ onDone }: { onDone: () => void }) {
     <div className="mt-4 rounded-card bg-band p-4" data-admin-post>
       <div className="grid gap-4 md:grid-cols-3">
         <TrackSelect label={t.first} hue="primary" value={a} units={FIRSTS} off="" onChange={(id) => pick({ a: id })} />
-        <TrackSelect label={t.second} hue="secondary" value={b} units={UNITS} off={a} none={canBeSingle(cur, a) ? singleMajor.none : undefined} check onChange={(id) => pick({ b: id })} />
+        <TrackSelect label={t.second} hue="secondary" value={b} units={UNITS} off={a} none={canBeSingle(cur, a) ? singleMajor.none : undefined} check school={cur.units.get(a)?.affiliation} onChange={(id) => pick({ b: id })} />
         <label className="block min-w-0">
           <span className="block text-caption font-bold text-deep">{t.career}</span>
           <Select

@@ -1946,6 +1946,7 @@ export const ko = {
     searchAs: (say: string, as: string) => `학교 책자에는 「${say}」 대신 「${as}」로 적혀 있어요`,
     example: '예시로 골라 둔 조합이에요. 위에서 일을 찾거나 트랙을 직접 바꿔 보세요',
     searchFound: (n: number) => `찾은 트랙 · 조합 ${n}개`,
+    sameSchool: '같은 학부',
     whyBook: (kind: string, rank: number, field: string) => `학교 추천 ${rank}순위(${kind}) · ${field}`,
     whyReverse: (field: string) => `그 트랙이 추천한 조합 · ${field}`,
     whyJob: (job: string) => `${job}${hasFinalConsonant(job) ? '이' : '가'} 진로로 적힌 트랙`,

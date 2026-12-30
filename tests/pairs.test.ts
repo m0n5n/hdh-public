@@ -15,7 +15,7 @@ import { loadDirectory } from '../src/lib/curriculum/directory';
 import { loadCurriculum, matchInVersion, nearestUnitVersion } from '../src/lib/curriculum/load';
 import { freshPairPlan, nearElectives, NEAR_MAX, pairCareers, pairElectives, pairForStudent, pairRequests, pairRoadmap, pairUnits, partnersOf, QUOTA_COLLEGE, readPlan, searchCareers, sharedCourses } from '../src/lib/pairs';
 import { checkRoadmap, inProgressOf, type Roadmap } from '../src/lib/roadmap';
-import { buildCareerSearch, buildPairView, buildPartners, countsByRecord, FIRST_PAIR, firstTracks, freshPairStudent, isFresh, withOwnTracks, type PlaceOf } from '../src/features/explore/pairs';
+import { buildCareerSearch, buildPairView, buildPartners, countsByRecord, firstTracks, freshPairStudent, isFresh, withOwnTracks, type PlaceOf } from '../src/features/explore/pairs';
 import { buildInitialRoadmap } from '../src/features/demo/data';
 import { STUDENTS } from '../src/features/demo/state';
 
@@ -44,7 +44,7 @@ describe('고를 수 있는 전공', () => {
     expect(cs.map((u) => u.name).sort()).toEqual(['디지털콘텐츠ㆍ가상현실트랙', '모바일소프트웨어트랙', '빅데이터트랙', '웹공학트랙']);
     // 소속을 모르면 트랙 38개와 창의융합대학 학과까지 전부(학과 학생은 제1전공이 자기 학과다, tests/pairs-dept.test.ts)
     expect(firstTracks(units, null, placeOf)).toHaveLength(units.length);
-    const partners = partnersOf(careers, units, 'track-bigdata', unit('track-bigdata').college, null);
+    const partners = partnersOf(careers, units, unit('track-bigdata'), null);
     expect(partners).toHaveLength(units.length - 1);
     expect(new Set(partners.map((p) => p.unit.college)).size).toBeGreaterThan(3);
   });
@@ -97,20 +97,21 @@ describe('703짝을 모두 돌린다', () => {
 });
 
 describe('순서와 찾기', () => {
-  it('책자 추천(순위대로) → 고른 진로가 적힌 트랙 → 나머지 단과대. 줄마다 이유가 있고 점수는 없다', () => {
+  it('같은 학부 → 책자 추천(순위대로) → 고른 진로가 적힌 트랙 → 나머지 단과대. 줄마다 이유가 있고 점수는 없다', () => {
     const a = unit('track-econ-fin');
-    const list = partnersOf(careers, units, a.id, a.college, '은행원');
-    const kinds = list.map((p) => p.why.kind);
+    const list = partnersOf(careers, units, a, '은행원');
+    // 같은 학부가 먼저(D-067): 전공 심화 짝(기업ㆍ경제분석) → 같은 학부의 다른 추천 → 다른 학부
+    expect(list.slice(0, 3).map((p) => p.unit.id)).toEqual(['track-biz-econ', 'track-sclscn-5262', 'track-sclscn-5315']);
+    expect(list.findLastIndex((p) => p.sameSchool)).toBeLessThan(list.findIndex((p) => !p.sameSchool));
+    const kinds = list.filter((p) => !p.sameSchool).map((p) => p.why.kind);
     expect(kinds.lastIndexOf('book')).toBeLessThan(kinds.indexOf('college'));
-    const mine = careers.recommends.get(a.id)!.filter((r) => units.some((u) => u.id === r.to));
-    expect(list.slice(0, new Set(mine.map((r) => r.to)).size).map((p) => p.unit.id)).toEqual([...new Set(mine.map((r) => r.to))]);
     const rows = buildPartners(careers, units, a, '은행원');
     expect(rows.rows.all.every((r) => r.why.length > 0 && !/\d+점/.test(r.why))).toBe(true);
     expect(rows.counts.all).toBe(units.length - 1);
     expect(rows.rows.other.every((r) => unit(r.id).college !== a.college)).toBe(true);
   });
   it('추천에 없지만 고른 진로가 적힌 트랙은 책자 추천 다음에 온다', () => {
-    const list = partnersOf(careers, units, 'track-sclscn-5305', unit('track-sclscn-5305').college, '은행원');
+    const list = partnersOf(careers, units, unit('track-sclscn-5305'), '은행원');
     const at = (k: string) => list.findIndex((p) => p.why.kind === k);
     expect(at('job')).toBeGreaterThan(at('book'));
     expect(at('job')).toBeLessThan(at('college'));
@@ -169,7 +170,7 @@ describe('재학생', () => {
     }
   });
   it('신입생: 고른 조합으로 만든 계획이 화면에 보인 필수 과목과 같은 학기다', () => {
-    const [a, b] = FIRST_PAIR;
+    const [a, b] = ['track-sclscn-5338', 'track-bigdata'] as const;
     const v = buildPairView({ cur, careers, a: unit(a), b: unit(b), admissionYear: 2027, career: null, placeOf, mine: null });
     expect(v.fields.map((f) => f.text)).toContain('경영 데이터 분석가');
     const s = freshPairStudent(a, b, 2027, placeOf);

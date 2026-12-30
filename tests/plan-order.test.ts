@@ -6,7 +6,7 @@ import { loadDirectory } from '../src/lib/curriculum/directory';
 import { loadCurriculum } from '../src/lib/curriculum/load';
 import { freshPairPlan, pairUnits } from '../src/lib/pairs';
 import { namedInSyllabus } from '../src/lib/roadmap/terms';
-import { FIRST_PAIR, freshPairStudent } from '../src/features/explore/pairs';
+import { freshPairStudent } from '../src/features/explore/pairs';
 
 const cur = loadCurriculum();
 const dir = loadDirectory();
@@ -41,8 +41,8 @@ describe('4년 계획의 과목 순서', () => {
     // 고치기 전 524짝. 남은 것은 그 학기 말고는 놓을 곳이 없는 경우다
     expect(freshman.length).toBeLessThanOrEqual(70);
   });
-  it('처음 보이는 짝: 자료구조(2학년)는 컴퓨터프로그래밍(1학년) 뒤, 2학년부터', () => {
-    const { at, early } = audit(...FIRST_PAIR);
+  it('비즈니스애널리틱스 + 빅데이터: 자료구조(2학년)는 컴퓨터프로그래밍(1학년) 뒤, 2학년부터', () => {
+    const { at, early } = audit('track-sclscn-5338', 'track-bigdata');
     const term = (name: string) => [...at].find(([c]) => nameOf(c) === name)?.[1];
     expect(term('컴퓨터프로그래밍')).toBeLessThanOrEqual(2);
     if (term('자료구조')) expect(term('자료구조')).toBeGreaterThanOrEqual(3);

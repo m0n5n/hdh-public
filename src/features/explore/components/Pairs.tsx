@@ -25,6 +25,7 @@ import {
   firstTracks,
   freshPairStudent,
   isFresh,
+  mateOf,
   NONE,
   pickFromSearch,
   withOwnTracks,
@@ -202,6 +203,8 @@ export function Pairs() {
   }, [units, counted, dept]);
 
   const [picked, setPicked] = useState<{ a: string | null; b: string | null }>(() => (inScene ? { a: null, b: null } : { a: query.get('a'), b: query.get('b') }));
+  // 제2트랙을 직접 골랐는지. 고르지 않았으면 제1트랙을 바꿀 때 짝도 같은 학부로 따라 바뀐다(D-067)
+  const [ownSecond, setOwnSecond] = useState(() => !inScene && !!query.get('b'));
   const [career, setCareer] = useState<string | null>(null);
   const [filter, setFilter] = useState<PartnerFilter>('book');
   const [text, setTextOnly] = useState('');
@@ -229,12 +232,14 @@ export function Pairs() {
   const choose = (next: { a?: string; b?: string }) => {
     // 트랙에서 학과로 바꾸면 제2전공은 비운다. 학과는 하나로도 졸업한다(D-065)
     const alone = !!next.a && !next.b && canBeSingle(cur, next.a) && !canSkip;
-    const to = { a: next.a ?? a.id, b: next.b ?? (alone ? NONE : (b?.id ?? NONE)) };
+    const follow = !!next.a && !next.b && !alone && !counted && !dept && (!ownSecond || !b) ? mateOf(careers, units, has(firsts, next.a)!, null) : null;
+    const to = { a: next.a ?? a.id, b: next.b ?? (alone ? NONE : (follow ?? b?.id ?? NONE)) };
     // 같은 트랙을 두 자리에 고르면 나머지 자리와 맞바꾼다(제1트랙으로 고를 수 있을 때만)
     if (to.a === to.b) {
       if (next.b && b && has(firsts, b.id)) to.a = b.id;
       else to.b = a.id;
     }
+    if (next.b) setOwnSecond(!next.a);
     setPicked(to);
   };
   useEffect(() => {
@@ -248,7 +253,10 @@ export function Pairs() {
   );
   const partners = useMemo(() => buildPartners(careers, units, a, view.career), [units, a, view.career]);
   const found = useMemo(() => (text.trim() ? buildCareerSearch(careers, units, firsts, text) : interests.length > 0 ? buildInterestSearch(careers, units, firsts, interests) : null), [units, firsts, text, interests]);
-  const isOn = (r: SearchRow) => (r.a ? (r.a === a.id && r.b === b?.id) || (r.a === b?.id && r.b === a.id) : r.b === a.id || r.b === b?.id);
+  // 아직 아무것도 고르지 않은 사람에게는 처음 짝이 예시라고 밝힌다(D-058)
+  const isExample = !inScene && !counted && !dept && !picked.a && !picked.b;
+  // 예시로 놓인 짝에는 "고름"을 붙이지 않는다. 트랙 한 줄은 그 트랙이 제1트랙일 때만(다니는 학생은 제2트랙 자리도)
+  const isOn = (r: SearchRow) => !isExample && (r.a ? (r.a === a.id && r.b === b?.id) || (r.a === b?.id && r.b === a.id) : r.b === a.id || (!!(counted ?? dept) && r.b === b?.id));
   const pickFound = (r: SearchRow) => {
     choose(pickFromSearch(r, { careers, units, firsts, own: (counted ?? dept) ? a.id : null }));
     setCareer(r.career);
@@ -260,8 +268,6 @@ export function Pairs() {
   useEffect(() => {
     if (showStart > 0) startCard.current?.scrollIntoView({ block: 'nearest', behavior: isReducedMotion() ? 'auto' : 'smooth' });
   }, [showStart]);
-  // 아직 아무것도 고르지 않은 사람에게는 처음 짝이 예시라고 밝힌다(D-058)
-  const isExample = !inScene && !counted && !dept && !picked.a && !picked.b;
   const shownFilter: PartnerFilter = filter === 'book' && partners.counts.book === 0 ? 'all' : filter;
 
   // 기록이 있는 내 정보를 저장해 둔 채 로그인하지 않았으면 덮어쓰지 않고, 이어서 보기를 먼저 권한다
@@ -361,7 +367,7 @@ export function Pairs() {
           {showPicks && (
           <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
             <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
-            <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
+            <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check school={a.school} onChange={(id) => choose({ b: id })} />
           </div>
           )}
           {isExample && (

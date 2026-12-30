@@ -161,6 +161,9 @@ export function Onboarding() {
     if (freshman) saveMe(info, 'roadmap', { ...blankRoadmap(student, buildInitialRoadmap('me', student, [])), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
     else saveMe(info);
   };
+  // 제2트랙은 같은 학부의 전공을 먼저 보인다(D-067)
+  const near = (m: { id: string }) => units.some((u) => u.id === m.id);
+  const seconds = [...majors.filter(near), ...majors.filter((m) => !near(m))];
   const next = () => (step === 3 || freshman ? finish() : setStep(step + 1));
   const f = t.freshman;
   // 트랙은 두 개를 골라야 4년 계획을 만든다. 학과는 학과 전공만으로도 된다(심화전공)
@@ -260,7 +263,7 @@ export function Onboarding() {
             {affiliation && units.length > 0 && (
               <div className="mt-4 grid gap-4 sm:grid-cols-2" data-freshman-tracks>
                 {(['primary', 'secondary'] as const).map((role) => {
-                  const options = role === 'primary' ? units : majors.filter((m) => m.id !== slots.primary);
+                  const options = role === 'primary' ? units : seconds.filter((m) => m.id !== slots.primary);
                   return (
                     <label key={role} className="text-caption text-muted">
                       {(isDept ? f.slotDept : f.slot)[role]}
@@ -332,7 +335,7 @@ export function Onboarding() {
               </Select>
             </label>
             {shownRoles.map((role) => {
-              const options = role === 'primary' ? units : majors.filter((m) => m.id !== slots.primary);
+              const options = role === 'primary' ? units : seconds.filter((m) => m.id !== slots.primary);
               // 학과 학생은 제2전공 칸에서 바로 "없음"을 고른다(이수 과정 이름을 몰라도 되게)
               const canSkip = role === 'secondary' && isDept;
               const pick = (v: string) => pickMajors(role === 'primary' ? pickPrimary(cur, { program, slots }, v) : canSkip ? pickSecond({ program, slots }, v) : { program, slots: { ...slots, [role]: v } });

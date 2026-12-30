@@ -18,13 +18,19 @@ test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나�
   await expect(page.locator('[data-pair-picks]')).toHaveCount(0);
   await pickTracksDirectly(page);
   await expect(page.locator('[data-pair-example]')).toBeVisible();
-  await expect(page.locator('[data-pair-field]').first()).toHaveText('경영 데이터 분석가');
+  // 처음 짝은 같은 학부(D-067). 제1트랙을 바꾸면 짝도 그 학부의 전공 심화로 따라 바뀐다
+  const second = page.getByLabel('제2트랙', { exact: true });
+  await expect(second).toHaveValue('track-econ-fin');
+  await expect(second.locator('optgroup').first()).toHaveAttribute('label', '사회과학부');
+  await page.getByLabel('제1트랙', { exact: true }).selectOption({ label: '기업경영트랙' });
+  await expect(second.locator('option:checked')).toHaveText('회계ㆍ재무경영트랙');
   // 체험 학생의 기록이 내 것처럼 보이지 않는다
   await expect(page.locator('[data-pair-mine]')).toHaveCount(0);
   await expect(page.locator('[data-pair-record]')).toHaveCount(0);
   await page.getByLabel('제1트랙', { exact: true }).selectOption({ label: '시각디자인트랙' });
   await page.getByLabel('제2트랙', { exact: true }).selectOption({ label: '빅데이터트랙' });
   await expect(page.locator('[data-pair-label]')).toContainText('학교 책자에 없는 조합이에요');
+  // 제2트랙을 직접 고른 뒤에는 제1트랙을 바꿔도 그대로다
   await expect(page.locator('[data-pair-example]')).toHaveCount(0);
   await expect(page).toHaveURL(/\/explore\?a=track-design-5147&b=track-bigdata$/);
   await expect(page.locator('[data-pair-required] [data-pair-course]')).toHaveCount(12);
@@ -43,6 +49,10 @@ test('진로 이름으로 찾고, 빈 로드맵을 열어 자동으로 채우면
   await open(page, '/explore');
   await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('게임');
   await expect(page.locator('[data-pair-found]')).toContainText('게임그래픽디자인트랙');
+  // 고르기 전에는 어느 줄에도 "고름"이 없다
+  await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('금융');
+  await expect(page.locator('[data-pair-found] [data-partner]').first()).toContainText('같은 학부');
+  await expect(page.locator('[data-pair-found] [aria-pressed="true"]')).toHaveCount(0);
   await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('없는직업');
   await expect(page.locator('[data-pair-found]')).toContainText('그 이름의 진로나 학과가 없어요');
   await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('경영 데이터 분석');
@@ -87,7 +97,7 @@ test('하고 싶은 일부터: 책자에 없는 말도 같은 뜻으로 찾고, 
   await found.locator('button[data-partner="track-sclscn-5305"], button[data-partner]').first().click();
   await expect(page.locator('[data-pair-example]')).toHaveCount(0);
   await expect(page).toHaveURL(/\?a=.+&b=.+/);
-  const first = (await found.locator('button[data-partner]').first().locator('span span').first().innerText()).trim();
+  const first = (await found.locator('button[data-partner]').first().locator('span span').first().innerText()).trim().split(' + ')[0];
   await expect(page.getByLabel('제1트랙', { exact: true }).locator('option:checked')).toHaveText(first);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);

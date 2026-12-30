@@ -27,6 +27,8 @@ export interface PairUnit {
   id: string;
   name: string;
   college: string;
+  /** 모집단위(학부 · 학과). 같은 학부의 짝을 먼저 보인다(D-067) */
+  school: string;
   /** 제2전공으로 고를 수는 있지만 선발 인원과 졸업요건을 따로 확인해야 하는 학과 */
   needsCheck: boolean;
 }
@@ -39,7 +41,7 @@ export function pairUnits(cur: Curriculum, careers: TrackCareers, collegeOf: (un
       const college = collegeOf(id) ?? u?.college;
       if (!u || !college) return [];
       const dept = u.kind === 'department';
-      return u.kind === 'track' || (dept && college === QUOTA_COLLEGE) ? [{ id, name: u.name, college, needsCheck: dept }] : [];
+      return u.kind === 'track' || (dept && college === QUOTA_COLLEGE) ? [{ id, name: u.name, college, school: u.affiliation, needsCheck: dept }] : [];
     })
     .sort((a, b) => Number(a.needsCheck) - Number(b.needsCheck) || a.college.localeCompare(b.college, 'ko') || a.name.localeCompare(b.name, 'ko'));
 }
@@ -55,7 +57,7 @@ export function firstMajorUnits(cur: Curriculum, careers: TrackCareers, collegeO
     .flatMap((id): PairUnit[] => {
       const u = cur.units.get(id);
       const college = collegeOf(id) ?? u?.college;
-      return u && college && u.kind === 'department' && FIRST_MAJOR_AFFILIATIONS.includes(u.affiliation) ? [{ id, name: u.name, college, needsCheck: true }] : [];
+      return u && college && u.kind === 'department' && FIRST_MAJOR_AFFILIATIONS.includes(u.affiliation) ? [{ id, name: u.name, college, school: u.affiliation, needsCheck: true }] : [];
     })
     .sort((a, b) => a.college.localeCompare(b.college, 'ko') || a.name.localeCompare(b.name, 'ko'));
 }
@@ -102,24 +104,33 @@ export type PartnerWhy =
 export interface Partner {
   unit: PairUnit;
   sameCollege: boolean;
+  sameSchool: boolean;
   why: PartnerWhy;
 }
 
-/** 함께할 트랙: 책자 추천(구분 · 순위 순) → 고른 진로가 적힌 트랙 → 나머지(단과대 · 이름 가나다). 점수는 없다 */
-export function partnersOf(careers: TrackCareers, units: readonly PairUnit[], a: string, collegeOfA: string, job: string | null): Partner[] {
-  const mine = careers.recommends.get(a) ?? [];
+/** 책자의 추천 구분 가운데 같은 전공을 더 깊게 하는 짝(경제 + 경제, 경영 + 경영) */
+export const DEEPER = '전공 심화';
+
+/**
+ * 함께할 트랙(D-067): 같은 학부의 전공 심화 짝 → 같은 학부의 다른 책자 추천 → 같은 학부의 나머지 → 다른 학부의 책자 추천(구분 · 순위 순)
+ * → 고른 진로가 적힌 트랙 → 나머지(단과대 · 이름 가나다). 점수는 없다
+ */
+export function partnersOf(careers: TrackCareers, units: readonly PairUnit[], a: Pick<PairUnit, 'id' | 'college' | 'school'>, job: string | null): Partner[] {
+  const mine = careers.recommends.get(a.id) ?? [];
   const rows = units
-    .filter((u) => u.id !== a)
+    .filter((u) => u.id !== a.id)
     .map((unit, i) => {
-      const sameCollege = unit.college === collegeOfA;
+      const sameCollege = unit.college === a.college;
+      const sameSchool = unit.school === a.school;
       const at = mine.findIndex((r) => r.to === unit.id);
-      const back = at < 0 ? (careers.recommends.get(unit.id) ?? []).find((r) => r.to === a) : undefined;
+      const back = at < 0 ? (careers.recommends.get(unit.id) ?? []).find((r) => r.to === a.id) : undefined;
       const hit = job ? careers.byUnit.get(unit.id)?.jobs.find((j) => squash(j) === squash(job)) : undefined;
       const why: PartnerWhy = at >= 0 ? { kind: 'book', recommend: mine[at], reverse: false } : back ? { kind: 'book', recommend: back, reverse: true } : hit ? { kind: 'job', job: hit } : { kind: 'college', same: sameCollege };
       const order = at >= 0 ? at : back ? 1000 + back.rank * 100 + i : hit ? 10000 + i : 20000 + i;
-      return { unit, sameCollege, why, order };
+      const near = !sameSchool ? 2 : why.kind === 'book' && why.recommend.kind === DEEPER ? 0 : 1;
+      return { unit, sameCollege, sameSchool, why, order: near * 100000 + order };
     });
-  return rows.sort((x, y) => x.order - y.order).map(({ unit, sameCollege, why }) => ({ unit, sameCollege, why }));
+  return rows.sort((x, y) => x.order - y.order).map(({ unit, sameCollege, sameSchool, why }) => ({ unit, sameCollege, sameSchool, why }));
 }
 
 // ---------- 진로 이름으로 찾기 ----------
