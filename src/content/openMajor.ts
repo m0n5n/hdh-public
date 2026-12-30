@@ -15,6 +15,6 @@ export const openMajor = {
   recruitLater: '입학하면 여기에 신청할 수 있는 프로그램과 마감이 나와요',
   /** 트랙 조합의 찾기 */
   found: '상상력인재학부는 2학년이 되기 전에 두 전공을 골라요. 하고 싶은 일로 먼저 찾아 보세요',
-  oldTrack: (name: string) => `${eun(name)} 지금 새로 고르는 트랙에 없어요. 듣고 있다면 「내 성적표로 시작」에서 골라요`,
-  otherDept: (name: string) => `${eun(name)} 여기에 없어요. 「내 성적표로 시작」에서 소속으로 골라요`,
+  oldTrack: (name: string) => `${eun(name)} 지금 새로 고르는 트랙에 없어요. 듣고 있다면 첫 화면 「내 로드맵 짜기」에서 「다니고 있어요」를 골라요`,
+  otherDept: (name: string) => `${eun(name)} 여기에 없어요. 첫 화면 「내 로드맵 짜기」에서 소속으로 골라요`,
 };

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+import { answerMajors, finishStart, readTranscript } from './start-steps';
 
 const TEXT = readFileSync('tests/transcript/two-terms.txt', 'utf8');
 
@@ -9,18 +10,9 @@ async function start(page: Page, text: string) {
   await prepare(page);
   await page.goto('/input');
   await ready(page);
-  await page.getByLabel('입학년도', { exact: true }).selectOption('2022');
-  await page.getByLabel('소속 학부·학과', { exact: true }).selectOption('사회과학부');
-  await page.getByLabel(/^제1트랙/).selectOption('track-sclscn-5330');
-  await page.getByLabel(/^제2트랙/).selectOption('track-bigdata');
-  const next = page.locator('[data-guide="entry-next"]').first();
-  await next.click();
-  await page.locator('[data-guide="entry-paste"]').fill(text);
-  await page.locator('[data-guide="entry-read"]').click();
-  await next.click();
-  await next.click();
-  await next.click();
-  await page.waitForURL(/\/roadmap/);
+  await answerMajors(page, { year: 2022, school: '사회과학부', first: 'track-sclscn-5330', second: 'track-bigdata' });
+  await readTranscript(page, text);
+  await finishStart(page);
   await ready(page);
 }
 const past = async (page: Page) => {

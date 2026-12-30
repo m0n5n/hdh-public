@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+import { answerMajors, finishStart, readTranscript } from './start-steps';
 
 test.beforeEach(async ({ page }) => prepare(page, { simple: true }));
 
@@ -115,21 +116,31 @@ test('재학생: 고르지 않은 칸만 골라도 완성된다', async ({ page 
   await expect(page.locator('[data-finish="complete"]')).toBeVisible();
 });
 
+test('처음부터 끝까지: 첫 화면의 큰 단추 → 시작 질문 → 퍼즐 → 완성 → 시간표', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await ready(page);
+  await page.locator('[data-landing-hero]').getByRole('link', { name: '내 로드맵 짜기' }).click();
+  await page.waitForURL(/\/input/);
+  await answerMajors(page, { school: '컴퓨터공학부', first: 'track-engineering-4903', second: 'track-bigdata' });
+  await page.locator('[data-job-group="track-engineering-4903"]').getByRole('button').first().click();
+  await finishStart(page);
+  await ready(page);
+  await expect(puzzle(page)).toContainText('8조각 중 0조각 맞췄어요');
+  await finishAll(page);
+  await expect(page.locator('[data-finish="complete"]')).toContainText(/20\d\d년 [28]월 졸업/);
+  await page.locator('[data-tool="timetable"]').click();
+  await page.waitForURL(/\/timetable/);
+});
+
 test('성적표로 시작한 재학생: 자동으로 채운 로드맵의 남은 칸을 맞추면 완성된다', async ({ page }) => {
   test.setTimeout(90_000);
-  const next = page.getByRole('button', { name: '다음', exact: true });
   await page.goto('/input');
   await ready(page);
-  await page.getByLabel('입학년도').selectOption('2024');
-  await page.getByLabel('소속 학부·학과').selectOption('융합보안학과');
-  await next.click();
+  await answerMajors(page, { year: 2024, school: '융합보안학과', second: 'none' });
   // 만들어 낸 가상 성적표
-  await page.locator('textarea').fill(readFileSync('tests/transcript/dept-security.txt', 'utf8'));
-  await page.getByRole('button', { name: '내용 인식하기' }).click();
-  const done = page.getByRole('button', { name: '다 했어요' });
-  for (let i = 0; i < 4 && !(await done.isVisible()); i++) await next.click();
-  await done.click();
-  await page.waitForURL(/\/roadmap/);
+  await readTranscript(page, readFileSync('tests/transcript/dept-security.txt', 'utf8'));
+  await finishStart(page);
   await ready(page);
   // 마친 여섯 학기는 이미 맞춘 조각이고, 메뉴는 줄어 있다
   for (const term of [1, 6]) await expect(piece(page, term)).toHaveAttribute('data-state', 'past');

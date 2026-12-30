@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { addFirstCourse, prepare, ready } from './helpers';
+import { answerMajors, finishStart, readTranscript } from './start-steps';
 
 const TRANSCRIPT = readFileSync('tests/transcript/song-tab.txt', 'utf8');
 const saved = (page: Page) =>
@@ -29,19 +30,10 @@ const heard = (page: Page) => page.evaluate(() => (window as unknown as { heard:
 async function enterMine(page: Page) {
   await page.goto('/input');
   await ready(page);
-  await page.getByLabel('입학년도').selectOption({ label: '2021학번(2021 입학)' });
-  await page.getByLabel('소속 학부·학과').selectOption({ label: '사회과학부' });
-  const next = page.getByRole('button', { name: '다음', exact: true });
-  await next.click();
-  await page.locator('textarea').fill(TRANSCRIPT);
-  await page.getByRole('button', { name: '내용 인식하기' }).click();
-  // 예시 성적표의 학번은 가린 값(00)이라, 위에서 고른 학번을 쓴다
-  await page.getByRole('button', { name: '아니에요, 고칠게요' }).click();
-  await expect(page.getByLabel('입학년도')).toBeVisible();
-  await next.click();
-  await next.click();
-  await next.click();
-  await page.getByRole('button', { name: '다 했어요' }).click();
+  // 예시 성적표의 학번은 가린 값(00)이라, 고른 입학연도를 쓴다
+  await answerMajors(page, { year: 2021, school: '사회과학부', first: 'track-sclscn-5290', second: 'track-biz-econ' });
+  await readTranscript(page, TRANSCRIPT);
+  await finishStart(page);
   await expect.poll(async () => (await saved(page)).me).toBe(true);
 }
 

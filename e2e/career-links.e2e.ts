@@ -1,28 +1,23 @@
 // 전공을 고른 학생에게 진로 이름과 자격증이 빈칸으로 남지 않는지: 시작 화면의 진로 목록과 로드맵의 목표 시트(자격증이 어느 전공 소개에 적힌 것인지). PC · 휴대폰 두 크기.
 import { expect, test, type Page } from '@playwright/test';
 import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+import { answerMajors, at, finishStart } from './start-steps';
 
 /** 신입생으로 시작해 진로를 고르고 로드맵의 목표 시트를 연다 */
 async function start(page: Page, affiliation: string, primary: string | null, unit: string, career: string) {
   await prepare(page, { simple: true });
   await page.goto('/input');
   await ready(page);
-  await page.locator('[data-freshman-toggle]').click();
-  const form = page.locator('[data-freshman-form]');
-  await form.getByLabel('소속 학부·학과').selectOption(affiliation);
-  if (primary) {
-    await form.getByLabel(/^제1트랙/).selectOption(primary);
-    await form.getByLabel(/^제2트랙/).selectOption('track-bigdata');
-  }
-  const group = form.locator(`[data-job-group="${unit}"]`);
+  await answerMajors(page, primary ? { school: affiliation, first: primary, second: 'track-bigdata' } : { school: affiliation, second: 'none' });
+  const group = page.locator(`[data-job-group="${unit}"]`);
   const more = group.getByRole('button', { name: /더 보기$/ });
   if (await more.count()) await more.click();
-  await group.getByRole('button', { name: career, exact: true }).click();
   const title = await group.innerText();
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
-  await page.locator('[data-guide="entry-next"]').click();
-  await page.waitForURL(/\/roadmap/);
+  await group.getByRole('button', { name: career, exact: true }).click();
+  await at(page, 'done');
+  await finishStart(page);
   await ready(page);
   await page.locator('[data-goal-open]').first().click();
   await expect(page.locator('[data-goal-package]')).toBeVisible();
