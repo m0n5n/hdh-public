@@ -76,18 +76,42 @@ export function buildPuzzle({ student, roadmap, cur, check, tray, pick = {} }: P
 /** "다음 학기 맞추기"로 갈 학기: 보고 있는 학기 뒤에서 먼저 찾고, 없으면 앞에 남은 학기 */
 export const nextPiece = (view: PuzzleView, from: number): number | null => view.pieces.find((p) => p.open && p.term > from)?.term ?? view.pieces.find((p) => p.open && p.term !== from)?.term ?? null;
 
-/** 그 학기의 고르지 않은 칸을 추천 순서의 첫 과목으로 채운다(과목 고르기 창의 맨 위와 같은 과목). 고를 과목이 없는 칸은 그대로 둔다 */
+/** 졸업까지 모자란 정도: 졸업 학기와 자리마다 모자란 학점 · 영역. 하나라도 늘면 나빠진 것이다 */
+const lacks = (c: RoadmapCheck): number[] => {
+  const s = c.shortfall;
+  return [c.graduationTerm ?? Number.MAX_SAFE_INTEGER, s?.credits ?? 0, (s?.units ?? []).reduce((n, u) => n + u.credits + u.missingRequired.length, 0), s?.liberal ?? 0, s?.liberalAreas ?? 0, s?.free ?? 0];
+};
+
+/**
+ * 그 학기의 고르지 않은 칸을 과목 고르기 창의 순서로 채운다. 넣어도 졸업이 늦어지거나 모자란 것이 늘지 않는 첫 과목이다
+ * (예: 인문 영역을 채울 칸에 이미 넣은 영역의 과목이 들어가지 않게). 고를 과목이 없는 칸은 그대로 둔다
+ */
 export function pickSlots({ student, roadmap, cur }: Plan, term: number, options: PickOptions = {}): Roadmap {
   let r = roadmap;
+  let check = checkRoadmap(student, r, cur);
   // 고를 과목이 없던 칸(채우면 남은 칸은 새 값이 되어 다시 본다)
   const stuck = new Set<PlanItem>();
   for (;;) {
     const items = r.terms.find((x) => x.term === term)?.items ?? [];
     const index = items.findIndex((i) => isSlot(i) && !stuck.has(i));
     if (index < 0) return r;
-    const first = buildPick({ student, roadmap: r, cur, check: checkRoadmap(student, r, cur), ...options }, term, index)?.choices[0];
-    if (first) r = fillSlot(r, term, index, first.code, cur);
-    else stuck.add(items[index]);
+    const choices = buildPick({ student, roadmap: r, cur, check, ...options }, term, index)?.choices ?? [];
+    if (choices.length === 0) {
+      stuck.add(items[index]);
+      continue;
+    }
+    const before = lacks(check);
+    const put = (code: string) => {
+      const next = fillSlot(r, term, index, code, cur);
+      return { next, check: checkRoadmap(student, next, cur) };
+    };
+    const first = put(choices[0].code);
+    let pick = first;
+    for (let k = 1; k < choices.length && lacks(pick.check).some((n, x) => n > before[x]); k++) pick = put(choices[k].code);
+    // 모두 나빠지면 맨 위 과목
+    if (lacks(pick.check).some((n, x) => n > before[x])) pick = first;
+    r = pick.next;
+    check = pick.check;
   }
 }
 

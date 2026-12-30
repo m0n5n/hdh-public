@@ -2,10 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { blankRoadmap, buildInitialRoadmap, cur } from '../src/features/demo/data';
 import { STUDENTS, STUDENT_ORDER } from '../src/features/demo/state';
+import { freshPairStudent } from '../src/features/explore/pairs';
 import { buildNext, buildPick } from '../src/features/roadmap/board';
 import { buildFinish, buildPuzzle, nextPiece, pickSlots, roadmapComplete, type PuzzleView } from '../src/features/roadmap/puzzle';
 import { buildReviewView, reviewOf } from '../src/features/roadmap/review';
 import { buildTray, hasMissing } from '../src/features/roadmap/tray';
+import { jobById, wordHits } from '../src/lib/career';
+import { goalCourseCodes } from '../src/lib/career/goalCourses';
 import { addRest } from '../src/lib/change';
 import type { Student } from '../src/lib/curriculum/schema';
 import { autoPlanActivities, checkRoadmap, type Roadmap } from '../src/lib/roadmap';
@@ -117,5 +120,28 @@ describe('완성까지', () => {
     expect(finish.complete).toBe(false);
     expect(finish.issue?.action).toBeTruthy();
     expect(roadmapComplete({ student: s, roadmap: noPoints, cur, check })).toBe(false);
+  });
+});
+
+describe('칸을 채워도 졸업이 나빠지지 않는다', () => {
+  // 목표 직무의 낱말이 든 교양이 맨 위에 오면, 그대로 넣었을 때 선택필수교양 한 영역이 비어 9학기로 늦어지던 조합들
+  const CASES: [string, string, string][] = [
+    ['track-sclscn-5269', 'track-engineering-4994', 'consult'],
+    ['track-biz-econ', 'track-econ-fin', 'data'],
+    ['track-bigdata', 'track-sclscn-5269', 'museum'],
+    ['track-engineering-4889', 'track-design-5105', 'fin-data'],
+  ];
+  it.each(CASES)('%s + %s, 목표 %s: 칸을 모두 골라도 여덟 학기에 졸업한다', (a, b, jobId) => {
+    const s = freshPairStudent(a, b, 2026, () => undefined);
+    const blank = blankRoadmap(s, buildInitialRoadmap('me', s));
+    const goalCodes = new Set(goalCourseCodes(s, blank, cur, jobId));
+    const words = jobById(jobId)!.keywords;
+    const pick = { goalCodes, goalWord: (name: string) => wordHits(jobId, name, words).length > 0 };
+    let r = addRest(blank, buildTray({ student: s, roadmap: blank, cur, goalCodes }).terms.flatMap((t) => t.items.map((x) => x.rest)));
+    expect(checkRoadmap(s, r, cur).graduationTerm).toBe(8);
+    for (let term = 1; term <= 8; term++) r = pickSlots({ student: s, roadmap: r, cur }, term, pick);
+    const after = checkRoadmap(s, r, cur);
+    expect(after.graduationTerm).toBe(8);
+    expect(after.shortfall).toMatchObject({ credits: 0, units: [], liberal: 0, liberalAreas: 0 });
   });
 });
