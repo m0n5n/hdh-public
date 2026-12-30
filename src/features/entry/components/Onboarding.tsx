@@ -9,6 +9,7 @@ import type { Area } from '@/lib/curriculum/schema';
 import type { InProgressCourse } from '@/lib/roadmap';
 import { blankRoadmap, buildInitialRoadmap, courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
 import { loadJobs } from '@/lib/career';
+import { loadPageCareers } from '@/lib/career/pageCareers';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { useApp, type MyInfo } from '@/features/demo/appContext';
 import {
@@ -102,7 +103,7 @@ export function Onboarding() {
   const isDept = cur.units.get(slots.primary)?.kind === 'department';
   const shownRoles: Role[] = isDept && program === 'deep' ? ['primary', 'secondary'] : roles;
   const slotIds: Profile['slots'] = { primary: slots.primary, ...((freshman || roles.includes('secondary')) && slots.secondary ? { secondary: slots.secondary } : {}), ...(!freshman && roles.includes('minor') && slots.minor ? { minor: slots.minor } : {}) };
-  const groups = jobGroups(cur, CAREERS, JOBS, [slotIds.primary, slotIds.secondary]);
+  const groups = jobGroups(cur, CAREERS, JOBS, [slotIds.primary, slotIds.secondary], loadPageCareers());
   // 트랙을 바꿔 목록에 없어진 진로는 고르지 않은 것으로 본다
   const job = pickedJob(groups, picked);
   const jobId = picked === 'own' ? picked : (job?.id ?? '');

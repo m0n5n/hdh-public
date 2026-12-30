@@ -46,7 +46,7 @@ node --experimental-strip-types scripts/certifications-watch.mts --init   # 지�
 
 ## 저장소의 교육과정 단위와 잇기
 
-소개 페이지 이름과 저장소 단위 id의 대응은 `scripts/certifications-build.mts`의 `UNIT_LINKS`에 있어요. `units/`에 새 트랙을 더하면 여기에도 한 줄을 더해야 그 트랙 학생에게 자격증이 보여요.
+소개 페이지 이름과 저장소 단위 id의 대응은 `scripts/certifications-build.mts`의 `UNIT_LINKS`에 있어요. `units/`에 새 트랙을 더하면 여기에도 한 줄을 더해야 그 트랙 학생에게 자격증이 보여요. 빠뜨리면 `tests/career-links.test.ts`가 알려 줘요(소개 페이지가 없는 예술학부 다섯 전공만 예외).
 
 ## 신청 사이트 주소(applyUrlKind)
 

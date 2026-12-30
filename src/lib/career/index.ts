@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import jobsJson from '../../data/career/jobs.json';
 import { certScheduleCheck, termAtDate, type Calendar, type CalendarProfile, type CertConflict } from '../calendar';
-import type { CertCatalog } from '../certifications';
+import type { CertCatalog, Certification } from '../certifications';
 import { BundleError, selectBundle, type Curriculum } from '../curriculum/load';
 import type { Area, Student } from '../curriculum/schema';
 import { STYLE_TAGS, type CourseStyles, type StyleTag } from '../curriculum/style';
@@ -18,6 +18,7 @@ import { nearDepartments, type GradData, type GradDepartment } from '../grad';
 import { bookGoalName, bookKeywords, wordHits } from './bookGoal';
 import { topicWeight } from './topics';
 import { isForUnits, isPreparation } from './programFit';
+import type { PageCareers } from './pageCareers';
 import type { TrackCareers } from './trackCareers';
 import { goalItemOf } from './goal';
 import { certPrepTerm } from './careerSteps';
@@ -65,6 +66,8 @@ export interface PackageCert {
   id: string;
   name: string;
   listedBy: string[];
+  /** 내 조합의 소개 페이지에는 맞는 자격증이 없어, 다른 전공의 소개 페이지에서 찾은 것. listedBy는 그 전공들 */
+  elsewhere?: true;
   reasons: MatchReason[];
   route: 'exam' | 'coursework';
 }
@@ -86,17 +89,24 @@ export interface CareerLines {
   lines: string[];
   source: string;
 }
+/** 이 진로를 소개한 전공. page는 트랙가이드북 쪽수, 학교 소개 페이지에 적힌 진로면 null */
+export interface IntroducedIn {
+  unitName: string;
+  page: number | null;
+}
 export interface CareerPackage {
   job: Job;
   combinationError: string | null;
   careers: CareerLines[];
   courses: PackageCourse[];
   certs: PackageCert[];
+  /** 맞는 자격증이 하나도 없을 때만: 내 조합의 소개 페이지에 적힌 자격증 이름. 알려 주기만 하고 준비한 것으로 세거나 로드맵에 놓지 않는다 */
+  listedCerts: string[];
   programs: PackageProgram[];
   operated: PackageOperated[];
   grad: GradDepartment[];
   /** 이름이 맞는 과목이 없어, 책자가 이 진로를 소개한 내 전공의 전공필수로 대신 보였을 때 그 전공들(D-055). 아니면 빈 목록 */
-  fromTracks: { unitName: string; page: number }[];
+  fromTracks: IntroducedIn[];
   /** 책자에 적힌 내 전공의 진출 분야 · 기관(글 그대로) */
   workplaces: { unitName: string; page: number; names: string[] }[];
 }
@@ -110,16 +120,19 @@ export interface PackageData {
   grad: GradData;
   /** 트랙가이드북의 진로(책자 진로 목표에서 이름이 맞는 과목이 없을 때 쓴다) */
   careers?: TrackCareers;
+  /** 책자에 직업 이름이 없는 전공의 진로(학교 소개 페이지) */
+  pageCareers?: PageCareers;
 }
 
 
-/** 내 전공 가운데 책자가 이 진로를 소개한 전공과 쪽수: 졸업 후 진로에 적힌 전공, 없으면 연계 추천의 진로 분야에 적힌 짝 */
-function introducing(career: string, ids: readonly string[], careers: TrackCareers | undefined): { id: string; page: number }[] {
-  if (!careers) return [];
+/** 내 전공 가운데 이 진로를 소개한 전공과 책자 쪽수: 졸업 후 진로에 적힌 전공, 없으면 연계 추천의 진로 분야에 적힌 짝, 없으면 학교 소개 페이지에 적힌 전공(쪽수 없음) */
+function introducing(career: string, ids: readonly string[], careers: TrackCareers | undefined, pages: PageCareers | undefined): { id: string; page: number | null }[] {
+  const onPage = ids.filter((id) => pages?.get(id)?.jobs.includes(career)).map((id) => ({ id, page: null }));
+  if (!careers) return onPage;
   const listed = ids.flatMap((id) => (careers.byUnit.get(id)?.jobs.includes(career) ? [{ id, page: careers.byUnit.get(id)!.page }] : []));
   if (listed.length > 0) return listed;
   const pair = ids.flatMap((id) => careers.recommends.get(id) ?? []).find((r) => r.field === career && ids.includes(r.to));
-  return pair ? [pair.from, pair.to].map((id) => ({ id, page: pair.page })) : [];
+  return pair ? [pair.from, pair.to].map((id) => ({ id, page: pair.page })) : onPage;
 }
 
 /** 학생(로드맵 조합)의 단위 id와 자리. 앞이 먼저 */
@@ -138,13 +151,29 @@ function unitPages(certs: CertCatalog, cur: Curriculum, ids: string[]) {
   });
 }
 
+/**
+ * 내 전공이 아닌 소개 페이지에 적힌 자격증 가운데 이름이 맞는 것(hits). 적은 전공이 많은 순, 같으면 자료 순서.
+ * 기술사는 졸업 뒤 실무 경력이 있어야 볼 수 있어, 내 전공이 적지 않았으면 권하지 않는다
+ */
+function elsewhereCerts(certs: CertCatalog, mine: readonly { name: string }[], hits: (cert: Certification) => string[]): PackageCert[] {
+  const pages = certs.units.filter((u) => !mine.some((m) => m.name === u.name));
+  return certs.certifications
+    .flatMap((cert): PackageCert[] => {
+      if (cert.status === 'needs-check' || cert.discontinued || cert.name.endsWith('기술사')) return [];
+      const found = hits(cert);
+      const listedBy = found.length > 0 ? pages.filter((u) => u.certifications.includes(cert.id)).map((u) => u.name) : [];
+      return listedBy.length === 0 ? [] : [{ id: cert.id, name: cert.name, listedBy, elsewhere: true, reasons: found.map((k) => ({ kind: 'name' as const, keyword: k })), route: cert.route }];
+    })
+    .sort((a, b) => b.listedBy.length - a.listedBy.length);
+}
+
 /** 목표 직무 패키지. roadmap을 주면 그 조합(학생이 비교해 보는 조합)과 계획한 과목으로 본다 */
 export function careerPackage(job: Job, student: Student, roadmap: Roadmap | null, data: PackageData): CareerPackage {
   const { cur } = data;
   const keywordHits = (text: string, keywords: readonly string[]) => wordHits(job.id, text, keywords);
   const book = bookGoalName(job.id);
   const s = roadmap ? withCombination(student, roadmap) : student;
-  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], programs: [], operated: [], grad: [], fromTracks: [], workplaces: [] };
+  const empty: CareerPackage = { job, combinationError: null, careers: [], courses: [], certs: [], listedCerts: [], programs: [], operated: [], grad: [], fromTracks: [], workplaces: [] };
   let bundle;
   try {
     bundle = selectBundle(cur, s);
@@ -187,7 +216,7 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
   courses.sort((a, b) => score(b) - score(a));
 
   // 책자 진로인데 이름이 맞는 과목이 없으면: 책자가 이 진로를 소개한 내 전공의 전공필수(이수했거나 로드맵에 있는 것부터). 근거는 책자의 쪽수(D-055)
-  const introducedIn = book !== null && courses.length === 0 ? introducing(book, ids, data.careers) : [];
+  const introducedIn = book !== null && courses.length === 0 ? introducing(book, ids, data.careers, data.pageCareers) : [];
   for (const v of versions) {
     if (!introducedIn.some((x) => cur.units.get(x.id)?.name === v.unitName)) continue;
     for (const c of v.version.courses) {
@@ -206,12 +235,16 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
 
   // 자격증: 내 조합의 소개 페이지에 적힌 자격증 가운데 이름에 키워드가 있는 것(확인 필요 자격증은 뺀다)
   const pages = unitPages(data.certs, cur, ids);
+  // 진로 이름이 곧 자격증 이름이면(관세사 · 변리사 · 감정평가사) 낱말이 없어도 그 자격증이다
+  const bare = (name: string) => name.replace(/\(.*?\)|\s+/g, '');
+  const sameName = (cert: Certification) => book !== null && [cert.name, ...cert.aliases].some((n) => bare(n) === bare(book));
+  const certHits = (cert: Certification) => (sameName(cert) ? [book!] : keywordHits(cert.name, job.keywords));
   const certMap = new Map<string, PackageCert>();
   for (const u of pages) {
     for (const id of u.certifications) {
       const cert = data.certs.byId.get(id);
-      if (!cert || cert.status === 'needs-check') continue;
-      const hits = keywordHits(cert.name, job.keywords);
+      if (!cert || cert.status === 'needs-check' || cert.discontinued) continue;
+      const hits = certHits(cert);
       if (hits.length === 0) continue;
       const found = certMap.get(id);
       if (found) {
@@ -227,6 +260,10 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
     const hits = keywordHits(cert.name, job.keywords);
     return hits.length === 0 ? [] : [{ id: cert.id, name: cert.name, listedBy: [], reasons: hits.map((k) => ({ kind: 'name' as const, keyword: k })), route: cert.route }];
   });
+
+  // 내 조합의 소개 페이지에 맞는 자격증이 하나도 없으면(융합보안학과처럼 자격증을 적지 않은 페이지) 다른 전공의 소개 페이지에서 찾는다.
+  // 뜻이 넓은 낱말(정보 · 경영 …)만 맞은 것은 다른 전공 이야기가 섞여 넣지 않는다. 여러 전공이 적은 자격증이 먼저
+  const other = certMap.size + own.length > 0 ? [] : elsewhereCerts(data.certs, pages, (cert) => certHits(cert).filter((k) => k === book || topicWeight(k) > 1));
 
   // 진로 안내: 소개 페이지 careers 가운데 직무 낱말이 들어간 문장(그대로)
   const careers: CareerLines[] = pages
@@ -254,7 +291,8 @@ export function careerPackage(job: Job, student: Student, roadmap: Roadmap | nul
     combinationError: null,
     careers,
     courses: introducedIn.length > 0 ? courses : courses.slice(0, PACKAGE_LIMITS.courses),
-    certs: [...own, ...certMap.values()].slice(0, PACKAGE_LIMITS.certs),
+    certs: [...own, ...certMap.values(), ...other].slice(0, PACKAGE_LIMITS.certs),
+    listedCerts: own.length + certMap.size + other.length > 0 ? [] : [...new Set(pages.flatMap((u) => u.certifications))].flatMap((id) => { const cert = data.certs.byId.get(id); return cert && cert.status !== 'needs-check' && !cert.discontinued ? [cert.name] : []; }),
     programs,
     operated,
     grad: nearDepartments(ids, data.grad),

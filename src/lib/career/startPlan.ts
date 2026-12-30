@@ -49,7 +49,8 @@ export function careerStartPlan(student: Student, roadmap: Roadmap, job: Job | n
     const own = [r.slots.primary, r.slots.secondary].filter((id): id is string => !!id);
     const open = { ...data.ex, programs: data.ex.programs.filter((p) => isForUnits(p, own)) };
     r = autoPlanActivities(r, { ...student, targetJob: job.name }, cur, 'fill', open);
-    for (const c of pkg.certs.filter((x) => x.route === 'exam').slice(0, CERT_PREP_MAX)) r = put(r, certPrepTerm(c.name), { kind: 'external', name: labels.certPrep(c.name), status: 'planned' });
+    // 저절로 놓는 자격증은 내 전공 소개에 적힌 것만. 다른 전공 소개에서 찾은 것은 목표 화면에서 보고 직접 담는다
+    for (const c of pkg.certs.filter((x) => x.route === 'exam' && !x.elsewhere).slice(0, CERT_PREP_MAX)) r = put(r, certPrepTerm(c.name), { kind: 'external', name: labels.certPrep(c.name), status: 'planned' });
   }
   if (job) for (const x of labels.finalYear) r = put(r, x.term, { kind: 'external', name: x.name, status: 'planned' });
   const hasTrack = [r.slots.primary, r.slots.secondary].some((id) => !!id && cur.units.get(id)?.kind === 'track');

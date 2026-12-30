@@ -8,6 +8,7 @@ import { selectBundle, type Curriculum, matchInVersion } from '../../lib/curricu
 import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { assess, type Report } from '../../lib/engine';
 import { bookGoalId, type Job } from '../../lib/career';
+import type { PageCareers } from '../../lib/career/pageCareers';
 import type { TrackCareers } from '../../lib/career/trackCareers';
 import { parsePoints } from '../../lib/entry/parse-points';
 import { attendedTerms, checkTotals, sumCourses, unknownCourses, type CheckStatus, type ParsedTerm, type TotalsCheck, type TranscriptParse } from '../../lib/entry/parse-transcript';
@@ -407,18 +408,19 @@ export interface JobGroup {
 const JOBS_SHOWN = 6;
 const FIELDS_SHOWN = 3;
 
-/** 목표 직무 고르기: 고른 트랙 · 학과의 트랙가이드북 진로가 먼저, 그다음 HDH 추천 직무. 두 트랙에 같은 진로가 있으면 한 번만 */
-export function jobGroups(cur: Pick<Curriculum, 'units'>, careers: Pick<TrackCareers, 'byUnit'>, general: readonly Pick<Job, 'id' | 'name'>[], unitIds: readonly (string | undefined)[]): JobGroup[] {
+/** 목표 직무 고르기: 고른 트랙 · 학과의 트랙가이드북 진로가 먼저(책자에 직업 이름이 없으면 학교 소개 페이지의 진로), 그다음 HDH 추천 직무. 두 트랙에 같은 진로가 있으면 한 번만 */
+export function jobGroups(cur: Pick<Curriculum, 'units'>, careers: Pick<TrackCareers, 'byUnit'>, general: readonly Pick<Job, 'id' | 'name'>[], unitIds: readonly (string | undefined)[], pages: PageCareers = new Map()): JobGroup[] {
   const seen = new Set<string>();
   const groups = [...new Set(unitIds)].flatMap((id): JobGroup[] => {
     const unit = id ? cur.units.get(id) : undefined;
     const book = id ? careers.byUnit.get(id) : undefined;
-    if (!unit || !book) return [];
-    const jobs = book.jobs.filter((name) => !seen.has(name)).map((name) => ({ id: bookGoalId(name), name }));
+    const page = id && !book?.jobs.length ? pages.get(id) : undefined;
+    if (!unit || (!book && !page)) return [];
+    const jobs = (page ?? book)!.jobs.filter((name) => !seen.has(name)).map((name) => ({ id: bookGoalId(name), name }));
     jobs.forEach((j) => seen.add(j.name));
-    const fields = book.jobs.length === 0 && book.workplaces.length > 0 ? singleMajor.fields(book.workplaces.slice(0, FIELDS_SHOWN)) : null;
+    const fields = book && !page && book.jobs.length === 0 && book.workplaces.length > 0 ? singleMajor.fields(book.workplaces.slice(0, FIELDS_SHOWN)) : null;
     if (jobs.length === 0 && !fields) return [];
-    return [{ key: unit.id, title: entrySelf.job.unit(unit.name), jobs, hidden: Math.max(0, jobs.length - JOBS_SHOWN), fields }];
+    return [{ key: unit.id, title: page ? entrySelf.job.page(unit.name) : entrySelf.job.unit(unit.name), jobs, hidden: Math.max(0, jobs.length - JOBS_SHOWN), fields }];
   });
   return [...groups, { key: 'general', title: entrySelf.job.general, jobs: general.map(({ id, name }) => ({ id, name })), hidden: 0, fields: null }];
 }
