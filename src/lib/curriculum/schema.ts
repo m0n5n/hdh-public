@@ -492,6 +492,8 @@ export const StudentSchema = z.object({
   targetJob: z.string().optional(),
   /** 영어 우수자 "영어커뮤니케이션" 면제를 받았는지. 영어 두 묶음을 면제하지만 교양 총학점은 그대로다 */
   englishExempt: z.boolean().default(false),
+  /** 학적의 주간 · 야간(결정 88). 고르지 않았으면 비운다 */
+  shift: z.enum(['day', 'night']).optional(),
   records: z.array(RecordSchema),
   /** 과목코드가 없는 이수 기록(직접 입력 과목). CustomRecordSchema */
   customRecords: z.array(CustomRecordSchema).default([]),

@@ -3,7 +3,6 @@
 // 트랙별 남은 과목(AO-4): 트랙 고르기 → 전공기초 · 전공필수 · 전공선택 묶음 → 과목마다 학년 · 열리는 학기 · 대면/온라인 시간과 넣기. 값은 ../remaining.ts가 만든다.
 import { useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { courseRows } from '@/content/courseRows';
-import { reviews, virtualProf } from '@/content/reviews';
 import { vacation } from '@/content/vacation';
 import { Icon } from '@/components/icons';
 import type { BoardTone } from '../board';
@@ -72,14 +71,16 @@ export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo 
                 const body = (
                   <span className="min-w-0 flex-1">
                     <span className="block text-body font-semibold text-ink [overflow-wrap:anywhere] [word-break:keep-all]">{r.name}</span>
-                    <span className="block text-caption text-muted">{r.line} · {reviews.inline(virtualProf(r.code))}</span>
+                    <span className="block text-caption text-muted">{r.line}</span>
+                    {r.teacher && <span data-teacher className="block text-caption text-muted">{r.teacher}</span>}
+                    {r.blocked && <span className="block text-caption font-bold text-warn">{r.blocked}</span>}
                     {r.hours && <span className="block text-caption text-muted">{r.hours}</span>}
                     {r.planned && <span className="block text-caption font-bold text-success">{r.planned}</span>}
                   </span>
                 );
                 return (
                   <li key={r.code} data-remaining-course={r.code}>
-                    {r.planned ? (
+                    {r.planned || r.blocked ? (
                       <div className="flex items-center gap-2 rounded-box border border-line px-3 py-1">{body}</div>
                     ) : (
                       <button

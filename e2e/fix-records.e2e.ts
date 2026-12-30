@@ -102,13 +102,21 @@ test('마친 학기에 K-MOOC를 넣으면 보드에 보이고 단계를 바꾼�
   await noHorizontalScroll(page);
 });
 
-test('과목 시트의 교수님 · 수강평은 가상 예시라고 적혀 있다(D-071)', async ({ page }) => {
+test('과목에 담당 교수가 나오고, 학적을 고르면 신청할 수 있는 과목만 넣는다(D-074)', async ({ page }) => {
   await start(page, TEXT);
   await page.locator('button[data-pick]:not([data-slot])').first().click();
-  const box = page.locator('[data-course-reviews]');
-  await expect(box).toContainText('가상 예시');
-  await box.getByRole('button', { name: '에브리타임 수강평 보기(가상 연결)' }).click();
-  await expect(box.getByRole('listitem').first()).toContainText('예시 문장');
+  const box = page.locator('[data-course-teacher]');
+  await expect(box).toContainText('교수님');
+  await expect(box).toContainText('학교 시간표 기준');
+  await expect(box).toContainText('연결 준비 중');
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: '닫기' }).last().click();
+  await page.locator('[data-remaining-open]:visible').first().click();
+  const pick = page.locator('[data-shift]:visible').first();
+  await expect(pick).toHaveAttribute('data-shift', 'none');
+  await pick.getByRole('button', { name: '주간' }).click();
+  await expect(page.locator('[data-shift]:visible').first()).toHaveAttribute('data-shift', 'day');
+  await expect(page.locator('[data-teacher]:visible').first()).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
 });
@@ -158,6 +166,21 @@ test('학점이 모자라면 방학에 채우는 방법이 나오고, 홈 할 �
   await page.goto('/inbox');
   await ready(page);
   await expect(page.locator('main')).toContainText('트랙변경');
+});
+
+test('로드맵에서 자격증을 찾아 넣고 뺀다(D-075)', async ({ page }) => {
+  await start(page, TEXT);
+  const lane = page.locator('[data-cert-lane]');
+  await expect(lane.locator('[data-cert]').first()).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await lane.scrollIntoViewIfNeeded();
+  await lane.getByRole('textbox', { name: '자격증 이름으로 찾기' }).fill('정보보안');
+  const card = lane.locator('[data-cert]').first();
+  await card.locator('[data-cert-add]').click();
+  await expect(card).toContainText('에 있어요');
+  await card.getByRole('button', { name: /빼기/ }).click();
+  await expect(card.locator('[data-cert-add]')).toBeVisible();
+  await noHorizontalScroll(page);
 });
 
 test('종강한 학기: 정규 과목은 못 넣고, 계절학기 과목을 넣고, 성적을 넣어 마친다', async ({ page }) => {

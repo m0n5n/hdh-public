@@ -31,7 +31,7 @@ describe('처음 방문자 화면의 기준 값(siteBasis)', () => {
     const report = assess(demoStudents()[DEFAULT_STUDENT], cur).report;
     expect(siteBasis()).toEqual({
       // AL-1: 규칙 갱신일은 common.json이 아니라 자료 목록에서 가장 최근 확인일(자격증 시험 일정을 다시 확인한 12월 28일)
-      updatedAt: '2026-12-28',
+      updatedAt: '2026-12-30',
       mixedDates: true,
       fromYear: Math.min(...cur.commons.map((c) => c.years.from)),
       admissionYear: report.admissionYear,

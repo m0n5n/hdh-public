@@ -39,6 +39,8 @@ export interface CourseOptionsOptions {
   styles?: CourseStyles;
   /** 계절학기: 어느 학기에 열리는 과목이든 보인다(계절학기에 여는 과목은 학사공지가 정한다) */
   season?: boolean;
+  /** 이 학생이 신청할 수 있는 과목인지(주간 · 야간). 화면이 시간표 자료로 정해 넘긴다 */
+  open?: (code: string, semester: 1 | 2) => boolean;
 }
 
 export function courseOptions(student: Student, roadmap: Roadmap, term: number, cur: Curriculum, opts: CourseOptionsOptions = {}): CourseOptionGroup[] {
@@ -53,7 +55,7 @@ export function courseOptions(student: Student, roadmap: Roadmap, term: number, 
 
   const option = (code: string, area: Area, category?: Category): CourseOption[] => {
     const course = cur.catalog.get(code);
-    if (!course || listed.has(code) || inPlan.has(code) || hasPassed(cur, passed, code) || (!opts.season && !isOffered(cur, code, semester))) return [];
+    if (!course || listed.has(code) || inPlan.has(code) || hasPassed(cur, passed, code) || (!opts.season && (!isOffered(cur, code, semester) || (opts.open && !opts.open(code, semester))))) return [];
     listed.add(code);
     return [{ code, name: course.name, credits: course.credits, area, category, blockedBy: unmetPrerequisites(cur, versions, code, passed, earlier), recommendedBefore: unmetPrerequisites(cur, versions, code, passed, earlier, 'recommended'), recentOffering: recentOfferingOf(cur, code) }];
   };

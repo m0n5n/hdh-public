@@ -31,6 +31,7 @@ import {
   type GridBox,
   type PlanEntry,
 } from "@/lib/timetable";
+import { sectionOpen } from "@/lib/timetable/professors";
 import { semesterRange, timetableIcs } from "@/lib/timetable/ics";
 import { reflectPlan } from "@/lib/timetable/reflect";
 import { download, saveTimetablePng } from "../exportFile";
@@ -86,7 +87,11 @@ export function Timetable() {
   }, [student, representative]);
   // 계획하는 학기(예: 2027-1)의 시간은 지난해 같은 학기(2026-1) 시간표로 어림한다
   const cal = calendarOf(student, term);
-  const data = useMemo(() => timetableData(cal.semester), [cal.semester]);
+  // 내 학적(주간 · 야간)으로 신청할 수 있는 분반만 보인다(결정 88)
+  const data = useMemo(() => {
+    const all = timetableData(cal.semester);
+    return student.shift ? { ...all, courses: all.courses.map((c) => ({ ...c, sections: c.sections.filter((s) => sectionOpen(s.id, student.shift)) })) } : all;
+  }, [cal.semester, student.shift]);
   const check = useMemo(
     () => checkRoadmap(student, representative, cur),
     [student, representative],

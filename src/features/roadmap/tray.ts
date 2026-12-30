@@ -5,7 +5,9 @@ import { addRest, restItems, type RestItem } from '../../lib/change';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { NORMAL_TERMS, termLabel } from '../../lib/engine';
-import { inSession, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
+import { shiftOpen, type ProfessorFile } from '../../lib/timetable/professors';
+import { teacherView } from './teachers';
+import { inSession, semesterOf, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { courseName } from '../names';
 import { buildMove, type MoveChoice } from './board';
 
@@ -21,6 +23,8 @@ export interface TrayItem {
   /** 이름 앞에 진하게 적을 이수구분(전공기초 · 전공필수 · 전공선택). 교양 · 일반선택 · 학점 칸은 null */
   kind: string | null;
   goal: boolean;
+  /** 담당 교수("이대연 교수님"). 시간표에 없으면 null */
+  teacher: string | null;
   /** 과목은 나중에 고르는 학점 칸 */
   slot: boolean;
   /** 막대 · 보드와 같은 자리 색 */
@@ -44,6 +48,8 @@ interface TrayInput {
   roadmap: Roadmap;
   cur: Curriculum;
   goalCodes: ReadonlySet<string>;
+  /** 담당 교수와 주야. 받기 전이면 null */
+  teachers?: ProfessorFile | null;
 }
 
 /** 졸업 학점이나 전공이 모자란 로드맵이면 넣을 과목을 보인다. 자동으로 채운 기준 계획(chosen 아님)과 비교과만 모자란 것은 뺀다(고칠 점 한 줄이 알린다) */
@@ -65,8 +71,9 @@ export function isBuilding(student: Pick<Student, 'completedTerms'>, roadmap: Ro
   return short > 0 && (ahead.some((term) => creditsIn(term) === 0) || (short > FEW_CREDITS && room > FEW_CREDITS));
 }
 
-export function buildTray({ student, roadmap, cur, goalCodes }: TrayInput): TrayView {
-  const rest = restItems(student, roadmap, cur, { prefer: [...goalCodes], labels: ko.autoPlan.customName });
+export function buildTray({ student, roadmap, cur, goalCodes, teachers = null }: TrayInput): TrayView {
+  // 내 학적(주간 · 야간)으로 신청할 수 없는 과목은 추천하지 않는다(결정 88)
+  const rest = restItems(student, roadmap, cur, { prefer: [...goalCodes], labels: ko.autoPlan.customName }).filter((r) => r.item.kind !== 'course' || shiftOpen(r.item.code, semesterOf(student, r.term), student.shift, teachers));
   const terms: TrayTerm[] = [];
   rest.forEach((r, i) => {
     const item = r.item;
@@ -81,6 +88,7 @@ export function buildTray({ student, roadmap, cur, goalCodes }: TrayInput): Tray
       kind: item.kind === 'course' && area === 'major' ? r.category : null,
       slot: item.kind === 'credits',
       goal: item.kind === 'course' && goalCodes.has(item.code),
+      teacher: item.kind === 'course' ? (teacherView(item.code, semesterOf(student, r.term), student.shift, teachers)?.text ?? null) : null,
       need: area === 'major' ? item.area : area,
       rest: r,
     };

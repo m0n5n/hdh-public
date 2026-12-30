@@ -10,6 +10,8 @@ import type { Area } from '@/lib/curriculum/schema';
 import type { StyleFilter } from '@/lib/curriculum/style';
 import { sourceOfCode } from '@/lib/curriculum/credit-sources';
 import { SEASONAL_MAX_CREDITS, courseOptions, newPracticumItem, practicumRules, seasonAfter, seasonalEligible, semesterOf, type PlanItem, type Roadmap } from '@/lib/roadmap';
+import { shiftOpen } from '@/lib/timetable/professors';
+import { useProfessors } from '../useProfessors';
 import { Icon } from '@/components/icons';
 import { liberalAreaClass } from '@/components/palette';
 import { Button, Chip, CreditKindTag, FIELD, Select, Tag } from '@/components/ui';
@@ -40,13 +42,14 @@ export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = 
   const { studyStyle } = useStyleStore();
   const [styleFilters, setStyleFilters] = useState<StyleFilter[]>([]);
   const [styleSort, setStyleSort] = useState<StyleSort>('default');
+  const { file: teachers } = useProfessors();
   const groups = useMemo(() => {
     try {
-      return courseOptions(student, roadmap, term, cur, { studyStyle, styles: courseStyles, season: inSeason });
+      return courseOptions(student, roadmap, term, cur, { studyStyle, styles: courseStyles, season: inSeason, open: (code, sem) => shiftOpen(code, sem, student.shift, teachers) });
     } catch {
       return [];
     }
-  }, [student, roadmap, term, studyStyle, inSeason]);
+  }, [student, roadmap, term, studyStyle, inSeason, teachers]);
   const [group, setGroup] = useState(0);
   const g = groups[Math.min(group, groups.length - 1)];
   // 교양: "선택필수교양 · 영역별" 필터. 안 채운 영역 과목은 계산 모듈(courseOptions)이 이미 위로 올려 둔다.

@@ -51,8 +51,10 @@ import { buildGoalHead } from '../goal';
 import { takeGoalSheetRequest } from '../goalRequest';
 import { roadmapMenu, simpleMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
 import { requestNewRoadmap } from '../onePageRequest';
+import { certLane as certText } from '@/content/certLane';
 import { claimMajors } from '../recordFix';
 import { claimable } from '@/features/entry/viewModel';
+import { useProfessors } from '../useProfessors';
 import { buildRemaining, type RemainingRow } from '../remaining';
 import { buildReviewView, reviewOf } from '../review';
 import type { RoadId } from '../roads';
@@ -63,6 +65,7 @@ import { BoardItemSheet } from './BoardSheet';
 import { LiberalLine } from './LiberalLine';
 import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
+import { ShiftPick } from './CourseReviews';
 import { VacationHelp } from './VacationHelp';
 import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
 import { SimpleTop, TermStrip } from './SimpleRoadmap';
@@ -81,6 +84,9 @@ const CheckSheetBody = dynamic(() => import('./CheckSheet').then((m) => m.CheckS
 const AfterRoadBody = dynamic(() => import('./AfterRoad').then((m) => m.AfterRoadBody));
 const AutoPlanSection = dynamic(() => import('./AutoPlan').then((m) => m.AutoPlanSection));
 const GoalPackage = dynamic(() => import('@/features/career/components/Career').then((m) => m.GoalPackage));
+
+// 보드 아래라 보드를 그린 뒤에 받는다(처음 받는 JS 예산)
+const CertLane = dynamic(() => import('./CertLane').then((m) => m.CertLane), { ssr: false });
 
 const PROGRAM_LINKS: Record<string, string> = {
   마이크로디그리: 'https://www.hansung.ac.kr/hansung/6215/subview.do',
@@ -122,7 +128,9 @@ export function RoadmapEditor() {
   const path = useMemo(() => (panel.check.combinationError ? null : criticalPath(student, panel.roadmap, cur, { check: panel.check })), [student, panel]);
   const goal = useMemo(() => roadmapGoal(roadmap, JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined)), [roadmap, studentId, me]);
   const { data: packData, failed: packFailed } = usePackageData();
+  const { file: teachers } = useProfessors();
   const pkg = useMemo(() => (goal.kind === 'job' && packData ? careerPackage(goal.job, student, roadmap, packData) : null), [goal, student, roadmap, packData]);
+  const certInput = useMemo(() => (packData ? { student, roadmap, cur, certs: packData.certs, cal: calendarData, today: todayIso(), goal: pkg && goal.kind === 'job' ? { job: goal.job.name, ids: pkg.certs.map((c) => c.id) } : null } : null), [packData, student, roadmap, pkg, goal]);
   const links = useMemo(() => (pkg ? goalLinks(pkg, roadmap) : null), [pkg, roadmap]);
   const head = useMemo(() => buildGoalHead({ goal, links, panel, waiting: packData ? null : packFailed ? 'failed' : 'loading' }), [goal, links, panel, packData, packFailed]);
   const notices = useMemo(
@@ -149,11 +157,11 @@ export function RoadmapEditor() {
   const goalCodes = useMemo(() => new Set(goal.kind === 'job' ? goalCourseCodes(student, roadmap, cur, goal.job.id) : []), [goal, student, roadmap]);
   const missing = hasMissing(roadmap, check);
   const building = isBuilding(student, roadmap, check);
-  const tray = useMemo(() => (missing ? buildTray({ student, roadmap, cur, goalCodes }) : null), [missing, student, roadmap, goalCodes]);
+  const tray = useMemo(() => (missing ? buildTray({ student, roadmap, cur, goalCodes, teachers }) : null), [missing, student, roadmap, goalCodes, teachers]);
   const [trayPick, setTrayPick] = useState<number | null>(null);
   const trayNow = tray?.terms.find((t) => t.term === trayPick) ?? tray?.terms[0] ?? null;
   // 트랙별 남은 과목(AO-4): 짜는 중이면 추천 과목 옆 탭, 아니면 단추로 연다
-  const remaining = useMemo(() => buildRemaining(student, roadmap, cur, check), [student, roadmap, check]);
+  const remaining = useMemo(() => buildRemaining(student, roadmap, cur, check, teachers), [student, roadmap, check, teachers]);
   const leftRows = useMemo(() => remaining.flatMap((u) => u.groups.flatMap((g) => g.rows.filter((r) => !r.planned))), [remaining]);
   const [leftOpen, setLeftOpen] = useState(false);
   const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks, canFix: studentId === 'me', ended: studentId === 'me' && termEnded(calendarOf(student, current)) }), [student, panel, places, goalMarks, tray, studentId, current]);
@@ -453,7 +461,7 @@ export function RoadmapEditor() {
               ? overseasItemSub(item, term, programOf(overseasData(), item.programId))
               : null;
     const checks = item.kind === 'course' ? check.problems.filter((p) => p.term === term && 'code' in p && p.code === item.code).map((p) => problemText(p, cur, roadmap, check.creditRules)) : [];
-    const pick = past ? null : buildPick({ ...context, goalCodes, goalWord: goal.kind === 'job' ? (name) => wordHits(goal.job.id, name, goal.job.keywords).length > 0 : undefined, style: { studyStyle, styles: courseStyles } }, term, index);
+    const pick = past ? null : buildPick({ ...context, teachers, goalCodes, goalWord: goal.kind === 'job' ? (name) => wordHits(goal.job.id, name, goal.job.keywords).length > 0 : undefined, style: { studyStyle, styles: courseStyles } }, term, index);
     return (
       <BoardItemSheet
         key={`${term}:${index}`}
@@ -493,6 +501,7 @@ export function RoadmapEditor() {
               past,
               done: item.kind === 'course' ? passed.has(item.code) : null,
               code: item.kind === 'course' ? item.code : null,
+              semester: semesterOf(student, term),
               checks,
               lookup: item.kind === 'course' && checks.length > 0 && !past ? ko.ask.lookup.course(courseName(cur, item.code)) : null,
             }}
@@ -674,6 +683,7 @@ export function RoadmapEditor() {
               <span className="max-lg:hidden">{courseRows.remaining.hintDrag}</span>
               <span className="lg:hidden">{courseRows.remaining.hint}</span>
             </p>
+            <ShiftPick />
             <RemainingList units={remaining} tones={tones} onAdd={tapLeft} onGrab={(e, row) => pickUp(e, FROM_LEFT, leftRows.indexOf(row))} />
           </section>
         )}
@@ -705,6 +715,23 @@ export function RoadmapEditor() {
         <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}
 
+      {/* 간단히 보기(처음 온 1학년)에서는 목표 줄처럼 숨긴다. 전체 학기 보기에서 나온다 */}
+      {certInput && !simple && !check.combinationError && (
+        <CertLane
+          input={certInput}
+          onAdd={(r) => {
+            addItem(r.term, { kind: 'external', name: r.name, status: 'planned' });
+            showToast(certText.added(r.name, r.termText));
+            log('roadmap_cert', { id: r.id });
+          }}
+          onRemove={(r) => {
+            if (!r.at) return;
+            const { term, index } = r.at;
+            setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
+            showToast(certText.removed(r.name));
+          }}
+        />
+      )}
       <OverseasPanel roadmap={roadmap} />
       <Basis>{q.basisNote}</Basis>
 
