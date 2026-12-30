@@ -14,7 +14,7 @@ import { SiteBasisCtx, useSiteBasis, type SiteBasis } from './siteBasis';
 import { LiteProvider, isLitePath, type Pending } from './LiteProvider';
 import { hasJump, startsLite } from './boot';
 import { SubNavContext } from '@/components/nav';
-import { BottomTabs, SiteFooter, SiteHeader, SkipLink, TopButton, UtilityBar, WayTabsRow } from './SiteFrame';
+import { BottomTabs, LandingFooter, SiteFooter, SiteHeader, SkipLink, TopButton, UtilityBar, WayTabsRow } from './SiteFrame';
 import { Helpful } from '@/features/feedback/components/Helpful';
 import { Coach } from '@/features/guide/coach/Coach';
 import { PageInfoHost } from '@/components/pageInfo';
@@ -85,7 +85,7 @@ function Frame({ children }: { children: ReactNode }) {
       {/* 바닥(D-026): 로그인 전 화면(첫 화면·/about·/guide)은 짙은 남색 큰 바닥, 로그인 뒤 화면은 낮은 옅은 바닥 */}
       {!starting && (
         <>
-          <SiteFooter basis={headBasis.text} tone={compact ? 'light' : 'night'} />
+          {!signedIn && screen === 'home' ? <LandingFooter /> : <SiteFooter basis={headBasis.text} tone={compact ? 'light' : 'night'} />}
           <BottomTabs />
           <TopButton />
         </>
@@ -225,7 +225,7 @@ function Loading({ boot = false }: { boot?: boolean }) {
           <div className="mx-auto flex h-16 max-w-[1264px] items-center gap-2 px-4 lg:px-8">
             {LOGO}
             <span className="text-section text-deep">HDH</span>
-            <Skeleton className="ml-auto h-8 w-24" />
+            {!landing && <Skeleton className="ml-auto h-8 w-24" />}
           </div>
         </div>
       )}

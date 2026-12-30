@@ -61,6 +61,7 @@ test('빈 로드맵에서 완성까지: 조각이 하나씩 맞고, 완성하면
   await expect(page.locator('[data-tool]')).toHaveCount(0);
   await page.locator('[data-tools-open]').click();
   await expect(page.locator('[data-tool]')).toHaveCount(4);
+  await expect(page.locator('[data-tool="change"]')).toBeVisible();
   await page.locator('[data-tools-open]').click();
 
   await page.locator('[data-tray-all]').click();

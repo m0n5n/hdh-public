@@ -13,7 +13,7 @@ test('3단계 흐름: 첫 화면 → 체험(1학년) → 목표 고르기 → �
   await page.goto('/');
   await ready(page);
   // 첫 화면 버튼은 바로 체험 시작 카드(/login)로 간다(D-036)
-  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
+  await page.getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('heading', { name: '어떤 학생인가요?' })).toBeVisible();
   await expect(page.locator('[data-trial-type]')).toHaveCount(3);

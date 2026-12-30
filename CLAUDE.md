@@ -71,7 +71,7 @@ src/lib/entry/              성적표 붙여넣기 인식(이름·학번은 버�
 src/features/<화면>/viewModel.ts      계산 결과 → 화면에 보여 줄 값(테스트 있음)
 src/features/<화면>/components/       화면 그리기(자주 바뀐다)
 src/features/demo/screens.ts 화면 주소 표. 내린 화면은 RETIRED에 "내린 화면 → 대신 여는 곳"(AN-4). 화면 코드는 D-060에서 지웠고, 이 표는 옛 주소를 넘기는 데만 쓴다.
-src/features/landing/       처음 화면(AN-4, D-050): 로드맵 그림(RoadmapArt) 하나와 카드 네 장(features.ts LANDING_CARDS), 까닭 한 줄. 기능 조각은 사용법, 숫자 띠와 자주 묻는 질문은 소개가 가져다 쓴다
+src/features/landing/       처음 화면(D-080): 제목과 단추 둘(내 로드맵 짜기 · 진로·트랙 골라보기), PC에만 로드맵 그림(RoadmapArt). 체험 학생 · 소개 · 사용법은 바닥 한 줄. 기능 조각은 사용법, 숫자 띠와 자주 묻는 질문은 소개가 가져다 쓴다
 src/features/change/        트랙 바꾸면?: 결과 · 전후 두 선 그림(line.ts) · 확인할 것 세 줄 · 단추 둘
 src/features/hub/groups.ts  내비게이션 다섯 묶음(홈·계획·현황·활동·도움)과 화면 → 묶음 표(탭·상단 메뉴·경로 표시·묶음 허브)
 src/features/roadmap/       짜는 보드(AM-2, D-045): 막대 · 고칠 점 · 보드 · 시트의 값은 board.ts, 그리기는 components(RoadmapEditor → RoadmapBoard · BoardSheet · TermSheet)
