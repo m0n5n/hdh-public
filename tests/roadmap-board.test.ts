@@ -7,6 +7,7 @@ import { buildCheckPanel, itemPlaces } from '../src/features/roadmap/checkPanel'
 import { buildReviewView, reviewOf } from '../src/features/roadmap/review';
 import { buildCreditsBoard } from '../src/features/status/boardViewModel';
 import { basisTarget, openSlots, capCredits, checkRoadmap, fillSlot, moveItem, movePlan, type Roadmap } from '../src/lib/roadmap';
+import { remainingMajors } from '../src/lib/roadmap/remaining';
 import { cur } from './fixtures';
 
 const of = (id: (typeof STUDENT_ORDER)[number]) => {
@@ -43,7 +44,6 @@ describe('남은 학점 막대', () => {
 
 describe('전공마다 남은 필수 · 선택(D-069)', () => {
   it('8명: 적힌 학점의 합은 필요한 학점에서 정한 학점을 뺀 것보다 적지 않고, 남은 것이 없으면 적지 않는다', () => {
-    let seen = 0;
     for (const id of STUDENT_ORDER) {
       const { student, panel, check } = of(id);
       for (const x of needBars(student, panel.roadmap, cur, check, panel.hues)) {
@@ -52,8 +52,7 @@ describe('전공마다 남은 필수 · 선택(D-069)', () => {
           if (x.id === 'primary' || x.id === 'secondary') expect(left, `${id} ${x.name}`).toBeLessThanOrEqual(0);
           continue;
         }
-        seen++;
-        const sum = [...x.note.matchAll(/(?:기초|필수|선택) (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0);
+        const sum = [...x.note.matchAll(/(?:기초|필수|선택) (\d+)(?:\((\d+) 넣음\))?/g)].reduce((n, m) => n + Number(m[1]) - Number(m[2] ?? 0), 0);
         expect(sum, `${id} ${x.name} ${x.note}`).toBeGreaterThanOrEqual(Math.max(1, left));
         expect(x.aria).toContain(x.note);
       }
@@ -64,7 +63,12 @@ describe('전공마다 남은 필수 · 선택(D-069)', () => {
     const first = needBars(student, empty, cur, checkRoadmap(student, empty, cur), panel.hues)[0];
     expect(first.note).toMatch(/^남은 학점: (기초 \d+ · )?필수 [1-9]\d* · 선택 [1-9]\d*$/);
     expect([...first.note.matchAll(/ (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0)).toBe(first.required - first.fixed);
-    expect(seen).toBeGreaterThanOrEqual(0);
+    // 필수 과목 하나를 넣어도 듣기 전이면 남은 학점은 그대로이고 "넣음"만 붙는다(문선 2026-12-30)
+    const unit = remainingMajors(student, empty, cur, checkRoadmap(student, empty, cur))[0];
+    const pick = unit.groups.find((g) => g.category === '전공필수')!.courses.find((c) => !c.closed)!;
+    const one = { ...empty, terms: empty.terms.map((t) => (t.term === 5 ? { ...t, items: [{ kind: 'course' as const, code: pick.code, area: 'primary' as const, status: 'planned' as const }] } : t)) };
+    const after = needBars(student, one, cur, checkRoadmap(student, one, cur), panel.hues)[0].note;
+    expect(after).toBe(first.note.replace(`필수 ${unit.left.전공필수}`, `필수 ${unit.left.전공필수}(${pick.credits} 넣음)`));
   });
 });
 

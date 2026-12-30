@@ -2,7 +2,7 @@
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Area, CourseRecord, Grade, Student } from '../../lib/curriculum/schema';
 import { rebuildStudent } from '../../lib/entry/edit-records';
-import type { InProgressCourse, PlanTerm, Roadmap } from '../../lib/roadmap';
+import { isKmooc, type InProgressCourse, type PlanTerm, type Roadmap } from '../../lib/roadmap';
 import { buildInitialRoadmap } from '../demo/data';
 import type { MyInfo } from '../demo/appContext';
 import { claimable, guessArea, majorOf } from '../entry/viewModel';
@@ -26,6 +26,18 @@ export interface FixResult {
   refilled: boolean;
 }
 
+/** 다시 만든 학기들에 학생이 넣은 K-MOOC(last학기까지)를 돌려놓는다. 성적표에 없는 칸이라 기록으로는 되살아나지 않는다(결정 81) */
+function keepKmooc(old: Pick<Roadmap, 'terms'>, terms: PlanTerm[], last: number): PlanTerm[] {
+  const has = new Set(terms.flatMap((t) => t.items.flatMap((i) => (isKmooc(i) ? [i.id] : []))));
+  let out = terms;
+  for (const t of old.terms) {
+    const mine = t.term <= last ? t.items.filter((i) => isKmooc(i) && !has.has(i.id)) : [];
+    if (mine.length === 0) continue;
+    out = out.some((x) => x.term === t.term) ? out.map((x) => (x.term === t.term ? { ...x, items: [...x.items, ...mine] } : x)) : [...out, { term: t.term, items: mine }].sort((a, b) => a.term - b.term);
+  }
+  return out;
+}
+
 export const recordKey = (r: Pick<CourseRecord, 'term' | 'code' | 'season'>): string => `${placeOf(r)}|${r.code}`;
 /** 기록이 놓인 곳: "2026-1" 또는 "2026-1:s" */
 export const placeOf = (r: Pick<CourseRecord, 'term' | 'season'>): string => (r.season ? `${r.term}:s` : r.term);
@@ -42,7 +54,7 @@ export function finishTerm(me: MyInfo, student: Student, roadmap: Roadmap, term:
   // 앞으로의 학기는 짠 그대로 둔다. 마친 학기에 있던 비교과 · 계절학기 칸도 지킨다
   const rest = items.filter((i) => !(i.kind === 'course' && taking.includes(i)));
   const past = fresh.terms.filter((t) => t.term <= next.completedTerms).map((t) => (t.term === next.completedTerms ? { ...t, items: [...t.items, ...rest] } : t));
-  const terms = roadmap.chosen ? [...past, ...roadmap.terms.filter((t) => t.term > next.completedTerms)] : fresh.terms;
+  const terms = keepKmooc(roadmap, roadmap.chosen ? [...past, ...roadmap.terms.filter((t) => t.term > next.completedTerms)] : fresh.terms, student.completedTerms + 1);
   return { info, refilled: !roadmap.chosen, roadmap: { ...roadmap, terms } };
 }
 
@@ -92,6 +104,6 @@ function withRecords(me: MyInfo, student: Student, roadmap: Roadmap, records: Co
   const done = new Set([...records.map((r) => r.code), ...enrolled.map((c) => c.code)]);
   // 다닌 학기 수가 그대로면 앞으로의 학기는 학생이 짠 그대로 두고, 이미 들은 것으로 바뀐 과목만 뺀다
   const ahead: PlanTerm[] = roadmap.terms.filter((t) => t.term > now).map((t) => ({ ...t, items: t.items.filter((i) => !(i.kind === 'course' && !i.retake && done.has(i.code))) }));
-  const terms = refilled ? fresh.terms : [...fresh.terms.filter((t) => t.term <= now), ...ahead];
+  const terms = keepKmooc(roadmap, refilled ? fresh.terms : [...fresh.terms.filter((t) => t.term <= now), ...ahead], student.completedTerms + 1);
   return { info, refilled, roadmap: { ...roadmap, terms: terms.filter((t) => t.items.length > 0 || t.goal), chosen: !refilled } };
 }

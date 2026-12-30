@@ -1,17 +1,18 @@
 // 들은 과목 고치기와 선택필수교양 한 줄(결정 78, D-068). 성적표는 만들어 낸 가상 자료다(이름 · 학번 없음, tests/transcript/two-terms.txt).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildInitialRoadmap, cur, termEnded } from '../src/features/demo/data';
+import { buildInitialRoadmap, cur, termEnded, withKmoocTodos } from '../src/features/demo/data';
 import type { MyInfo } from '../src/features/demo/appContext';
 import { buildTranscriptView, claimable, settleAreas } from '../src/features/entry/viewModel';
 import { buildLiberalLine, recordDoubts } from '../src/features/roadmap/board';
 import { applyRecordFix, claimMajors, finishTerm, recordKey } from '../src/features/roadmap/recordFix';
+import { basisAssessment } from '../src/features/status/basis';
 import type { CourseRecord, Grade } from '../src/lib/curriculum/schema';
 import { assess } from '../src/lib/engine';
 import { buildStudent } from '../src/lib/entry/build-student';
 import { rebuildStudent, semesterKeys } from '../src/lib/entry/edit-records';
 import { holdOpenTerm, parseTranscript } from '../src/lib/entry/parse-transcript';
-import { calendarLabel, calendarOf, checkRoadmap, type InProgressCourse } from '../src/lib/roadmap';
+import { calendarLabel, calendarOf, checkRoadmap, newKmoocItem, type InProgressCourse } from '../src/lib/roadmap';
 
 const TEXT = readFileSync(new URL('./transcript/two-terms.txt', import.meta.url), 'utf8');
 const PROFILE = { displayName: '나', admissionYear: 2022, affiliation: '사회과학부', college: null, program: 'convergence-1', slots: { primary: 'track-sclscn-5330', secondary: 'track-bigdata' } };
@@ -146,6 +147,29 @@ describe('계절학기와 끝난 학기', () => {
     // 앞에 다닌 2024-2(4번째 학기) 아래에 보인다
     expect(r.roadmap.terms.find((t) => t.term === 4)!.items).toContainEqual(expect.objectContaining({ code, season: 'summer' }));
     expect(assess(r.info.student, cur).report.total.earned).toBe(assess(student, cur).report.total.earned);
+  });
+  it('마친 학기에 넣은 K-MOOC: 로드맵대로에는 예상 학점, 직전 학기까지에는 인정된 뒤에만. 고치고 마쳐도 남고, 마감까지 할 일이다(결정 81)', () => {
+    const { student, me, roadmap } = four();
+    const done = finishTerm(me, student, roadmap, '2026-2', Object.fromEntries(SECOND.map((c) => [c, 'A0' as const])))!;
+    const s = done.info.student;
+    const add = (step: 'certified' | 'recognized') => {
+      const item = { ...newKmoocItem(done.roadmap, 6, { name: '가상 강좌', credits: 1 }), status: 'done' as const, kmoocStep: step };
+      return { ...done.roadmap, terms: done.roadmap.terms.map((t) => (t.term === 6 ? { ...t, items: [...t.items, item] } : t)) };
+    };
+    const total = (r: typeof done.roadmap) => checkRoadmap(s, r, cur).projected!.report.total.earned;
+    expect(s.completedTerms).toBe(6);
+    expect(total(add('certified'))).toBe(total(done.roadmap) + 1);
+    const now = (r: typeof done.roadmap) => basisAssessment(s, r, cur, 'now').assessment.report.total.earned;
+    expect(now(add('certified'))).toBe(now(done.roadmap));
+    expect(now(add('recognized'))).toBe(now(done.roadmap) + 1);
+    // 학기 학점(수강신청)은 그대로
+    expect(checkRoadmap(s, add('certified'), cur).terms.find((t) => t.term === 6)!.outsideCapCredits).toBe(1);
+    const again = claimMajors(done.info, s, add('certified'), cur, true);
+    expect(again.roadmap.terms.find((t) => t.term === 6)!.items.filter((i) => i.kind === 'custom')).toHaveLength(1);
+    const todo = (today: string) => withKmoocTodos([], s, today, add('certified'));
+    expect(todo('2026-12-17')).toHaveLength(1);
+    expect(todo('2026-12-17')[0].due).toBe('2026-12-18');
+    expect(todo('2026-12-30')).toHaveLength(0);
   });
   it('성적표의 계절학기 과목에 표시가 남는다', () => {
     const s = buildStudent(parseTranscript(`${TEXT}\n2024 학년도 여름 계절학기\n선필교\t북미 사회와 문화의 이해\tGCH0001\t3\tA0\n`), PROFILE);

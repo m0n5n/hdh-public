@@ -9,6 +9,7 @@ import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
 import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
+import { KmoocGuide } from '@/features/creditSources/components/KmoocGuide';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { GOAL_PREP_TODO, goalPrepTodo, useGoalBrief } from '@/features/roadmap/goalBrief';
@@ -287,6 +288,7 @@ function KmoocSheet({ sheet, onAdded }: { sheet: ReturnType<typeof useSheetState
           </select>
         </label>
         <p className="text-caption text-muted">{k.hint}</p>
+        <KmoocGuide />
         {result && (
           <div className="space-y-2 rounded-card bg-band p-4" aria-live="polite" data-kmooc-result>
             <p className="text-body font-bold text-deep">{result.line}</p>

@@ -3,6 +3,7 @@
 import { careerGoal } from '../../content/careerGoal';
 import { courseRows } from '../../content/courseRows';
 import { records as recordText } from '../../content/records';
+import { kmoocGuide } from '../../content/kmoocGuide';
 import { ko } from '../../content/ko';
 import { classHoursOf } from '../../lib/curriculum/class-hours';
 import type { Curriculum } from '../../lib/curriculum/load';
@@ -12,9 +13,9 @@ import { CATEGORIES, type Area, type Student } from '../../lib/curriculum/schema
 import { hasPassed, passedCodes } from '../../lib/engine/evaluate';
 import { termLabel } from '../../lib/engine/graduation';
 import type { Report } from '../../lib/engine';
-import { ADVISORY_PROBLEMS, calendarOf, checkRoadmap, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { ADVISORY_PROBLEMS, calendarOf, checkRoadmap, isKmooc, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
 import { HEAVY_TERM } from '../entry/viewModel';
-import { shortOf } from '../../lib/roadmap/remaining';
+import { remainingMajors, shortOf } from '../../lib/roadmap/remaining';
 import { courseLabel, courseName, areaName } from '../names';
 import { buildCreditsBoard } from '../status/boardViewModel';
 import type { ItemPlace } from './checkPanel';
@@ -65,13 +66,16 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
     return { earned, required };
   };
   const now = buildCreditsBoard(student, roadmap, cur, 'now');
-  // 이수구분마다 남은 학점: 과목을 정한 것까지만 센 판정(못 고른 칸은 남은 것이다). 남은 과목 목록과 같은 함수로 센다
+  // 이수구분마다 남은 학점: 아직 듣지 않은 학점(남은 과목 목록과 같은 값)과, 그 가운데 로드맵에 과목을 넣어 둔 만큼. 못 고른 칸은 넣은 것이 아니다
   const sureReport = checkRoadmap(student, withoutSlots(roadmap), cur).projected?.report;
+  const leftOf = remainingMajors(student, roadmap, cur, check);
   const splitOf = (role: string, unitId: string): string | null => {
     const by = sureReport?.slots.find((x) => x.role === role && x.unitId === unitId)?.byCategory ?? sureReport?.additions.find((x) => x.type === role && x.unitId === unitId)?.byCategory;
-    if (!by) return null;
-    const parts = CATEGORIES.map((c) => ({ c, name: b.need.splitName[c], left: shortOf(by, c) }));
-    if (parts.every((p) => p.left === 0)) return null;
+    const left = leftOf.find((x) => x.area === role && x.unitId === unitId)?.left;
+    if (!by || !left) return null;
+    const parts = CATEGORIES.map((c) => ({ c, name: b.need.splitName[c], left: Math.max(left[c], shortOf(by, c)), short: shortOf(by, c) })).map((p) => ({ ...p, put: p.left - p.short }));
+    // 다 정했으면 "과목을 모두 정했어요"
+    if (parts.every((p) => p.short === 0)) return null;
     // 기초는 남았을 때만 적는다. 필수 · 선택은 0이어도 적어야 다 채운 것을 안다
     return b.need.split(parts.filter((p) => p.left > 0 || (p.c !== '전공기초' && by[p.c].required > 0)));
   };
@@ -327,7 +331,7 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
       const name = itemName(item, roadmap, cur, past);
       const credits = item.kind === 'course' ? (cur.catalog.get(item.code)?.credits ?? 0) : item.kind === 'overseas' ? item.terms.reduce((n, t) => n + t.credits.reduce((m, c) => m + c.credits, 0), 0) : item.credits;
       const retake = item.kind === 'course' && !past && item.retake === true;
-      const tag = state === 'missed' ? b.missed : state === 'dropped' ? b.dropped : item.kind === 'course' && item.season ? recordText.season.tag(ko.seasonal.season[item.season]) : retake ? ko.retake.roadmapTag : place && !slot ? (courseRows.kind[place.chip] ?? (kind === 'liberal' && item.kind === 'course' ? (counted?.(item.code) ?? null) : null)) : slot && !past && item.kind === 'credits' && item.liberalArea ? recordText.liberal.tag(recordText.liberal.short[item.liberalArea] ?? item.liberalArea) : null;
+      const tag = state === 'missed' ? b.missed : state === 'dropped' ? (isKmooc(item) && item.kmoocStep === 'missed' ? kmoocGuide.missedTag : b.dropped) : item.kind === 'course' && item.season ? recordText.season.tag(ko.seasonal.season[item.season]) : retake ? ko.retake.roadmapTag : place && !slot ? (courseRows.kind[place.chip] ?? (kind === 'liberal' && item.kind === 'course' ? (counted?.(item.code) ?? null) : null)) : slot && !past && item.kind === 'credits' && item.liberalArea ? recordText.liberal.tag(recordText.liberal.short[item.liberalArea] ?? item.liberalArea) : null;
       const stateText = { done: b.state.done, missed: b.missed, enrolled: b.state.enrolled, planned: '', dropped: b.dropped }[state];
       return [
         {
@@ -341,9 +345,9 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
           state,
           slot: slot && !past,
           goal: goalMarks.has(`${term}:${index}`),
-          open: !past,
+          open: !past || (canFix && isKmooc(item)),
           ...(past && canFix && item.kind === 'course' ? { fix: recordText.fix.cell(name, tag, label) } : {}),
-          aria: slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits, tag) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
+          aria: past && isKmooc(item) ? recordText.kmooc.cell(name, label) : slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits, tag) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
         },
       ];
     });
@@ -356,7 +360,7 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
     const cap = sum?.creditCap ?? 0;
     const over = !past && cap > 0 && credits > cap;
     const plus = past || !sum
-      ? []
+      ? sum?.sources.kmooc ? [b.plus(ko.sources.name.kmooc, sum.sources.kmooc)] : []
       : [
           ...Object.entries(sum.sources).flatMap(([id, n]) => (n && id !== 'cyber' ? [id === 'kmooc' ? b.plus(ko.sources.name[id] ?? id, n) : b.within(ko.sources.name[id] ?? id, n)] : [])),
           ...(sum.seasonalCredits > 0 ? [b.plus(b.seasonal, sum.seasonalCredits)] : []),

@@ -87,6 +87,8 @@ export const CreditSourceRuleSchema = z.object({
     .default({}),
   earlyEmployed: z.object({ perCourse: z.number().int(), perTerm: z.number().int(), total: z.number().int() }).optional(),
   hours: z.array(z.object({ credits: z.number().int(), videoMinutes: z.number().int(), studyHours: z.number().int() })).optional(),
+  /** 확인한 서류 마감일(K-MOOC). 원문의 "말"과 다르고 학기마다 공지로 정해진다 */
+  deadlines: z.array(z.object({ year: z.number().int(), semester: z.union([z.literal(1), z.literal(2)]), due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), basis: z.string() })).optional(),
   codePrefixes: z.array(z.string()).optional(),
   providers: z.array(z.object({ prefix: z.string(), name: z.string() })).optional(),
   exchangeEligibility: z.object({ fromTerm: z.number().int(), toTerm: z.number().int(), minGpa: z.number(), consultFromTerm: z.number().int() }).optional(),

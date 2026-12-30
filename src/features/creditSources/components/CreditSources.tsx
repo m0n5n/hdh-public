@@ -27,6 +27,7 @@ import {
 import { newGraduateItem } from '@/lib/grad';
 import { cur } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
+import { KmoocGuide } from './KmoocGuide';
 import { reasonText, sourceCards, type FillViewModel, type SourceChip } from '../viewModel';
 
 const s = ko.sources;
@@ -223,7 +224,7 @@ function GraduateForm({ onAdd }: { onAdd: (input: { name: string; credits: numbe
   );
 }
 
-function KmoocForm({ term, onAdd }: { term: number; onAdd: (input: { name: string; credits?: number; videoMinutes?: number; inHouse?: boolean }) => void }) {
+export function KmoocForm({ term, onAdd }: { term: number; onAdd: (input: { name: string; credits?: number; videoMinutes?: number; inHouse?: boolean }) => void }) {
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState('');
   const [credits, setCredits] = useState('');
@@ -234,6 +235,7 @@ function KmoocForm({ term, onAdd }: { term: number; onAdd: (input: { name: strin
   const chosen = credits ? Number(credits) : byTime;
   return (
     <div className="mt-2 space-y-2 rounded-box border border-blue bg-card p-2">
+      <KmoocGuide />
       {!elig.ok && <Note tone="warn">{elig.reasons.map(reasonText).join(' · ')}</Note>}
       <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={s.kmoocName} aria-label={s.kmoocName} className={`w-full ${FIELD}`} />
       <div className="flex flex-wrap gap-2">

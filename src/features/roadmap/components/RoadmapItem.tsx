@@ -6,6 +6,7 @@ import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { AskLink } from '@/features/ask/components/AskLink';
 import { CHIP_FACE } from '@/components/ui';
+import { CourseReviews } from './CourseReviews';
 import { StyleChips } from '@/features/courseStyle/components/CourseStyle';
 
 export interface ItemSheetView {
@@ -69,7 +70,8 @@ export function ItemSheetBody({
           {view.done !== null && ' · '}
           {q.pastNote}
         </p>
-      ) : (
+      ) : null}
+      {view.past ? extra : (
         <>
           {status !== null && statusOptions.length > 0 && (
             <div role="radiogroup" aria-label={q.status}>
@@ -87,6 +89,7 @@ export function ItemSheetBody({
         </>
       )}
 
+      {view.code && <CourseReviews key={view.code} code={view.code} />}
       {view.code && (
         <div>
           <p className={label}>{q.style}</p>

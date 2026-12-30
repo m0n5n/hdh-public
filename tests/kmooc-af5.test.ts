@@ -116,16 +116,34 @@ describe('한도 · 수강신청 학점 · 초과학기', () => {
   });
 });
 
-describe('할 일: 이수증 → 교학팀 제출(1학기분 6월 말, 2학기분 12월 말)', () => {
+describe('할 일: 이수증 → 교학팀 제출(확인한 마감일만 마감으로, 결정 83)', () => {
   it('12월은 2학기분 제출 달', () => {
-    expect(kmoocDeadlineOn('2026-12-04')).toEqual({ year: 2026, semester: 2, due: '2026-12-31', dueMonth: true });
-    expect(kmoocDeadlineOn('2027-03-02')).toEqual({ year: 2027, semester: 1, due: '2027-06-30', dueMonth: false });
+    expect(kmoocDeadlineOn('2026-12-04')).toEqual({ year: 2026, semester: 2, due: '2026-12-18', confirmed: true, dueMonth: true });
+    expect(kmoocDeadlineOn('2027-03-02')).toEqual({ year: 2027, semester: 1, due: '2027-06-01', confirmed: false, dueMonth: false });
   });
-  it('#song 수강 중 데이터 시각화 기초 → 할 일 하나, 마감까지 28일(12월 4일 기준, 마감일 포함)', () => {
+  it('#song 수강 중 데이터 시각화 기초 → 할 일 하나, 마감까지 15일(12월 4일 기준, 마감일 포함)', () => {
     const items = base.terms.find((t) => t.term === NOW)!.items;
-    expect(kmoocTodos(items, '2026-12-04').map((t) => [t.name, t.step, t.credits, t.deadline.due, t.daysLeft])).toEqual([['데이터 시각화 기초(K-MOOC)', 'taking', 1, '2026-12-31', 28]]);
+    expect(kmoocTodos(items, '2026-12-04').map((t) => [t.name, t.step, t.credits, t.deadline.due, t.daysLeft])).toEqual([['데이터 시각화 기초(K-MOOC)', 'taking', 1, '2026-12-18', 15]]);
+    // 마감이 지나면 할 일이 아니다
+    expect(kmoocTodos(items, '2026-12-19')).toEqual([]);
     // 심의 중 · 인정은 할 일이 없다
     expect(kmoocTodos(withAi({ kmoocStep: 'reviewing' }).terms.find((t) => t.term === NOW)!.items, '2026-12-04')).toEqual([]);
+  });
+});
+
+describe('유의사항과 마감을 놓친 강좌(결정 83)', () => {
+  it('마감 전에는 남은 날, 지난 뒤에는 실제 날짜와 다음 신청을 말한다. 모르는 학기의 마감일은 지어내지 않는다', async () => {
+    const { kmoocGuideView } = await import('../src/features/creditSources/kmoocView');
+    expect(kmoocGuideView('2026-12-10').lines).toEqual(['2026년 2학기분 서류 마감은 12월 18일이에요. 8일 남았어요']);
+    expect(kmoocGuideView('2026-12-30').lines).toEqual(['2026년 2학기분 서류는 12월 18일에 마감했어요. 학교 안내에 적힌 "말"보다 빨라요', '다음 신청은 2027년 1학기분이에요. 1~6월에 이수하고, 마감 공지는 6월 1일부터 확인해요']);
+    expect(kmoocGuideView('2027-03-02').lines[1]).toContain('2027년 1학기분');
+  });
+  it('마감을 놓친 강좌는 어느 기준에서도 세지 않고, 되돌리면 다시 센다', async () => {
+    const { withKmoocStep } = await import('../src/features/creditSources/kmoocView');
+    const change = (r: Roadmap, step: KmoocStep): Roadmap => ({ ...r, terms: r.terms.map((t) => ({ ...t, items: t.items.map((i) => (i.kind === 'custom' && i.id === AI ? withKmoocStep(i, step) : i)) })) });
+    const missed = change(base, 'missed');
+    for (const m of ['now', 'current', 'plan'] as const) expect(earned(missed, m), m).toBe(earned(withoutAi, m));
+    expect(earned(change(missed, 'recognized'), 'now')).toBe(earned(withoutAi, 'now') + 1);
   });
 });
 

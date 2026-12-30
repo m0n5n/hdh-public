@@ -507,7 +507,7 @@ export function RoadmapEditor() {
             }}
             extra={
               <>
-                {item.kind === 'course' && imagineOpen.has(term) && semesterOf(student, term) === 2 && (
+                {!past && item.kind === 'course' && imagineOpen.has(term) && semesterOf(student, term) === 2 && (
                   <div className="flex flex-wrap items-center gap-1">
                     <Tag tone={imagineOfferings().has(item.code) ? 'success' : 'gray'}>{imagineOfferings().has(item.code) ? ko.sources.imagineOffered : ko.sources.imagineCheck}</Tag>
                     <Chip
@@ -518,8 +518,8 @@ export function RoadmapEditor() {
                     </Chip>
                   </div>
                 )}
-                {item.kind === 'custom' && item.source === 'kmooc' && !item.season && !past && <KmoocPanel key={`${term}:${item.id}`} item={item} onChange={(x) => editItem(term, index, () => x)} />}
-                {item.kind === 'custom' && item.recognition === 'major-request' && (
+                {item.kind === 'custom' && item.source === 'kmooc' && !item.season && (!past || studentId === 'me') && <KmoocPanel key={`${term}:${item.id}`} item={item} onChange={(x) => editItem(term, index, () => x)} />}
+                {!past && item.kind === 'custom' && item.recognition === 'major-request' && (
                   <label className="flex min-h-[44px] items-center gap-2 text-caption">
                     <input type="checkbox" checked={item.majorApproved} onChange={(e) => editItem(term, index, (it) => (it.kind === 'custom' ? { ...it, majorApproved: e.target.checked } : it))} />
                     {item.majorApproved ? ko.sources.majorApproved : ko.sources.majorPending}
