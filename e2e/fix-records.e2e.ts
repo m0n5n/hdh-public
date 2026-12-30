@@ -102,13 +102,21 @@ test('마친 학기에 K-MOOC를 넣으면 보드에 보이고 단계를 바꾼�
   await noHorizontalScroll(page);
 });
 
-test('과목 시트의 교수님 · 수강평은 가상 예시라고 적혀 있다(D-071)', async ({ page }) => {
+test('과목에 담당 교수가 나오고, 학적을 고르면 신청할 수 있는 과목만 넣는다(D-074)', async ({ page }) => {
   await start(page, TEXT);
   await page.locator('button[data-pick]:not([data-slot])').first().click();
-  const box = page.locator('[data-course-reviews]');
-  await expect(box).toContainText('가상 예시');
-  await box.getByRole('button', { name: '에브리타임 수강평 보기(가상 연결)' }).click();
-  await expect(box.getByRole('listitem').first()).toContainText('예시 문장');
+  const box = page.locator('[data-course-teacher]');
+  await expect(box).toContainText('교수님');
+  await expect(box).toContainText('학교 시간표 기준');
+  await expect(box).toContainText('연결 준비 중');
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: '닫기' }).last().click();
+  await page.locator('[data-remaining-open]:visible').first().click();
+  const pick = page.locator('[data-shift]:visible').first();
+  await expect(pick).toHaveAttribute('data-shift', 'none');
+  await pick.getByRole('button', { name: '주간' }).click();
+  await expect(page.locator('[data-shift]:visible').first()).toHaveAttribute('data-shift', 'day');
+  await expect(page.locator('[data-teacher]:visible').first()).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
 });

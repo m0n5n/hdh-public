@@ -63,6 +63,7 @@ import { BoardItemSheet } from './BoardSheet';
 import { LiberalLine } from './LiberalLine';
 import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
+import { ShiftPick } from './CourseReviews';
 import { VacationHelp } from './VacationHelp';
 import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
 import { SimpleTop, TermStrip } from './SimpleRoadmap';
@@ -493,6 +494,7 @@ export function RoadmapEditor() {
               past,
               done: item.kind === 'course' ? passed.has(item.code) : null,
               code: item.kind === 'course' ? item.code : null,
+              semester: semesterOf(student, term),
               checks,
               lookup: item.kind === 'course' && checks.length > 0 && !past ? ko.ask.lookup.course(courseName(cur, item.code)) : null,
             }}
@@ -674,6 +676,7 @@ export function RoadmapEditor() {
               <span className="max-lg:hidden">{courseRows.remaining.hintDrag}</span>
               <span className="lg:hidden">{courseRows.remaining.hint}</span>
             </p>
+            <ShiftPick />
             <RemainingList units={remaining} tones={tones} onAdd={tapLeft} onGrab={(e, row) => pickUp(e, FROM_LEFT, leftRows.indexOf(row))} />
           </section>
         )}

@@ -3,11 +3,11 @@
 // 넣을 과목(AO-1): 빈 로드맵을 학기마다 채우는 목록. PC는 학기 칸으로 끌어 놓거나 누르고, 휴대폰은 누르면 들어간다. 값은 ../tray.ts가 만든다.
 import { type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { build } from '@/content/build';
-import { reviews, virtualProf } from '@/content/reviews';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import type { BoardTone } from '../board';
 import type { TrayItem, TrayView } from '../tray';
+import { ShiftPick } from './CourseReviews';
 import { toneOf } from './RoadmapBoard';
 
 const t = build.tray;
@@ -39,6 +39,7 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
   return (
     <section aria-label={t.label} data-tray={now.term} className="mb-3 self-start rounded-card bg-card p-3 lg:sticky lg:top-20 lg:mb-0">
       {tabs}
+      <ShiftPick />
       <div className="flex items-center">
         {!simple && arrow(at - 1, 'chevron-left', t.prev)}
         <h2 className="min-w-0 flex-1 text-center text-body font-bold text-deep" aria-live="polite">
@@ -73,7 +74,7 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
                 <span className="block text-caption text-muted">
                   {x.kind && <b className={x.required ? toneOf(tones[x.need] ?? 'free').text : 'font-semibold'}>{x.kind} · </b>}
                   {x.line}
-                  {!x.slot && ` · ${reviews.inline(virtualProf(x.key))}`}
+                  {x.teacher && <span data-teacher className="block">{x.teacher}</span>}
                 </span>
               </span>
               <Icon name="plus" size={16} className="flex-none text-blue" />

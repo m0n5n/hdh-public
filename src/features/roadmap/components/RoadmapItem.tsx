@@ -21,6 +21,8 @@ export interface ItemSheetView {
   /** 지난 학기 과목: 이수했는지 */
   done: boolean | null;
   code: string | null;
+  /** 놓인 학기가 1학기인지 2학기인지(담당 교수를 찾는 데 쓴다) */
+  semester: 1 | 2;
   checks: string[];
   /** 확인할 점이 있는 과목이면 물어보기에 적어 둘 질문(AN-5) */
   lookup: string | null;
@@ -89,7 +91,7 @@ export function ItemSheetBody({
         </>
       )}
 
-      {view.code && <CourseReviews key={view.code} code={view.code} />}
+      {view.code && <CourseReviews key={view.code} code={view.code} semester={view.semester} />}
       {view.code && (
         <div>
           <p className={label}>{q.style}</p>

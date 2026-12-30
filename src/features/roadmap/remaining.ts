@@ -7,6 +7,7 @@ import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { termLabel } from '../../lib/engine';
 import { remainingMajors, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { courseName } from '../names';
+import { teacherView } from './teachers';
 
 const t = courseRows.remaining;
 
@@ -19,6 +20,10 @@ export interface RemainingRow {
   line: string;
   /** "대면 1.5시간 · 온라인 1.5시간" */
   hours: string | null;
+  /** 담당 교수. 시간표에 없으면 null */
+  teacher: string | null;
+  /** 내 학적으로 신청할 수 없으면 까닭 */
+  blocked: string | null;
   /** 이미 로드맵에 있으면 "4학년 1학기에 있음" */
   planned: string | null;
   offered: readonly number[];
@@ -57,6 +62,8 @@ export function buildRemaining(student: Student, roadmap: Roadmap, cur: Curricul
           name: courseName(cur, c.code),
           line: [year ? t.year(year) : null, courseRows.credits(c.credits), c.closed ? t.closed : c.offered.length === 1 ? t.only(c.offered[0]) : null].filter(Boolean).join(' · '),
           hours: courseRows.hours(classHoursOf(c.code)),
+          teacher: teacherView(c.code, null, student.shift)?.text ?? null,
+          blocked: ([1, 2] as const).map((sem) => teacherView(c.code, sem, student.shift)).filter((x) => x !== null).every((x) => x.blocked) ? (teacherView(c.code, null, student.shift)?.blocked ?? null) : null,
           planned: c.plannedTerm === null ? null : t.planned(termLabel(c.plannedTerm)),
           offered: c.offered,
         })),

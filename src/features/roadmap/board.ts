@@ -15,6 +15,7 @@ import { termLabel } from '../../lib/engine/graduation';
 import type { Report } from '../../lib/engine';
 import { ADVISORY_PROBLEMS, calendarOf, checkRoadmap, isKmooc, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
 import { HEAVY_TERM } from '../entry/viewModel';
+import { shiftOpen } from '../../lib/timetable/professors';
 import { remainingMajors, shortOf } from '../../lib/roadmap/remaining';
 import { courseLabel, courseName, areaName } from '../names';
 import { buildCreditsBoard } from '../status/boardViewModel';
@@ -617,7 +618,7 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
   const category = item.kind === 'credits' ? (item.category ?? null) : (check.combinationError ? null : (courseOptions(student, { ...roadmap, terms: roadmap.terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)) }, term, cur).find((g) => g.area === item.area)?.options.find((o) => o.code === item.code)?.category ?? null));
   let groups;
   try {
-    groups = courseOptions(student, roadmap, term, cur, input.style);
+    groups = courseOptions(student, roadmap, term, cur, { ...input.style, open: (code, sem) => shiftOpen(code, sem, student.shift) });
   } catch {
     return null;
   }

@@ -10,6 +10,7 @@ import type { Area } from '@/lib/curriculum/schema';
 import type { StyleFilter } from '@/lib/curriculum/style';
 import { sourceOfCode } from '@/lib/curriculum/credit-sources';
 import { SEASONAL_MAX_CREDITS, courseOptions, newPracticumItem, practicumRules, seasonAfter, seasonalEligible, semesterOf, type PlanItem, type Roadmap } from '@/lib/roadmap';
+import { shiftOpen } from '@/lib/timetable/professors';
 import { Icon } from '@/components/icons';
 import { liberalAreaClass } from '@/components/palette';
 import { Button, Chip, CreditKindTag, FIELD, Select, Tag } from '@/components/ui';
@@ -42,7 +43,7 @@ export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = 
   const [styleSort, setStyleSort] = useState<StyleSort>('default');
   const groups = useMemo(() => {
     try {
-      return courseOptions(student, roadmap, term, cur, { studyStyle, styles: courseStyles, season: inSeason });
+      return courseOptions(student, roadmap, term, cur, { studyStyle, styles: courseStyles, season: inSeason, open: (code, sem) => shiftOpen(code, sem, student.shift) });
     } catch {
       return [];
     }

@@ -5,7 +5,9 @@ import { addRest, restItems, type RestItem } from '../../lib/change';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { NORMAL_TERMS, termLabel } from '../../lib/engine';
-import { inSession, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
+import { shiftOpen } from '../../lib/timetable/professors';
+import { teacherView } from './teachers';
+import { inSession, semesterOf, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { courseName } from '../names';
 import { buildMove, type MoveChoice } from './board';
 
@@ -21,6 +23,8 @@ export interface TrayItem {
   /** 이름 앞에 진하게 적을 이수구분(전공기초 · 전공필수 · 전공선택). 교양 · 일반선택 · 학점 칸은 null */
   kind: string | null;
   goal: boolean;
+  /** 담당 교수("이대연 교수님"). 시간표에 없으면 null */
+  teacher: string | null;
   /** 과목은 나중에 고르는 학점 칸 */
   slot: boolean;
   /** 막대 · 보드와 같은 자리 색 */
@@ -66,7 +70,8 @@ export function isBuilding(student: Pick<Student, 'completedTerms'>, roadmap: Ro
 }
 
 export function buildTray({ student, roadmap, cur, goalCodes }: TrayInput): TrayView {
-  const rest = restItems(student, roadmap, cur, { prefer: [...goalCodes], labels: ko.autoPlan.customName });
+  // 내 학적(주간 · 야간)으로 신청할 수 없는 과목은 추천하지 않는다(결정 88)
+  const rest = restItems(student, roadmap, cur, { prefer: [...goalCodes], labels: ko.autoPlan.customName }).filter((r) => r.item.kind !== 'course' || shiftOpen(r.item.code, semesterOf(student, r.term), student.shift));
   const terms: TrayTerm[] = [];
   rest.forEach((r, i) => {
     const item = r.item;
@@ -81,6 +86,7 @@ export function buildTray({ student, roadmap, cur, goalCodes }: TrayInput): Tray
       kind: item.kind === 'course' && area === 'major' ? r.category : null,
       slot: item.kind === 'credits',
       goal: item.kind === 'course' && goalCodes.has(item.code),
+      teacher: item.kind === 'course' ? (teacherView(item.code, semesterOf(student, r.term), student.shift)?.text ?? null) : null,
       need: area === 'major' ? item.area : area,
       rest: r,
     };
