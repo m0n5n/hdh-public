@@ -6,6 +6,10 @@ import { useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { FIELD, Tag } from '@/components/ui';
+import { vacation } from '@/content/vacation';
+import { seasonWindows } from '@/lib/calendar/seasonal';
+import { loadCalendar } from '@/lib/calendar';
+import type { Student } from '@/lib/curriculum/schema';
 import { kmoocGuide } from '@/content/kmoocGuide';
 import { kmoocClosed, withKmoocStep } from '@/features/creditSources/kmoocView';
 import { imagineLimits } from '@/lib/engine';
@@ -26,8 +30,15 @@ import { AddItem } from './AddItem';
 import { FinishTerm, RecordFix } from './RecordFix';
 import { TermCheck, TermRecord } from './TermCheck';
 
+const calendar = loadCalendar();
 const FILED = ['certified', 'reviewing', 'recognized', 'missed'] as const;
 type Filed = (typeof FILED)[number];
+/** 이 학기 뒤 방학의 계절학기가 오늘 아직 끝나지 않았으면 그 기간 */
+const seasonHere = (student: Student, term: number, season: 'summer' | 'winter') => {
+  const cal = calendarOf(student, term);
+  const today = todayIso();
+  return seasonWindows(calendar).find((w) => w.season === season && Number(w.start.slice(0, 4)) === cal.year && w.end >= today);
+};
 const q = ko.roadmapSimple;
 const b = ko.roadmapBoard;
 
@@ -68,6 +79,7 @@ export function TermSheetBody({
   const [adding, setAdding] = useState(true);
   const [late, setLate] = useState(false);
   const [kmooc, setKmooc] = useState(false);
+  const [vac, setVac] = useState(false);
   // 그 학기 서류 마감이 지났으면 "마감을 놓쳤어요"부터 보여 학점이 잘못 세어지지 않게 한다
   const [filed, setFiled] = useState<Filed>(() => {
     const cal = calendarOf(student, term);
@@ -87,6 +99,8 @@ export function TermSheetBody({
   const termCheck = useMemo(() => (term === current ? buildTermCheck({ student, roadmap, cur, path, passed }) : null), [term, current, student, roadmap, path, passed]);
   const record = past ? termRecord(passed, roadmap, cur, term) : null;
   const season = seasonAfter(student, term);
+  // 막 마친 학기 뒤의 계절학기가 아직 안 끝났을 때만(학사일정의 종강일)
+  const running = studentId === 'me' && term === student.completedTerms && !!seasonHere(student, term, season);
   const slot = sum ? seasonalSlotView({ term, season, credits: sum.bar.seasonal, cap: sum.bar.seasonalCap }) : null;
   return (
     <div className="space-y-3 p-4" data-term-detail={term}>
@@ -121,6 +135,20 @@ export function TermSheetBody({
         </div>
       )}
       {past && studentId === 'me' && <RecordFix term={term} roadmap={roadmap} onDone={onFixed} />}
+      {running && (
+        <section aria-label={vacation.running(ko.seasonal.season[season])} data-running-season className="border-t border-line-soft pt-2">
+          <button type="button" aria-expanded={vac} onClick={() => setVac((x) => !x)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 text-left text-caption font-bold text-blue">
+            <Icon name="plus" size={16} className="flex-none" />
+            {vacation.running(ko.seasonal.season[season])}
+          </button>
+          {vac && (
+            <>
+              <p className="mb-1 text-caption text-muted">{vacation.runningLead}</p>
+              <AddItem closed seasonOnly term={term} roadmap={roadmap} onAdd={onAddItem} onClose={() => setVac(false)} />
+            </>
+          )}
+        </section>
+      )}
       {past && studentId === 'me' && (
         <section aria-label={records.kmooc.add} data-past-kmooc className="border-t border-line-soft pt-2">
           <button type="button" aria-expanded={kmooc} onClick={() => setKmooc((x) => !x)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 text-left text-caption font-bold text-blue">

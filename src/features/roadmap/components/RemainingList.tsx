@@ -4,12 +4,14 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { courseRows } from '@/content/courseRows';
 import { reviews, virtualProf } from '@/content/reviews';
+import { vacation } from '@/content/vacation';
 import { Icon } from '@/components/icons';
 import type { BoardTone } from '../board';
 import type { RemainingRow, RemainingUnitView } from '../remaining';
 import { toneOf } from './RoadmapBoard';
 
 const t = courseRows.remaining;
+const s = vacation.semester;
 
 export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo }: {
   units: readonly RemainingUnitView[];
@@ -21,9 +23,12 @@ export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo 
   addLabel?: string;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [semester, setSemester] = useState<0 | 1 | 2>(0);
   const unit = units.find((u) => u.id === picked) ?? units[0];
   if (!unit) return <p className="px-1 py-2 text-caption text-muted">{t.empty}</p>;
   const c = toneOf(tones[unit.area] ?? 'free');
+  // 두 학기 모두 열리는 과목은 양쪽에 다 보인다
+  const groups = semester === 0 ? unit.groups : unit.groups.map((g) => ({ ...g, rows: g.rows.filter((r) => r.offered.includes(semester)) })).filter((g) => g.rows.length > 0);
   return (
     <div data-remaining={unit.id}>
       {units.length > 1 && (
@@ -41,9 +46,19 @@ export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo 
         </div>
       )}
       {unit.groups.length === 0 && <p className="px-1 py-2 text-caption text-muted">{t.empty}</p>}
+      {unit.groups.length > 0 && (
+        <div role="group" aria-label={s.label} className="mb-1 grid grid-cols-3 gap-1 rounded-box bg-band p-1" data-remaining-semester={semester}>
+          {([0, 1, 2] as const).map((n) => (
+            <button key={n} type="button" aria-pressed={semester === n} onClick={() => setSemester(n)} className={`hdh-press min-h-[44px] rounded-box text-caption font-bold ${semester === n ? 'bg-card text-deep' : 'text-muted'}`}>
+              {n === 0 ? s.all : s.of(n)}
+            </button>
+          ))}
+        </div>
+      )}
       {/* 목록이 길어도 보드가 옆에 남게 이 칸 안에서만 내려간다 */}
       <div className="max-h-[min(60vh,560px)] overflow-y-auto overscroll-contain" data-remaining-scroll>
-        {unit.groups.map((g) => (
+        {semester > 0 && groups.length === 0 && <p className="px-1 py-2 text-caption text-muted">{s.none}</p>}
+        {groups.map((g) => (
           <details key={`${unit.id}:${g.category}`} open={!g.done} data-remaining-group={g.category} className="group mb-1">
             <summary className="sticky top-0 z-10 flex min-h-[44px] cursor-pointer list-none items-center gap-2 bg-card py-1">
               <span className="min-w-0 flex-1">

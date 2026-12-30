@@ -459,7 +459,9 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
           problems.push({ kind: 'abroad-course', term: pt.term, code });
           continue;
         }
-        if (past) {
+        // 막 마친 학기 뒤의 계절학기는 아직 듣는 중이거나 들을 과목이다(결정 85): 계획처럼 센다
+        const coming = past && !!item.season && !done && item.status !== 'done' && pt.term === s.completedTerms;
+        if (past && !coming) {
           // 지난 학기에 듣지 못한 과목은 뒤 학기에 다시 계획할 수 있으므로 중복으로 세지 않는다.
           if (!done) problems.push({ kind: 'missed', term: pt.term, code });
           else seen.add(code);

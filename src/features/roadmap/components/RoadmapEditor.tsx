@@ -63,6 +63,7 @@ import { BoardItemSheet } from './BoardSheet';
 import { LiberalLine } from './LiberalLine';
 import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
+import { VacationHelp } from './VacationHelp';
 import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
 import { SimpleTop, TermStrip } from './SimpleRoadmap';
 import { setSimpleView, useSimpleView } from '@/features/app/simpleView';
@@ -472,17 +473,13 @@ export function RoadmapEditor() {
             showToast(slot ? b.pick.picked(c.name) : b.pick.replaced(from, c.name));
           });
         }}
-        onRemove={
-          slot
-            ? null
-            : () => {
-                const name = nameAt(term, index);
-                itemSheet.closeThen(() => {
-                  setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
-                  showToast(q.item.removed(name));
-                });
-              }
-        }
+        onRemove={() => {
+          const name = nameAt(term, index);
+          itemSheet.closeThen(() => {
+            setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
+            showToast(q.item.removed(name));
+          });
+        }}
       >
         {(!slot || past) && (
           <ItemSheetBody
@@ -608,6 +605,7 @@ export function RoadmapEditor() {
       ) : (
         <NextLine key={roadmap.id} view={next} onRun={runNext} />
       )}
+      {studentId === 'me' && <VacationHelp roadmap={roadmap} onTerm={openTerm} />}
       {doubt && (
         <p role="status" data-record-doubt className="mb-2 flex flex-wrap items-center gap-x-3 rounded-card bg-warn-bg px-4 py-1 text-body font-semibold text-warn">
           <Icon name="alert" size={20} className="flex-none" />
@@ -701,6 +699,8 @@ export function RoadmapEditor() {
       </div>
 
       {liberal && !simple && (!liberal.short || building) && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
+      {/* 체험 학생은 보드 아래: 시연 화면에서 학기들이 한 화면에 들어가게 */}
+      {studentId !== 'me' && !building && !simple && <VacationHelp roadmap={roadmap} onTerm={openTerm} />}
       {!building && !simple && (
         <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}

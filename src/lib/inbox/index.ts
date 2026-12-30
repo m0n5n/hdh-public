@@ -12,6 +12,8 @@ export const DEADLINE_KINDS: ReadonlySet<InboxKind> = new Set<InboxKind>(['calen
 
 /** 곧 마감으로 모으는 기간(마감 또는 시작 며칠 전부터). 학사일정 "곧 마감"과 같은 D-7 */
 export const INBOX_SOON_DAYS = 7;
+/** 학사일정 신청(트랙변경 · 다전공 · 수강신청)은 한 달 전부터 알린다(결정 84): 기간이 짧아 일주일 전에 알면 준비할 수 없다 */
+export const INBOX_CALENDAR_DAYS = 30;
 /** 새 공지·모집 시작으로 보는 기간(올라온 뒤·시작한 뒤 며칠까지) */
 export const INBOX_NEW_DAYS = 7;
 /** 한 종류에서 모으는 최대 수(비교과 모집처럼 많은 것이 목록을 덮지 않게) */
@@ -68,7 +70,7 @@ const byNewest = (a: InboxItem, b: InboxItem) => b.date.localeCompare(a.date) ||
 
 /**
  * 알림 모으기. 순서: 마감 알림(마감이 가까운 순) → 그 밖의 알림(최근 순).
- * - 곧 마감: 끝 날이 오늘 뒤이고 시작이 INBOX_SOON_DAYS일 안
+ * - 곧 마감: 끝 날이 오늘 뒤이고 시작이 INBOX_SOON_DAYS일 안(학사일정은 INBOX_CALENDAR_DAYS일 안)
  * - 상담 할 일: 마감일이 오늘부터 INBOX_SOON_DAYS일 안(지난 것은 "지남"으로 남긴다: daysLeft 음수)
  * - 새 공지·모집 시작: 올라온 날·시작한 날이 오늘 전 INBOX_NEW_DAYS일 안
  * - 졸업 내비 경고: 지금 있는 경고(처음 본 날이 최근인 순 INBOX_PER_KIND개)
@@ -77,9 +79,9 @@ const byNewest = (a: InboxItem, b: InboxItem) => b.date.localeCompare(a.date) ||
 export function collectInbox(input: InboxInput): InboxItem[] {
   const { today } = input;
   const diff = (d: string) => inboxDayDiff(today, d);
-  const deadline = (kind: InboxKind, list: readonly DatedRef[]): InboxItem[] =>
+  const deadline = (kind: InboxKind, list: readonly DatedRef[], days = INBOX_SOON_DAYS): InboxItem[] =>
     list
-      .filter((x) => x.end >= today && diff(x.start) <= INBOX_SOON_DAYS && diff(x.end) >= 0)
+      .filter((x) => x.end >= today && diff(x.start) <= days && diff(x.end) >= 0)
       .map((x) => ({ id: `${kind}|${x.id}`, kind, ref: x.id, date: x.end, daysLeft: diff(x.end), daysToStart: x.start > today ? diff(x.start) : null }))
       .sort(byDue)
       .slice(0, INBOX_PER_KIND);
@@ -93,7 +95,7 @@ export function collectInbox(input: InboxInput): InboxItem[] {
     .filter((c) => diff(c.due) <= INBOX_SOON_DAYS)
     .map((c) => ({ id: `consult-due|${c.id}`, kind: 'consult-due' as const, ref: c.id, date: c.due, daysLeft: diff(c.due), daysToStart: null }))
     .sort(byDue);
-  const due = [...deadline('calendar-deadline', input.calendar), ...deadline('cert-deadline', input.certs), ...deadline('recruit-deadline', input.recruits), ...consult].sort(byDue);
+  const due = [...deadline('calendar-deadline', input.calendar, INBOX_CALENDAR_DAYS), ...deadline('cert-deadline', input.certs), ...deadline('recruit-deadline', input.recruits), ...consult].sort(byDue);
   const recruitOpen = fresh(
     'recruit-open',
     input.recruits.filter((r) => r.end >= today && r.start <= today).map((r) => ({ id: r.id, date: r.start })),

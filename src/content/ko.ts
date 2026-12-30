@@ -753,6 +753,8 @@ export const ko = {
       short: (n: number) => `${n}학점 더 넣어야 해요`,
       /** put: 남은 학점 가운데 로드맵에 과목을 넣어 둔 만큼 */
       split: (parts: { name: string; left: number; put: number }[]) => `남은 학점: ${parts.map((p) => `${p.name} ${p.left}${p.put > 0 ? `(${p.put} 넣음)` : ''}`).join(' · ')}`,
+      /** 일반선택이 모자란데 교양은 넘게 들었을 때(결정 87) */
+      overLiberal: (note: string, n: number) => `${note} · 넘친 교양 ${n}학점은 빼고 셌어요`,
       splitName: { 전공기초: '기초', 전공필수: '필수', 전공선택: '선택' },
       aria: (name: string, text: string, note: string, done: number) => `${name} ${text} ${note}. 마친 학점 ${done}. 누르면 이 칸만 진하게 보여요`,
     },
