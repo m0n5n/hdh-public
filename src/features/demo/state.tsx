@@ -431,13 +431,15 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       if (note) showToast(note);
     },
     startTrial: (id, as = 'blank') => {
+      // 1학년: 먼저 보던 학생이 남아 있으면 그 학생의 조합이 보인다. 처음 온 사람으로 돌려놓고 연다
+      if (id === null) return jumpTo('explore', DEFAULT_SESSION);
       const started = (list: Roadmap[] | undefined) => list?.length === 1 && list[0].title === build.title;
       if (as === 'example') {
         // 빈 로드맵에서 짜던 것이 있어도 예시는 다 짠 것으로 연다
         setRoadmapsBy((all) => (started(all[id]) ? { ...all, [id]: undefined } : all));
         return jumpTo('home', { studentId: id, signedIn: true, role: 'student' });
       }
-      setRoadmapsBy((all) => (started(all[id]) ? all : { ...all, [id]: [{ ...blankRoadmap(STUDENTS[id], initialFor(id)[0]), title: build.title }] }));
+      setRoadmapsBy((all) => ({ ...all, [id]: [{ ...blankRoadmap(STUDENTS[id], initialFor(id)[0]), title: build.title }] }));
       jumpTo('roadmap', { studentId: id, signedIn: true, role: 'student' });
     },
     signInAdmin: () => jumpTo('admin', { studentId, signedIn: true, role: 'admin' }),
