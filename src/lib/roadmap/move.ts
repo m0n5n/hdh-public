@@ -44,14 +44,14 @@ const isCourse = (i: PlanItem): i is Extract<PlanItem, { kind: 'course' }> => i.
 
 /** 학기 한도(수강신청 학점)에 들어가는 학점. 상상더학기(여름) · 한도 밖 출처 · 교과 밖 항목은 0 */
 export function capCredits(item: PlanItem, cur: Curriculum): number {
-  if (item.kind === 'course') return item.source === 'imagine-summer' || item.status === 'dropped' ? 0 : (cur.catalog.get(item.code)?.credits ?? 0);
+  if (item.kind === 'course') return item.season || item.source === 'imagine-summer' || item.status === 'dropped' ? 0 : (cur.catalog.get(item.code)?.credits ?? 0);
   if (item.kind === 'credits') return item.credits;
   return 0;
 }
 
 /** 이번 학기 수강신청이 끝났는지: 지금 학기에 수강 중인 과목이 있으면 그 학기에는 새로 넣거나 빼지 않는다 */
 export function inSession(student: Pick<Student, 'completedTerms'>, roadmap: Pick<Roadmap, 'terms'>): boolean {
-  return (roadmap.terms.find((t) => t.term === student.completedTerms + 1)?.items ?? []).some((i) => i.kind === 'course' && i.status === 'enrolled');
+  return (roadmap.terms.find((t) => t.term === student.completedTerms + 1)?.items ?? []).some((i) => i.kind === 'course' && i.status === 'enrolled' && !i.season);
 }
 
 interface Context {
@@ -87,13 +87,13 @@ export function movePlan({ student, roadmap, cur, check }: Context, from: number
   const blocked = (it: PlanItem, term: number, moved: { item: PlanItem; term: number }[]): MoveBlock | null => {
     if (term < current) return { kind: 'past' };
     const academic = it.kind === 'course' || it.kind === 'credits';
-    if (academic && term === closed) return { kind: 'in-session' };
+    if (academic && term === closed && !(it.kind === 'course' && it.season)) return { kind: 'in-session' };
     if (academic && abroad.has(term)) return { kind: 'abroad' };
     const semester = semesterOf(s, term);
     // 계절학기 칸: 여름은 1학기 뒤, 겨울은 2학기 뒤
-    if (it.kind === 'custom' && it.season && (it.season === 'summer' ? 1 : 2) !== semester) return { kind: 'semester', semester: semester === 1 ? 2 : 1 };
+    if ((it.kind === 'custom' || it.kind === 'course') && it.season && (it.season === 'summer' ? 1 : 2) !== semester) return { kind: 'semester', semester: semester === 1 ? 2 : 1 };
     if (!isCourse(it)) return null;
-    if (!isOffered(cur, it.code, semester)) return { kind: 'semester', semester: semester === 1 ? 2 : 1 };
+    if (!it.season && !isOffered(cur, it.code, semester)) return { kind: 'semester', semester: semester === 1 ? 2 : 1 };
     const without = new Set(moved.map((m) => m.item));
     const added = moved.flatMap((m) => (isCourse(m.item) ? [{ code: m.item.code, term: m.term }] : []));
     const unmet = unmetPrerequisites(cur, versions, it.code, passed, earlier(term, without, added));

@@ -7,8 +7,10 @@ import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
 import { Tag } from '@/components/ui';
 import { imagineLimits } from '@/lib/engine';
-import { seasonAfter, semesterOf, type PlanItem, type Roadmap, type RoadmapCheck } from '@/lib/roadmap';
-import { cur, passedCodes } from '@/features/demo/data';
+import { calendarOf, inSession, seasonAfter, semesterOf, type PlanItem, type Roadmap, type RoadmapCheck } from '@/lib/roadmap';
+import { records } from '@/content/records';
+import { termLabel } from '@/lib/engine/graduation';
+import { cur, passedCodes, termEnded } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { courseStyles } from '@/features/courseStyle/components/CourseStyle';
 import { SourceChipRow, TermBar, TermSourceMenu } from '@/features/creditSources/components/CreditSources';
@@ -19,6 +21,7 @@ import { buildTermCheck, termRecord } from '../termCheck';
 import { buildRoadmapViewModel } from '../viewModel';
 import type { CriticalPath } from '@/lib/roadmap';
 import { AddItem } from './AddItem';
+import { FinishTerm, RecordFix } from './RecordFix';
 import { TermCheck, TermRecord } from './TermCheck';
 
 const q = ko.roadmapSimple;
@@ -38,6 +41,7 @@ export function TermSheetBody({
   onOpenItem,
   onTimetable,
   onLeave,
+  onFixed,
 }: {
   term: number;
   roadmap: Roadmap;
@@ -53,14 +57,20 @@ export function TermSheetBody({
   onOpenItem: (index: number) => void;
   onTimetable: () => void;
   onLeave: (to: 'todo' | 'status') => void;
+  /** 들은 과목을 고친 뒤 시트를 닫는다 */
+  onFixed: () => void;
 }) {
-  const { student, showToast } = useApp();
+  const { student, studentId, showToast } = useApp();
   const [adding, setAdding] = useState(true);
+  const [late, setLate] = useState(false);
   const [more, setMore] = useState(false);
   const passed = useMemo(() => passedCodes(student), [student]);
   const vm = useMemo(() => buildRoadmapViewModel(check, roadmap, cur, courseStyles), [check, roadmap]);
   const current = student.completedTerms + 1;
   const past = term < current;
+  // 수강 중인 학기에는 새 과목을 넣지 않는다. 종강한 뒤면 끝난 학기라고 말한다(결정 78)
+  const closed = term === current && inSession(student, roadmap);
+  const ended = closed && termEnded(calendarOf(student, term));
   const semester = semesterOf(student, term);
   const t = roadmap.terms.find((x) => x.term === term) ?? { term, items: [] };
   const sum = vm.terms.find((x) => x.term === term);
@@ -71,7 +81,7 @@ export function TermSheetBody({
   return (
     <div className="space-y-3 p-4" data-term-detail={term}>
       {termCheck && <TermCheck view={termCheck} onChecklist={() => onLeave('todo')} onStatus={() => onLeave('status')} />}
-      {record && <TermRecord view={record} />}
+      {record && studentId !== 'me' && <TermRecord view={record} />}
       {sum && !past && (
         <div className="space-y-1" data-term-guide>
           {sum.mySemester && <p className="text-caption font-bold text-deep">{sum.mySemester}</p>}
@@ -100,7 +110,8 @@ export function TermSheetBody({
           )}
         </div>
       )}
-      {past && (
+      {past && studentId === 'me' && <RecordFix term={term} roadmap={roadmap} onDone={onFixed} />}
+      {past && studentId !== 'me' && (
         <section aria-label={b.term.courses}>
           <h3 className="text-caption font-bold text-muted">{b.term.courses}</h3>
           <ul className="divide-y divide-line-soft">
@@ -119,8 +130,18 @@ export function TermSheetBody({
       )}
       {!past && (
         <>
+          {closed && (
+            <div className="rounded-box bg-band px-3 py-1" data-term-closed={ended ? 'ended' : 'taking'}>
+              <p className="py-2 text-caption font-semibold text-ink">{ended ? records.closed.ended(termLabel(term)) : records.closed.taking(termLabel(term))}</p>
+              {studentId === 'me' && <FinishTerm roadmap={roadmap} onDone={onFixed} />}
+              <button type="button" aria-pressed={late} onClick={() => { setLate((x) => !x); setAdding(true); }} className="hdh-press flex min-h-[44px] w-full items-center gap-2 text-left text-caption font-bold text-blue" data-late-add>
+                <Icon name="plus" size={16} className="flex-none" />
+                {records.closed.late}
+              </button>
+            </div>
+          )}
           {adding ? (
-            <AddItem term={term} roadmap={roadmap} onAdd={onAddItem} onClose={() => setAdding(false)} />
+            <AddItem key={String(late)} closed={closed && !late} late={late} term={term} roadmap={roadmap} onAdd={onAddItem} onClose={() => setAdding(false)} />
           ) : (
             <button type="button" data-term-add onClick={() => setAdding(true)} className="hdh-press flex min-h-[44px] w-full items-center justify-center gap-1 rounded-box border border-dashed border-blue text-caption font-bold text-blue">
               <Icon name="plus" size={16} />

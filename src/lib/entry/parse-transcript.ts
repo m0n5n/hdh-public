@@ -95,7 +95,8 @@ const num = (t: string | undefined): number | null => (t !== undefined && /^-?\d
 /** 칸 나누기: 탭이나 여러 칸 띄어쓰기를 칸 경계로 보고, 칸 안의 띄어쓰기도 낱말로 나눈다 */
 const tokensOf = (line: string) => line.replace(/ /g, ' ').trim().split(/\s+/).filter(Boolean);
 
-const TERM_RE = /(\d{4})\s*학년도\s*([12])\s*학기/;
+// "2026 학년도 1 학기" · "2026년 1학기" · "2026-1학기" · "2026 1학기"
+const TERM_RE = /(20\d{2})\s*(?:학년도|년도|년)?\s*[-./]?\s*제?\s*([12])\s*학기/;
 const SEASON_RE = /(\d{4})\s*학년도\s*(여름|하계|겨울|동계)\s*(?:계절)?\s*(?:학기)?/;
 const TOTAL_LABELS: Record<keyof Totals, string> = { attempted: '신청학점', earned: '취득학점', points: '평점총계', gpa: '평균평점' };
 const OVERALL_RE = /총\s*성적|전체\s*(?:성적|합계)|누계/;
@@ -196,7 +197,7 @@ export function parseTranscript(text: string): TranscriptParse {
   lines.forEach((raw, idx) => {
     const line = raw.trim();
     if (!line) return;
-    const tokens = tokensOf(line);
+    let tokens = tokensOf(line);
     const lineNo = idx + 1;
 
     // 머리 표 다음 줄의 값
@@ -230,7 +231,10 @@ export function parseTranscript(text: string): TranscriptParse {
 
     const season = line.match(SEASON_RE);
     const term = line.match(TERM_RE);
-    if ((term || season) && !tokens.some(isCode)) {
+    // 학기 이름과 과목이 한 줄에 붙어 온 경우(줄 맨 앞의 학기 이름만): 학기를 바꾸고 남은 글은 과목으로 읽는다.
+    // 놓치면 다음 학기 과목이 앞 학기에 합쳐져 한 학기 30학점이 된다(결정 78)
+    const glued = tokens.some(isCode) && (season ?? term)?.index === 0;
+    if ((term || season) && (glued || !tokens.some(isCode))) {
       const year = Number((term ?? season)![1]);
       const s: Season | null = season ? (/여름|하계/.test(season[2]) ? 'summer' : 'winter') : null;
       const semester: 1 | 2 = s ? (s === 'summer' ? 1 : 2) : (Number(term![2]) as 1 | 2);
@@ -238,7 +242,8 @@ export function parseTranscript(text: string): TranscriptParse {
       current = terms.find((t) => t.key === key) ?? null;
       if (!current) terms.push((current = { key, term: `${year}-${semester}`, year, semester, season: s, courses: [], school: null }));
       overallNext = false;
-      return;
+      if (!glued) return;
+      tokens = tokensOf(line.slice((season ?? term)![0].length));
     }
 
     if (OVERALL_RE.test(line) && !tokens.some(isCode) && tokens.every((t) => num(t) === null)) {
@@ -299,6 +304,19 @@ export function parseTranscript(text: string): TranscriptParse {
   });
 
   return { header, terms, courses: terms.flatMap((t) => t.courses), ungraded, overall, schoolCategories, unitRows, unreadLines };
+}
+
+/**
+ * 성적이 일부만 나온 학기(학기 말): 성적이 나온 과목은 "마침", 아직인 과목은 "수강 중"으로 갈라지면 같은 학기가 둘이 된다.
+ * 그 학기의 과목을 모두 수강 중으로 둔다(결정 78). extra: 학생이 직접 적은 수강 중 과목 코드
+ */
+export function holdOpenTerm(p: TranscriptParse, extra: readonly string[] = []): { parse: TranscriptParse; held: ParsedCourse[] } {
+  const last = p.terms.filter((t) => !t.season && t.courses.length > 0).sort((a, b) => a.term.localeCompare(b.term)).at(-1);
+  if (!last) return { parse: p, held: [] };
+  const open = p.ungraded.some((c) => c.term === last.term) || extra.some((code) => last.courses.some((c) => c.code === code));
+  if (!open) return { parse: p, held: [] };
+  const terms = p.terms.map((t) => (t === last ? { ...t, courses: [], school: null } : t));
+  return { parse: { ...p, terms, courses: terms.flatMap((t) => t.courses), ungraded: [...p.ungraded, ...last.courses] }, held: last.courses };
 }
 
 // ---------- 검산 ----------

@@ -7,7 +7,7 @@ import type { Area, Category, Student } from '@/lib/curriculum/schema';
 import { applyChange, assess, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
 import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, seasonalWishes, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap, type SeasonalWish } from '@/lib/roadmap';
 import { seasonalWishTime } from '@/lib/calendar/seasonal';
-import { currentSemester, loadCalendar, nextPeriod, schoolDate } from '@/lib/calendar';
+import { currentSemester, loadCalendar, nextPeriod, schoolDate, sessionTermOf } from '@/lib/calendar';
 import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import type { TopicId } from '@/lib/consult';
@@ -125,20 +125,24 @@ const newId = () => `r-${Date.now().toString(36)}-${Math.random().toString(36).s
  * 기록에 나온 학기를 오래된 순으로 세어 순번을 매긴다.
  */
 export function ordinalOf(s: Student, term: string): number {
-  const recorded = [...new Set(s.records.map((r) => r.term))].sort();
+  const recorded = [...new Set(s.records.filter((r) => !r.season).map((r) => r.term))].sort();
   const i = recorded.indexOf(term);
   if (i >= 0 && recorded.length === s.completedTerms) return i + 1;
   const [y, sem] = term.split('-').map(Number);
   return (y - s.admissionYear) * 2 + sem - (s.entrySemester - 1);
 }
 
+/** 계절학기 과목이 놓일 학기: 그 학기까지 다닌 정규 학기 수 */
+export const seasonHome = (s: Pick<Student, 'records'>, term: string): number => new Set(s.records.filter((r) => !r.season && r.term <= term).map((r) => r.term)).size;
+
 /** 지난 학기는 이수 내역으로 채운다(마친 과목). */
 function pastTerms(s: Student): PlanTerm[] {
   const by = new Map<number, PlanItem[]>();
   for (const r of s.records) {
-    const t = ordinalOf(s, r.term);
+    // 휴학 중에 들은 계절학기는 그 앞에 다닌 학기 아래에 둔다
+    const t = r.season ? Math.max(1, seasonHome(s, r.term)) : ordinalOf(s, r.term);
     if (t < 1 || t > s.completedTerms) continue;
-    by.set(t, [...(by.get(t) ?? []), { kind: 'course', code: r.code, area: r.area ?? 'free', status: 'done' }]);
+    by.set(t, [...(by.get(t) ?? []), { kind: 'course', code: r.code, area: r.area ?? 'free', status: 'done', ...(r.season ? { season: r.season } : {}) }]);
   }
   return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([term, items]) => ({ term, items }));
 }
@@ -360,6 +364,12 @@ const calendar = loadCalendar();
 /** 오늘이 수업 기간인 달력 학기(학사일정의 개강~종강). 방학이면 null. 기준 학기 표시(K-5)에 쓴다 */
 /** 이번 학기(AK-2): 오늘 날짜와 학사일정으로 정한다(lib/calendar currentSemester). 홈 · 로드맵 · 시간표 · 졸업요건이 함께 쓴다 */
 export const thisSemester = (today: string = todayIso()) => currentSemester(calendar, today);
+/** 그 달력 학기가 종강했는지 */
+export const termEnded = (t: { year: number; semester: 1 | 2 }, today: string = todayIso()): boolean => {
+  const now = currentSemester(calendar, today);
+  const gap = now.year * 2 + now.semester - (t.year * 2 + t.semester);
+  return gap > 0 || (gap === 0 && sessionTermOf(calendar, today) === null);
+};
 /** 다음(또는 지금) 트랙선택 신청 기간(신입생 홈, AK-2) */
 export const nextTrackSelect = (today: string = todayIso()) => nextPeriod(calendar, 'track-select', today);
 export interface Todo {

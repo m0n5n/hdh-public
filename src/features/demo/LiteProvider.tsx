@@ -75,6 +75,7 @@ export function LiteProvider({ children, upgrade }: { children: ReactNode; upgra
     signInAdmin: () => upgrade((c) => c.signInAdmin()),
     signInAdvisor: (to) => upgrade((c) => c.signInAdvisor(to)),
     signOut: () => {},
+    fixMe: (info, roadmap) => upgrade((c) => c.fixMe(info, roadmap)),
     saveMe: (info, to, roadmap) => upgrade((c) => c.saveMe(info, to, roadmap)),
     clearMe: later((c) => c.clearMe()),
     setEnglishExempt: (v) => upgrade((c) => c.setEnglishExempt(v)),

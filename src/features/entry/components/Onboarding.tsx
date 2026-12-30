@@ -4,7 +4,7 @@
 // 성적표 인식은 브라우저 안에서만 한다(lib/entry). 붙여 넣은 글과 이름·학번은 저장하지 않는다.
 import { useMemo, useState } from 'react';
 import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/build-student';
-import { inferGaps, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
+import { inferGaps, holdOpenTerm, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
 import type { Area } from '@/lib/curriculum/schema';
 import type { InProgressCourse } from '@/lib/roadmap';
 import { blankRoadmap, buildInitialRoadmap, courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
@@ -31,6 +31,7 @@ import {
   previewReport,
   programOptions,
   searchCourses,
+  settleAreas,
   targetTerms,
   unitsOfAffiliation,
 } from '@/features/entry/viewModel';
@@ -38,6 +39,7 @@ import { Button, Card, Chip, FIELD, Mark, Note, PageTitle, Select, Tag } from '@
 import { Illustration } from '@/components/illustrations/Isometric';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
 import { Icon } from '@/components/icons';
+import { records } from '@/content/records';
 import { singleMajor } from '@/content/singleMajor';
 import { build } from '@/content/build';
 import { ko } from '@/content/ko';
@@ -72,6 +74,8 @@ export function Onboarding() {
   // 2단계
   const [text, setText] = useState('');
   const [parse, setParse] = useState<TranscriptParse | null>(null);
+  /** 성적이 덜 나와 수강 중으로 둔 과목 수 */
+  const [held, setHeld] = useState(0);
   const [yearAnswered, setYearAnswered] = useState(false);
   const [choices, setChoices] = useState<Record<string, UnknownChoice>>({});
   // 3단계
@@ -101,13 +105,15 @@ export function Onboarding() {
     targetJob: jobId === 'own' ? jobText.trim() || undefined : JOBS.find((j) => j.id === jobId)?.name,
   };
   // 고른 값이 바뀔 때마다 다시 만든다(과목 수십 개라 가볍다)
-  const student = (() => {
+  const made = (() => {
     try {
-      return buildStudent(parse ?? EMPTY, profile, choices);
+      return settleAreas(cur, buildStudent(parse ?? EMPTY, profile, choices), parse ?? EMPTY);
     } catch {
       return null;
     }
   })();
+
+  const student = made;
 
   const pickMajors = (next: MajorPick) => {
     setProgram(next.program);
@@ -121,7 +127,8 @@ export function Onboarding() {
     pickMajors(pickAffiliationMajors(cur, { program, slots }, list));
   };
   const read = () => {
-    const p = parseTranscript(text);
+    const { parse: p, held: open } = holdOpenTerm(parseTranscript(text));
+    setHeld(open.length);
     setParse(p);
     setChoices({});
     setYearAnswered(false);
@@ -138,6 +145,10 @@ export function Onboarding() {
   };
   const finish = () => {
     markGuideSeen();
+    // 마침으로 읽은 과목을 이번 학기 수강 중에도 직접 넣었으면 같은 학기가 둘로 갈라진다. 그 학기를 수강 중으로 둔다(결정 78)
+    const settled = parse ? holdOpenTerm(parse, enrolled.map((c) => c.code)) : null;
+    const student = settled && settled.held.length > 0 ? settleAreas(cur, buildStudent(settled.parse, profile, choices), settled.parse) : made;
+    const taking = [...enrolled, ...(settled?.held ?? []).filter((c) => !enrolled.some((e) => e.code === c.code))];
     if (!student) return setError(t.basic.bundleError);
     const problem = bundleProblem(cur, student);
     if (problem) {
@@ -153,7 +164,7 @@ export function Onboarding() {
     }
     const info: MyInfo = {
       student,
-      enrolled: enrolled.map((c) => ({ code: c.code, area: c.area })),
+      enrolled: taking.map((c) => ({ code: c.code, area: c.area })),
       goals: { jobId: jobId || undefined, jobText: jobId === 'own' ? jobText.trim() || undefined : undefined, targetTerm: target || undefined, interests },
       readCourses: student.records.length + student.customRecords.length,
     };
@@ -360,7 +371,7 @@ export function Onboarding() {
         </Card>
       )}
 
-      {!freshman && step === 1 && <PasteStep text={text} setText={setText} read={read} parse={parse} yearAnswered={yearAnswered} acceptYear={acceptYear} rejectYear={() => { setYearAnswered(true); setStep(0); }} choices={choices} setChoices={setChoices} student={student} isDept={isDept} />}
+      {!freshman && step === 1 && <PasteStep held={held} text={text} setText={setText} read={read} parse={parse} yearAnswered={yearAnswered} acceptYear={acceptYear} rejectYear={() => { setYearAnswered(true); setStep(0); }} choices={choices} setChoices={setChoices} student={student} isDept={isDept} />}
 
       {!freshman && step === 2 && (
         <Card>
@@ -486,6 +497,7 @@ export function Onboarding() {
 }
 
 function PasteStep({
+  held,
   text,
   setText,
   read,
@@ -498,6 +510,7 @@ function PasteStep({
   student,
   isDept,
 }: {
+  held: number;
   text: string;
   setText: (v: string) => void;
   read: () => void;
@@ -578,6 +591,8 @@ function PasteStep({
                       </li>
                     ))}
                   </ul>
+                  {view.heavy && <p className="mt-1 text-caption font-semibold text-warn" data-heavy-term>{view.heavy}</p>}
+                  {held > 0 && <p className="mt-1 text-caption text-muted" data-held-term>{records.held(held)}</p>}
                   {view.seasonNote && <p className="mt-1 text-caption text-muted">{view.seasonNote}</p>}
                 </>
               )}

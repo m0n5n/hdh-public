@@ -1,0 +1,93 @@
+// 들은 과목 고치기 · 선택필수교양 · 계절학기 · 끝난 학기(D-068). 성적표는 만들어 낸 가상 자료다(tests/transcript/two-terms.txt).
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { axe, noHorizontalScroll, prepare, ready } from './helpers';
+
+const TEXT = readFileSync('tests/transcript/two-terms.txt', 'utf8');
+
+async function start(page: Page, text: string) {
+  await prepare(page);
+  await page.goto('/input');
+  await ready(page);
+  await page.getByLabel('입학년도', { exact: true }).selectOption('2021');
+  await page.getByLabel('소속 학부·학과', { exact: true }).selectOption('사회과학부');
+  await page.getByLabel(/^제1트랙/).selectOption('track-sclscn-5290');
+  await page.getByLabel(/^제2트랙/).selectOption('dept-convergence-security');
+  const next = page.locator('[data-guide="entry-next"]').first();
+  await next.click();
+  await page.locator('[data-guide="entry-paste"]').fill(text);
+  await page.locator('[data-guide="entry-read"]').click();
+  await next.click();
+  await next.click();
+  await next.click();
+  await page.waitForURL(/\/roadmap/);
+  await ready(page);
+}
+const past = async (page: Page) => {
+  for (const y of ['y1', 'y2', 'y3']) {
+    const fold = page.locator(`button[data-year-fold="${y}"][aria-expanded="false"]`);
+    if (await fold.isVisible()) await fold.click();
+  }
+};
+
+test('두 학기가 합쳐진 성적표: 알려 주고, 시트에서 학기를 옮겨 고친다', async ({ page }) => {
+  // 1학기 이름이 아예 없는 성적표: 2024-2 뒤의 과목이 2026-2 한 학기로 읽힌다
+  const [head, second] = TEXT.split('2026 학년도 2 학기\n');
+  const [before, first] = head.split('2026 학년도 1 학기\n');
+  await start(page, `${before}2026 학년도 2 학기\n${second.trimEnd()}\n${first}`);
+  const doubt = page.locator('[data-record-doubt]');
+  await expect(doubt).toContainText('3학년 1학기에 30학점이 들어 있어요');
+  await doubt.getByRole('button', { name: '고치기' }).click();
+  const sheet = page.locator('[data-record-fix]');
+  for (const name of ['정보보안개론', '암호학의 기초', '알고리즘 분석', '객체지향언어']) await sheet.getByLabel(`${name} 학기`, { exact: true }).selectOption('2026-1');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  await sheet.getByRole('button', { name: '고친 대로 저장' }).click();
+  await expect(doubt).toHaveCount(0);
+  await past(page);
+  if ((page.viewportSize()?.width ?? 0) < 1024) await page.locator('[data-year-tab="y3"]').click();
+  await expect(page.locator('[data-board-term="5"] [data-term-credits]')).toHaveText('12학점');
+  await expect(page.locator('[data-board-term="6"] [data-term-credits]')).toHaveText('18학점');
+  // 전공 이름표가 보인다
+  await expect(page.locator('[data-board-term="6"] [data-record-cell]', { hasText: '금융통계학' })).toContainText('필수');
+});
+
+test('일반선택으로 적힌 전공 과목을 전공으로 세고, 선택필수교양이 영역마다 보인다', async ({ page }) => {
+  await start(page, TEXT.replaceAll('전선\t', '일선\t'));
+  const ask = page.locator('[data-claim-ask]');
+  await expect(ask).toContainText('일반선택으로 적혀 있어요');
+  await ask.getByRole('button', { name: '전공으로 세기' }).click();
+  await expect(page.locator('[data-claim-note]')).toContainText('이수구분 변경을 신청해야');
+  const line = page.locator('[data-liberal-line]');
+  await expect(line).toContainText('3/3개 영역');
+  await expect(line.locator('[data-liberal-area="사회과학"]')).toHaveAttribute('data-state', 'empty');
+  await line.getByRole('button', { name: '어떤 과목으로 셌는지 보기' }).click();
+  await expect(line).toContainText('삶과 꿈');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+});
+
+test('종강한 학기: 정규 과목은 못 넣고, 계절학기 과목을 넣고, 성적을 넣어 마친다', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
+  // 2학기 첫 과목만 성적이 아직이다
+  const lines = TEXT.trimEnd().split('\n');
+  lines[lines.length - 1] = lines.at(-1)!.split('\t').slice(0, 4).join('\t');
+  await start(page, lines.join('\n'));
+  if ((page.viewportSize()?.width ?? 0) < 1024) await page.locator('[data-year-tab="y3"]').click();
+  const term = page.locator('[data-board-term="6"]');
+  await expect(term).toContainText('종강');
+  await page.locator('[data-term-menu="6"]').click();
+  const sheet = page.locator('[data-term-detail="6"]');
+  await expect(sheet.locator('[data-term-closed="ended"]')).toContainText('3학년 2학기는 끝났어요');
+  await expect(sheet.getByRole('button', { name: '교과', exact: true })).toHaveCount(0);
+  await expect(sheet.locator('[data-season-lead="winter"]')).toContainText('겨울 계절학기');
+  await sheet.getByTestId('course-option').first().click();
+  await expect(term).toContainText('겨울 계절');
+  await page.locator('[data-term-menu="6"]').click();
+  await sheet.getByRole('button', { name: '성적 넣고 학기 마치기' }).click();
+  for (const s of await sheet.locator('[data-finish-term] select').all()) await s.selectOption('A0');
+  expect(await axe(page)).toEqual([]);
+  await sheet.getByRole('button', { name: '이 학기 마치기' }).click();
+  await past(page);
+  await expect(page.locator('[data-board-term="6"]')).toContainText('마침');
+});
