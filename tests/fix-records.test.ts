@@ -112,7 +112,7 @@ describe('선택필수교양 한 줄', () => {
   });
   it('덜 채웠으면 몇 개 영역이 남았는지 말한다', () => {
     const v = line(TEXT.split('\n').filter((l) => !/GEN0649|GEN072[68]/.test(l)).join('\n'));
-    expect(v).toMatchObject({ done: false, counts: ['1/3개 영역'], note: '2개 영역을 더 들어야 해요' });
+    expect(v).toMatchObject({ done: false, counts: ['1/3개 영역'], note: '2개 영역을 더 들어야 해요', areasLeft: true, brief: '선필교 1/3 · 사회·자연·예체·융합 중 2개 더' });
   });
 });
 

@@ -61,6 +61,8 @@ export const records = {
   liberal: {
     title: '선택필수교양',
     brief: (count: string) => `선필교 ${count}`,
+    /** 아직 과목이 없는 영역과 더 들을 개수: "선필교 2/3 · 사회·자연·예체 중 1개 더" */
+    left: (done: number, min: number, names: string[], n: number) => `선필교 ${done}/${min} · ${names.join('·')} ${names.length > n ? `중 ${n}개 더` : '더'}`,
     /** 좁은 칸의 이름표 */
     short: { 인문학: '인문', 사회과학: '사회', '자연과학 및 정보기술': '자연', '예술과 체육': '예체', 융합교양: '융합' } as Record<string, string>,
     tag: (area: string) => `선필교 ${area}`,

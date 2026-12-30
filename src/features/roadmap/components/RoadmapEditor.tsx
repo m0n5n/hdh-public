@@ -99,7 +99,7 @@ function itemLink(item: PlanItem): string | null {
 }
 
 /** 막대의 아래 글을 바꾼다. 화면 낭독기 이름에도 같은 글이 들어간다 */
-const withNote = (x: NeedBar, note: string): NeedBar => ({ ...x, note, aria: b.need.aria(x.name, x.text, note, x.done) });
+const withNote = (x: NeedBar, note: string, split: boolean): NeedBar => ({ ...x, note, split, aria: b.need.aria(x.name, x.text, note, x.done) });
 
 export function RoadmapEditor() {
   const app = useApp();
@@ -601,7 +601,7 @@ export function RoadmapEditor() {
       {simple && box ? (
         <SimpleTop left={leftToPut} total={planTotal?.required ?? 0} building={building} term={box.label} issue={next.issues[0] ?? null} onRun={runNext} />
       ) : (
-        <NeedBars bars={liberal ? bars.map((x) => (x.id === 'liberal' ? withNote(x, `${x.note} · ${records.liberal.brief(liberal.counts[0])}`) : x)) : bars} picked={need} onPick={setNeed} />
+        <NeedBars bars={liberal ? bars.map((x) => (x.id === 'liberal' ? withNote(x, liberal.areasLeft ? liberal.brief : `${x.note} · ${liberal.brief}`, liberal.areasLeft) : x)) : bars} picked={need} onPick={setNeed} />
       )}
       {simple ? null : building && tray ? (
         <BuildSteps goal={goal.kind === 'none' ? null : goal.kind === 'job' ? goal.job.name : goal.text} credits={tray.credits} onGoal={goalSheet.show} onCheck={checkSheet.show} />

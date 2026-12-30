@@ -1,6 +1,7 @@
 {
   "_note": "업데이트 노트(/changes). 사람이 읽는 말로 한 줄씩. git log·docs/design-changelog.md·docs/decisions.md에 있는 사실만 옮긴다. 새 PR마다 맨 위에 한 줄을 더한다(docs/data-refresh.md \"업데이트 노트\"). kind: feature 새 기능 · data 학교 자료 · design 디자인 · fix 고침",
   "entries": [
+    { "date": "2026-12-30", "kind": "feature", "ref": "D-069", "title": "필수·선택이 몇 학점 남았는지 보여요", "body": "로드맵 위쪽 막대에 전공마다 남은 필수와 선택을 적어요. 교양에는 선택필수교양의 남은 영역 이름이 나와요." },
     { "date": "2026-12-30", "kind": "feature", "ref": "D-068", "title": "들은 과목을 고칠 수 있어요", "body": "지난 학기 과목을 누르면 학기를 옮기고 빼고 이수구분을 바꿔요. 되돌리기도 돼요." },
     { "date": "2026-12-30", "kind": "feature", "ref": "D-068", "title": "선택필수교양을 영역마다 보여요", "body": "어느 영역을 들었고 몇 개가 남았는지 로드맵에서 바로 봐요." },
     { "date": "2026-12-30", "kind": "feature", "ref": "D-068", "title": "계절학기 과목을 넣어요", "body": "들은 계절학기도, 앞으로 들을 계절학기도 과목으로 넣어요." },

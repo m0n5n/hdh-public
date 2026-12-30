@@ -751,6 +751,8 @@ export const ko = {
       left: (n: number) => `${n}학점은 과목을 골라야 해요`,
       done: '과목을 모두 정했어요',
       short: (n: number) => `${n}학점 더 넣어야 해요`,
+      split: (parts: { name: string; left: number }[]) => `남은 학점: ${parts.map((p) => `${p.name} ${p.left}`).join(' · ')}`,
+      splitName: { 전공기초: '기초', 전공필수: '필수', 전공선택: '선택' },
       aria: (name: string, text: string, note: string, done: number) => `${name} ${text} ${note}. 마친 학점 ${done}. 누르면 이 칸만 진하게 보여요`,
     },
     next: {
