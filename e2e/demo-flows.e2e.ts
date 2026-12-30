@@ -288,6 +288,8 @@ test('저장소가 막힌 브라우저(사생활 보호 모드)에서도 이번 
   // 느린 기기(CI)에서는 main이 보인 뒤에도 학기 칸이 늦게 그려진다. 과목이 다 그려진 뒤에 센다
   await expect(page.locator('[data-roadmap-board]')).toBeVisible();
   const before = await remove.count();
+  // 저장이 안 되니 처음 온 사람의 간단히 보기로 열린다. 전체 보기를 고르면 이번 방문 동안 남는다(AO-5)
+  await page.locator('[data-view-full]').click();
   await addFirstCourse(page);
   await expect(remove).toHaveCount(before + 1);
   // 화면을 옮겨 다녀도(같은 방문) 남아 있다
