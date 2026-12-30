@@ -307,9 +307,8 @@ export function Onboarding() {
     markGuideSeen();
     if (!inScene) keepDraft(null);
     const info: MyInfo = { student: mine, enrolled: freshman ? [] : enrolled, goals: { jobId: jobId || undefined, jobText: jobId === 'own' ? jobText.trim() || undefined : undefined, targetTerm: freshman || !target ? undefined : target, interests: freshman ? [] : interests }, readCourses };
-    // 신입생은 빈 로드맵에서 하나씩 짠다(AO-1). 이수 내역이 있는 학생은 남은 학기를 채운 답을 먼저 본다
-    if (freshman) saveMe(info, 'roadmap', { ...blankRoadmap(mine, buildInitialRoadmap('me', mine, [])), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
-    else saveMe(info, 'roadmap');
+    // 신입생도 재학생도 빈 로드맵에서 하나씩 짠다(AO-1, D-079). 마친 학기와 지금 듣는 과목만 들어 있고, 나머지는 학생이 "자동으로 채우기"를 눌러야 채운다
+    saveMe(info, 'roadmap', { ...blankRoadmap(mine, buildInitialRoadmap('me', mine, info.enrolled)), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
   };
 
   const short = at === 'school' || at === 'first' || at === 'second' || at === 'done' ? shortNote(basic, year) : null;

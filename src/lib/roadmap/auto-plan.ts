@@ -4,7 +4,7 @@
 // 채우는 순서: ① 놓치면 1년 밀리는 과목(한 학기에만 열리는 필수 과목, 다른 과목이 기다리는 선수과목) ② 남은 전공필수(고를 수 있으면
 // 첫 학기에 열리는 것부터) ③ 전공기초 ④ 남은 선택필수교양 영역 ⑤ 전공선택(단위별 남은 전공 학점까지) ⑥ 졸업 130학점까지 일반선택(진로 과목 먼저).
 // 다 채운 뒤에는 과목 묶음을 그대로 두고 학기만 고른다(AM-1, balance.ts): 한 학기 전공기초·전공필수 4과목 이하, 2026년 시간표의 이수 학년보다 두 학년 이상
-// 이르지 않게, 학기 학점을 고르게. 지킬 수 없으면 풀고 까닭을 relaxed에 남긴다.
+// 이르지 않게, 학기 학점을 고르게, 고르지 않은 칸을 학기마다 나눠서(D-079). 지킬 수 없으면 풀고 까닭을 relaxed에 남긴다.
 // 지킬 것: 학기 한도, 개설 학기(1학기만/2학기만), 공식 선수과목 순서, 이미 들었거나 수강 중인 과목 제외, 같은 과목 중복 금지, 고정 과목은 그대로.
 // 최근에 안 열린 과목과 이수 학년 자료가 없는 고학년 과목은 앞 학년에 넣지 않고(earliestAutoTerm), 코드가 달라도 이름이 같은 과목은 한 번만 넣는다(AN-1).
 // 계절학기·학점교류·K-MOOC는 켰을 때만 쓰고, 그 학기에 무엇이 열릴지 자료가 없어 과목을 정하지 않은 학점 칸으로만 넣는다.
@@ -585,6 +585,7 @@ function balance(terms: AutoTerm[], opens: (code: string, term: number, now: num
       term,
       credits: item.credits,
       required: isRequired(item),
+      slot: !item.code,
       // 교양필수는 이수 학년 자료가 없어 1학년으로 본다(자료가 없어 정한 배치 규칙, docs/decisions.md 64)
       year: item.code ? (courseYearOf(item.code) ?? (item.reason.kind === 'liberal-required' || (item.area === 'liberal' && item.reason.kind === 'one-semester') ? 1 : null)) : null,
       allowed: item.fixed || term > NORMAL_TERMS ? [term] : item.code ? all.filter((t) => opens(item.code!, t, term)) : all,

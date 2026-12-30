@@ -148,25 +148,24 @@ export function FillPanel({ term, termNo, heading, items, slots, tones, onAdd, o
           </li>
         ))}
       </ul>
-      <div className="mt-3 grid gap-1">
+      <div className="mt-3 grid gap-2">
         <Button onClick={onAll}>
           <span data-tray-all>{build.tray.all(items.length + slots.length)}</span>
         </Button>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
-          <button type="button" onClick={onOther} data-tray-other className={`${SMALL} text-blue`}>
-            {build.tray.other}
-          </button>
-          <FillAll onFill={onFill} />
-        </div>
+        <FillAll onFill={onFill} />
+        <button type="button" onClick={onOther} data-tray-other className={`${SMALL} text-blue`}>
+          {build.tray.other}
+        </button>
         {fold}
       </div>
     </section>
   );
 }
 
+/** 자동으로 채우는 것은 늘 이 단추로만(D-079): 시작할 때 저절로 채우지 않는다 */
 function FillAll({ onFill }: { onFill: () => void }) {
   return (
-    <button type="button" onClick={onFill} data-tray-fill className={`${SMALL} text-muted underline underline-offset-4`}>
+    <button type="button" onClick={onFill} data-tray-fill className="hdh-press inline-flex min-h-[48px] w-full items-center justify-center rounded-box border border-line bg-card px-4 text-body font-bold text-ink">
       {build.tray.fill}
     </button>
   );
@@ -182,7 +181,9 @@ export function DonePanel({ piece, heading, onNext, onFill }: { piece: PuzzlePie
       <Button full onClick={onNext}>
         <span data-term-next>{t.next}</span>
       </Button>
-      <FillAll onFill={onFill} />
+      <div className="mt-2">
+        <FillAll onFill={onFill} />
+      </div>
     </section>
   );
 }

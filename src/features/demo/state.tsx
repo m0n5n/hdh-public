@@ -460,7 +460,7 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       setEnglishExemptBy((all) => ({ ...all, me: undefined }));
       setCustomBy((all) => ({ ...all, me: undefined }));
       setOperatedBy((all) => ({ ...all, me: undefined }));
-      if (!roadmap) setWelcome({ courses: info.readCourses, screen: 'home', seen: false });
+      if (!roadmap || info.readCourses > 0) setWelcome({ courses: info.readCourses, screen: 'home', seen: false });
       log('onboarding_done', { courses: info.readCourses });
       // 성적표 붙여넣기를 마치면 바로 질문 3개로 계획 만들기(T-1). 신입생 시작(AK-2)은 4년 초안이 바로 있는 홈으로. 홈 알림은 홈에 들어갈 때 한 번
       jumpTo(to, { studentId: 'me', signedIn: true, role: 'student' });

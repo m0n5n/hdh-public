@@ -15,6 +15,11 @@ async function start(page: Page, text: string) {
   await finishStart(page);
   await ready(page);
 }
+/** 재학생도 빈 로드맵에서 시작하므로(D-079), 다 짠 로드맵을 보는 시험은 학생처럼 단추를 눌러 채운다 */
+const fill = async (page: Page) => {
+  await page.locator('[data-tray-fill]:visible').first().click();
+  await expect(page.locator('[data-tray-fill]')).toHaveCount(0);
+};
 const past = async (page: Page) => {
   for (const y of ['y1', 'y2', 'y3']) {
     const fold = page.locator(`button[data-year-fold="${y}"][aria-expanded="false"]`);
@@ -96,6 +101,7 @@ test('마친 학기에 K-MOOC를 넣으면 보드에 보이고 단계를 바꾼�
 
 test('과목에 담당 교수가 나오고, 학적을 고르면 신청할 수 있는 과목만 넣는다(D-074)', async ({ page }) => {
   await start(page, TEXT);
+  await fill(page);
   await page.locator('button[data-pick]:not([data-slot])').first().click();
   const box = page.locator('[data-course-teacher]');
   await expect(box).toContainText('교수님');
@@ -116,6 +122,7 @@ test('과목에 담당 교수가 나오고, 학적을 고르면 신청할 수 �
 test('남은 과목을 학기로 나눠 보고, 고르지 않은 칸을 빼고, 듣고 있는 계절학기 과목을 넣는다(D-073)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
   await start(page, TEXT);
+  await fill(page);
   const pc = (page.viewportSize()?.width ?? 0) >= 1024;
   await page.locator('[data-remaining-open]:visible').first().click();
   const list = page.locator('[data-remaining]:visible').first();
@@ -146,6 +153,7 @@ test('남은 과목을 학기로 나눠 보고, 고르지 않은 칸을 빼고, 
 test('학점이 모자라면 방학에 채우는 방법이 나오고, 홈 할 일에 신청 기간이 나온다(D-073)', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
   await start(page, TEXT);
+  await fill(page);
   const help = page.locator('[data-vacation-help]');
   await expect(help).toContainText('학점이 모자라요');
   await help.getByRole('button', { name: /채우는 방법 보기/ }).click();

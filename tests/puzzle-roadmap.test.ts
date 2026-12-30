@@ -130,6 +130,8 @@ describe('칸을 채워도 졸업이 나빠지지 않는다', () => {
     ['track-biz-econ', 'track-econ-fin', 'data'],
     ['track-bigdata', 'track-sclscn-5269', 'museum'],
     ['track-engineering-4889', 'track-design-5105', 'fin-data'],
+    // 한 학기에 1학점 칸과 3학점 칸이 함께 있어, 작은 칸을 3학점 과목으로 먼저 채우면 옆 영역이 비던 조합(D-079)
+    ['track-design-5140', 'track-sclscn-5262', 'museum'],
   ];
   it.each(CASES)('%s + %s, 목표 %s: 칸을 모두 골라도 여덟 학기에 졸업한다', (a, b, jobId) => {
     const s = freshPairStudent(a, b, 2026, () => undefined);

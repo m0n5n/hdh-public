@@ -82,6 +82,11 @@ const lacks = (c: RoadmapCheck): number[] => {
   return [c.graduationTerm ?? Number.MAX_SAFE_INTEGER, s?.credits ?? 0, (s?.units ?? []).reduce((n, u) => n + u.credits + u.missingRequired.length, 0), s?.liberal ?? 0, s?.liberalAreas ?? 0, s?.free ?? 0];
 };
 
+interface Put {
+  next: Roadmap;
+  check: RoadmapCheck;
+}
+
 /**
  * 그 학기의 고르지 않은 칸을 과목 고르기 창의 순서로 채운다. 넣어도 졸업이 늦어지거나 모자란 것이 늘지 않는 첫 과목이다
  * (예: 인문 영역을 채울 칸에 이미 넣은 영역의 과목이 들어가지 않게). 고를 과목이 없는 칸은 그대로 둔다
@@ -93,23 +98,28 @@ export function pickSlots({ student, roadmap, cur }: Plan, term: number, options
   const stuck = new Set<PlanItem>();
   for (;;) {
     const items = r.terms.find((x) => x.term === term)?.items ?? [];
-    const index = items.findIndex((i) => isSlot(i) && !stuck.has(i));
-    if (index < 0) return r;
-    const choices = buildPick({ student, roadmap: r, cur, check, ...options }, term, index)?.choices ?? [];
-    if (choices.length === 0) {
-      stuck.add(items[index]);
-      continue;
-    }
     const before = lacks(check);
-    const put = (code: string) => {
-      const next = fillSlot(r, term, index, code, cur);
-      return { next, check: checkRoadmap(student, next, cur) };
-    };
-    const first = put(choices[0].code);
-    let pick = first;
-    for (let k = 1; k < choices.length && lacks(pick.check).some((n, x) => n > before[x]); k++) pick = put(choices[k].code);
-    // 모두 나빠지면 맨 위 과목
-    if (lacks(pick.check).some((n, x) => n > before[x])) pick = first;
+    const worse = (c: RoadmapCheck) => lacks(c).some((n, x) => n > before[x]);
+    // 큰 칸부터, 나빠지지 않는 과목이 있는 칸부터 채운다. 작은 칸(1학점)에 3학점 과목을 먼저 넣으면 옆 영역의 칸이 깎여 그 영역이 빌 수 있다(D-079)
+    const order = items.flatMap((i, index) => (i.kind === 'credits' && isSlot(i) && !stuck.has(i) ? [{ index, credits: i.credits }] : [])).sort((a, b) => b.credits - a.credits || a.index - b.index);
+    let pick: Put | null = null;
+    let first: Put | null = null;
+    for (const { index } of order) {
+      if (pick) break;
+      const choices = buildPick({ student, roadmap: r, cur, check, ...options }, term, index)?.choices ?? [];
+      if (choices.length === 0) stuck.add(items[index]);
+      for (const c of choices) {
+        const next = fillSlot(r, term, index, c.code, cur);
+        const put: Put = { next, check: checkRoadmap(student, next, cur) };
+        first ??= put;
+        if (worse(put.check)) continue;
+        pick = put;
+        break;
+      }
+    }
+    // 어느 칸을 채워도 나빠지면 첫 칸의 맨 위 과목. 고를 과목이 있는 칸이 없으면 끝
+    pick ??= first;
+    if (!pick) return r;
     r = pick.next;
     check = pick.check;
   }

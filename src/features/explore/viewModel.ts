@@ -3,32 +3,64 @@
 // 트랙 추천(/explore) 화면 값(AL-1): 점수와 근거는 lib/recommend가 세고, 여기서는 순서대로 줄과 문장을 만든다.
 // 상대 경로만 쓴다(테스트가 바로 가져온다).
 import { ko } from '../../content/ko';
+import { majors } from '../../content/majors';
 import { roadmapGoal } from '../../lib/career';
-import type { Directory } from '../../lib/curriculum/directory';
-import { BundleError, type Curriculum } from '../../lib/curriculum/load';
-import type { Student } from '../../lib/curriculum/schema';
-import { applyChange, assess, type Assessment, type Change } from '../../lib/engine';
-import { itemRatios, rankTracks, REC_KEYS, recommendTracks, type RecKey, type Recommendation, type RecWeights, type TrackCandidate } from '../../lib/recommend';
+import { changeTargets } from '../../lib/change';
+import { openMajorEntries, type Directory } from '../../lib/curriculum/directory';
+import { BundleError, matchInVersion, nearestUnitVersion, type Curriculum } from '../../lib/curriculum/load';
+import type { Student, Unit } from '../../lib/curriculum/schema';
+import { applyChange, assess, hasPassed, passedCodes, type Assessment, type Change } from '../../lib/engine';
+import { itemRatios, partnerFits, rankTracks, REC_KEYS, recommendTracks, type PartnerFit, type RecKey, type Recommendation, type RecWeights, type TrackCandidate } from '../../lib/recommend';
 import { graduationCalendar, inProgressOf, withCombination, type Roadmap } from '../../lib/roadmap';
 import { courseName, unitName } from '../names';
 
 export type DesignOptionId = 'deep' | 'convergence-2' | 'convergence-1';
 export const DESIGN_OPTION_IDS: readonly DesignOptionId[] = ['deep', 'convergence-2', 'convergence-1'];
 
-/** 함께 이수할 전공 후보(프로토타입: 세 트랙) */
-export const DESIGN_PARTNERS = [
-  ['track-bigdata', '빅데이터트랙'],
-  ['track-econ-fin', '경제금융투자트랙'],
-  ['track-biz-econ', '기업ㆍ경제분석트랙'],
-] as const;
-export type DesignPartnerId = (typeof DESIGN_PARTNERS)[number][0];
+/** 단추로 바로 고르는 추천 수. 나머지는 이름으로 찾는다 */
+export const DESIGN_SHOWN = 5;
 
 const DESC: Record<DesignOptionId, string> = { deep: '학과 전공 하나를 깊게', 'convergence-2': '학과 전공 + 부전공', 'convergence-1': '학과 전공 + 제2전공' };
 
-/** 학생이 이미 고른 전공은 후보에서 뺀다(같은 전공을 두 번 고르면 규칙 묶음을 만들 수 없다) */
-export function designPartners(student: Pick<Student, 'slots'>): readonly (readonly [DesignPartnerId, string])[] {
-  const mine = new Set<string>(Object.values(student.slots).filter((x): x is string => !!x));
-  return DESIGN_PARTNERS.filter(([id]) => !mine.has(id));
+export interface DesignPick {
+  id: string;
+  name: string;
+  /** 왜 권하는지: 과목표에서 센 값 하나 */
+  why: string;
+}
+/** 전공 설계에서 고를 수 있는 것(D-079): 추천 몇 개와, 찾아서 고르는 전부 */
+export interface DesignChoices {
+  partners: DesignPick[];
+  mds: DesignPick[];
+  /** 학생이 이미 고른 것을 뺀 모든 전공(트랙 · 학과)과 모든 마이크로디그리 */
+  allPartners: Unit[];
+  allMds: Unit[];
+}
+
+const pickOf = (cur: Curriculum, f: PartnerFit): DesignPick => ({
+  id: f.unitId,
+  name: unitName(cur, f.unitId),
+  why: whyPartner(f),
+});
+function whyPartner(f: PartnerFit): string {
+  const t = majors.partner;
+  if (f.taken > 0) return t.taken(f.taken);
+  if (f.shared > 0) return t.shared(f.shared);
+  return f.career && f.career.matched > 0 ? t.career(f.career.matched, f.career.total) : t.apart;
+}
+
+/**
+ * 추천 순서는 과목표에서 센 값으로만 정한다(lib/recommend의 partnerFits). 전공 추천은 학교가 전공 선택 대상으로 안내하는 48개 안에서만 하고,
+ * 최근 시간표에 없는 전공은 권하지 않는다. 찾아서 고르는 목록에는 모두 있다(트랙 바꾸면?과 같은 목록)
+ */
+export function designChoices(input: { student: Student; cur: Curriculum; directory: Directory; keywords?: readonly string[] | null }): DesignChoices {
+  const { student, cur, directory } = input;
+  const keywords = input.keywords ?? null;
+  const allPartners = changeTargets(student, cur, 'slot');
+  const allMds = changeTargets(student, cur, 'md');
+  const open = new Set(openMajorEntries(directory, 'secondary').map((e) => e.unitId));
+  const top = (units: Unit[]) => partnerFits(student, cur, units, keywords).slice(0, DESIGN_SHOWN).map((f) => pickOf(cur, f));
+  return { partners: top(allPartners.filter((u) => open.has(u.id) && !directory.byUnit.get(u.id)?.notice)), mds: top(allMds), allPartners, allMds };
 }
 
 export interface DesignOption {
@@ -37,29 +69,72 @@ export interface DesignOption {
   desc: string;
   x: Assessment;
 }
+export interface DesignMd {
+  id: string;
+  name: string;
+  /** 첫 줄: 얼마나 들었고 얼마나 남았는지(계산할 수 없는 과정이면 그 까닭) */
+  progress: string;
+  notes: string[];
+}
 
 export interface DesignView {
-  partners: readonly (readonly [DesignPartnerId, string])[];
-  /** 계산에 쓴 함께 이수할 전공(고른 것이 후보에 없으면 첫 후보) */
-  partner: DesignPartnerId | null;
+  /** 계산에 쓴 함께 이수할 전공. 고른 것이 없으면 첫 추천, 추천도 없으면 null */
+  partner: DesignPick | null;
+  /** 단추로 보일 전공: 추천에 없는 것을 찾아 골랐으면 맨 앞에 더한다 */
+  partners: DesignPick[];
+  /** 더한 마이크로디그리. 없으면 null */
+  md: DesignMd | null;
+  mds: DesignPick[];
   /** 맨 앞 = 지금(심화전공). 조합을 만들 수 없는 방식은 빠진다 */
   options: DesignOption[];
+  /** 어느 방식을 골라도 졸업 시기가 같은지. 다르면 "어느 쪽을 골라도"라고 말하지 않는다 */
+  sameGraduation: boolean;
+}
+
+const picked = (cur: Curriculum, student: Student, id: string | null | undefined, shown: DesignPick[], all: Unit[], keywords: readonly string[] | null): DesignPick | null => {
+  const unit = all.find((u) => u.id === id);
+  if (!unit) return null;
+  return shown.find((p) => p.id === id) ?? { id: unit.id, name: unit.name, why: whyPartner(partnerFits(student, cur, [unit], keywords)[0] ?? { unitId: unit.id, taken: 0, shared: 0, career: null }) };
+};
+const withPicked = (shown: DesignPick[], p: DesignPick | null): DesignPick[] => (p && !shown.some((x) => x.id === p.id) ? [p, ...shown] : shown);
+
+/** 마이크로디그리 하나의 줄: 학점은 계산 엔진, 나머지는 과목표에서 센 값. 과정마다 과목이 달라 같은 말을 붙이지 않는다 */
+function mdView(cur: Curriculum, student: Student, unit: Unit, x: Assessment): DesignMd {
+  const report = x.report.additions.find((a) => a.unitId === unit.id)!;
+  const version = nearestUnitVersion(unit, student.admissionYear).version;
+  const passed = passedCodes(cur, student);
+  const left = version.courses.filter((c) => !hasPassed(cur, passed, c.code));
+  const major = cur.units.get(student.slots.primary);
+  const inMajor = major ? left.filter((c) => matchInVersion(cur, nearestUnitVersion(major, student.admissionYear).version, c.code)).length : 0;
+  const unknown = version.uncodedCourses.length;
+  const t = majors.md;
+  return {
+    id: unit.id,
+    name: unit.name,
+    progress: version.courses.length === 0 ? t.cannot(report.required) : t.progress(report.earned, report.required, report.remainingCourses),
+    notes: [
+      ...(report.remaining > 0 && left.length > 0 ? [inMajor > 0 ? t.inMajor(inMajor) : t.outside] : []),
+      ...(unknown > 0 ? [t.unknown(unknown)] : []),
+      ...(unit.md && t.apply[unit.md.type] ? [t.apply[unit.md.type]] : []),
+    ],
+  };
 }
 
 /**
  * 세 가지 방식의 판정. 학과 소속이 아니면 null(계산하지 않는다).
  * 조합 오류(BundleError)가 나는 방식은 목록에서 빼고, 다른 오류는 그대로 던진다.
  */
-export function buildDesign(input: { student: Student; cur: Curriculum; isDept: boolean; partner?: string | null; withMd?: boolean }): DesignView | null {
-  const { student, cur } = input;
+export function buildDesign(input: { student: Student; cur: Curriculum; isDept: boolean; choices: DesignChoices; keywords?: readonly string[] | null; partner?: string | null; md?: string | null }): DesignView | null {
+  const { student, cur, choices } = input;
   if (!input.isDept) return null;
-  const partners = designPartners(student);
-  const partner = partners.find(([id]) => id === input.partner)?.[0] ?? partners[0]?.[0] ?? null;
-  const md: Change['additions'] = input.withMd ? [{ type: 'md', unit: 'md-privacy' }] : [];
+  const keywords = input.keywords ?? null;
+  const partner = picked(cur, student, input.partner, choices.partners, choices.allPartners, keywords) ?? choices.partners[0] ?? null;
+  const mdUnit = choices.allMds.find((u) => u.id === input.md) ?? null;
+  const additions: Change['additions'] = [...student.additions.filter((a) => a.type === 'md'), ...(mdUnit ? [{ type: 'md' as const, unit: mdUnit.id }] : [])];
   const options = DESIGN_OPTION_IDS.flatMap((id): DesignOption[] => {
     if (id !== 'deep' && !partner) return [];
     const change: Change =
-      id === 'deep' ? { program: 'deep', additions: md } : id === 'convergence-2' ? { program: 'convergence-2', slots: { minor: partner! }, additions: md } : { program: 'convergence-1', slots: { secondary: partner! }, additions: md };
+      id === 'deep' ? { program: 'deep', additions } : id === 'convergence-2' ? { program: 'convergence-2', slots: { minor: partner!.id }, additions } : { program: 'convergence-1', slots: { secondary: partner!.id }, additions };
     try {
       const x = assess(applyChange(student, change), cur);
       return [{ id, name: x.report.programName, desc: DESC[id], x }];
@@ -68,7 +143,14 @@ export function buildDesign(input: { student: Student; cur: Curriculum; isDept: 
       throw e;
     }
   });
-  return { partners, partner, options };
+  return {
+    partner,
+    partners: withPicked(choices.partners, partner),
+    md: mdUnit && options.length > 0 ? mdView(cur, student, mdUnit, options[0].x) : null,
+    mds: withPicked(choices.mds, picked(cur, student, input.md, choices.mds, choices.allMds, keywords)),
+    options,
+    sameGraduation: new Set(options.map((o) => o.x.graduation.graduationTerm)).size <= 1,
+  };
 }
 
 // ---------- 트랙 추천(AL-1) ----------

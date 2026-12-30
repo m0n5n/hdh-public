@@ -64,20 +64,6 @@
       "perSection": 2.5
      },
      {
-      "code": "V020005",
-      "planned": 14,
-      "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 5,
-      "perSection": 2.8
-     },
-     {
       "code": "V020006",
       "planned": 13,
       "required": {
@@ -90,6 +76,20 @@
       },
       "sections": 3,
       "perSection": 4.3
+     },
+     {
+      "code": "V020005",
+      "planned": 12,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 5,
+      "perSection": 2.4
      },
      {
       "code": "Y040002",
@@ -204,7 +204,7 @@
       "perSection": 2.5
      }
     ],
-    "hiddenCourses": 36
+    "hiddenCourses": 35
    }
   },
   {
@@ -260,20 +260,6 @@
       "perSection": 2.5
      },
      {
-      "code": "V020005",
-      "planned": 14,
-      "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 5,
-      "perSection": 2.8
-     },
-     {
       "code": "V020006",
       "planned": 13,
       "required": {
@@ -286,9 +272,23 @@
       },
       "sections": 3,
       "perSection": 4.3
+     },
+     {
+      "code": "V020005",
+      "planned": 12,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 5,
+      "perSection": 2.4
      }
     ],
-    "hiddenCourses": 25
+    "hiddenCourses": 24
    }
   },
   {
@@ -300,8 +300,23 @@
      "value": 8,
      "hidden": false
     },
-    "courses": [],
-    "hiddenCourses": 15
+    "courses": [
+     {
+      "code": "T010005",
+      "planned": 6,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 3,
+      "perSection": 2
+     }
+    ],
+    "hiddenCourses": 12
    }
   },
   {

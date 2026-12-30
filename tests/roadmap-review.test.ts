@@ -116,6 +116,24 @@ describe('② 학기 부담', () => {
     expect(l.terms).toContain(thin);
   });
 
+  it('4학년이 앞 학년보다 가벼운 것은 쏠린 것이 아니다. 두 과목보다 더 가벼우면 살펴봐요(D-079)', () => {
+    // 3학년은 18학점, 4학년 1학기는 9학점 · 6학점 · 3학점: 9학점 차이는 4학년이라 괜찮고, 15학점 차이부터 쏠린 것이다
+    const slot = (credits: number) => ({ kind: 'credits' as const, area: 'free' as const, credits });
+    const withSenior = (senior: number) =>
+      inputOf('lee', (r) => ({ ...r, terms: [...r.terms.filter((t) => t.term < 5), ...[5, 6].map((term) => ({ term, items: Array.from({ length: 6 }, () => slot(3)) })), { term: 7, items: Array.from({ length: senior / 3 }, () => slot(3)) }, { term: 8, items: [slot(3)] }] }));
+    const load = (senior: number) => {
+      const input = withSenior(senior);
+      const future = input.check.terms.filter((t) => !t.past && t.credits > 0 && t.term < 5);
+      // 1 · 2학년에 남은 학기가 있으면 그 학기들도 가볍지 않아야 견줄 수 있다
+      return { l: item(reviewRoadmap(input).items, 'load')!, low: Math.min(18, ...future.map((t) => t.credits)) };
+    };
+    const fine = load(9);
+    expect(fine.low).toBeGreaterThan(18 - LOAD_SPREAD);
+    expect(fine.l.uneven).toBe(false);
+    expect(fine.l.min!.credits).toBe(9);
+    expect(load(3).l).toMatchObject({ uneven: true, min: { term: 7, credits: 3 } });
+  });
+
   it('학기 학점은 로드맵 점검의 학기 학점과 같다', () => {
     const input = inputOf('choi');
     const l = item(reviewRoadmap(input).items, 'load')!;

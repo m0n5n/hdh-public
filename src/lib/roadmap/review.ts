@@ -3,8 +3,8 @@
 // 계산은 새로 하지 않는다: 졸업요건·학기 학점·비교과는 로드맵 점검(checkRoadmap), 놓치면 밀리는 과목은 졸업 내비(criticalPath) 결과를 그대로 읽는다.
 // 목표 연결(lib/career)과 학사제도 신청 시기(학사일정·신청 기준)는 이 모듈보다 위에 있어, 부르는 쪽이 센 값을 인자로 넘긴다. 자료가 없는 항목은 끈다(off).
 import type { Area, Student } from '../curriculum/schema';
-import { courseYearOf, EARLY_YEARS, yearsEarly } from '../curriculum/course-year';
-import { REQUIRED_PER_TERM } from './balance';
+import { courseYearOf, EARLY_YEARS, gradeOfTerm, yearsEarly } from '../curriculum/course-year';
+import { REQUIRED_PER_TERM, SENIOR_LIGHTER } from './balance';
 import { ADVISORY_PROBLEMS, type RoadmapCheck } from './check';
 import type { CriticalPath } from './critical-path';
 import type { Roadmap } from './schema';
@@ -157,7 +157,11 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
     // 마지막 학기는 남은 학점만 듣는 일이 흔해 고르기 비교에서 뺀다(학기가 셋 이상일 때)
     const compared = future.length >= 3 ? future.slice(0, -1) : future;
     const max = compared.reduce((a, b) => (b.credits > a.credits ? b : a));
-    const min = compared.reduce((a, b) => (b.credits < a.credits ? b : a));
+    // 4학년이 앞 학년보다 가벼운 것은 쏠린 것이 아니다(자동 배치와 같은 값, D-079)
+    const light = (t: { term: number }) => (gradeOfTerm(t.term) >= 4 && gradeOfTerm(max.term) < 4 ? SENIOR_LIGHTER : 0);
+    const thin = compared.reduce((a, b) => (b.credits + light(b) < a.credits + light(a) ? b : a));
+    const uneven = max.credits - thin.credits - light(thin) >= LOAD_SPREAD;
+    const min = uneven ? thin : compared.reduce((a, b) => (b.credits < a.credits ? b : a));
     const spread = max.credits - min.credits;
     const required = nodes.filter((n) => n.source === 'major' && n.planned !== null);
     const perTerm = new Map<number, string[]>();
@@ -165,7 +169,6 @@ export function reviewRoadmap(input: ReviewInput): RoadmapReview {
     const heavy = [...perTerm.entries()].filter(([, codes]) => codes.length >= REQUIRED_HEAVY).sort((a, b) => b[1].length - a[1].length || a[0] - b[0])[0];
     const lastCodes = future.length >= 2 ? (perTerm.get(lastTerm) ?? []) : [];
     const overCap = future.filter((t) => t.over).map((t) => t.term);
-    const uneven = spread >= LOAD_SPREAD;
     const status: ReviewStatus = overCap.length > 0 ? 'fix' : uneven || heavy || lastCodes.length > 0 ? 'look' : 'good';
     const focus = overCap[0] ?? (uneven ? max.term : (heavy?.[0] ?? (lastCodes.length > 0 ? lastTerm : null)));
     items.push({
