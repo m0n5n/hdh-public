@@ -4,6 +4,7 @@
 // 성적표 인식은 브라우저 안에서만 한다(lib/entry). 붙여 넣은 글과 이름·학번은 저장하지 않는다.
 import { useMemo, useState } from 'react';
 import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/build-student';
+import { OPEN_MAJOR } from '@/lib/curriculum/directory';
 import { inferGaps, holdOpenTerm, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
 import type { Area } from '@/lib/curriculum/schema';
 import type { InProgressCourse } from '@/lib/roadmap';
@@ -27,6 +28,8 @@ import {
   buildTranscriptView,
   bundleProblem,
   collegeOfUnit,
+  currentUnits,
+  firstGroups,
   guessArea,
   jobGroups,
   nextTermAfter,
@@ -35,15 +38,19 @@ import {
   previewReport,
   programOptions,
   searchCourses,
+  secondGroups,
   settleAreas,
+  shortCourseList,
   targetTerms,
   unitsOfAffiliation,
+  type OptionGroup,
 } from '@/features/entry/viewModel';
 import { Button, Card, Chip, FIELD, Mark, Note, PageTitle, Select, Tag } from '@/components/ui';
 import { Illustration } from '@/components/illustrations/Isometric';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
 import { Icon } from '@/components/icons';
 import { entrySelf } from '@/content/entrySelf';
+import { openMajor } from '@/content/openMajor';
 import { records } from '@/content/records';
 import { singleMajor } from '@/content/singleMajor';
 import { build } from '@/content/build';
@@ -61,21 +68,44 @@ const omit = <T,>(o: Record<string, T>, key: string): Record<string, T> => Objec
 const JOBS = loadJobs();
 const CAREERS = loadTrackCareers();
 
+function Options({ groups }: { groups: readonly OptionGroup[] }) {
+  return groups.map((g) => (
+    <optgroup key={g.label} label={g.label}>
+      {g.options.map((o) => (
+        <option key={o.id} value={o.id}>
+          {o.label}
+        </option>
+      ))}
+    </optgroup>
+  ));
+}
+
+/** 학교 홈페이지에 과목이 일부만 있는 전공(계약학과): 로드맵의 빈칸은 학과에 확인할 것이라고 고를 때 알린다 */
+function ShortList({ text }: { text: string }) {
+  return (
+    <p className="mt-2 flex items-start gap-1 text-caption text-ink" data-short-list>
+      <Icon name="alert" size={16} className="mt-0.5 flex-none text-warn" />
+      {text}
+    </p>
+  );
+}
+
 export function Onboarding() {
   const { saveMe, me, clearMe, go } = useApp();
   const thisYear = Number(todayIso().slice(0, 4));
   const nowTerm = thisSemester();
-  const affiliations = useMemo(() => affiliationOptions(directory, cur), []);
   const [step, setStep] = useState(0);
   // 신입생 시작(AK-2): 성적표 없이 입학연도 · 학부 · 관심 진로만 받고 바로 4년 초안
   const [freshman, setFreshman] = useState(false);
   // 1단계
   const [year, setYear] = useState(Math.min(thisYear, 2024));
+  // 신입생에게는 지금 뽑는 트랙만 보인다. 재학생은 옛 트랙도 듣고 있을 수 있어 모두 보인다
+  const offered = useMemo(() => currentUnits(cur, CAREERS, freshman ? year : 0), [freshman, year]);
+  const affiliations = useMemo(() => affiliationOptions(directory, cur, offered), [offered]);
   const [affiliation, setAffiliation] = useState(affiliations[0]?.id ?? '');
   const programs = programOptions(cur, year);
   const [program, setProgram] = useState(programs[0]?.id ?? 'convergence-1');
-  const units = unitsOfAffiliation(directory, cur, affiliation);
-  const majors = useMemo(() => [...cur.units.values()].filter((u) => u.kind !== 'md').map((u) => ({ id: u.id, label: u.name })), []);
+  const units = unitsOfAffiliation(directory, cur, affiliation, offered);
   const [slots, setSlots] = useState<Record<Role, string>>({ primary: units[0]?.id ?? '', secondary: units[1]?.id ?? '', minor: '' });
   const [prefilled, setPrefilled] = useState(false);
   // 2단계
@@ -134,9 +164,11 @@ export function Onboarding() {
   };
   const pickAffiliation = (a: string) => {
     setAffiliation(a);
-    const list = unitsOfAffiliation(directory, cur, a);
+    const list = unitsOfAffiliation(directory, cur, a, offered);
     // 신입생(AN-1): 트랙을 저절로 고르지 않는다. 고를 것이 하나뿐인 학과만 그 학과로 둔다
     if (freshman) return setSlots({ primary: list.length === 1 ? list[0].id : '', secondary: '', minor: '' });
+    // 상상력인재학부는 어느 전공인지 알 수 없어 첫 전공을 대신 고르지 않는다
+    if (a === OPEN_MAJOR) return pickMajors({ program: 'convergence-1', slots: { primary: '', secondary: '', minor: '' } });
     pickMajors(pickAffiliationMajors(cur, { program, slots }, list));
   };
   const read = () => {
@@ -152,7 +184,9 @@ export function Onboarding() {
     if (!parse) return;
     if (parse.header.admissionYear) setYear(parse.header.admissionYear);
     const a = parse.header.affiliation;
-    if (a && affiliations.some((o) => o.id === a) && a !== affiliation) pickAffiliation(a);
+    // 성적표의 소속이 상상력인재학부면 1단계에서 고른 전공은 그대로 두고 소속만 맞춘다
+    if (a === OPEN_MAJOR) setAffiliation(a);
+    else if (a && affiliations.some((o) => o.id === a) && a !== affiliation) pickAffiliation(a);
     setPrefilled(true);
     setYearAnswered(true);
   };
@@ -185,14 +219,23 @@ export function Onboarding() {
     if (freshman) saveMe(info, 'roadmap', { ...blankRoadmap(student, buildInitialRoadmap('me', student, [])), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
     else saveMe(info);
   };
-  // 제2트랙은 같은 학부의 전공을 먼저 보인다(D-067)
-  const near = (m: { id: string }) => units.some((u) => u.id === m.id);
-  const seconds = [...majors.filter(near), ...majors.filter((m) => !near(m))];
+  const firsts = firstGroups(directory, affiliation, units);
+  const seconds = secondGroups(directory, cur, affiliation, slots.primary, offered);
+  const short = made ? shortCourseList(cur, made) : null;
   const next = () => (step === 3 || freshman ? finish() : setStep(step + 1));
   const f = t.freshman;
   // 트랙은 두 개를 골라야 4년 계획을 만든다. 학과는 학과 전공만으로도 된다(심화전공)
   const freshmanReady = !!slots.primary && (isDept || !!slots.secondary);
+  // 트랙제는 두 번째 트랙까지, 상상력인재학부는 첫 전공부터 직접 골라야 한다
+  const basicReady = !!slots.primary && (!roles.includes('secondary') || !!slots.secondary);
   const yearNote = yearRuleNote(cur, year);
+  // 입학연도를 바꾸면 그 해에 고를 수 없는 옛 트랙은 비운다
+  const pickFreshmanYear = (y: number) => {
+    const ok = currentUnits(cur, CAREERS, y);
+    setYear(y);
+    if (affiliation && !affiliationOptions(directory, cur, ok).some((o) => o.id === affiliation)) setAffiliation('');
+    setSlots((v) => ({ ...v, primary: v.primary && ok(v.primary) ? v.primary : '', secondary: v.secondary && ok(v.secondary) ? v.secondary : '' }));
+  };
   const toggleFreshman = () => {
     const on = !freshman;
     setFreshman(on);
@@ -254,11 +297,11 @@ export function Onboarding() {
         <Card>
           <div data-freshman-form>
             <p className="text-section text-deep">{f.title}</p>
-            <p className="mb-4 text-caption text-muted">{isDept ? f.subDept : f.sub}</p>
+            <p className="mb-4 text-caption text-muted">{affiliation === OPEN_MAJOR ? openMajor.sub : isDept ? f.subDept : f.sub}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-caption text-muted">
                 {t.basic.year}
-                <Select label={t.basic.year} value={String(year)} onChange={(v) => setYear(Number(v))} className="mt-1 w-full">
+                <Select label={t.basic.year} value={String(year)} onChange={(v) => pickFreshmanYear(Number(v))} className="mt-1 w-full">
                   {admissionYears(cur, Math.max(thisYear, freshmanYear(todayIso()))).map((y) => (
                     <option key={y} value={y}>
                       {t.basic.yearOption(y)}
@@ -283,27 +326,34 @@ export function Onboarding() {
                 {yearNote}
               </p>
             )}
+            {affiliation === OPEN_MAJOR && <p className="mt-2 text-caption text-muted" data-open-major>{openMajor.freshman}</p>}
             {affiliation && units.length === 0 && <p className="mt-2 text-caption text-muted">{t.basic.noUnits}</p>}
             {affiliation && units.length > 0 && (
               <div className="mt-4 grid gap-4 sm:grid-cols-2" data-freshman-tracks>
                 {(['primary', 'secondary'] as const).map((role) => {
-                  const options = role === 'primary' ? units : seconds.filter((m) => m.id !== slots.primary);
                   return (
                     <label key={role} className="text-caption text-muted">
                       {(isDept ? f.slotDept : f.slot)[role]}
                       <Select label={(isDept ? f.slotDept : f.slot)[role]} value={slots[role]} onChange={(v) => setSlots((s) => ({ ...s, [role]: v, ...(role === 'primary' && s.secondary === v ? { secondary: '' } : {}) }))} className="mt-1 w-full">
                         <option value="">{role === 'secondary' && isDept ? singleMajor.none : f.pick}</option>
-                        {options.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.label}
-                          </option>
-                        ))}
+                        {role === 'secondary' ? (
+                          <Options groups={seconds} />
+                        ) : firsts ? (
+                          <Options groups={firsts} />
+                        ) : (
+                          units.map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.label}
+                            </option>
+                          ))
+                        )}
                       </Select>
                     </label>
                   );
                 })}
               </div>
             )}
+            {short && <ShortList text={short} />}
             <button type="button" data-freshman-unsure onClick={() => go('explore')} className="mt-2 min-h-[44px] text-left text-caption font-bold text-blue">
               {f.unsure}
             </button>
@@ -353,7 +403,6 @@ export function Onboarding() {
               </Select>
             </label>
             {shownRoles.map((role) => {
-              const options = role === 'primary' ? units : seconds.filter((m) => m.id !== slots.primary);
               // 학과 학생은 제2전공 칸에서 바로 "없음"을 고른다(이수 과정 이름을 몰라도 되게)
               const canSkip = role === 'secondary' && isDept;
               const pick = (v: string) => pickMajors(role === 'primary' ? pickPrimary(cur, { program, slots }, v) : canSkip ? pickSecond({ program, slots }, v) : { program, slots: { ...slots, [role]: v } });
@@ -361,13 +410,20 @@ export function Onboarding() {
                 <label key={role} className="text-caption text-muted">
                   {t.basic.slot[role]}
                   <Select label={t.basic.slot[role]} value={canSkip && program === 'deep' ? NO_SECOND : slots[role]} onChange={pick} className="mt-1 w-full">
+                    {role === 'primary' && !slots.primary && <option value="">{f.pick}</option>}
                     {role !== 'primary' && !(canSkip && (program === 'deep' || slots.secondary)) && <option value="">{canSkip ? f.pick : '-'}</option>}
                     {canSkip && <option value={NO_SECOND}>{singleMajor.none}</option>}
-                    {options.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.label}
-                      </option>
-                    ))}
+                    {role !== 'primary' ? (
+                      <Options groups={seconds} />
+                    ) : firsts ? (
+                      <Options groups={firsts} />
+                    ) : (
+                      units.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.label}
+                        </option>
+                      ))
+                    )}
                   </Select>
                   {role === 'primary' && units.length === 0 && <span className="mt-1 block">{t.basic.noUnits}</span>}
                   {canSkip && <span className="mt-1 block" data-same-dept>{singleMajor.sameDept}</span>}
@@ -375,6 +431,8 @@ export function Onboarding() {
               );
             })}
           </div>
+          {affiliation === OPEN_MAJOR && <p className="mt-2 text-caption text-muted" data-open-major>{openMajor.current}</p>}
+          {short && <ShortList text={short} />}
         </Card>
       )}
 
@@ -485,7 +543,7 @@ export function Onboarding() {
               {t.skip}
             </Button>
           )}
-          <Button onClick={next} disabled={freshman ? !freshmanReady : step === 0 && !slots.primary} guide="entry-next">
+          <Button onClick={next} disabled={freshman ? !freshmanReady : step === 0 && !basicReady} guide="entry-next">
             {freshman ? f.finish : step === 3 ? t.finish : t.next} {step < 3 && !freshman && <Icon name="chevron-right" size={16} />}
           </Button>
         </div>

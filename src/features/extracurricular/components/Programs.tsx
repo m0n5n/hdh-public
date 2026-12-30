@@ -4,6 +4,7 @@
 import { useRailFocus } from '@/components/rail';
 import { useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
+import { openMajor } from '@/content/openMajor';
 import { PointsBars } from '@/components/charts';
 import {
   buildActivitiesViewModel,
@@ -15,6 +16,7 @@ import {
 } from '@/features/extracurricular/viewModel';
 import { cur, todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
+import { notYetEnrolled } from '@/features/home/enrolled';
 import { termLabel } from '@/lib/engine';
 import { addProgramToRoadmap, autoPlanActivities } from '@/lib/roadmap';
 import { Bar, Button, Card, Chip, Details, Dot, SectionTitle, StatusPill, Tag } from '@/components/ui';
@@ -210,6 +212,14 @@ export function Recruiting() {
   const [all, setAll] = useState(false);
   const items = all ? vm.items : vm.items.slice(0, FIRST_RECRUITS);
   const rail = useRailFocus();
+  const { student } = useApp();
+  // 입학 전 학생은 지금 모집에 신청할 수 없어 마감을 보이지 않는다
+  if (notYetEnrolled(student, todayIso()))
+    return (
+      <Section card title={vm.title} guide="act-open">
+        <p className="text-caption text-muted" data-recruit-later>{openMajor.recruitLater}</p>
+      </Section>
+    );
   return (
     <Section card title={vm.title} guide="act-open">
       <PageInfoPortal>

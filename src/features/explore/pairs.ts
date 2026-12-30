@@ -1,7 +1,9 @@
 // 트랙 조합(/explore, AN-3) 화면 값. 계산은 lib/pairs가 하고 여기서는 줄과 문장을 만든다. 상대 경로만 쓴다(테스트가 바로 가져온다).
+import { openMajor } from '../../content/openMajor';
 import { singleMajor } from '../../content/singleMajor';
 import { ko } from '../../content/ko';
 import type { PairRecommend, TrackCareers } from '../../lib/career/trackCareers';
+import { NOT_FIRST_FOR_OPEN, OPEN_MAJOR } from '../../lib/curriculum/directory';
 import { nearestUnitVersion, type Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { assess } from '../../lib/engine';
@@ -50,8 +52,9 @@ export const isFresh = (s: Student): boolean => s.completedTerms === 0 && s.reco
 /** 내 학점으로 셀 수 있는 학생: 트랙제 융합전공(트랙 둘). 학과 소속은 전공 설계(/design)에서 본다 */
 export const countsByRecord = (s: Student, cur: Curriculum): boolean => s.program === 'convergence-1' && cur.units.get(s.slots.primary)?.kind === 'track' && !!s.slots.secondary;
 
-/** 제1트랙(학과 학생은 자기 학과)으로 고를 수 있는 전공: 소속이 있으면 그 소속 안에서, 없으면 전부. 제2트랙은 학교 전체 */
+/** 제1트랙(학과 학생은 자기 학과)으로 고를 수 있는 전공: 소속이 있으면 그 소속 안에서, 없으면 전부. 상상력인재학부는 예술학부만 뺀다. 제2트랙은 학교 전체 */
 export function firstTracks(units: readonly PairUnit[], affiliation: string | null, placeOf: PlaceOf): PairUnit[] {
+  if (affiliation === OPEN_MAJOR) return units.filter((u) => u.school !== NOT_FIRST_FOR_OPEN);
   const mine = affiliation ? units.filter((u) => placeOf(u.id)?.affiliation === affiliation) : [];
   return mine.length > 0 ? mine : [...units];
 }
@@ -282,6 +285,17 @@ function byName(units: readonly PairUnit[], query: string): PairUnit[] {
   const hit = units.filter((u, i) => squash(u.name).includes(q) && units.findIndex((x) => x.id === u.id) === i);
   return hit.sort((x, y) => Number(squash(y.name) === q) - Number(squash(x.name) === q));
 }
+/** 찾은 것이 없을 때, 학교에는 있지만 이 화면에서 고르지 않는 이름이면 어디서 고르는지 말한다. 모르는 말이면 null */
+export function searchElsewhere(cur: Curriculum, query: string): string | null {
+  const q = squash(query);
+  if (q.length < 2 || KINDS.includes(q)) return null;
+  if (OPEN_MAJOR.includes(q) || OPEN_WORDS.some((w) => q.includes(w))) return openMajor.found;
+  const u = [...cur.units.values()].find((x) => x.kind !== 'md' && squash(x.name).includes(q));
+  return u ? (u.kind === 'track' ? openMajor.oldTrack(u.name) : openMajor.otherDept(u.name)) : null;
+}
+/** 상상력인재학부를 부르는 다른 말(학교 전공자율선택제 안내의 "자유전공(학부)") */
+const OPEN_WORDS = ['자유전공', '상상력인재', '무전공'];
+
 /** 책자의 진출 분야를 몇 개까지 보일지 */
 const FOUND_PLACES = 3;
 

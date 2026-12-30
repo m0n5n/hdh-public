@@ -28,6 +28,7 @@ import {
   mateOf,
   NONE,
   pickFromSearch,
+  searchElsewhere,
   withOwnTracks,
   type CareerSearchView,
   type PartnerFilter,
@@ -39,6 +40,7 @@ import { simple as simpleText } from '@/content/simple';
 import { useSimpleView } from '@/features/app/simpleView';
 import { freshCareerPlan } from '@/features/explore/freshPlan';
 import { buildInterestSearch, INTEREST_MAX, INTERESTS } from '@/features/explore/interest';
+import { OPEN_MAJOR } from '@/lib/curriculum/directory';
 import { bookGoalId, withGoalJob } from '@/lib/career';
 import type { Roadmap } from '@/lib/roadmap';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
@@ -148,7 +150,7 @@ function CareerFinder({ text, setText, interests, toggleInterest, found, isOn, o
       {found && (
         <div className="mt-4 border-t border-line pt-3" data-pair-found>
           <p role="status" className="text-caption font-bold text-deep">
-            {found.rows.length > 0 ? t.searchFound(found.rows.length) : t.searchNone}
+            {found.rows.length > 0 ? t.searchFound(found.rows.length) : (searchElsewhere(cur, text) ?? t.searchNone)}
             {found.as && found.rows.length > 0 && <span className="block font-normal text-muted">{t.searchAs(text.trim(), found.as)}</span>}
           </p>
           <PartnerRows key={text || interests.join()} wide shownCount={FOUND_SHOWN} picked={t.picked} rows={found.rows.map((r) => ({ key: r.key, title: r.title, why: r.why, on: isOn(r), pick: () => onPick(r) }))} />
@@ -195,12 +197,15 @@ export function Pairs() {
   const person = signedIn && role === 'student' ? student : null;
   const counted = person && countsByRecord(person, cur) ? person : null;
   const dept = person && !counted && isDept ? person : null;
-  const units = useMemo(() => withOwnTracks(UNITS, counted, cur, placeOf), [counted]);
+  // 상상력인재학부(자유전공) 신입생은 조합을 바꿔도 소속이 그대로다. 제2전공은 예술학부까지 고른다
+  const open = !!person && person.affiliation === OPEN_MAJOR && isFresh(person);
+  const place = useMemo<PlaceOf>(() => (open ? (id) => ({ college: placeOf(id)?.college ?? null, affiliation: OPEN_MAJOR }) : placeOf), [open]);
+  const units = useMemo(() => withOwnTracks(open ? [...UNITS, ...FIRST_MAJORS] : UNITS, counted, cur, placeOf), [counted, open]);
   const firsts = useMemo(() => {
     const own = counted ? units.filter((u) => u.id === counted.slots.primary) : [];
-    const list = firstTracks([...units, ...FIRST_MAJORS], (counted ?? dept)?.affiliation ?? null, placeOf);
+    const list = firstTracks(open ? units : [...units, ...FIRST_MAJORS], (counted ?? dept)?.affiliation ?? null, placeOf);
     return [...own.filter((o) => !list.includes(o)), ...list];
-  }, [units, counted, dept]);
+  }, [units, counted, dept, open]);
 
   const [picked, setPicked] = useState<{ a: string | null; b: string | null }>(() => (inScene ? { a: null, b: null } : { a: query.get('a'), b: query.get('b') }));
   // 제2트랙을 직접 골랐는지. 고르지 않았으면 제1트랙을 바꿀 때 짝도 같은 학부로 따라 바뀐다(D-067)
@@ -248,9 +253,11 @@ export function Pairs() {
   }, [inScene, picked, a.id, b?.id]);
 
   const view = useMemo(
-    () => buildPairView({ cur, careers, a, b, admissionYear: year, career, placeOf, mine: counted ? { student: counted, roadmap: representative } : null }),
-    [a, b, year, career, counted, representative],
+    () => buildPairView({ cur, careers, a, b, admissionYear: year, career, placeOf: place, mine: counted ? { student: counted, roadmap: representative } : null }),
+    [a, b, year, career, counted, representative, place],
   );
+  // 직접 고른 진로. 조합을 바꿔 그 진로가 없어지면 고르지 않은 것으로 본다(대신 보이는 첫 진로는 목표가 아니다)
+  const chosen = career !== null && career === view.career ? career : null;
   const partners = useMemo(() => buildPartners(careers, units, a, view.career), [units, a, view.career]);
   const found = useMemo(() => (text.trim() ? buildCareerSearch(careers, units, firsts, text) : interests.length > 0 ? buildInterestSearch(careers, units, firsts, interests) : null), [units, firsts, text, interests]);
   // 아직 아무것도 고르지 않은 사람에게는 처음 짝이 예시라고 밝힌다(D-058)
@@ -281,13 +288,13 @@ export function Pairs() {
       const made = pairRoadmap(counted, representative, a.id, b.id, cur, { prefer, labels });
       if (!made) return showToast(t.failed);
       // 직접 누른 진로만 목표로 바꾼다(누르지 않았으면 이미 정한 목표를 지킨다)
-      updateRoadmap(representative.id, () => (career && view.career ? withGoal(made.roadmap, view.career) : made.roadmap));
+      updateRoadmap(representative.id, () => (chosen ? withGoal(made.roadmap, chosen) : made.roadmap));
       showToast(t.made(a.name, b.name));
       return go('roadmap');
     }
-    // 이미 고른 직무가 있고 진로를 직접 누르지 않았으면 그 직무를 지킨다
-    const goal = career || !me?.goals.jobId ? view.career : null;
-    const fresh = { ...freshPairStudent(a.id, b?.id ?? null, counted?.admissionYear ?? year, placeOf), ...(goal ? { targetJob: goal } : {}) };
+    // 진로를 직접 골랐을 때만 목표로 정한다. 고르지 않았으면 이미 정한 목표를 지키고, 없으면 비워 둔다(로드맵에서 고른다)
+    const goal = chosen ?? (me?.goals.jobId ? null : (me?.goals.jobText ?? null));
+    const fresh = { ...freshPairStudent(a.id, b?.id ?? null, counted?.admissionYear ?? year, place), ...(goal ? { targetJob: goal } : {}) };
     setMaking(true);
     const full = await freshCareerPlan(fresh, goal, prefer, me?.goals.jobId);
     setMaking(false);
@@ -349,7 +356,7 @@ export function Pairs() {
             <section ref={startCard} aria-label={build.pick} data-pair-start className="mb-6 scroll-mb-20 rounded-card border-2 border-blue bg-card p-4 lg:p-6">
               <p className="text-caption font-bold text-blue">{build.pick}</p>
               <p className="text-section text-deep [overflow-wrap:anywhere]">{b ? `${a.name} + ${b.name}` : a.name}</p>
-              {view.career && <p className="mb-3 text-body text-ink">{build.pickGoal(view.career)}</p>}
+              {chosen && <p className="mb-3 text-body text-ink">{build.pickGoal(chosen)}</p>}
               {single && (
                 <div className="mb-3 flex flex-wrap items-center gap-x-3" data-pair-single>
                   <p className="text-body text-ink">{singleMajor.enough}</p>
