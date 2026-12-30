@@ -2,7 +2,8 @@
 // 숫자는 각 기능의 계산 결과(엔진 report, 졸업 내비 criticalPath, 학사일정, 알림 모으기 lib/inbox)를 그대로 쓰고,
 // 여기서는 문장과 연결 화면만 붙인다. 컴포넌트는 이 값만 그린다(tests/home-hub.test.ts).
 import { ko, untilText } from '../../content/ko';
-import type { ChecklistEntry, CycleNow } from '../../lib/calendar';
+import { vacation } from '../../content/vacation';
+import type { CalendarAlert, ChecklistEntry, CycleNow } from '../../lib/calendar';
 import type { Report } from '../../lib/engine';
 import { collectInbox, DEADLINE_KINDS, unreadCount, type InboxKind } from '../../lib/inbox';
 import type { CriticalPath, RegularTerms, Roadmap } from '../../lib/roadmap';
@@ -154,6 +155,31 @@ export function pickTopTodos(input: {
     .filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)))
     .slice(0, input.limit ?? 3);
 }
+
+/** 학사일정 신청 할 일(결정 84): 한 달 안에 시작하는 신청을 가까운 순으로 둘까지. claimed: 일반선택으로 적힌 전공 과목을 전공으로 세고 있는지 */
+export function calendarTodos(alerts: readonly CalendarAlert[], opts: { claimed: boolean; plannedChange: boolean }): { id: string; title: string; reason: string; to: Destination; due: string }[] {
+  const t = vacation.todo;
+  return alerts
+    .flatMap((a) => {
+      const period = vacation.period(a.start, a.end);
+      const [title, to]: [string | null, Destination] =
+        a.kind === 'track-change' ? [opts.plannedChange ? null : t.trackChange(period), 'change']
+        : a.kind === 'extra-unit' ? [t.extraUnit(period), 'change']
+        : a.kind === 'registration' ? [t.registration(a.grade ?? 1, period), 'timetable']
+        : a.kind === 'category-change' ? [t.category(period), 'consult']
+        : a.kind === 'drop' ? [t.drop(period), 'roadmap']
+        : a.kind === 'early-graduation' ? [t.early(period), 'requirements']
+        : a.kind === 'graduation-deferral' ? [t.deferral(period), 'requirements']
+        : [null, 'todo'];
+      if (!title || a.daysToStart > CALENDAR_TODO_DAYS) return [];
+      const why = a.kind === 'category-change' && opts.claimed ? t.claimed : a.lastChance ? t.last : t.onlyThen;
+      return [{ id: `cal-${a.id}`, title, reason: `${a.ongoing ? t.now(a.daysToEnd) : t.starts(a.daysToStart)} · ${why}`, to, due: a.end }];
+    })
+    .sort((a, b) => a.due.localeCompare(b.due))
+    .slice(0, 2);
+}
+/** 신청 며칠 전부터 할 일로 두는지(알림함 INBOX_CALENDAR_DAYS와 같다) */
+const CALENDAR_TODO_DAYS = 30;
 
 const dayGap = (a: string, b: string) => {
   const t = (s: string) => Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));

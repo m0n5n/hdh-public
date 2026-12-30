@@ -113,6 +113,53 @@ test('과목 시트의 교수님 · 수강평은 가상 예시라고 적혀 있�
   await noHorizontalScroll(page);
 });
 
+test('남은 과목을 학기로 나눠 보고, 고르지 않은 칸을 빼고, 듣고 있는 계절학기 과목을 넣는다(D-073)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
+  await start(page, TEXT);
+  const pc = (page.viewportSize()?.width ?? 0) >= 1024;
+  await page.locator('[data-remaining-open]:visible').first().click();
+  const list = page.locator('[data-remaining]:visible').first();
+  await list.getByRole('button', { name: '1학기', exact: true }).click();
+  await expect(list.locator('[data-remaining-course]').first()).toBeVisible();
+  await expect(list).not.toContainText('2학기만');
+  expect(await axe(page)).toEqual([]);
+  await page.locator('[data-remaining-open]:visible').first().click();
+  // 고르지 않은 칸 빼기
+  const slots = page.locator('[data-board-term="8"] [data-slot]');
+  const before = await slots.count();
+  await slots.first().click();
+  await page.locator('[data-item-remove]').click();
+  await expect(slots).toHaveCount(before - 1);
+  // 겨울 계절학기(종강 1월 12일 전)
+  await past(page);
+  if (!pc) await page.locator('[data-year-tab="y3"]').click();
+  await page.locator('[data-term-menu="6"]').click();
+  const box = page.locator('[data-running-season]');
+  await box.getByRole('button', { name: '겨울 계절학기 과목 넣기' }).click();
+  await box.locator('[data-testid="course-option"]').first().click();
+  await expect(page.locator('[data-board-term="6"] [data-term-plus]')).toContainText('계절학기');
+  await expect(page.locator('[data-board-term="6"] [data-state="missed"]')).toHaveCount(0);
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+});
+
+test('학점이 모자라면 방학에 채우는 방법이 나오고, 홈 할 일에 신청 기간이 나온다(D-073)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
+  await start(page, TEXT);
+  const help = page.locator('[data-vacation-help]');
+  await expect(help).toContainText('학점이 모자라요');
+  await help.getByRole('button', { name: /채우는 방법 보기/ }).click();
+  await expect(help.locator('[data-exchange-check]')).toContainText('학점교류');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  await page.goto('/');
+  await ready(page);
+  await expect(page.getByText('트랙을 바꿀 거면 1월 18~22일에 신청해요').first()).toBeVisible();
+  await page.goto('/inbox');
+  await ready(page);
+  await expect(page.locator('main')).toContainText('트랙변경');
+});
+
 test('종강한 학기: 정규 과목은 못 넣고, 계절학기 과목을 넣고, 성적을 넣어 마친다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
   // 2학기 첫 과목만 성적이 아직이다

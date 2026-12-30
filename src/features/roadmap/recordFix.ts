@@ -26,12 +26,13 @@ export interface FixResult {
   refilled: boolean;
 }
 
-/** 다시 만든 학기들에 학생이 넣은 K-MOOC(last학기까지)를 돌려놓는다. 성적표에 없는 칸이라 기록으로는 되살아나지 않는다(결정 81) */
+/** 다시 만든 학기들에 학생이 넣은 K-MOOC와 아직 성적이 없는 계절학기 과목(last학기까지)을 돌려놓는다. 성적표에 없는 칸이라 기록으로는 되살아나지 않는다(결정 81) */
 function keepKmooc(old: Pick<Roadmap, 'terms'>, terms: PlanTerm[], last: number): PlanTerm[] {
   const has = new Set(terms.flatMap((t) => t.items.flatMap((i) => (isKmooc(i) ? [i.id] : []))));
+  const codes = new Set(terms.flatMap((t) => t.items.flatMap((i) => (i.kind === 'course' ? [i.code] : []))));
   let out = terms;
   for (const t of old.terms) {
-    const mine = t.term <= last ? t.items.filter((i) => isKmooc(i) && !has.has(i.id)) : [];
+    const mine = t.term <= last ? t.items.filter((i) => (isKmooc(i) ? !has.has(i.id) : i.kind === 'course' && !!i.season && i.status !== 'done' && !codes.has(i.code))) : [];
     if (mine.length === 0) continue;
     out = out.some((x) => x.term === t.term) ? out.map((x) => (x.term === t.term ? { ...x, items: [...x.items, ...mine] } : x)) : [...out, { term: t.term, items: mine }].sort((a, b) => a.term - b.term);
   }

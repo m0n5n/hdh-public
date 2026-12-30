@@ -293,6 +293,9 @@ const isStudy = (i: PlanItem): i is Extract<PlanItem, { kind: 'course' | 'credit
 /** 좁은 줄에 넣을 이름: 앞의 운영 연도 · 학기를 뺀다("2026년 1학기 현직자 …" → "현직자 …") */
 const shortName = (name: string) => name.replace(/^\[?20\d\d(학년도|년도|년)?(-\d(학기)?)?\]?\s*(\d학기\s+)?/, '') || name;
 const NO_MARKS: ReadonlySet<string> = new Set();
+/** 막 마친 학기 뒤의 계절학기에 넣은 과목(아직 성적이 없다, 결정 85) */
+const comingSeason = (i: PlanItem, term: number, current: number) => i.kind === 'course' && !!i.season && i.status !== 'done' && term === current - 1;
+
 export function buildBoard({ student, roadmap, cur, check, places, canFix = false, ended = false, goalMarks = NO_MARKS }: BoardInput): BoardYear[] {
   const s = withCombination(student, roadmap);
   const passed = passedCodes(cur, student);
@@ -318,7 +321,9 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
         item.kind === 'course' && past
           ? hasPassed(cur, passed, item.code)
             ? 'done'
-            : 'missed'
+            : comingSeason(item, term, current)
+              ? 'enrolled'
+              : 'missed'
           : item.kind === 'credits'
             ? past
               ? 'done'
@@ -345,8 +350,8 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
           state,
           slot: slot && !past,
           goal: goalMarks.has(`${term}:${index}`),
-          open: !past || (canFix && isKmooc(item)),
-          ...(past && canFix && item.kind === 'course' ? { fix: recordText.fix.cell(name, tag, label) } : {}),
+          open: !past || (canFix && (isKmooc(item) || (state === 'enrolled' && item.kind === 'course'))),
+          ...(past && canFix && item.kind === 'course' && state !== 'enrolled' ? { fix: recordText.fix.cell(name, tag, label) } : {}),
           aria: past && isKmooc(item) ? recordText.kmooc.cell(name, label) : slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits, tag) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
         },
       ];
@@ -360,7 +365,7 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
     const cap = sum?.creditCap ?? 0;
     const over = !past && cap > 0 && credits > cap;
     const plus = past || !sum
-      ? sum?.sources.kmooc ? [b.plus(ko.sources.name.kmooc, sum.sources.kmooc)] : []
+      ? [...(sum?.sources.kmooc ? [b.plus(ko.sources.name.kmooc, sum.sources.kmooc)] : []), ...(sum && sum.seasonalCredits > 0 ? [b.plus(b.seasonal, sum.seasonalCredits)] : [])]
       : [
           ...Object.entries(sum.sources).flatMap(([id, n]) => (n && id !== 'cyber' ? [id === 'kmooc' ? b.plus(ko.sources.name[id] ?? id, n) : b.within(ko.sources.name[id] ?? id, n)] : [])),
           ...(sum.seasonalCredits > 0 ? [b.plus(b.seasonal, sum.seasonalCredits)] : []),

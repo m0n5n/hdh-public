@@ -75,6 +75,7 @@ import { RoadmapExport } from './ShareBar';
 import { PICK_ATTR, usePickUp, type DropHint, type Dropped } from './pickUp';
 
 // 눌러야 열리는 시트의 내용은 열 때 받는다
+const VacationHelp = dynamic(() => import('./VacationHelp').then((m) => m.VacationHelp));
 const TermSheetBody = dynamic(() => import('./TermSheet').then((m) => m.TermSheetBody));
 const CheckSheetBody = dynamic(() => import('./CheckSheet').then((m) => m.CheckSheetBody));
 const AfterRoadBody = dynamic(() => import('./AfterRoad').then((m) => m.AfterRoadBody));
@@ -472,17 +473,13 @@ export function RoadmapEditor() {
             showToast(slot ? b.pick.picked(c.name) : b.pick.replaced(from, c.name));
           });
         }}
-        onRemove={
-          slot
-            ? null
-            : () => {
-                const name = nameAt(term, index);
-                itemSheet.closeThen(() => {
-                  setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
-                  showToast(q.item.removed(name));
-                });
-              }
-        }
+        onRemove={() => {
+          const name = nameAt(term, index);
+          itemSheet.closeThen(() => {
+            setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
+            showToast(q.item.removed(name));
+          });
+        }}
       >
         {(!slot || past) && (
           <ItemSheetBody
@@ -608,6 +605,7 @@ export function RoadmapEditor() {
       ) : (
         <NextLine key={roadmap.id} view={next} onRun={runNext} />
       )}
+      <VacationHelp roadmap={roadmap} onTerm={openTerm} />
       {doubt && (
         <p role="status" data-record-doubt className="mb-2 flex flex-wrap items-center gap-x-3 rounded-card bg-warn-bg px-4 py-1 text-body font-semibold text-warn">
           <Icon name="alert" size={20} className="flex-none" />

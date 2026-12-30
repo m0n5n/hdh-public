@@ -171,6 +171,18 @@ describe('계절학기와 끝난 학기', () => {
     expect(todo('2026-12-17')[0].due).toBe('2026-12-18');
     expect(todo('2026-12-30')).toHaveLength(0);
   });
+  it('막 마친 학기 뒤의 계절학기 과목: 못 들은 과목이 아니라 들을 과목으로 세고, 기록을 고쳐도 남는다(결정 85)', () => {
+    const { student, me, roadmap } = four();
+    const done = finishTerm(me, student, roadmap, '2026-2', Object.fromEntries(SECOND.map((c) => [c, 'A0' as const])))!;
+    const s = done.info.student;
+    const put = { ...done.roadmap, terms: done.roadmap.terms.map((t) => (t.term === 6 ? { ...t, items: [...t.items, { kind: 'course' as const, code: 'GCH0001', area: 'liberal' as const, status: 'enrolled' as const, season: 'winter' as const }] } : t)) };
+    const a = checkRoadmap(s, done.roadmap, cur);
+    const b = checkRoadmap(s, put, cur);
+    expect(b.projected!.report.total.earned).toBe(a.projected!.report.total.earned + 3);
+    expect(b.terms.find((t) => t.term === 6)!.seasonalCredits).toBe(3);
+    expect(b.problems.filter((p) => p.term === 6 && p.kind === 'missed')).toEqual([]);
+    expect(claimMajors(done.info, s, put, cur, true).roadmap.terms.find((t) => t.term === 6)!.items).toContainEqual(expect.objectContaining({ code: 'GCH0001', season: 'winter' }));
+  });
   it('성적표의 계절학기 과목에 표시가 남는다', () => {
     const s = buildStudent(parseTranscript(`${TEXT}\n2024 학년도 여름 계절학기\n선필교\t북미 사회와 문화의 이해\tGCH0001\t3\tA0\n`), PROFILE);
     expect(s.records.find((r) => r.code === 'GCH0001')).toMatchObject({ term: '2024-1', season: 'summer' });
