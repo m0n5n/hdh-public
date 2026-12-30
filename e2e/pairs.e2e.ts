@@ -1,6 +1,10 @@
 // 트랙 조합(AN-3): 고르기 → 진로 → 과목 → 4년 계획 만들기 → 되돌리기. 고른 조합은 주소에 남고 학생 정보는 남지 않는다.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
+import { axe, fullView, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await fullView(page);
+});
 
 const open = async (page: Page, path: string) => {
   await page.goto(path);

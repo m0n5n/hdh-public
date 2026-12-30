@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
 import { sectionTabs } from '../src/features/hub/wayfinding';
-import { roadmapMenu } from '../src/features/roadmap/menu';
+import { roadmapMenu, simpleMenu } from '../src/features/roadmap/menu';
 import { buildRoadmapViewModel, shortKind } from '../src/features/roadmap/viewModel';
 import { buildCheckPanel, verdictReasons } from '../src/features/roadmap/checkPanel';
 import { checkRoadmap, draftPlan, type Roadmap } from '../src/lib/roadmap';
@@ -24,6 +24,19 @@ describe('더보기(AO-2): 다섯 개만', () => {
   it('뺀 화면은 로드맵 탭에 있다: 트랙 조합(학과는 전공 설계) · 트랙 바꾸면? · 선배 로드맵', () => {
     expect(sectionTabs('roadmap')?.main.map((t) => t.to)).toEqual(['roadmap', 'explore', 'change', 'shared']);
     expect(sectionTabs('roadmap', true)?.main.map((t) => t.to)).toEqual(['roadmap', 'design', 'change', 'shared']);
+  });
+});
+
+describe('간단히 보기의 더보기(AO-5): 화면에서 뺀 것이 모두 메뉴에 있다', () => {
+  const ids = (building: boolean, isDept = false) => simpleMenu({ representative: true, building, isDept }).map((i) => i.id);
+  it('전체 학기 · 남은 과목 · 졸업 뒤 길 · 다시 배치 · 화면 탭 셋 · 로드맵 목록과 원래 다섯', () => {
+    expect(ids(false)).toEqual(['all', 'remaining', 'after', 'auto', 'export', 'timetable', 'check', 'create', 'basis', 'explore', 'change', 'shared', 'roadmaps']);
+    for (const t of sectionTabs('roadmap')!.main.slice(1)) expect(ids(false)).toContain(t.to);
+    for (const t of sectionTabs('roadmap', true)!.main.slice(1)) expect(ids(false, true)).toContain(t.to);
+  });
+  it('짜는 중에는 졸업 뒤 길과 다시 배치를 넣지 않는다', () => {
+    expect(ids(true)).not.toContain('after');
+    expect(ids(true)).not.toContain('auto');
   });
 });
 

@@ -1,0 +1,125 @@
+// 간단히 보기(AO-5): 처음 온 1학년이 보는 기본 화면. 홈은 카드 세 장, 로드맵은 한 학기 상자에서 시작해 채우면 다음 학기가 생긴다. PC · 휴대폰.
+import { expect, test, type Page } from '@playwright/test';
+import { axe, noHorizontalScroll, placeFirst, prepare, ready } from './helpers';
+
+test.beforeEach(async ({ page }) => prepare(page, { simple: true }));
+
+async function startBlank(page: Page) {
+  await page.goto('/login');
+  await ready(page);
+  await page.locator('[data-trial-type="freshman"]').click();
+  await page.waitForURL(/\/explore/);
+  await ready(page);
+  await page.getByLabel('진로 이름으로 찾기').fill('게임');
+  await page.locator('[data-pair-found] [data-partner]').first().click();
+  await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
+  await page.waitForURL(/\/roadmap/);
+  await ready(page);
+}
+/** 화면(main) 안에서 보이는 누를 것 */
+const pressable = (page: Page) => page.locator('main').first().locator('a[href], button, input, select, summary').filter({ visible: true }).count();
+const boxes = (page: Page) => page.locator('[data-board-term]');
+const left = (page: Page) => page.locator('main [data-simple="left"]');
+
+test('1학년: 한 학기 상자 하나에서 시작하고, 채우면 다음 학기가 새로 생긴다', async ({ page }) => {
+  await startBlank(page);
+  await expect(boxes(page)).toHaveCount(1);
+  await expect(page.locator('[data-term-chip]')).toHaveText(['1학년 1학기 0학점']);
+  await expect(left(page)).toContainText('130학점');
+  await expect(page.locator('[data-way-tabs], [data-needs], [data-goal-lane]')).toHaveCount(0);
+  expect(await pressable(page)).toBeLessThanOrEqual(20);
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+
+  await placeFirst(page);
+  await expect(left(page)).not.toContainText('130학점');
+  await page.locator('[data-tray-all]').click();
+  // 1학년 1학기를 다 채웠으니 1학년 2학기 상자가 뜬다
+  await expect(page.locator('[data-term-chip]')).toHaveCount(2);
+  await expect(page.locator('[data-board-term="2"]')).toBeVisible();
+  await expect(boxes(page)).toHaveCount(1);
+  // 채운 학기는 눌러서 다시 본다
+  await page.locator('[data-term-chip="1"]').click();
+  await expect(page.locator('[data-board-term="1"] [data-course-name]').first()).toBeVisible();
+});
+
+test('트랙 조합: 고르면 고른 조합과 시작 단추만, 자세한 내용은 눌러야 나온다', async ({ page }) => {
+  await page.goto('/explore');
+  await ready(page);
+  await page.getByLabel('진로 이름으로 찾기').fill('게임');
+  await page.locator('[data-pair-found] [data-partner]').first().click();
+  await expect(page.locator('[data-pair-start]')).toBeInViewport();
+  await expect(page.locator('[data-pair-picks], [data-pair-required], [data-pair-partners]')).toHaveCount(0);
+  expect(await pressable(page)).toBeLessThanOrEqual(25);
+  expect(await axe(page)).toEqual([]);
+  await page.locator('[data-pair-detail]').click();
+  await expect(page.locator('[data-pair-required]')).toBeVisible();
+  // 트랙을 직접 고르는 학생
+  await page.goto('/explore');
+  await ready(page);
+  await page.locator('[data-pair-direct]').click();
+  await expect(page.locator('[data-pair-picks]')).toBeVisible();
+  await expect(page.locator('[data-pair-partners]')).toHaveCount(0);
+});
+
+test('나중 학기를 먼저 만들 수 있고, 덜 채우고도 다음 학기로 넘어간다', async ({ page }) => {
+  await startBlank(page);
+  await page.locator('[data-term-make] summary').click();
+  await page.locator('[data-term-new="5"]').click();
+  await expect(page.locator('[data-board-term="5"]')).toBeVisible();
+  await expect(page.locator('[data-tray="5"]')).toBeVisible();
+  await placeFirst(page);
+  await expect(page.locator('[data-term-chip="5"]')).not.toContainText(' 0학점');
+  await page.getByRole('button', { name: '3학년 2학기 만들기' }).click();
+  await expect(page.locator('[data-board-term="6"]')).toBeVisible();
+});
+
+test('자동으로 채운 뒤에도 한 학기만 보이고, 전체 학기 보기와 ⋯에서 나머지를 연다', async ({ page }) => {
+  await startBlank(page);
+  await page.locator('[data-tray-fill]').click();
+  await expect(page.locator('[data-roadmap-conclusion]')).toContainText('졸업이에요');
+  await expect(boxes(page)).toHaveCount(1);
+  await expect(page.locator('[data-term-chip]')).toHaveCount(8);
+  expect(await pressable(page)).toBeLessThanOrEqual(26);
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  const menu = page.getByRole('button', { name: '더보기', exact: true });
+  await menu.click();
+  await page.locator('[data-menu="after"]').click();
+  await expect(page.getByRole('dialog')).toContainText('대학원');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await menu.click();
+  await page.locator('[data-menu="remaining"]').click();
+  await expect(page.locator('[data-remaining]')).toBeVisible();
+  // 전체 보기는 새로 고쳐도 남고, ⋯에서 되돌린다
+  await page.locator('[data-view-full]').click();
+  await expect(boxes(page)).toHaveCount(8);
+  await page.reload();
+  await ready(page);
+  await expect(boxes(page)).toHaveCount(8);
+  await menu.click();
+  await page.locator('[data-menu="simple"]').click();
+  await expect(boxes(page)).toHaveCount(1);
+});
+
+for (const id of ['lee', 'kim', 'song', 'oh'])
+  test(`${id}: 홈은 남은 학점 · 지금 할 일 · 다음 학기 과목 세 장`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    await ready(page);
+    await expect(page.locator('[data-simple-home] [data-simple]')).toHaveCount(3);
+    await expect(page.locator('main [data-simple="next"] li').first()).toBeVisible();
+    expect(await pressable(page)).toBeLessThanOrEqual(7);
+    expect(await axe(page)).toEqual([]);
+    await noHorizontalScroll(page);
+    // 자세히 보기로 바꿔도 남은 학점은 같다
+    const n = await left(page).innerText();
+    await page.locator('[data-view-full]').click();
+    const [, earned, required] = (await page.locator('.contest-ring').innerText()).match(/(\d+)\s*\/\s*(\d+)/)!;
+    if (Number(required) > Number(earned)) expect(n).toContain(`${Number(required) - Number(earned)}학점`);
+    await page.locator('[data-view-simple]').click();
+    await expect(page.locator('[data-simple-home]')).toBeVisible();
+    await page.goto('/roadmap');
+    await ready(page);
+    await expect(boxes(page)).toHaveCount(1);
+  });
