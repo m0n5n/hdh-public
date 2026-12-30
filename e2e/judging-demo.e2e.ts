@@ -93,8 +93,7 @@ test('시간이 남으면: 1학년 이새로이의 못 고른 칸 하나를 채�
   await main.getByRole('button', { name: '첫 칸 고르기' }).click();
   await page.locator('[data-pick-course]').first().click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  // 첫 칸은 1학점 칸이라 3학점 과목을 넣으면 같은 학기의 2학점 칸까지 채워진다(D-079): 12개 33학점 → 10개 30학점
-  await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 10개(30학점)');
+  await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 11개(30학점)');
   expect(await text()).toContain('교양 19/31');
 });
 });

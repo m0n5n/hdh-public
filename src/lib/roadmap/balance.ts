@@ -3,7 +3,7 @@
 //
 // 꼭 지킬 것: 개설 학기, 학기 한도, 공식 선수과목(부르는 쪽이 allowed · requires로 넘긴다), 학생이 고른 과목(fixed)은 그 학기에 그대로.
 // 지키려고 애쓸 것(앞의 것이 먼저): ③ 한 학기 전공기초·전공필수 4과목 이하 ④ 이수 학년보다 두 학년 이상 이르지 않게 ⑤ 이어지는 과목은 앞 편부터(AN-1) ⑥ 1~3학년에 채우고 4학년은 가볍게(D-079). 같은 학년 안에서는 고르게.
-// 그다음은 마지막 학기에 필수를 남기지 않기, 고르지 않은 칸을 학기마다 나누기(D-079), 이수 학년에 가깝게, 처음 배치에서 덜 움직이기.
+// 그다음은 마지막 학기에 필수를 남기지 않기, 고르지 않은 칸을 학기마다 나누기와 한 학기 여섯 과목까지(D-079), 이수 학년에 가깝게, 처음 배치에서 덜 움직이기.
 // 같은 입력이면 늘 같은 결과(난수 없음).
 import { EARLY_YEARS, gradeOfTerm } from '../curriculum/course-year';
 
@@ -57,6 +57,9 @@ export const SENIOR_LIGHTER = 6;
  */
 export const SENIOR_FLOOR = 12;
 const W_FLOOR = 9e3;
+/** 한 학기 과목은 되도록 여섯 개까지: 1학점 칸이 여섯 과목인 학기에 얹혀 일곱 과목이 되지 않게(D-079). 학점 1~2의 차이보다 앞선다 */
+const TERM_COURSES = 6;
+const W_COUNT = 1e4;
 const W_MOVE = 1;
 
 /** 4학년 정규 학기(추가 학기는 보지 않는다) */
@@ -74,10 +77,12 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
   const credits = new Map(terms.map((t) => [t.term, 0]));
   const required = new Map(terms.map((t) => [t.term, 0]));
   const slots = new Map(terms.map((t) => [t.term, 0]));
+  const counts = new Map(terms.map((t) => [t.term, 0]));
   units.forEach((u) => {
     credits.set(u.term, (credits.get(u.term) ?? 0) + u.credits);
     if (u.required) required.set(u.term, (required.get(u.term) ?? 0) + 1);
     if (u.slot) slots.set(u.term, (slots.get(u.term) ?? 0) + u.credits);
+    counts.set(u.term, (counts.get(u.term) ?? 0) + 1);
   });
   const waiting = units.map((_, i) => units.flatMap((u, j) => (u.requires.includes(i) ? [j] : [])));
 
@@ -88,6 +93,9 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
   const thin = (term: number, c: number) => (isSenior(term) ? Math.max(0, SENIOR_FLOOR - c) * floor : 0);
   // 학기 하나의 값과 칸 하나의 값을 더한 것이 전체 값이라, 옮길 때 바뀌는 두 학기와 그 칸만 다시 센다
   const termCost = (term: number, c: number, r: number, s: number) => Math.max(0, r - REQUIRED_PER_TERM) * W_HEAVY + level(term, c) ** 2 * W_LEVEL + thin(term, c) + (term === last ? r * W_LAST_REQUIRED : 0) + s * s * W_SLOT + c * term * W_LATE;
+  /** 한 과목이 from에서 to로 옮겨 가면(맞바꾸면 과목 수는 그대로) 줄어드는 과목 수의 값 */
+  const crowd = (n: number) => Math.max(0, n - TERM_COURSES) * W_COUNT;
+  const countGain = (from: number, to: number) => crowd(counts.get(from)!) - crowd(counts.get(from)! - 1) + crowd(counts.get(to)!) - crowd(counts.get(to)! + 1);
   const unitCost = (u: Unit, term: number) => (isEarly(u, term) ? W_EARLY : isSoon(u, term) ? W_SOON : 0) + (u.year === null ? 0 : Math.abs(u.year - gradeOfTerm(term)) * W_YEAR) + Math.abs(term - u.term) * W_MOVE;
   /** 선수과목 순서: 먼저 들을 칸은 앞 학기에, 이 칸을 기다리는 칸은 뒤 학기에. swap은 함께 옮기는 칸과 그 칸의 새 학기 */
   const ordered = (i: number, term: number, swap?: { j: number; term: number }) => {
@@ -128,7 +136,7 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
         const sTo = slots.get(to)!;
         const before = now + termCost(to, cTo, rTo, sTo);
         if (cTo + u.credits <= capOf.get(to)! && ordered(i, to)) {
-          consider(before - termCost(from, cFrom - u.credits, rFrom - ru, sFrom - su) - termCost(to, cTo + u.credits, rTo + ru, sTo + su) - unitCost(u, to) + orderGain(i, to, null), i, to, null);
+          consider(before - termCost(from, cFrom - u.credits, rFrom - ru, sFrom - su) - termCost(to, cTo + u.credits, rTo + ru, sTo + su) - unitCost(u, to) + orderGain(i, to, null) + countGain(from, to), i, to, null);
         }
         for (let j = i + 1; j < units.length; j++) {
           const v = units[j];
@@ -158,6 +166,8 @@ export function balanceUnits(units: readonly Unit[], terms: readonly BalanceTerm
         required.set(prev, required.get(prev)! - 1);
         required.set(next, required.get(next)! + 1);
       }
+      counts.set(prev, counts.get(prev)! - 1);
+      counts.set(next, counts.get(next)! + 1);
       if (u.slot) {
         slots.set(prev, slots.get(prev)! - u.credits);
         slots.set(next, slots.get(next)! + u.credits);

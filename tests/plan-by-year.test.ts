@@ -87,6 +87,13 @@ describe('학기 고르기(balanceUnits)', () => {
     expect(count(balanceUnits(Array.from({ length: 3 }, () => unit(7)), caps(7)))).toEqual({ 7: 3 });
   });
 
+  it('한 학기는 되도록 여섯 과목까지: 1학점 칸은 과목이 적은 학기로 간다', () => {
+    // 6학기 일곱 과목(18학점), 7학기 네 과목(12학점): 4학년이 가벼워 학점만 보면 그대로다
+    const units = [...Array.from({ length: 5 }, () => unit(6)), unit(6, { credits: 2 }), unit(6, { credits: 1, slot: true }), ...Array.from({ length: 4 }, () => unit(7))];
+    const at = balanceUnits(units, caps(6, 7));
+    expect(count(at)).toEqual({ 6: 6, 7: 5 });
+  });
+
   it('고르지 않은 칸이 한 학기에 몰리지 않는다(D-079)', () => {
     const units = [...Array.from({ length: 8 }, () => unit(3)), ...Array.from({ length: 4 }, () => unit(4, { slot: true }))];
     const at = balanceUnits(units, caps(3, 4));
