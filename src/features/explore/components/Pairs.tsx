@@ -3,8 +3,9 @@
 // 트랙 조합(/explore, AN-3 · D-058): 하고 싶은 일로 트랙을 찾거나 트랙 두 개를 고르면 진로 → 4년 과목 → 함께 들을 때가 한 화면에 나온다.
 // 값과 문장은 features/explore/pairs.ts가 만들고 여기서는 그리기만 한다. 고른 조합은 주소(?a=…&b=…)에만 남기고 학생 정보는 넣지 않는다.
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
+import { isReducedMotion } from '@/components/motion';
 import { Button, Card, Chip, Collapse, Dot, FIELD, PageTitle, SectionTitle, Select } from '@/components/ui';
 import { markGuideSeen } from '@/features/home/guide';
 import { interestText } from '@/content/interest';
@@ -247,7 +248,14 @@ export function Pairs() {
   const pickFound = (r: SearchRow) => {
     choose(pickFromSearch(r, { careers, units, firsts, own: (counted ?? dept) ? a.id : null }));
     setCareer(r.career);
+    setShowStart((n) => n + 1);
   };
+  // 고르면 시작 단추가 목록 아래에 생긴다. 화면 밖이면 보일 만큼만 내린다
+  const startCard = useRef<HTMLElement>(null);
+  const [showStart, setShowStart] = useState(0);
+  useEffect(() => {
+    if (showStart > 0) startCard.current?.scrollIntoView({ block: 'nearest', behavior: isReducedMotion() ? 'auto' : 'smooth' });
+  }, [showStart]);
   // 아직 아무것도 고르지 않은 사람에게는 처음 짝이 예시라고 밝힌다(D-058)
   const isExample = !inScene && !counted && !dept && !picked.a && !picked.b;
   const shownFilter: PartnerFilter = filter === 'book' && partners.counts.book === 0 ? 'all' : filter;
@@ -323,7 +331,7 @@ export function Pairs() {
       ) : (
         <>
           {(!counted || isFresh(counted)) && !(isExample && !career) && (
-            <section aria-label={build.pick} data-pair-start className="mb-6 rounded-card border-2 border-blue bg-card p-4 lg:p-6">
+            <section ref={startCard} aria-label={build.pick} data-pair-start className="mb-6 scroll-mb-20 rounded-card border-2 border-blue bg-card p-4 lg:p-6">
               <p className="text-caption font-bold text-blue">{build.pick}</p>
               <p className="text-section text-deep [overflow-wrap:anywhere]">{b ? `${a.name} + ${b.name}` : a.name}</p>
               {view.career && <p className="mb-3 text-body text-ink">{build.pickGoal(view.career)}</p>}
