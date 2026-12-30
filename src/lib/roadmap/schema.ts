@@ -49,7 +49,7 @@ export const PlanItemSchema = z.discriminatedUnion('kind', [
     studyHours: z.number().min(0).optional(),
     inHouse: z.boolean().optional(),
     /** K-MOOC 진행 단계(lib/roadmap/kmooc.ts): 신청 → 수강 중 → 이수증 → 심의 중 → 인정. 없으면 status로 어림 */
-    kmoocStep: z.enum(['applied', 'taking', 'certified', 'reviewing', 'recognized']).optional(),
+    kmoocStep: z.enum(['applied', 'taking', 'certified', 'reviewing', 'recognized', 'missed']).optional(),
     /** 내가그린학기 프로그램(src/data/rules/credit-sources.json tracks) */
     mySemester: z.object({ track: z.enum(['global', 'industry', 'startup', 'career']), program: z.string() }).optional(),
     /**

@@ -5,15 +5,17 @@
 import { useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
-import { Tag } from '@/components/ui';
+import { FIELD, Tag } from '@/components/ui';
+import { kmoocGuide } from '@/content/kmoocGuide';
+import { kmoocClosed, withKmoocStep } from '@/features/creditSources/kmoocView';
 import { imagineLimits } from '@/lib/engine';
-import { calendarOf, inSession, seasonAfter, semesterOf, type PlanItem, type Roadmap, type RoadmapCheck } from '@/lib/roadmap';
+import { calendarOf, inSession, newKmoocItem, seasonAfter, semesterOf, type PlanItem, type Roadmap, type RoadmapCheck } from '@/lib/roadmap';
 import { records } from '@/content/records';
 import { termLabel } from '@/lib/engine/graduation';
-import { cur, passedCodes, termEnded } from '@/features/demo/data';
+import { cur, passedCodes, termEnded, todayIso } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
 import { courseStyles } from '@/features/courseStyle/components/CourseStyle';
-import { SourceChipRow, TermBar, TermSourceMenu } from '@/features/creditSources/components/CreditSources';
+import { KmoocForm, SourceChipRow, TermBar, TermSourceMenu } from '@/features/creditSources/components/CreditSources';
 import { SeasonalCard } from '@/features/creditSources/components/SeasonalCard';
 import { seasonalSlotItem, seasonalSlotView } from '@/features/creditSources/seasonalView';
 import { itemName } from '../board';
@@ -24,6 +26,8 @@ import { AddItem } from './AddItem';
 import { FinishTerm, RecordFix } from './RecordFix';
 import { TermCheck, TermRecord } from './TermCheck';
 
+const FILED = ['certified', 'reviewing', 'recognized', 'missed'] as const;
+type Filed = (typeof FILED)[number];
 const q = ko.roadmapSimple;
 const b = ko.roadmapBoard;
 
@@ -63,6 +67,12 @@ export function TermSheetBody({
   const { student, studentId, showToast } = useApp();
   const [adding, setAdding] = useState(true);
   const [late, setLate] = useState(false);
+  const [kmooc, setKmooc] = useState(false);
+  // 그 학기 서류 마감이 지났으면 "마감을 놓쳤어요"부터 보여 학점이 잘못 세어지지 않게 한다
+  const [filed, setFiled] = useState<Filed>(() => {
+    const cal = calendarOf(student, term);
+    return kmoocClosed(cal.year, cal.semester, todayIso()) ? 'missed' : 'certified';
+  });
   const [more, setMore] = useState(false);
   const passed = useMemo(() => passedCodes(student), [student]);
   const vm = useMemo(() => buildRoadmapViewModel(check, roadmap, cur, courseStyles), [check, roadmap]);
@@ -111,6 +121,30 @@ export function TermSheetBody({
         </div>
       )}
       {past && studentId === 'me' && <RecordFix term={term} roadmap={roadmap} onDone={onFixed} />}
+      {past && studentId === 'me' && (
+        <section aria-label={records.kmooc.add} data-past-kmooc className="border-t border-line-soft pt-2">
+          <button type="button" aria-expanded={kmooc} onClick={() => setKmooc((x) => !x)} className="hdh-press flex min-h-[44px] w-full items-center gap-2 text-left text-caption font-bold text-blue">
+            <Icon name="plus" size={16} className="flex-none" />
+            {records.kmooc.add}
+          </button>
+          {kmooc && (
+            <>
+              <p className="text-caption text-muted">{records.kmooc.lead}</p>
+              <label className="mt-1 block text-caption font-bold text-ink">
+                {kmoocGuide.filed}
+                <select data-kmooc-filed value={filed} onChange={(e) => setFiled(e.target.value as Filed)} className={`mt-1 block w-full ${FIELD}`}>
+                  {FILED.map((x) => (
+                    <option key={x} value={x}>
+                      {kmoocGuide.filedOption[x]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <KmoocForm term={term} onAdd={(input) => onAddItem(withKmoocStep({ ...newKmoocItem(roadmap, term, input), status: 'done' }, filed))} />
+            </>
+          )}
+        </section>
+      )}
       {past && studentId !== 'me' && (
         <section aria-label={b.term.courses}>
           <h3 className="text-caption font-bold text-muted">{b.term.courses}</h3>

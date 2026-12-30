@@ -58,6 +58,12 @@ export const records = {
   heavyTerm: '두 학기가 합쳐진 것 같아요. 저장한 뒤 로드맵에서 학기를 고칠 수 있어요',
   /** 성적이 일부만 나온 학기 */
   held: (n: number) => `성적이 아직 다 나오지 않은 학기라 ${n}과목을 수강 중으로 두었어요`,
+  /** 마친 학기의 K-MOOC(결정 81) */
+  kmooc: {
+    add: 'K-MOOC 넣기',
+    lead: '학교 심의가 끝나기 전에는 예상 학점으로 세고, 마감을 놓친 강좌는 세지 않아요',
+    cell: (name: string, term: string) => `${name} K-MOOC, ${term}. 누르면 진행 단계와 내는 곳을 봐요`,
+  },
   liberal: {
     title: '선택필수교양',
     brief: (count: string) => `선필교 ${count}`,

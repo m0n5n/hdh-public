@@ -387,7 +387,9 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
         }
         if (item.kind === 'custom') {
           // 대학원 과목(학석사연계)은 학부 학점·학기 한도에 넣지 않는다(원문에 없음, 대학원 교학팀 확인 필요)
-          if (past || item.status === 'dropped' || item.graduate) continue;
+          // 마친 학기의 K-MOOC는 성적표에 아직 없으므로(학기 말에 서류를 내고 심의를 받는다) 예상 학점으로 센다(결정 81). 다른 직접 입력은 기록에 있다
+          const lateKmooc = past && item.source === 'kmooc' && !item.season;
+          if ((past && !lateKmooc) || item.status === 'dropped' || item.kmoocStep === 'missed' || item.graduate) continue;
           if (abroad) {
             problems.push({ kind: 'abroad-credits', term: pt.term, credits: item.credits });
             continue;

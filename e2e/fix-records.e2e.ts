@@ -69,8 +69,46 @@ test('일반선택으로 적힌 전공 과목을 전공으로 세고, 선택필�
 
 test('막대에 남은 필수 · 선택과 남은 선택필수교양 영역이 보인다(D-069)', async ({ page }) => {
   await start(page, TEXT.split('\n').filter((l) => !/GEN0649/.test(l)).join('\n'));
-  await expect(page.locator('[data-need="secondary"] [data-need-note]')).toHaveText(/^남은 학점: (기초 \d+ · )?필수 \d+ · 선택 \d+$/);
+  await expect(page.locator('[data-need="secondary"] [data-need-note]')).toHaveText(/^남은 학점: .*필수 \d+(\(\d+ 넣음\))? · 선택 \d+(\(\d+ 넣음\))?$/);
   await expect(page.locator('[data-need="liberal"] [data-need-note]')).toHaveText('선필교 2/3 · 사회·자연·예체 중 1개 더');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+});
+
+test('마친 학기에 K-MOOC를 넣으면 보드에 보이고 단계를 바꾼다(D-070)', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
+  await start(page, TEXT);
+  await past(page);
+  if ((page.viewportSize()?.width ?? 0) < 1024) await page.locator('[data-year-tab="y3"]').click();
+  await page.locator('[data-term-menu="6"]').click();
+  const box = page.locator('[data-past-kmooc]');
+  await box.getByRole('button', { name: 'K-MOOC 넣기' }).click();
+  await expect(box.locator('[data-kmooc-guide]')).toContainText('12월 18일에 마감했어요');
+  await expect(box.locator('[data-kmooc-filed]')).toHaveValue('missed');
+  await box.getByRole('button', { name: '유의사항 모두 보기' }).click();
+  expect(await axe(page)).toEqual([]);
+  await box.locator('[data-kmooc-filed]').selectOption('certified');
+  await box.getByRole('textbox').first().fill('가상 K-MOOC 강좌');
+  await box.getByLabel('인정 학점(알면)').selectOption('1');
+  await box.getByRole('button', { name: /넣기$/ }).last().click();
+  const cell = page.locator('[data-board-term="6"] button', { hasText: '가상 K-MOOC 강좌' });
+  await expect(cell).toBeVisible();
+  await expect(page.locator('[data-board-term="6"] [data-term-plus]')).toContainText('K-MOOC');
+  expect(await axe(page)).toEqual([]);
+  await cell.click();
+  await expect(page.locator('[data-kmooc-panel]')).toContainText('인정받는 순서');
+  await page.locator('[data-kmooc-step]').selectOption('missed');
+  await expect(page.locator('[data-kmooc-sub]')).toContainText('학점으로 세지 않아요');
+  await noHorizontalScroll(page);
+});
+
+test('과목 시트의 교수님 · 수강평은 가상 예시라고 적혀 있다(D-071)', async ({ page }) => {
+  await start(page, TEXT);
+  await page.locator('button[data-pick]:not([data-slot])').first().click();
+  const box = page.locator('[data-course-reviews]');
+  await expect(box).toContainText('가상 예시');
+  await box.getByRole('button', { name: '에브리타임 수강평 보기(가상 연결)' }).click();
+  await expect(box.getByRole('listitem').first()).toContainText('예시 문장');
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
 });

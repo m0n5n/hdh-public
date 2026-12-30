@@ -395,18 +395,24 @@ function exTodo(s: Student, a: Assessment, roadmap: Pick<Roadmap, 'terms'> | nul
 
 /** today(YYYY-MM-DD)는 학사일정에서 가장 가까운 신청 기간을 찾는 기준 날짜. 기본은 브라우저의 오늘. roadmap은 대표 로드맵(이번 학기 수강 중인지 보고 남은 학기를 센다) */
 /**
- * K-MOOC 제출 할 일(AF-5): 이번 학기 K-MOOC 칸이 수강 중 · 이수증이면 "이수증을 받아 교학팀에 내요"(1학기분 6월 말, 2학기분 12월 말).
+ * K-MOOC 제출 할 일(AF-5): 이번 학기 K-MOOC 칸이 수강 중 · 이수증이면 "이수증을 받아 교학팀에 내요"(마감은 kmoocDeadline).
  * 제출 달(6월 · 12월)에는 홈 할 일 두 번째에, 그 밖에는 맨 뒤에 둔다.
  */
 export function withKmoocTodos(list: Todo[], s: Student, today: string, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
-  const items = roadmap?.terms.find((t) => t.term === s.completedTerms + 1)?.items ?? [];
+  // 이번 학기 칸과, 제출 기간이 아직 안 끝난 방금 마친 학기의 칸(결정 81: 성적을 넣어 학기를 마쳐도 마감까지는 할 일이다)
+  const due = kmoocDeadlineOn(today);
+  const open = (term: number) => {
+    const cal = calendarOf(s, term);
+    return cal.year === due.year && cal.semester === due.semester;
+  };
+  const items = (roadmap?.terms ?? []).flatMap((t) => (t.term === s.completedTerms + 1 || (t.term === s.completedTerms && open(t.term)) ? t.items : []));
   const k = ko.kmooc;
   const extra: Todo[] = kmoocTodos(items, today).map((t) => ({
     id: `kmooc-${t.id}`,
     title: t.step === 'certified' ? k.todoCert(t.name) : k.todo(t.name),
-    reason: k.todoDue(t.deadline.due.replaceAll('-', '.'), t.daysLeft),
+    reason: t.deadline.confirmed ? k.todoDue(t.deadline.due.replaceAll('-', '.'), t.daysLeft) : k.todoCheck(Number(t.deadline.due.slice(5, 7))),
     to: 'roadmap',
-    due: t.deadline.due,
+    ...(t.daysLeft > 0 ? { due: t.deadline.due } : {}),
   }));
   if (extra.length === 0) return list;
   return kmoocDeadlineOn(today).dueMonth ? [...list.slice(0, 1), ...extra, ...list.slice(1)] : [...list, ...extra];

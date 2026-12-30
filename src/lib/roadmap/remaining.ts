@@ -32,6 +32,8 @@ export interface RemainingUnit {
   area: Area;
   unitId: string;
   unitName: string;
+  /** 이수구분마다 아직 듣지 않은 학점(과목이 남지 않은 이수구분도). 로드맵에 넣은 것도 듣기 전이면 남은 것이다 */
+  left: Record<Category, number>;
   groups: RemainingGroup[];
 }
 
@@ -60,6 +62,7 @@ export function remainingMajors(student: Student, roadmap: Roadmap, cur: Curricu
     area: u.area,
     unitId: u.unit.id,
     unitName: u.unit.name,
+    left: { 전공기초: shortOf(u.now, '전공기초'), 전공필수: shortOf(u.now, '전공필수'), 전공선택: shortOf(u.now, '전공선택') },
     groups: CATEGORIES.map((category): RemainingGroup => ({
       category,
       left: shortOf(u.now, category),

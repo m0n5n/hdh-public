@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { FIELD } from '@/components/ui';
 import { ko } from '@/content/ko';
 import type { KmoocStep, PlanItem } from '@/lib/roadmap';
-import { kmoocItemView, withKmoocTime } from '../kmoocView';
+import { KmoocGuide } from './KmoocGuide';
+import { kmoocItemView, withKmoocStep, withKmoocTime } from '../kmoocView';
 
 type CustomItem = Extract<PlanItem, { kind: 'custom' }>;
 const k = ko.kmooc;
@@ -19,6 +20,7 @@ export function KmoocPanel({ item, onChange }: { item: CustomItem; onChange: (ne
       <p className="font-bold text-ink" data-kmooc-sub>
         {v.sub}
       </p>
+      <KmoocGuide />
       <div>
         <p className="mb-1 font-bold text-muted">{k.timeLabel}</p>
         <div className="flex flex-wrap items-center gap-2">
@@ -62,7 +64,7 @@ export function KmoocPanel({ item, onChange }: { item: CustomItem; onChange: (ne
       </label>
       <label className="block">
         <span className="mb-1 block font-bold text-muted">{k.stepLabel}</span>
-        <select value={v.step} onChange={(e) => onChange({ ...item, kmoocStep: e.target.value as KmoocStep })} className={`w-full ${FIELD}`} data-kmooc-step>
+        <select value={v.step} onChange={(e) => onChange(withKmoocStep(item, e.target.value as KmoocStep))} className={`w-full ${FIELD}`} data-kmooc-step>
           {v.steps.map((s) => (
             <option key={s.id} value={s.id}>
               {s.label}

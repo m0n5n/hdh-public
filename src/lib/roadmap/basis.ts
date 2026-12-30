@@ -53,5 +53,7 @@ export function enrolledOnly<R extends Pick<Roadmap, 'terms'>>(roadmap: R, basis
   const term = basis.current.term;
   // K-MOOC는 단계로 센다(AF-5, lib/roadmap/kmooc.ts): 이수증 · 심의 중 · 인정이면 이번 학기 포함에 넣고, 신청 · 수강 중이면 로드맵대로에만
   const counts = (i: PlanItem) => (isKmooc(i) ? i.status !== 'dropped' && kmoocCountsIn(kmoocStepOf(i), 'current') : isEnrolled(i));
-  return { ...roadmap, terms: roadmap.terms.filter((t) => t.term === term).map((t) => ({ ...t, items: t.items.filter(counts) })) };
+  // 마친 학기에 넣은 K-MOOC도 같은 단계 규칙으로 센다(결정 81)
+  const at = (t: R['terms'][number]) => (t.term === term ? t.items.filter(counts) : t.items.filter((i) => isKmooc(i) && counts(i)));
+  return { ...roadmap, terms: roadmap.terms.filter((t) => t.term === term || (t.term < term && at(t).length > 0)).map((t) => ({ ...t, items: at(t) })) };
 }

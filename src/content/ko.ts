@@ -751,7 +751,8 @@ export const ko = {
       left: (n: number) => `${n}학점은 과목을 골라야 해요`,
       done: '과목을 모두 정했어요',
       short: (n: number) => `${n}학점 더 넣어야 해요`,
-      split: (parts: { name: string; left: number }[]) => `남은 학점: ${parts.map((p) => `${p.name} ${p.left}`).join(' · ')}`,
+      /** put: 남은 학점 가운데 로드맵에 과목을 넣어 둔 만큼 */
+      split: (parts: { name: string; left: number; put: number }[]) => `남은 학점: ${parts.map((p) => `${p.name} ${p.left}${p.put > 0 ? `(${p.put} 넣음)` : ''}`).join(' · ')}`,
       splitName: { 전공기초: '기초', 전공필수: '필수', 전공선택: '선택' },
       aria: (name: string, text: string, note: string, done: number) => `${name} ${text} ${note}. 마친 학점 ${done}. 누르면 이 칸만 진하게 보여요`,
     },
@@ -2651,7 +2652,7 @@ export const ko = {
   },
   /** K-MOOC 한 칸(AF-5): 예상 학점 · 진행 단계 · 인정 순서. 숫자는 lib/roadmap/kmooc.ts가 센 값 */
   kmooc: {
-    step: { applied: '신청', taking: '수강 중', certified: '이수증 받음', reviewing: '심의 중', recognized: '인정됨' } as Record<string, string>,
+    step: { applied: '신청', taking: '수강 중', certified: '이수증 받음', reviewing: '심의 중', recognized: '인정됨', missed: '마감을 놓침(인정 안 됨)' } as Record<string, string>,
     stepLabel: '진행 단계',
     sub: (credits: number, pending: boolean) => `자율교양 · ${pending ? `예상 ${credits}학점 · 심의 전` : `${credits}학점 인정`} · P/F · 수강신청 학점 미포함`,
     subBelow: (minutes: number, hours: number) => `자율교양 · 인정 기준 미달(${minutes}분 · ${hours}시간부터 1학점) · P/F · 수강신청 학점 미포함`,
@@ -2666,14 +2667,17 @@ export const ko = {
     counts: {
       now: '직전 학기까지에도 세요',
       current: '이번 학기 포함 · 로드맵대로에 세요',
+      missed: '어느 기준에서도 세지 않아요',
       plan: '로드맵대로에만 세요(이수증을 받으면 이번 학기 포함에도)',
     } as Record<string, string>,
     procedureTitle: '인정받는 순서',
-    deadline: '1학기분은 6월 말, 2학기분은 12월 말까지 제출(해마다 별도 공지)',
+    deadline: '서류 마감일은 학기마다 공지로 정해져요. 안내에 적힌 6월 말 · 12월 말보다 빠를 수 있어요',
+    subMissed: '자율교양 · 마감을 놓쳐 학점으로 세지 않아요',
     limits: '재학 중 최대 3학점(본교 개발 강좌를 들으면 6학점) · 조기취업 · 창업자 학기당 6 · 재학 중 12 · 졸업예정학기 3 · 초과학기자는 신청 불가',
     source: '학교 K-MOOC 학점인정 안내',
     todo: (name: string) => `${name}: 이수증을 받아 상상력교양대학 교학팀에 내요`,
     todoDue: (due: string, days: number) => `마감까지 ${days}일(${due})`,
+    todoCheck: (month: number) => `마감일은 공지로 정해져요. ${month}월 초부터 학교 공지를 확인해요`,
     todoCert: (name: string) => `${name}: 받은 이수증을 상상력교양대학 교학팀에 내요`,
   },
   sources: {
