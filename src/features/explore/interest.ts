@@ -23,6 +23,7 @@ const jobsFor = (jobs: readonly string[], i: Interest) => jobs.filter((j) => i.w
 export function buildInterestSearch(careers: TrackCareers, units: readonly PairUnit[], firsts: readonly PairUnit[], picked: readonly string[]): CareerSearchView {
   const wanted = picked.flatMap((id) => INTERESTS.filter((i) => i.id === id));
   const name = new Map([...firsts, ...units].map((u) => [u.id, u.name]));
+  const school = new Map([...firsts, ...units].map((u) => [u.id, u.school]));
   const first = new Set(firsts.map((u) => u.id));
   const hits = new Map([...name.keys()].map((id) => [id, wanted.map((i) => jobsFor(careers.byUnit.get(id)?.jobs ?? [], i))]));
   const covers = (id: string) => hits.get(id)!.filter((jobs) => jobs.length > 0).length;
@@ -40,7 +41,7 @@ export function buildInterestSearch(careers: TrackCareers, units: readonly PairU
     if (n < 2 || n <= Math.max(covers(a), covers(b))) return [];
     seen.add(key);
     const sizes = both.map((jobs) => jobs.length).filter((x) => x > 0);
-    return [{ n, least: Math.min(...sizes), all: sizes.reduce((x, y) => x + y, 0), rank: r.rank, row: { key: `${a}+${b}`, title: `${name.get(a)} + ${name.get(b)}`, why: `${t.book} · ${say(both)}`, a, b, career: both.find((jobs) => jobs.length > 0)![0] } satisfies SearchRow }];
+    return [{ n, near: Number(school.get(a) === school.get(b)), least: Math.min(...sizes), all: sizes.reduce((x, y) => x + y, 0), rank: r.rank, row: { key: `${a}+${b}`, title: `${name.get(a)} + ${name.get(b)}`, why: `${t.book} · ${say(both)}`, a, b, career: both.find((jobs) => jobs.length > 0)![0] } satisfies SearchRow }];
   });
   const tracks = units
     .filter((u) => covers(u.id) > 0)
@@ -48,9 +49,9 @@ export function buildInterestSearch(careers: TrackCareers, units: readonly PairU
     .map((u): SearchRow => ({ key: u.id, title: u.name, why: say(hits.get(u.id)!), a: null, b: u.id, career: hits.get(u.id)!.find((jobs) => jobs.length > 0)![0] }));
   return {
     rows: [
-      // 활동마다 이어진 진로가 고르게 많은 조합부터
+      // 같은 학부의 짝부터(D-067), 그 안에서는 활동마다 이어진 진로가 고르게 많은 조합부터
       ...pairs
-        .sort((x, y) => y.n - x.n || y.least - x.least || y.all - x.all || x.rank - y.rank || x.row.title.localeCompare(y.row.title, 'ko'))
+        .sort((x, y) => y.n - x.n || y.near - x.near || y.least - x.least || y.all - x.all || x.rank - y.rank || x.row.title.localeCompare(y.row.title, 'ko'))
         .slice(0, PAIRS_SHOWN)
         .map((p) => p.row),
       ...tracks,

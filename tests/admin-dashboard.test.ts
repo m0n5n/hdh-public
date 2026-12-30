@@ -7,7 +7,7 @@ import { buildOverviewView } from '../src/features/admin/overviewView';
 import { draftOf, sharedOf } from '../src/features/admin/postView';
 import { buildUsageView, usageGroupOf, USAGE_DAYS } from '../src/features/admin/usageView';
 import { packageData } from '../src/features/career/packageData';
-import { FIRST_PAIR, freshPairStudent, type PlaceOf } from '../src/features/explore/pairs';
+import { freshPairStudent, type PlaceOf } from '../src/features/explore/pairs';
 import { freshCareerPlan } from '../src/features/explore/freshPlan';
 import { visibleShared } from '../src/features/shared/center';
 import { buildInitialRoadmap, cur, directory, withMyTerms } from '../src/features/demo/data';
@@ -96,7 +96,7 @@ describe('사용 빈도와 시점', () => {
 describe('추천 로드맵 올리기', () => {
   const placeOf: PlaceOf = (id) => directory.byUnit.get(id);
   it('졸업요건을 채우는 4년 계획을 만들어 올리고, 학생이 가져가면 목표도 따라간다', async () => {
-    const student = freshPairStudent(FIRST_PAIR[0], FIRST_PAIR[1], 2027, placeOf);
+    const student = freshPairStudent('track-sclscn-5338', 'track-bigdata', 2027, placeOf);
     const roadmap = (await freshCareerPlan(student, '글로벌 데이터', []))!;
     const draft = draftOf(student, roadmap, '글로벌 데이터', cur);
     expect(draft.ok).toBe(true);
