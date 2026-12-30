@@ -1,0 +1,127 @@
+// 퍼즐 로드맵(D-078, 결정 91): 학기 하나가 조각 하나. 저장된 로드맵만 보고 맞춘 조각과 완성을 정한다.
+// 새 계산은 없다. 넣을 과목은 tray.ts, 고를 과목은 board.ts buildPick, 졸업 판정과 고칠 점은 checkRoadmap · reviewRoadmap의 값이다.
+import { simple } from '../../content/simple';
+import type { Curriculum } from '../../lib/curriculum/load';
+import type { Student } from '../../lib/curriculum/schema';
+import { NORMAL_TERMS, termLabel } from '../../lib/engine';
+import { checkRoadmap, fillSlot, inSession, type PlanItem, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { buildNext, buildPick, type NextIssue, type NextView } from './board';
+import { buildReviewView, reviewOf } from './review';
+import { buildTray, hasMissing, type TrayView } from './tray';
+
+const t = simple.road;
+
+type PickInput = Parameters<typeof buildPick>[0];
+export type PickOptions = Pick<PickInput, 'goalCodes' | 'goalWord' | 'style' | 'teachers'>;
+interface Plan {
+  student: Student;
+  roadmap: Roadmap;
+  cur: Curriculum;
+}
+
+export interface PuzzlePiece {
+  term: number;
+  /** "1학년 1학기" */
+  label: string;
+  /** 조각에 적는 짧은 이름 "1-1" */
+  short: string;
+  /** past 마친 학기 · running 지금 듣는 학기 · done 다 채운 학기 · todo 아직 */
+  state: 'past' | 'running' | 'done' | 'todo';
+  /** 넣을 추천 과목이나 고를 칸이 남은 학기 */
+  open: boolean;
+  /** 과목을 고를 수 있는 칸의 순서(그 학기 items 안) */
+  slots: number[];
+  aria: string;
+}
+export interface PuzzleView {
+  pieces: PuzzlePiece[];
+  done: number;
+  total: number;
+  /** 다음에 맞출 학기. 다 맞췄으면 null */
+  next: number | null;
+  /** "8조각 중 3조각 맞췄어요" */
+  text: string;
+}
+
+const isSlot = (i: PlanItem) => i.kind === 'credits' && !i.practicum;
+const isStudy = (i: PlanItem) => i.kind === 'course' || i.kind === 'credits' || i.kind === 'custom' || i.kind === 'overseas';
+
+/**
+ * 학기마다 조각 하나. 맞춘 조각 = 그 학기에 넣을 추천 과목도, 고르지 않은 칸도 남지 않은 학기.
+ * 과목표에 고를 과목이 없는 칸(학과에 확인할 칸)은 학생이 채울 수 없어 남은 칸으로 세지 않는다. 비어 있는 학기는 다른 학기까지 다 맞았을 때만 맞춘 것으로 본다.
+ */
+export function buildPuzzle({ student, roadmap, cur, check, tray, pick = {} }: Plan & { check: RoadmapCheck; tray: TrayView | null; pick?: PickOptions }): PuzzleView {
+  const current = student.completedTerms + 1;
+  const running = inSession(student, roadmap);
+  const itemsOf = (term: number) => roadmap.terms.find((x) => x.term === term)?.items ?? [];
+  const last = Math.max(NORMAL_TERMS, ...roadmap.terms.map((x) => x.term), ...(tray?.terms.map((x) => x.term) ?? []));
+  const rows = Array.from({ length: last }, (_, k) => {
+    const term = k + 1;
+    const fixed = term < current ? ('past' as const) : term === current && running ? ('running' as const) : null;
+    const slots = fixed ? [] : itemsOf(term).flatMap((i, index) => (isSlot(i) && (buildPick({ student, roadmap, cur, check, ...pick }, term, index)?.choices.length ?? 0) > 0 ? [index] : []));
+    const open = !fixed && (slots.length > 0 || !!tray?.terms.some((x) => x.term === term));
+    return { term, fixed, slots, open, empty: !itemsOf(term).some(isStudy) };
+  });
+  const anyOpen = rows.some((r) => r.open);
+  const pieces = rows.map(({ term, fixed, slots, open, empty }): PuzzlePiece => {
+    const state = fixed ?? (open || (empty && anyOpen) ? 'todo' : 'done');
+    const label = termLabel(term);
+    const short = t.piece(Math.ceil(term / 2), term % 2 === 1 ? 1 : 2);
+    return { term, label, short, state, open, slots, aria: t.pieceAria(short, label, t.pieceState[state]) };
+  });
+  const done = pieces.filter((p) => p.state !== 'todo').length;
+  return { pieces, done, total: pieces.length, next: pieces.find((p) => p.open)?.term ?? null, text: t.puzzle(pieces.length, done) };
+}
+
+/** "다음 학기 맞추기"로 갈 학기: 보고 있는 학기 뒤에서 먼저 찾고, 없으면 앞에 남은 학기 */
+export const nextPiece = (view: PuzzleView, from: number): number | null => view.pieces.find((p) => p.open && p.term > from)?.term ?? view.pieces.find((p) => p.open && p.term !== from)?.term ?? null;
+
+/** 그 학기의 고르지 않은 칸을 추천 순서의 첫 과목으로 채운다(과목 고르기 창의 맨 위와 같은 과목). 고를 과목이 없는 칸은 그대로 둔다 */
+export function pickSlots({ student, roadmap, cur }: Plan, term: number, options: PickOptions = {}): Roadmap {
+  let r = roadmap;
+  // 고를 과목이 없던 칸(채우면 남은 칸은 새 값이 되어 다시 본다)
+  const stuck = new Set<PlanItem>();
+  for (;;) {
+    const items = r.terms.find((x) => x.term === term)?.items ?? [];
+    const index = items.findIndex((i) => isSlot(i) && !stuck.has(i));
+    if (index < 0) return r;
+    const first = buildPick({ student, roadmap: r, cur, check: checkRoadmap(student, r, cur), ...options }, term, index)?.choices[0];
+    if (first) r = fillSlot(r, term, index, first.code, cur);
+    else stuck.add(items[index]);
+  }
+}
+
+export interface Finish {
+  /** 조각을 다 맞췄고 졸업요건이 차고 고쳐야 할 점이 없다 */
+  complete: boolean;
+  /** 조각은 다 맞췄는데 아직 고칠 점 하나 */
+  issue: NextIssue | null;
+  /** 완성을 막지 않는 확인할 것(학과에 확인할 과목, 살펴볼 점) */
+  note: string | null;
+}
+
+/** 진로 준비와 신청 마감은 로드맵이 틀린 것이 아니라 완성 화면에 적지 않는다(홈의 할 일이 알린다) */
+const NOT_ROADMAP = new Set(['goal', 'deadline']);
+
+export function buildFinish({ puzzle, check, review, next }: { puzzle: PuzzleView; check: RoadmapCheck; review: RoadmapReview; next: NextView }): Finish {
+  const issues = next.issues.filter((i) => !NOT_ROADMAP.has(i.id));
+  if (puzzle.done < puzzle.total) return { complete: false, issue: null, note: null };
+  const must = new Set<string>(review.items.filter((i) => i.status === 'fix').map((i) => i.id));
+  const total = check.projected?.report.total;
+  const complete = check.complete && !!total && total.earned >= total.required && must.size === 0;
+  if (complete) return { complete, issue: null, note: issues[0]?.text ?? null };
+  const fixes = issues.filter((i) => must.has(i.id) || i.id.startsWith('problem-') || i.id === 'graduation');
+  // 바로 고칠 수 있는 것부터
+  return { complete, issue: fixes.find((i) => i.action) ?? fixes[0] ?? issues[0] ?? null, note: null };
+}
+
+/** 로드맵 화면 밖(홈)에서 완성했는지. 로드맵 화면과 같은 함수로 센다 */
+export function roadmapComplete({ student, roadmap, cur, check }: Plan & { check: RoadmapCheck }): boolean {
+  if (!check.complete) return false;
+  const tray = hasMissing(roadmap, check) ? buildTray({ student, roadmap, cur, goalCodes: new Set() }) : null;
+  const puzzle = buildPuzzle({ student, roadmap, cur, check, tray });
+  if (puzzle.done < puzzle.total) return false;
+  const review = reviewOf({ student, roadmap, cur, check });
+  const next = buildNext({ roadmap, cur, check, review, view: buildReviewView(review, cur), notices: [], current: student.completedTerms + 1 });
+  return buildFinish({ puzzle, check, review, next }).complete;
+}

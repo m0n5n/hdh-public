@@ -15,6 +15,7 @@ import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { cur } from '@/features/demo/data';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { FirstGuide } from './FirstGuide';
 import { InstallLine } from '@/features/app/install';
@@ -49,6 +50,8 @@ import { setSimpleView, useSimpleView } from '@/features/app/simpleView';
 import { simple as simpleText } from '@/content/simple';
 import { COURSE_KIND_CHIP } from '@/components/palette';
 import { nextHeadline, type PlanSummary } from '@/features/summary/viewModel';
+
+const HomeTools = dynamic(() => import('./HomeTools').then((x) => x.HomeTools), { ssr: false });
 
 const h = ko.hub;
 const m = ko.summary;
@@ -457,6 +460,7 @@ export function HomeHub() {
       <div className="space-y-4">
         <WelcomeNotice />
         <SimpleHome plan={plan} hero={hub.hero} building={building} top={top} action={actionOf(top, openSlots(student.completedTerms + 1, representative).length)} go={go} onFull={() => setSimpleView(false)} />
+        <HomeTools />
         <Basis>{ko.cycle.basis}</Basis>
       </div>
     );

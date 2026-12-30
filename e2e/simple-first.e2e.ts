@@ -1,4 +1,4 @@
-// 간단히 보기(AO-5): 처음 온 1학년이 보는 기본 화면. 홈은 카드 세 장, 로드맵은 한 학기 상자에서 시작해 채우면 다음 학기가 생긴다. PC · 휴대폰.
+// 간단히 보기(AO-5): 처음 온 1학년이 보는 기본 화면. 홈은 카드 세 장, 로드맵은 퍼즐 판과 한 학기 상자에서 시작해 조각을 맞춘다(D-078). PC · 휴대폰.
 import { expect, test, type Page } from '@playwright/test';
 import { axe, noHorizontalScroll, placeFirst, prepare, ready } from './helpers';
 
@@ -21,25 +21,28 @@ const pressable = (page: Page) => page.locator('main').first().locator('a[href],
 const boxes = (page: Page) => page.locator('[data-board-term]');
 const left = (page: Page) => page.locator('main [data-simple="left"]');
 
-test('1학년: 한 학기 상자 하나에서 시작하고, 채우면 다음 학기가 새로 생긴다', async ({ page }) => {
+test('1학년: 한 학기 상자 하나에서 시작하고, 채우면 다음 학기를 맞춘다', async ({ page }) => {
   await startBlank(page);
   await expect(boxes(page)).toHaveCount(1);
-  await expect(page.locator('[data-term-chip]')).toHaveText(['1학년 1학기 0학점']);
+  await expect(page.locator('[data-piece]')).toHaveCount(8);
+  await expect(page.locator('[data-board-term="1"] [data-term-credits]')).toHaveText('0학점');
   await expect(left(page)).toContainText('130학점');
   await expect(page.locator('[data-way-tabs], [data-needs], [data-goal-lane]')).toHaveCount(0);
-  expect(await pressable(page)).toBeLessThanOrEqual(20);
+  // 학기를 고르는 퍼즐 조각(D-078)은 따로 센다
+  expect((await pressable(page)) - 8).toBeLessThanOrEqual(16);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
 
   await placeFirst(page);
   await expect(left(page)).not.toContainText('130학점');
   await page.locator('[data-tray-all]').click();
-  // 1학년 1학기를 다 채웠으니 1학년 2학기 상자가 뜬다
-  await expect(page.locator('[data-term-chip]')).toHaveCount(2);
+  // 1학년 1학기를 다 채웠으니 조각이 맞고, 큰 단추로 1학년 2학기 상자가 뜬다
+  await expect(page.locator('[data-piece="1"]')).toHaveAttribute('data-state', 'done');
+  await page.locator('[data-term-next]').click();
   await expect(page.locator('[data-board-term="2"]')).toBeVisible();
   await expect(boxes(page)).toHaveCount(1);
   // 채운 학기는 눌러서 다시 본다
-  await page.locator('[data-term-chip="1"]').click();
+  await page.locator('[data-piece="1"]').click();
   await expect(page.locator('[data-board-term="1"] [data-course-name]').first()).toBeVisible();
 });
 
@@ -64,13 +67,12 @@ test('트랙 조합: 고르면 고른 조합과 시작 단추만, 자세한 내�
 
 test('나중 학기를 먼저 만들 수 있고, 덜 채우고도 다음 학기로 넘어간다', async ({ page }) => {
   await startBlank(page);
-  await page.locator('[data-term-make] summary').click();
-  await page.locator('[data-term-new="5"]').click();
+  await page.locator('[data-piece="5"]').click();
   await expect(page.locator('[data-board-term="5"]')).toBeVisible();
   await expect(page.locator('[data-tray="5"]')).toBeVisible();
   await placeFirst(page);
-  await expect(page.locator('[data-term-chip="5"]')).not.toContainText(' 0학점');
-  await page.getByRole('button', { name: '3학년 2학기 만들기' }).click();
+  await expect(page.locator('[data-board-term="5"] [data-term-credits]')).not.toHaveText('0학점');
+  await page.locator('[data-piece="6"]').click();
   await expect(page.locator('[data-board-term="6"]')).toBeVisible();
 });
 
@@ -79,7 +81,7 @@ test('자동으로 채운 뒤에도 한 학기만 보이고, 전체 학기 보�
   await page.locator('[data-tray-fill]').click();
   await expect(page.locator('[data-roadmap-conclusion]')).toContainText('졸업이에요');
   await expect(boxes(page)).toHaveCount(1);
-  await expect(page.locator('[data-term-chip]')).toHaveCount(8);
+  await expect(page.locator('[data-puzzle]')).toHaveAttribute('data-puzzle', '8/8');
   expect(await pressable(page)).toBeLessThanOrEqual(26);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
@@ -109,7 +111,12 @@ for (const id of ['lee', 'kim', 'song', 'oh'])
     await ready(page);
     await expect(page.locator('[data-simple-home] [data-simple]')).toHaveCount(3);
     await expect(page.locator('main [data-simple="next"] li').first()).toBeVisible();
-    expect(await pressable(page)).toBeLessThanOrEqual(7);
+    // 카드 세 장까지. 맨 아래 골라 쓰기(D-078)는 완성했으면 카드 네 장과 모두 보기, 아니면 접힌 한 줄
+    const tools = page.locator('[data-tools]');
+    await expect(tools).toBeVisible();
+    const extra = await tools.locator('button').filter({ visible: true }).count();
+    expect(extra).toBeLessThanOrEqual((await tools.getAttribute('data-tools')) === 'ready' ? 5 : 1);
+    expect((await pressable(page)) - extra).toBeLessThanOrEqual(7);
     expect(await axe(page)).toEqual([]);
     await noHorizontalScroll(page);
     // 자세히 보기로 바꿔도 남은 학점은 같다

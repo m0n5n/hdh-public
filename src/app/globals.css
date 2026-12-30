@@ -614,6 +614,20 @@ html[data-dragging] .hdh-item-in {
 .hdh-settle {
   animation: hdh-settle var(--duration-spring-release) var(--ease-spring) both;
 }
+/* 퍼즐 조각이 맞춰질 때(D-078): 조금 위에서 제자리로 한 번. 움직임 줄이기면 바로 제자리 */
+@keyframes hdh-piece {
+  from {
+    transform: translateY(-14%) scale(1.14);
+  }
+  to {
+    transform: none;
+  }
+}
+.hdh-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hdh-piece var(--duration-spring-release) var(--ease-spring) both;
+}
 
 /* 진행 표시의 깊이(D-013 L-2): 빈 부분은 살짝 들어간 느낌(pressed 안쪽 그림자), 채운 부분은 위쪽이 아주 옅게 밝고 끝에 광택점 하나 */
 .hdh-track {
