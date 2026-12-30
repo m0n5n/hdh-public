@@ -44,6 +44,9 @@ import type { MomentCardView } from '../moment';
 import { useComeBack } from '../useComeBack';
 import { MomentCard, MomentSheet, SinceLine } from './Moment';
 import { MiniBar, SwipeRow } from './MobileHome';
+import { SimpleHome } from './SimpleHome';
+import { setSimpleView, useSimpleView } from '@/features/app/simpleView';
+import { simple as simpleText } from '@/content/simple';
 import { COURSE_KIND_CHIP } from '@/components/palette';
 import { nextHeadline, type PlanSummary } from '@/features/summary/viewModel';
 
@@ -424,6 +427,9 @@ function NextTerm({ plan }: { plan: PlanSummary }) {
 
 export function HomeHub() {
   const hub = useHub();
+  const { go, student, representative } = useApp();
+  const simple = useSimpleView();
+  const building = useMemo(() => isBuilding(student, representative, checkRoadmap(student, representative, cur)), [student, representative]);
   const plan = usePlanSummary(hub.allTodos);
   const sheet = useSheetState();
   const [openTodo, setOpenTodo] = useState<HomeTodo | null>(null);
@@ -446,6 +452,14 @@ export function HomeHub() {
   const merged = back.moment?.view.merged && top?.id.includes('planned-change') ? back.moment.view : null;
   // AM-3: 시기별 할 일은 카드 대신 할 일 한 줄로. 수강신청만 다음 학기 과목 자리에서 과목 목록과 함께 보인다
   const inList = back.moment && !recruit && !merged && !nextInCard ? back.moment.view : null;
+  if (simple)
+    return (
+      <div className="space-y-4">
+        <WelcomeNotice />
+        <SimpleHome plan={plan} hero={hub.hero} building={building} top={top} action={actionOf(top, openSlots(student.completedTerms + 1, representative).length)} go={go} onFull={() => setSimpleView(false)} />
+        <Basis>{ko.cycle.basis}</Basis>
+      </div>
+    );
   return (
     <div className="space-y-4 lg:space-y-6">
       <div className="-mt-2 space-y-4 lg:mt-0">
@@ -461,6 +475,11 @@ export function HomeHub() {
         <NowSection soon={hub.soon} todos={rest} cycle={hub.cycle} onOpen={onOpen} since={back.since} recruit={recruit} moment={inList} />
         {nextInCard ? <MomentCard view={back.moment!.view} /> : <NextTerm plan={plan} />}
       </div>
+      <p className="text-center">
+        <button type="button" data-view-simple onClick={() => setSimpleView(true)} className="hdh-press inline-flex min-h-[44px] items-center px-4 text-caption font-bold text-muted underline underline-offset-4">
+          {simpleText.road.back}
+        </button>
+      </p>
       <Basis>{ko.cycle.basis}</Basis>
       {/* AC-1: 홈 화면에 추가 안내는 떠 있는 상자 대신 홈 맨 아래 한 줄(두 번째 방문부터 한 번) */}
       <InstallLine />

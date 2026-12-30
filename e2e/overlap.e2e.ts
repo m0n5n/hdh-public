@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
   // 홈 화면에 추가 안내가 뜨는 조건(두 번째 방문)을 만들어 둔다: 예전에는 모든 화면 오른쪽 아래에 떠서 내용을 가렸다
   await page.addInitScript(() => {
     try {
+      localStorage.setItem('hdh-view', 'full');
       localStorage.setItem('hdh-intro-seen', '1');
       localStorage.setItem('hdh-where-first', '1');
       localStorage.setItem('hdh-visits-v1', JSON.stringify({ visits: 3, last: '2026-12-01', prev: '2026-11-30', dismissed: null }));

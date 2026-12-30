@@ -11,7 +11,7 @@ import { toneOf } from './RoadmapBoard';
 
 const t = build.tray;
 
-export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill, onOther, onGrab, tabs }: {
+export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill, onOther, onGrab, tabs, simple = false }: { /** 학기는 위에서 고르므로 화살표를 두지 않는다 */ simple?: boolean;
   view: TrayView;
   /** 자리(막대의 id) → 색. 보드의 칸과 같은 색이라 어느 막대가 차는지 보인다 */
   tones: Record<string, BoardTone>;
@@ -39,11 +39,11 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
     <section aria-label={t.label} data-tray={now.term} className="mb-3 self-start rounded-card bg-card p-3 lg:sticky lg:top-20 lg:mb-0">
       {tabs}
       <div className="flex items-center">
-        {arrow(at - 1, 'chevron-left', t.prev)}
+        {!simple && arrow(at - 1, 'chevron-left', t.prev)}
         <h2 className="min-w-0 flex-1 text-center text-body font-bold text-deep" aria-live="polite">
           {t.title(now.label)}
         </h2>
-        {arrow(at + 1, 'chevron-right', t.next)}
+        {!simple && arrow(at + 1, 'chevron-right', t.next)}
       </div>
       <p className="mb-2 text-center text-caption text-muted">
         <span className="max-lg:hidden">{t.hintDrag}</span>

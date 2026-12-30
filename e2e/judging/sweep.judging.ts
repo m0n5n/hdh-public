@@ -31,6 +31,7 @@ const pathOf = (s: Destination) => NESTED[s] ?? (s === 'home' ? '/' : `/${s}`);
 async function prepare(page: Page) {
   await page.addInitScript(() => {
     try {
+      localStorage.setItem('hdh-view', 'full');
       localStorage.setItem('hdh-intro-seen', '1');
       localStorage.setItem('hdh-install-hint', '1');
       localStorage.setItem('hdh-guide-seen', '1');

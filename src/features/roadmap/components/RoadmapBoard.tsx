@@ -2,7 +2,7 @@
 
 // 짜는 보드(AM-2, D-045): 남은 학점 막대 · 고칠 점 한 줄 · 학년 열 × 학기 칸. 값은 ../board.ts(viewModel)가 만들고 이 파일은 그리기와 누르기만 한다.
 // PC(1024px부터)는 한 격자에 학년이 열, 1 · 2학기가 행이고 다 마친 학년은 좁은 열로 접힌다. 그보다 좁으면 학년 탭으로 한 학년씩.
-import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { build } from '@/content/build';
 import { careerGoal } from '@/content/careerGoal';
@@ -101,6 +101,8 @@ export interface BoardActions {
   onMenu: (term: number) => void;
   onGrab: (e: ReactPointerEvent<HTMLElement>, term: number, index: number) => void;
   /** 짜는 중(AO-1): 빈 학기에서 그 학기의 추천 과목을 연다. 추천이 있는 학기만 */
+  /** 간단히 보기: 빈 상자에 적을 말(추천 과목은 이미 옆에 있다) */
+  emptyHint?: ReactNode;
   onFillTerm?: { terms: ReadonlySet<number>; run: (term: number) => void };
 }
 
@@ -132,20 +134,20 @@ function Cell({ cell, need, guide, actions }: { cell: BoardCell; need: string | 
   );
 }
 
-function Term({ term, need, landed, guide, actions }: { term: BoardTerm; need: string | null; landed: { term: number; n: number } | null; guide: boolean; actions: BoardActions }) {
+export function Term({ term, need, landed, guide, actions, alone = false, wide = false }: { /** 간단히 보기: 상자 하나만 있어 이름에 학년까지 적는다 */ alone?: boolean; /** 옆에 목록이 없어 넓을 때: 과목을 두 줄로 */ wide?: boolean; term: BoardTerm; need: string | null; landed: { term: number; n: number } | null; guide: boolean; actions: BoardActions }) {
   const [open, setOpen] = useState(false);
   return (
     <section
       {...{ [DROP_ATTR]: term.term }}
       data-board-term={term.term}
       aria-label={term.label}
-      className={`hdh-drop flex h-full flex-col rounded-card border-2 bg-card px-2 pb-1 lg:px-[10px] ${term.now ? 'border-blue' : 'border-transparent'}`}
+      className={`hdh-drop flex flex-col ${alone ? '' : 'h-full'} rounded-card border-2 bg-card px-2 pb-1 lg:px-[10px] ${term.now ? 'border-blue' : 'border-transparent'}`}
     >
       {landed?.term === term.term && <span key={landed.n} aria-hidden className="hdh-land pointer-events-none absolute inset-0 z-10 rounded-card" />}
       <div className="flex min-h-[32px] items-center gap-x-2 max-lg:min-h-[44px]">
         <h3 className="flex-none text-body font-bold text-ink">
-          {term.short}
-          <span className="sr-only"> ({term.label})</span>
+          {alone ? term.label : term.short}
+          {!alone && <span className="sr-only"> ({term.label})</span>}
         </h3>
         {term.state && <span className={`flex-none text-caption ${term.now ? 'font-bold text-blue' : 'text-muted'}`}>{term.state}</span>}
         <span className="min-w-0 flex-1 text-right text-body font-bold tabular-nums">
@@ -162,12 +164,14 @@ function Term({ term, need, landed, guide, actions }: { term: BoardTerm; need: s
           <Icon name={term.checks > 0 ? 'alert' : 'more'} size={16} className={term.checks > 0 ? 'text-warn' : ''} />
         </button>
       </div>
-      <div className="grid gap-[3px] max-lg:gap-[2px]">
+      <div className={`grid gap-[3px] max-lg:gap-[2px] ${wide && term.cells.length > 0 ? 'lg:grid-cols-2 lg:gap-2' : ''}`}>
         {term.cells.map((c, i) => (
           <Cell key={`${c.index}:${c.name}`} cell={c} need={need} guide={guide && i === 0} actions={actions} />
         ))}
         {term.cells.length === 0 &&
-          (actions.onFillTerm?.terms.has(term.term) ? (
+          (actions.emptyHint ? (
+            <p data-term-empty={term.term} className="flex min-h-[132px] items-center justify-center rounded-box border border-dashed border-line px-3 text-center text-caption text-muted">{actions.emptyHint}</p>
+          ) : actions.onFillTerm?.terms.has(term.term) ? (
             <button type="button" data-term-empty={term.term} onClick={() => actions.onFillTerm!.run(term.term)} className="hdh-press flex min-h-[96px] w-full flex-col items-center justify-center gap-1 rounded-box border border-dashed border-line px-2 text-center lg:min-h-[132px]">
               <span className="text-caption text-muted max-lg:hidden">{build.term.empty}</span>
               <span className="inline-flex items-center gap-1 text-caption font-bold text-blue">
