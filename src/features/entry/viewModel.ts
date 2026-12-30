@@ -1,10 +1,15 @@
 // 성적표 붙여넣기·온보딩 화면에 보일 값. 계산은 lib/entry(인식·검산)와 lib/engine(판정)이 하고, 여기서는 문장과 줄을 만든다.
+import { entrySelf } from '../../content/entrySelf';
 import { records } from '../../content/records';
+import { singleMajor } from '../../content/singleMajor';
 import { ko } from '../../content/ko';
 import { affiliationReform, unitReform, type Directory } from '../../lib/curriculum/directory';
 import { selectBundle, type Curriculum, matchInVersion } from '../../lib/curriculum/load';
 import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { assess, type Report } from '../../lib/engine';
+import { bookGoalId, type Job } from '../../lib/career';
+import type { TrackCareers } from '../../lib/career/trackCareers';
+import { parsePoints } from '../../lib/entry/parse-points';
 import { attendedTerms, checkTotals, sumCourses, unknownCourses, type CheckStatus, type ParsedTerm, type TotalsCheck, type TranscriptParse } from '../../lib/entry/parse-transcript';
 
 const e = ko.entry.paste;
@@ -379,3 +384,44 @@ export function nextTermAfter(p: TranscriptParse | null, fallback: string): stri
   const [y, s] = last.split('-').map(Number);
   return s === 1 ? `${y}-2` : `${y + 1}-1`;
 }
+
+/** 비교과 포인트 붙여넣기: 숫자 칸에 넣을 값(못 읽으면 null)과 알림 한 줄 */
+export function pointsPasteView(text: string): { points: number | null; note: string; ok: boolean } | null {
+  if (!text.trim()) return null;
+  const r = parsePoints(text);
+  const p = entrySelf.points;
+  if (r.kind === 'read') return { points: r.points, note: p.read(r.points), ok: true };
+  return { points: null, note: r.kind === 'total' ? p.total(r.total) : p.none, ok: false };
+}
+
+export interface JobGroup {
+  key: string;
+  title: string;
+  jobs: { id: string; name: string }[];
+  /** 처음에 접어 둘 개수 */
+  hidden: number;
+  /** 책자에 직업 이름 대신 진출 분야만 있는 전공 */
+  fields: string | null;
+}
+/** 처음 보이는 진로 수(내가 정한 값: 휴대폰에서 두 트랙과 추천 직무가 한 화면 남짓) */
+const JOBS_SHOWN = 6;
+const FIELDS_SHOWN = 3;
+
+/** 목표 직무 고르기: 고른 트랙 · 학과의 트랙가이드북 진로가 먼저, 그다음 HDH 추천 직무. 두 트랙에 같은 진로가 있으면 한 번만 */
+export function jobGroups(cur: Pick<Curriculum, 'units'>, careers: Pick<TrackCareers, 'byUnit'>, general: readonly Pick<Job, 'id' | 'name'>[], unitIds: readonly (string | undefined)[]): JobGroup[] {
+  const seen = new Set<string>();
+  const groups = [...new Set(unitIds)].flatMap((id): JobGroup[] => {
+    const unit = id ? cur.units.get(id) : undefined;
+    const book = id ? careers.byUnit.get(id) : undefined;
+    if (!unit || !book) return [];
+    const jobs = book.jobs.filter((name) => !seen.has(name)).map((name) => ({ id: bookGoalId(name), name }));
+    jobs.forEach((j) => seen.add(j.name));
+    const fields = book.jobs.length === 0 && book.workplaces.length > 0 ? singleMajor.fields(book.workplaces.slice(0, FIELDS_SHOWN)) : null;
+    if (jobs.length === 0 && !fields) return [];
+    return [{ key: unit.id, title: entrySelf.job.unit(unit.name), jobs, hidden: Math.max(0, jobs.length - JOBS_SHOWN), fields }];
+  });
+  return [...groups, { key: 'general', title: entrySelf.job.general, jobs: general.map(({ id, name }) => ({ id, name })), hidden: 0, fields: null }];
+}
+
+/** 고른 직무의 이름. 트랙을 바꿔 목록에 없어진 진로면 null */
+export const pickedJob = (groups: readonly JobGroup[], id: string): { id: string; name: string } | null => groups.flatMap((g) => g.jobs).find((j) => j.id === id) ?? null;
