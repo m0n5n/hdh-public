@@ -38,6 +38,7 @@ export const STORE_KEYS: Readonly<Record<string, BackupKind>> = {
   'hdh-update-tried': 'prefs',
   'hdh-guide-seen': 'prefs',
   'hdh-view': 'prefs',
+  'hdh-road-done': 'prefs',
 };
 /** 한 번만 보이는 축하(components/celebrate.tsx). 키 뒤에 이름이 붙는다 */
 export const ONCE_PREFIX = 'hdh-once:';

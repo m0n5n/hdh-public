@@ -10,7 +10,10 @@ import { useTourState } from '@/features/guide/coach/store';
 
 const KEY = 'hdh-view';
 const FULL = 'full';
+/** 내 정보로 만든 로드맵을 한 번이라도 완성했는지(D-078). 메뉴는 이 값만 보고 로드맵을 다시 계산하지 않는다 */
+const DONE_KEY = 'hdh-road-done';
 let state: boolean | null = null;
+let done: boolean | null = null;
 const listeners = new Set<() => void>();
 const read = (): boolean => (state ??= store.getItem(KEY) !== FULL);
 const tell = () => listeners.forEach((l) => l());
@@ -18,10 +21,20 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-onOtherTab([KEY], () => {
+const readDone = (): boolean => (done ??= store.getItem(DONE_KEY) === '1');
+onOtherTab([KEY, DONE_KEY], () => {
   state = null;
+  done = null;
   tell();
 });
+
+/** 로드맵을 완성했을 때 한 번 */
+export function markRoadDone() {
+  if (readDone()) return;
+  done = true;
+  store.setItem(DONE_KEY, '1');
+  tell();
+}
 
 export function setSimpleView(simple: boolean) {
   state = simple;
@@ -35,4 +48,12 @@ export function useSimpleView(): boolean {
   const tour = useTourState();
   const { inScene } = useApp();
   return on && !tour.active && !inScene;
+}
+
+/** 메뉴를 줄여 보일지: 간단히 보기에서 내 정보로 시작했고 아직 로드맵을 완성한 적이 없을 때 */
+export function useFewMenus(): boolean {
+  const simple = useSimpleView();
+  const finished = useSyncExternalStore(subscribe, readDone, () => true);
+  const { studentId, signedIn, role } = useApp();
+  return simple && !finished && signedIn && role === 'student' && studentId === 'me';
 }

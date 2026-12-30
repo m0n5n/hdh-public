@@ -2,6 +2,7 @@
 
 // 과목 시트의 담당 교수와 수강평 자리(결정 88). 수강평은 아직 연결하지 않아 준비 중이라고만 적는다. 바깥으로 요청을 보내지 않는다.
 import { professors as t } from '@/content/professors';
+import { simple } from '@/content/simple';
 import { useApp } from '@/features/demo/appContext';
 import { TIMETABLE_LOOKUP_URL } from '@/lib/timetable/links';
 import { teacherView } from '../teachers';
@@ -27,7 +28,7 @@ export function CourseReviews({ code, semester }: { code: string; semester: 1 | 
 }
 
 /** 내 학적(주간 · 야간) 고르기. 내 정보로 시작한 학생만 */
-export function ShiftPick() {
+export function ShiftPick({ onPicked }: { onPicked?: () => void } = {}) {
   const { me, student, studentId, roadmaps, openRoadmapId, fixMe } = useApp();
   const { failed } = useProfessors();
   if (studentId !== 'me' || !me) return null;
@@ -37,7 +38,7 @@ export function ShiftPick() {
       <div role="group" aria-label={t.shift.label} className="flex items-center gap-1 rounded-box bg-band p-1">
         <span className="px-2 text-caption font-bold text-muted">{t.shift.label}</span>
         {(['day', 'night'] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={student.shift === k} onClick={() => fixMe({ ...me, student: { ...student, shift: student.shift === k ? undefined : k } }, roadmap)} className={`hdh-press min-h-[44px] flex-1 rounded-box text-caption font-bold ${student.shift === k ? 'bg-card text-deep' : 'text-muted'}`}>
+          <button key={k} type="button" aria-pressed={student.shift === k} onClick={() => { fixMe({ ...me, student: { ...student, shift: student.shift === k ? undefined : k } }, roadmap); onPicked?.(); }} className={`hdh-press min-h-[44px] flex-1 rounded-box text-caption font-bold ${student.shift === k ? 'bg-card text-deep' : 'text-muted'}`}>
             {t.shift[k]}
           </button>
         ))}
@@ -45,5 +46,18 @@ export function ShiftPick() {
       {student.shift && failed && <p className="mt-1 text-caption font-bold text-warn">{t.shift.failed}</p>}
       {!student.shift && <p className="mt-1 text-caption text-muted">{t.shift.ask}</p>}
     </div>
+  );
+}
+
+/** 간단히 보기(D-078): 학적은 처음 한 번만 묻고, 그 뒤에는 한 줄로 접는다. 접힌 줄을 누르면 다시 고른다 */
+export function ShiftOnce({ ask, onPicked }: { ask: boolean; onPicked: () => void }) {
+  const { studentId, student } = useApp();
+  if (studentId !== 'me') return null;
+  if (ask) return <ShiftPick onPicked={onPicked} />;
+  return (
+    <details data-shift-fold className="text-caption">
+      <summary className="inline-flex min-h-[44px] cursor-pointer items-center font-bold text-muted underline underline-offset-4">{student.shift ? simple.road.shift.chosen(t.shift[student.shift]) : simple.road.shift.fold}</summary>
+      <ShiftPick />
+    </details>
   );
 }

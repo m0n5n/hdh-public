@@ -14,13 +14,13 @@ export function BoardHead({ view, name, onGoal, picker, right, simple = false, q
   const tabs = useSubNav();
   return (
     <div data-page-title data-board-head className="mb-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 max-md:gap-x-2">
+      <div className={`flex ${simple ? '' : 'flex-wrap'} items-center gap-x-4 gap-y-1 max-md:gap-x-2`}>
         {canGoBack && (
           <button type="button" onClick={back} aria-label={ko.way.back} className="hdh-press -ml-2 -mr-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-box text-ink" data-back>
             <Icon name="chevron-left" size={20} />
           </button>
         )}
-        <div className="min-w-0 max-md:w-[calc(100%-60px)]" data-guide="roadmap-goal">
+        <div className={`min-w-0 ${simple ? '' : 'max-md:w-[calc(100%-60px)]'}`} data-guide="roadmap-goal">
           <h1 className="text-section text-deep">
             <span className="sr-only">{ko.roadmapSimple.title} </span>
             <button type="button" onClick={onGoal} data-goal-open="" data-guide="roadmap-goal-pick" aria-haspopup="dialog" aria-label={name ? b.goalOpen(name) : b.goalNone} className="hdh-press inline-flex min-h-[32px] items-center gap-1 text-left max-lg:min-h-[44px]">

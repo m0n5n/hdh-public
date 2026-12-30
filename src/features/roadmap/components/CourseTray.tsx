@@ -12,7 +12,39 @@ import { toneOf } from './RoadmapBoard';
 
 const t = build.tray;
 
-export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill, onOther, onGrab, tabs, simple = false }: { /** 학기는 위에서 고르므로 화살표를 두지 않는다 */ simple?: boolean;
+/** 추천 과목 한 줄: 누르면 넣고, PC에서는 끌어 놓는다 */
+export function TrayRow({ item: x, tone, addTo, onAdd, onGrab }: { item: TrayItem; tone: BoardTone; /** "1학년 1학기에 넣기" */ addTo: string; onAdd: () => void; onGrab: (e: ReactPointerEvent<HTMLElement>) => void }) {
+  return (
+    <button
+      type="button"
+      data-tray-item={x.key}
+      onClick={onAdd}
+      onPointerDown={onGrab}
+      className={`hdh-press flex min-h-[52px] w-full select-none items-center gap-2 rounded-box border px-3 py-1 text-left hover:border-blue lg:cursor-grab ${x.slot ? `border-dashed bg-card ${toneOf(tone).border}` : `border-transparent ${toneOf(tone).bg}`}`}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1 text-body font-semibold text-ink">
+          <span className="min-w-0 [overflow-wrap:anywhere] [word-break:keep-all]">{x.name}</span>
+          {x.goal && (
+            <>
+              <Icon name="target" size={16} className="flex-none text-blue" />
+              <span className="sr-only">{t.goal}</span>
+            </>
+          )}
+        </span>
+        <span className="block text-caption text-muted">
+          {x.kind && <b className={x.required ? toneOf(tone).text : 'font-semibold'}>{x.kind} · </b>}
+          {x.line}
+          {x.teacher && <span data-teacher className="block">{x.teacher}</span>}
+        </span>
+      </span>
+      <Icon name="plus" size={16} className="flex-none text-blue" />
+      <span className="sr-only">{addTo}</span>
+    </button>
+  );
+}
+
+export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill, onOther, onGrab, tabs }: {
   view: TrayView;
   /** 자리(막대의 id) → 색. 보드의 칸과 같은 색이라 어느 막대가 차는지 보인다 */
   tones: Record<string, BoardTone>;
@@ -41,11 +73,11 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
       {tabs}
       <ShiftPick />
       <div className="flex items-center">
-        {!simple && arrow(at - 1, 'chevron-left', t.prev)}
+        {arrow(at - 1, 'chevron-left', t.prev)}
         <h2 className="min-w-0 flex-1 text-center text-body font-bold text-deep" aria-live="polite">
           {t.title(now.label)}
         </h2>
-        {!simple && arrow(at + 1, 'chevron-right', t.next)}
+        {arrow(at + 1, 'chevron-right', t.next)}
       </div>
       <p className="mb-2 text-center text-caption text-muted">
         <span className="max-lg:hidden">{t.hintDrag}</span>
@@ -54,32 +86,7 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
       <ul className="space-y-1">
         {now.items.map((x, i) => (
           <li key={x.key}>
-            <button
-              type="button"
-              data-tray-item={x.key}
-              onClick={() => onAdd(x)}
-              onPointerDown={(e) => onGrab(e, i)}
-              className={`hdh-press flex min-h-[52px] w-full select-none items-center gap-2 rounded-box border px-3 py-1 text-left hover:border-blue lg:cursor-grab ${x.slot ? `border-dashed bg-card ${toneOf(tones[x.need] ?? 'free').border}` : `border-transparent ${toneOf(tones[x.need] ?? 'free').bg}`}`}
-            >
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1 text-body font-semibold text-ink">
-                  <span className="min-w-0 [overflow-wrap:anywhere] [word-break:keep-all]">{x.name}</span>
-                  {x.goal && (
-                    <>
-                      <Icon name="target" size={16} className="flex-none text-blue" />
-                      <span className="sr-only">{t.goal}</span>
-                    </>
-                  )}
-                </span>
-                <span className="block text-caption text-muted">
-                  {x.kind && <b className={x.required ? toneOf(tones[x.need] ?? 'free').text : 'font-semibold'}>{x.kind} · </b>}
-                  {x.line}
-                  {x.teacher && <span data-teacher className="block">{x.teacher}</span>}
-                </span>
-              </span>
-              <Icon name="plus" size={16} className="flex-none text-blue" />
-              <span className="sr-only">{t.addTo(now.label)}</span>
-            </button>
+            <TrayRow item={x} tone={tones[x.need] ?? 'free'} addTo={t.addTo(now.label)} onAdd={() => onAdd(x)} onGrab={(e) => onGrab(e, i)} />
           </li>
         ))}
       </ul>

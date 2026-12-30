@@ -1,4 +1,4 @@
-// 간단히 보기(AO-5)의 문구: 홈 카드 세 장과 한 학기씩 짜는 로드맵. ko.ts에 두지 않는 까닭은 build.ts와 같다.
+// 간단히 보기(AO-5)의 문구: 홈 카드 세 장, 한 학기씩 맞추는 퍼즐 로드맵, 완성 뒤 골라 쓰는 기능. ko.ts에 두지 않는 까닭은 build.ts와 같다.
 export const simple = {
   home: {
     title: '내 졸업 계획',
@@ -14,21 +14,43 @@ export const simple = {
     nextGo: '로드맵 보기',
     more: '자세히 보기',
   },
+  /** 퍼즐 로드맵(D-078): 학기 하나가 조각 하나 */
   road: {
-    left: '로드맵에 더 넣을 학점',
+    board: '내 로드맵 퍼즐',
+    puzzle: (total: number, done: number) => (done === total ? `${total}조각을 다 맞췄어요` : `${total}조각 중 ${done}조각 맞췄어요`),
+    piece: (year: number, semester: number) => `${year}-${semester}`,
+    pieceAria: (short: string, term: string, state: string) => `${short}, ${term}, ${state}`,
+    pieceState: { past: '마친 학기', running: '듣는 중', done: '맞춘 조각', todo: '아직 빈 조각' },
+    left: (credits: number) => `${credits}학점 더 넣으면 돼요`,
     full: '졸업에 필요한 학점을 다 넣었어요',
-    now: '지금 할 일',
-    put: (term: string) => `${term}에 들을 과목을 넣어요`,
-    ok: '고칠 점이 없어요',
-    terms: '짜고 있는 학기',
-    chip: (term: string, credits: string) => `${term} ${credits}`,
-    other: '다른 학기 만들기',
-    make: (term: string) => `${term} 만들기`,
+    pickTitle: (term: string) => `${term} 과목 고르기`,
+    pickHint: '칸을 누르면 고를 수 있는 과목이 나와요',
+    done: (term: string) => `${term} 조각을 맞췄어요`,
+    past: (term: string) => `${term}는 이미 마쳤어요`,
+    running: (term: string) => `${term}는 지금 듣고 있어요`,
+    nothing: (term: string) => `${term}에 더 넣을 추천 과목이 없어요`,
+    next: '다음 학기 맞추기',
+    shift: { fold: '주간 · 야간 고르기', chosen: (name: string) => `내 학적: ${name}` },
+    complete: '로드맵이 완성됐어요',
+    graduate: (date: string) => `${date} 졸업`,
+    note: (text: string) => `확인할 것: ${text}`,
+    almost: '이것만 고치면 완성이에요',
     drop: '왼쪽 과목을 끌어 놓거나 눌러서 넣으세요',
     dropPhone: '위 과목을 누르면 여기에 들어가요',
     add: '과목 찾아 넣기',
     all: '전체 학기 보기',
     back: '간단히 보기',
+  },
+  /** 완성 뒤 골라 쓰는 기능 */
+  tools: {
+    title: '이제 이런 것도 해 볼 수 있어요',
+    later: '나중에 쓸 기능',
+    timetable: { name: '시간표 짜기', desc: '다음 학기 과목으로 시작해요' },
+    activities: { name: '비교과와 자격증', desc: '나에게 맞는 것을 골라요' },
+    change: { name: '트랙 바꾸면?', dept: '전공 바꾸면?', desc: '졸업이 어떻게 바뀌는지 봐요' },
+    consult: { name: '상담 준비', desc: '물어볼 것을 카드로 정리해요' },
+    all: '모두 보기',
+    less: '접기',
   },
   pairs: { detail: '이 조합 자세히 보기' },
   menu: {

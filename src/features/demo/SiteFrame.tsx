@@ -16,6 +16,7 @@ import { SearchButton } from '@/features/search/components/Search';
 import { FOOTER_COLUMNS, GUEST_MENU, RELATED_SITES, UTILITY_LINKS } from '@/features/hub/siteMenu';
 import { TOP, TOP_IDS, activeTabOf, moreGroups, tabsOf, topItems, topName, topOf, type WayTab } from '@/features/hub/wayfinding';
 import { openSearch } from '@/features/search/components/Search';
+import { useFewMenus } from '@/features/app/simpleView';
 import { useSiteBasis } from './siteBasis';
 import { pathOf, useApp, type Destination, type ScreenId } from './appContext';
 
@@ -56,6 +57,9 @@ function BellPlaceholder() {
 }
 const Bell = dynamic(() => import('./Bell').then((m) => m.Bell), { ssr: false, loading: () => <BellPlaceholder /> });
 
+/** 로드맵을 처음 완성하기 전(D-078): 위 메뉴와 아래 탭은 홈 · 로드맵만. 나머지는 전체 메뉴(☰)에 그대로 있다 */
+const FEW_IDS = TOP_IDS.filter((id) => id === 'home' || id === 'roadmap');
+
 /**
  * 위 메뉴(AC-2, PC 1024px 이상): 누르면 바로 가는 다섯(홈 · 로드맵 · 졸업요건 · 비교과 · 상담). 펼침 없음.
  * 지금 화면이 속한 곳에 밑줄(경로 표시를 대신한다). 구성은 features/hub/wayfinding.ts
@@ -63,11 +67,12 @@ const Bell = dynamic(() => import('./Bell').then((m) => m.Bell), { ssr: false, l
 function TopMenu() {
   const { screen, tab } = useApp();
   const link = useGoLink();
+  const ids = useFewMenus() ? FEW_IDS : TOP_IDS;
   const on = topOf(screen);
   return (
     <nav aria-label={ko.menu.top} className="ml-6 hidden h-full lg:flex" data-top-menu>
       <ul className="flex h-full">
-        {TOP_IDS.map((id) => {
+        {ids.map((id) => {
           const cur = on === id;
           return (
             <li key={id} className="flex h-full">
@@ -87,12 +92,13 @@ function TopMenu() {
 export function BottomTabs() {
   const { screen, tab, signedIn, role } = useApp();
   const link = useGoLink();
+  const few = useFewMenus();
   if (!signedIn || role !== 'student') return null;
   const on = topOf(screen);
   return (
     <nav aria-label={ko.way.bottomLabel} className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden" data-bottom-tabs>
-      <ul className="mx-auto grid max-w-[560px] grid-cols-5">
-        {TOP_IDS.map((id) => {
+      <ul className={`mx-auto grid max-w-[560px] ${few ? 'grid-cols-3' : 'grid-cols-5'}`}>
+        {(few ? FEW_IDS : TOP_IDS).map((id) => {
           const cur = on === id;
           return (
             <li key={id}>
@@ -103,6 +109,14 @@ export function BottomTabs() {
             </li>
           );
         })}
+        {few && (
+          <li>
+            <button type="button" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('hdh:menu-open'))} data-top="menu" className="hdh-press flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 text-small font-semibold text-muted">
+              <Icon name="menu" size={24} />
+              {ko.site.allMenu}
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   );
@@ -120,10 +134,12 @@ function AllMenu({ onClose, opener }: { onClose: () => void; opener: RefObject<H
   const box = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    // 닫으면 연 곳으로: 아래 탭의 전체 메뉴로 열었으면 그 단추, 아니면 ☰
+    const from = document.activeElement;
+    const back = from instanceof HTMLElement && from.dataset.top === 'menu' ? from : opener.current;
     closeBtn.current?.focus();
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const back = opener.current;
     return () => {
       document.body.style.overflow = prev;
       back?.focus();

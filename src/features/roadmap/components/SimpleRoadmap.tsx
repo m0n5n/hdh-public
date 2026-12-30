@@ -1,71 +1,219 @@
 'use client';
 
-// 간단히 보기의 로드맵(AO-5): 더 넣을 학점 · 지금 할 일 한 줄 · 학기 상자 하나. 처음에는 한 학기만 있고, 채우면 다음 학기가 새로 생긴다.
-// 나중 학기를 먼저 짜고 싶으면 "다른 학기 만들기"에서 그 학기만 만든다. 여덟 학기 전체와 나머지 기능은 ⋯ 메뉴에 있다.
+// 간단히 보기의 로드맵(AO-5 → D-078 퍼즐): 퍼즐 판 하나 → 지금 맞추는 학기의 과목 → 다 맞추면 완성.
+// 값은 ../puzzle.ts · ../tray.ts · ../board.ts가 만들고 여기서는 그리기만 한다. 여덟 학기 전체와 나머지 기능은 ⋯ 메뉴와 화면 아래에 있다.
+import { useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
+import { build } from '@/content/build';
 import { simple } from '@/content/simple';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
-import type { BoardTerm, NextIssue } from '../board';
+import type { BoardCell, BoardTone, NextIssue } from '../board';
+import type { Finish, PuzzlePiece, PuzzleView } from '../puzzle';
+import type { TrayItem } from '../tray';
+import { TrayRow } from './CourseTray';
+import { toneOf } from './RoadmapBoard';
 
 const t = simple.road;
+const SMALL = 'hdh-press inline-flex min-h-[44px] items-center justify-center text-caption font-bold';
 
-export function SimpleTop({ left, total, building, term, issue, onRun }: { /** 더 넣을 학점 */ left: number; total: number; building: boolean; term: string; issue: NextIssue | null; onRun: (i: NextIssue) => void }) {
-  const percent = total > 0 ? Math.min(100, Math.round(((total - left) / total) * 100)) : 0;
+// ---------- 퍼즐 판 ----------
+const W = 100;
+const NECK = 6;
+const KNOB = 9;
+
+/** 조각 하나의 테두리. 열이 학년, 행이 학기. 이웃이 있는 변에만 볼록 · 오목을 번갈아 둔다 */
+function outline(col: number, row: number, h: number, has: (col: number, row: number) => boolean): string {
+  const even = (col + row) % 2 === 0;
+  const x = col * W;
+  const y = row * h;
+  const bump = (out: boolean, dx: number, dy: number) => `a ${KNOB} ${KNOB} 0 1 ${out ? 1 : 0} ${dx} ${dy}`;
+  // 짝수 칸은 양옆이 볼록하고 위아래가 오목하다. 홀수 칸은 그 반대라 마주 보는 변끼리 맞는다
+  const top = has(col, row - 1) ? `H ${x + W / 2 - NECK} ${bump(!even, NECK * 2, 0)}` : '';
+  const right = has(col + 1, row) ? `V ${y + h / 2 - NECK} ${bump(even, 0, NECK * 2)}` : '';
+  const bottom = has(col, row + 1) ? `H ${x + W / 2 + NECK} ${bump(!even, -NECK * 2, 0)}` : '';
+  const left = has(col - 1, row) ? `V ${y + h / 2 + NECK} ${bump(even, 0, -NECK * 2)}` : '';
+  return `M ${x} ${y} ${top} H ${x + W} ${right} V ${y + h} ${bottom} H ${x} ${left} Z`;
+}
+
+const isDone = (p: PuzzlePiece) => p.state !== 'todo';
+
+/** 퍼즐 판: 학기 하나가 조각 하나. 맞춘 조각은 색이 차고, 보고 있는 학기는 테두리, 나머지는 빈 조각. 누르면 그 학기로 간다 */
+export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; focus: number; /** 더 넣을 학점 */ left: number; onPick: (term: number) => void }) {
+  // 처음 그릴 때 이미 맞춰져 있던 조각은 움직이지 않는다
+  const [before] = useState(() => new Set(view.pieces.filter(isDone).map((p) => p.term)));
+  const cols = Math.ceil(view.pieces.length / 2);
+  // 320px 휴대폰에서도 조각 높이가 44px보다 작아지지 않게 학년이 늘면 조각을 길게
+  const h = Math.max(62, Math.ceil(17.6 * cols));
+  const has = (col: number, row: number) => col >= 0 && row >= 0 && row < 2 && col * 2 + row < view.pieces.length;
+  const at = view.pieces.map((p, i) => ({ p, col: Math.floor(i / 2), row: i % 2 }));
+  // 볼록한 곳과 테두리가 가려지지 않게: 빈 조각 → 맞춘 조각 → 보고 있는 조각
+  const order = (p: PuzzlePiece) => (p.term === focus ? 2 : isDone(p) ? 1 : 0);
   return (
-    <div className="mb-3 grid gap-3 lg:grid-cols-2">
-      <section data-simple="left" className="rounded-card bg-card p-4">
-        <h2 className="text-caption font-bold text-muted">{t.left}</h2>
-        <p role="status" className="text-section font-bold text-deep">{left > 0 ? simple.home.credits(left) : t.full}</p>
-        <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-band">
-          <span className="block h-full bg-blue" style={{ width: `${percent}%` }} />
-        </span>
-      </section>
-      <section data-simple="now" className="flex flex-wrap items-center gap-3 rounded-card bg-card p-4">
-        <div className="min-w-0 flex-1">
-          <h2 className="text-caption font-bold text-muted">{t.now}</h2>
-          <p className="text-body font-bold text-ink">{building ? t.put(term) : (issue?.text ?? t.ok)}</p>
-        </div>
-        {!building && issue?.action && (
-          <Button size="sm" onClick={() => onRun(issue)}>
-            {issue.action.label}
-          </Button>
-        )}
-      </section>
-    </div>
+    <section aria-label={t.board} data-puzzle={`${view.done}/${view.total}`} className="mb-3 scroll-mt-20 rounded-card bg-card p-3 lg:flex lg:flex-row-reverse lg:items-center lg:justify-end lg:gap-8 lg:p-4">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 lg:mb-0 lg:block lg:flex-1">
+        <h2 role="status" data-puzzle-text className="text-section font-bold text-deep">
+          {view.text}
+        </h2>
+        <p data-simple="left" className="text-caption font-semibold text-muted">
+          {left > 0 ? t.left(left) : t.full}
+        </p>
+      </div>
+      <div className="relative w-full flex-none lg:w-[420px]" style={{ aspectRatio: `${cols * W} / ${2 * h}` }}>
+        <svg aria-hidden viewBox={`0 0 ${cols * W} ${2 * h}`} className="absolute inset-0 h-full w-full overflow-visible">
+          {[...at]
+            .sort((a, b) => order(a.p) - order(b.p))
+            .map(({ p, col, row }) => {
+              const done = isDone(p);
+              const on = p.term === focus;
+              return <path key={`${p.term}-${done}`} d={outline(col, row, h, has)} strokeWidth={on ? 3 : 1.5} vectorEffect="non-scaling-stroke" strokeDasharray={done || on ? undefined : '4 4'} className={`${done ? 'fill-blue' : on ? 'fill-tint' : 'fill-card'} ${on ? (done ? 'stroke-deep' : 'stroke-blue') : done ? 'stroke-card' : 'stroke-field'} ${done && !before.has(p.term) ? 'hdh-piece' : ''}`} />;
+            })}
+        </svg>
+        {at.map(({ p, col, row }) => (
+          <button
+            key={p.term}
+            type="button"
+            data-piece={p.term}
+            data-state={p.state}
+            aria-label={p.aria}
+            aria-current={p.term === focus ? 'step' : undefined}
+            onClick={() => onPick(p.term)}
+            className="absolute flex min-h-[44px] items-center justify-center rounded-box"
+            style={{ left: `${(col / cols) * 100}%`, top: `${row * 50}%`, width: `${100 / cols}%`, height: '50%' }}
+          >
+            <span className={`inline-flex items-center gap-0.5 px-1 text-caption font-bold tabular-nums ${isDone(p) ? 'bg-blue text-on-blue' : p.term === focus ? 'bg-tint text-deep' : 'bg-card text-muted'}`}>
+              {isDone(p) && <Icon name="check" size={16} />}
+              {p.short}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
-export function TermStrip({ terms, hidden, focus, onPick, onAll }: { /** 만든 학기 */ terms: readonly BoardTerm[]; /** 아직 만들지 않은 학기 */ hidden: readonly BoardTerm[]; focus: number; onPick: (term: number) => void; onAll: () => void }) {
+// ---------- 한 학기 채우기 ----------
+interface FillProps {
+  term: string;
+  termNo: number;
+  heading: Ref<HTMLHeadingElement>;
+  /** 추천 과목(아직 로드맵에 없음) */
+  items: readonly TrayItem[];
+  /** 로드맵에 있지만 과목을 고르지 않은 칸 */
+  slots: readonly BoardCell[];
+  tones: Record<string, BoardTone>;
+  onAdd: (item: TrayItem) => void;
+  onGrab: (e: ReactPointerEvent<HTMLElement>, index: number) => void;
+  onSlot: (cell: BoardCell) => void;
+  onAll: () => void;
+  onOther: () => void;
+  onFill: () => void;
+  /** 처음 한 번 묻는 주간 · 야간 */
+  ask: ReactNode;
+  /** 접어 둔 주간 · 야간 */
+  fold: ReactNode;
+}
+
+export function FillPanel({ term, termNo, heading, items, slots, tones, onAdd, onGrab, onSlot, onAll, onOther, onFill, ask, fold }: FillProps) {
   return (
-    <div className="mb-3">
-      <div role="group" aria-label={t.terms} data-term-strip className="flex flex-wrap items-center gap-2">
-        {terms.map((x) => {
-          const on = x.term === focus;
-          return (
-            <button key={x.term} type="button" aria-pressed={on} data-term-chip={x.term} onClick={() => onPick(x.term)} className={`hdh-press min-h-[44px] rounded-box border px-3 text-caption font-bold ${on ? 'border-blue bg-tint text-deep' : 'border-line bg-card text-muted'}`}>
-              {t.chip(x.label, x.credits)}
+    <section aria-label={build.tray.label} data-tray={termNo} className="mb-3 self-start rounded-card bg-card p-3 lg:mb-0">
+      {ask}
+      <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 px-1 text-body font-bold text-deep outline-none">
+        {items.length > 0 ? build.tray.title(term) : t.pickTitle(term)}
+      </h2>
+      <p className="mb-2 px-1 text-caption text-muted">
+        {items.length === 0 ? (
+          t.pickHint
+        ) : (
+          <>
+            <span className="max-lg:hidden">{build.tray.hintDrag}</span>
+            <span className="lg:hidden">{build.tray.hintTap}</span>
+          </>
+        )}
+      </p>
+      <ul className="space-y-1">
+        {items.map((x, i) => (
+          <li key={x.key}>
+            <TrayRow item={x} tone={tones[x.need] ?? 'free'} addTo={build.tray.addTo(term)} onAdd={() => onAdd(x)} onGrab={(e) => onGrab(e, i)} />
+          </li>
+        ))}
+        {slots.map((c) => (
+          <li key={c.index}>
+            <button type="button" data-slot-pick={c.index} aria-haspopup="dialog" aria-label={c.aria} onClick={() => onSlot(c)} className={`hdh-press flex min-h-[52px] w-full items-center gap-2 rounded-box border border-dashed bg-card px-3 py-1 text-left ${toneOf(c.tone).border}`}>
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-ink">{c.name}</span>
+                {c.tag && <span className="block text-caption text-muted">{c.tag}</span>}
+              </span>
+              <Icon name="chevron-right" size={16} className="flex-none text-blue" />
             </button>
-          );
-        })}
-        <button type="button" data-view-full onClick={onAll} className="hdh-press ml-auto inline-flex min-h-[44px] items-center px-2 text-caption font-bold text-muted underline underline-offset-4">
-          {t.all}
-        </button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 grid gap-1">
+        <Button onClick={onAll}>
+          <span data-tray-all>{build.tray.all(items.length + slots.length)}</span>
+        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
+          <button type="button" onClick={onOther} data-tray-other className={`${SMALL} text-blue`}>
+            {build.tray.other}
+          </button>
+          <FillAll onFill={onFill} />
+        </div>
+        {fold}
       </div>
-      {hidden.length > 0 && (
-        <details key={focus} data-term-make className="mt-1">
-          <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1 text-caption font-bold text-blue">
-            <Icon name="plus" size={16} />
-            {t.other}
-          </summary>
-          <div className="flex flex-wrap gap-2 pb-1">
-            {hidden.map((x) => (
-              <button key={x.term} type="button" data-term-new={x.term} onClick={() => onPick(x.term)} className="hdh-press min-h-[44px] rounded-box border border-dashed border-line bg-card px-3 text-caption font-bold text-ink">
-                {x.label}
-              </button>
-            ))}
-          </div>
-        </details>
+    </section>
+  );
+}
+
+function FillAll({ onFill }: { onFill: () => void }) {
+  return (
+    <button type="button" onClick={onFill} data-tray-fill className={`${SMALL} text-muted underline underline-offset-4`}>
+      {build.tray.fill}
+    </button>
+  );
+}
+
+/** 이 학기는 남은 것이 없다: 큰 단추 "다음 학기 맞추기" 하나 */
+export function DonePanel({ piece, heading, onNext, onFill }: { piece: PuzzlePiece; heading: Ref<HTMLHeadingElement>; onNext: () => void; onFill: () => void }) {
+  return (
+    <section data-term-done={piece.term} className="mb-3 self-start rounded-card bg-card p-4 text-center lg:mb-0">
+      <h2 ref={heading} tabIndex={-1} className="mb-3 scroll-mt-20 text-section font-bold text-deep outline-none">
+        {piece.state === 'past' ? t.past(piece.label) : piece.state === 'running' ? t.running(piece.label) : piece.state === 'done' ? t.done(piece.label) : t.nothing(piece.label)}
+      </h2>
+      <Button full onClick={onNext}>
+        <span data-term-next>{t.next}</span>
+      </Button>
+      <FillAll onFill={onFill} />
+    </section>
+  );
+}
+
+/** 조각을 다 맞춘 뒤: 완성했으면 졸업 시기, 아니면 고칠 점 하나 */
+export function FinishCard({ finish, date, heading, onRun }: { finish: Finish; /** "2029년 2월" */ date: string | null; heading: Ref<HTMLHeadingElement>; onRun: (i: NextIssue) => void }) {
+  if (finish.complete)
+    return (
+      <section data-finish="complete" className="mb-3 rounded-card bg-success-bg p-4 text-center lg:p-6">
+        <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 text-section font-bold text-success outline-none">
+          {t.complete}
+        </h2>
+        {date && <p className="font-display text-title text-deep">{t.graduate(date)}</p>}
+        {finish.note && <p className="mt-1 text-caption text-ink">{t.note(finish.note)}</p>}
+      </section>
+    );
+  const issue = finish.issue;
+  if (!issue) return null;
+  return (
+    <section data-finish="issue" className="mb-3 flex flex-wrap items-center gap-3 rounded-card bg-warn-bg p-4">
+      <div className="min-w-0 flex-1 basis-60">
+        <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 text-caption font-bold text-warn outline-none">
+          {t.almost}
+        </h2>
+        <p className="text-body font-bold text-ink">{issue.text}</p>
+      </div>
+      {issue.action && (
+        <Button onClick={() => onRun(issue)}>
+          <span data-finish-fix={issue.id}>{issue.action.label}</span>
+        </Button>
       )}
-    </div>
+    </section>
   );
 }
