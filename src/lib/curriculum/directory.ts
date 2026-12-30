@@ -122,11 +122,25 @@ export function addedUnits(dir: Directory, query = ''): Reform[] {
 
 export const needsGraduationCheck = (dir: Directory, unitId: string | undefined | null): boolean => !!unitId && (dir.byUnit.get(unitId)?.graduationCheck ?? false);
 
+/**
+ * 전공을 정하지 않고 입학하는 모집단위(자유전공). 2학년이 되기 전에 고른다: 제1트랙은 예술학부를 뺀 43개, 제2트랙은 48개 전부.
+ * 성인학습자단과대학 · 계약학과 · 외국인학부는 이 48개에 들지 않는다. https://www.hansung.ac.kr/hansung/6023/subview.do (2026-12-30 확인)
+ */
+export const OPEN_MAJOR = '상상력인재학부';
+const OUTSIDE_OPEN: readonly string[] = ['미래플러스대학', '글로벌인재대학'];
+export const NOT_FIRST_FOR_OPEN = '예술학부';
+export function openMajorEntries(dir: Directory, role: 'primary' | 'secondary'): (DirectoryEntry & { unitId: string })[] {
+  return dir.entries.filter(
+    (e): e is DirectoryEntry & { unitId: string } => !!e.unitId && !OUTSIDE_OPEN.includes(e.college) && !e.name.includes('계약') && (role === 'secondary' || e.affiliation !== NOT_FIRST_FOR_OPEN),
+  );
+}
+
 let cachedDirectory: Directory | null = null;
 /**
  * 학생의 단과대학. 학생 정보에 없으면(트랙제 학부 학생) 학교 목록에서 소속 학부의 단과대학을 찾는다.
- * 1학년 교양필수 일괄 등록 학기가 단과대학마다 다르다(학업이수가이드 p.16).
+ * 1학년 교양필수 일괄 등록 학기가 단과대학마다 다르다(학업이수가이드 p.16). 상상력인재학부는 고른 전공이 아니라 입학한 학부의 단과대학(창의융합대학)을 따른다.
  */
 export function collegeOf(student: { college: string | null; affiliation: string }, dir: Directory = (cachedDirectory ??= loadDirectory())): string | null {
-  return student.college ?? dir.entries.find((e) => e.affiliation === student.affiliation)?.college ?? null;
+  const entered = student.affiliation === OPEN_MAJOR ? null : student.college;
+  return entered ?? dir.entries.find((e) => e.affiliation === student.affiliation)?.college ?? null;
 }

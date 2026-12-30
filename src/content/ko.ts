@@ -160,6 +160,8 @@ export const ko = {
   way: {
     top: { home: '홈', roadmap: '로드맵', grad: '졸업요건', activities: '비교과', consult: '상담' },
     homeDesc: '내 목표와 졸업 시기, 지금 할 일',
+    /** 할 일과 학사일정은 한 화면의 두 탭이라 메뉴에는 한 줄로 */
+    agenda: { name: '할 일 · 학사일정', desc: '지금 할 일, 신청 기간과 마감' },
     bottomLabel: '주요 메뉴(아래)',
     more: '더 보기',
     moreOf: (current: string) => `더 보기: ${current}`,

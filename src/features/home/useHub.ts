@@ -16,6 +16,7 @@ import { useApp } from '@/features/demo/appContext';
 import { buildCalendarViewModel, myRecruits, recruitsToTell } from '@/features/calendar/viewModel';
 import type { Student } from '@/lib/curriculum/schema';
 import { useCalendarToday } from '@/features/calendar/store';
+import { notYetEnrolled as beforeEntry } from './enrolled';
 import { useCertSchedule } from '@/features/calendar/components/CertSchedule';
 import { calendar } from '@/features/consult/useConsult';
 import { studentOf, useConsultStore } from '@/features/consult/store';
@@ -31,8 +32,8 @@ const checklist = loadChecklist();
 const exCatalog = loadExCatalog();
 const notices = loadNotices();
 
-/** 첫 학기가 아직 시작하지 않은 학생(3월 · 9월 1일 전의 예비 신입생) */
-const notYetEnrolled = (s: Pick<Student, 'completedTerms' | 'admissionYear'>, today: string) => s.completedTerms === 0 && today < `${s.admissionYear}-03-01`;
+/** 첫 학기가 아직 시작하지 않은 학생. 다른 화면과 같은 셈(./enrolled.ts) */
+const notYetEnrolled = (s: Pick<Student, 'completedTerms' | 'admissionYear'>, today: string) => beforeEntry(s, today);
 
 export function useHub() {
   const { studentId, student, assessment, representative, isDept, roadmaps } = useApp();
@@ -81,7 +82,7 @@ export function useHub() {
         // AN-4: 공지 화면을 내려 새 공지 알림도 넣지 않는다(학교 게시판은 비교과 화면의 링크)
         notices: isRetired('notices') ? [] : recentNotices(notices.notices, { today, days: 7, categories: SUMMARY_CATEGORIES }).map((n) => ({ id: n.id, title: n.title, postedAt: n.postedAt })),
         navWarnings: warnings.map((w) => ({ ...w, firstSeen: hub.seen[w.id] ?? today })),
-        phase: cycle.phaseId && cycle.start ? { id: cycle.phaseId, title: ko.inbox.phase(cycle.title), start: cycle.start } : null,
+        phase: !notYetEnrolled(student, today) && cycle.phaseId && cycle.start ? { id: cycle.phaseId, title: ko.inbox.phase(cycle.title), start: cycle.start } : null,
       },
       hub.read,
     );
@@ -131,7 +132,7 @@ export function useHub() {
     roadmaps,
     representative,
     report,
-    recruitsOpen: openRecruiting(exCatalog, today).length,
+    recruitsOpen: notYetEnrolled(student, today) ? 0 : openRecruiting(exCatalog, today).length,
     noticesNew: isRetired('notices') ? 0 : recentNotices(notices.notices, { today, days: 7, categories: SUMMARY_CATEGORIES }).length,
   };
 }

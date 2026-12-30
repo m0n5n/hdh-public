@@ -10,6 +10,7 @@ import { loadNotices } from '@/lib/notices';
 import { seasonalPullForward, seasonalWishes, withCombination } from '@/lib/roadmap';
 import { useApp } from '@/features/demo/appContext';
 import { courseName, cur, todayIso } from '@/features/demo/data';
+import { notYetEnrolled } from '@/features/home/enrolled';
 import { buildSeasonalCard, seasonalPullText, seasonalWishView } from '../seasonalView';
 
 const calendar = loadCalendar();
@@ -48,9 +49,12 @@ export function SeasonalCard({ baseTerm, className = '' }: { baseTerm: number | 
         <Icon name="calendar" size={20} className="flex-none text-blue" />
         {v.title}
       </h3>
-      <p className={`mt-1 text-caption font-bold ${v.live ? 'text-blue' : 'text-muted'}`} data-seasonal-now>
-        {v.now}
-      </p>
+      {/* 입학 전에는 지금 계절학기를 들을 수 없어 시기를 말하지 않는다 */}
+      {!notYetEnrolled(student, todayIso()) && (
+        <p className={`mt-1 text-caption font-bold ${v.live ? 'text-blue' : 'text-muted'}`} data-seasonal-now>
+          {v.now}
+        </p>
+      )}
       {v.pull && (
         <p className="mt-1 text-caption text-ink" data-seasonal-pull>
           {v.pull}
