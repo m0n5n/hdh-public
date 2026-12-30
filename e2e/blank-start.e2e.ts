@@ -16,6 +16,8 @@ test('1학년: 하고 싶은 일 → 빈 로드맵 → 과목 놓기 → 자동�
   await page.getByLabel('진로 이름으로 찾기').fill('게임');
   await page.locator('[data-pair-found] [data-partner]').first().click();
   await expect(page.locator('[data-pair-start]')).toBeVisible();
+  // 시작 단추는 고르는 순간 화면 안에 있다(목록 아래로 숨지 않는다)
+  await expect(page.getByRole('button', { name: '이 조합으로 로드맵 짜기' })).toBeInViewport();
   await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
   await page.waitForURL(/\/roadmap/);
   await ready(page);
