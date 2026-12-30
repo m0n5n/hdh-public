@@ -148,6 +148,20 @@
       "perSection": 1.5
      },
      {
+      "code": "T010005",
+      "planned": 6,
+      "required": {
+       "value": 0,
+       "hidden": false
+      },
+      "delayed": {
+       "value": 0,
+       "hidden": false
+      },
+      "sections": 3,
+      "perSection": 2
+     },
+     {
       "code": "T012003",
       "planned": 6,
       "required": {
@@ -174,20 +188,6 @@
       },
       "sections": 3,
       "perSection": 2
-     },
-     {
-      "code": "T010005",
-      "planned": 5,
-      "required": {
-       "value": 0,
-       "hidden": false
-      },
-      "delayed": {
-       "value": 0,
-       "hidden": false
-      },
-      "sections": 3,
-      "perSection": 1.7
      },
      {
       "code": "Y040007",

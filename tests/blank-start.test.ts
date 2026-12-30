@@ -37,6 +37,17 @@ describe('체험 학생: 빈 로드맵에서 시작', () => {
     expect(restItems(s, filled, cur, { labels })).toEqual([]);
   });
 
+  it('고르지 않은 칸은 잘게 나뉘지 않는다: 학기마다 3학점보다 작은 자율교양 · 일반선택 칸은 자리마다 하나까지(AO-3)', () => {
+    for (const id of STUDENT_ORDER) {
+      const s = STUDENTS[id];
+      const blank = blankRoadmap(s, buildInitialRoadmap(id, s));
+      for (const t of addRest(blank, restItems(s, blank, cur, { labels })).terms) {
+        const small = t.items.flatMap((i) => (i.kind === 'credits' && !i.liberalArea && !i.category && i.credits < 3 ? [i.area] : []));
+        expect(new Set(small).size, `${id} ${t.term}학기`).toBe(small.length);
+      }
+    }
+  });
+
   it.each(['lee', 'kim', 'song', 'han'] as const)('%s: 하나씩 추천 학기에 놓아도 끝까지 가고 졸업 시기가 늦어지지 않는다', (id) => {
     const s = STUDENTS[id];
     const full = buildInitialRoadmap(id, s);
