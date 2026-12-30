@@ -41,11 +41,11 @@ test('로그인 없이: 다른 단과대 두 트랙의 진로와 과목이 나�
 
 test('진로 이름으로 찾고, 빈 로드맵을 열어 자동으로 채우면 4년 계획이 된다', async ({ page }) => {
   await open(page, '/explore');
-  await page.getByLabel('진로 이름으로 찾기').fill('게임');
+  await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('게임');
   await expect(page.locator('[data-pair-found]')).toContainText('게임그래픽디자인트랙');
-  await page.getByLabel('진로 이름으로 찾기').fill('없는직업');
-  await expect(page.locator('[data-pair-found]')).toContainText('그 이름이 적힌 진로가 없어요');
-  await page.getByLabel('진로 이름으로 찾기').fill('경영 데이터 분석');
+  await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('없는직업');
+  await expect(page.locator('[data-pair-found]')).toContainText('그 이름의 진로나 학과가 없어요');
+  await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('경영 데이터 분석');
   await page.locator('[data-pair-found]').getByRole('button', { name: /비즈니스애널리틱스트랙 \+ 빅데이터트랙/ }).click();
   await expect(page.locator('[data-pair-start]')).toContainText('목표: 경영 데이터 분석가');
   await startAndFill(page);
@@ -76,13 +76,13 @@ test('진로 이름으로 찾고, 빈 로드맵을 열어 자동으로 채우면
 test('하고 싶은 일부터: 책자에 없는 말도 같은 뜻으로 찾고, 고르면 트랙 두 개와 목표가 함께 정해진다(D-058)', async ({ page }) => {
   await open(page, '/explore');
   // 휴대폰에서도 찾는 칸이 첫 화면 안, 계획 만들기 단추보다 위에 있다
-  const field = page.getByLabel('진로 이름으로 찾기');
+  const field = page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기');
   await expect(field).toBeInViewport();
   await field.fill('프로그래머');
   const found = page.locator('[data-pair-found]');
   await expect(found).toContainText('학교 책자에는 「프로그래머」 대신 「개발자」로 적혀 있어요');
   await field.fill('승무원');
-  await expect(found).toContainText('그 이름이 적힌 진로가 없어요');
+  await expect(found).toContainText('그 이름의 진로나 학과가 없어요');
   await page.locator('[data-career-finder]').getByRole('button', { name: '공무원', exact: true }).click();
   await found.locator('button[data-partner="track-sclscn-5305"], button[data-partner]').first().click();
   await expect(page.locator('[data-pair-example]')).toHaveCount(0);

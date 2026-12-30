@@ -84,7 +84,7 @@ export function explainGraduation(a: Assessment): ExplainView {
   const g = a.graduation.trace;
   const steps: ExplainStep[] = [
     { text: e.graduation.credits(g.remainingCredits, g.termCreditCap, g.byCredits), rule: RULES.termCap },
-    { text: e.graduation.points(g.extracurricularRemaining, g.perTermCap, g.byPoints), rule: RULES.points },
+    { text: e.graduation.points(g.extracurricularRemaining, g.perTermCap, g.byPoints, g.finalTermFrom, g.finalTermCap), rule: RULES.points },
     { text: e.graduation.need(g.termsNeeded) },
     { text: e.graduation.finish(g.completedTerms, g.termsNeeded, a.graduation.label) },
   ];

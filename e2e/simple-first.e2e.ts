@@ -10,7 +10,7 @@ async function startBlank(page: Page) {
   await page.locator('[data-trial-type="freshman"]').click();
   await page.waitForURL(/\/explore/);
   await ready(page);
-  await page.getByLabel('진로 이름으로 찾기').fill('게임');
+  await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('게임');
   await page.locator('[data-pair-found] [data-partner]').first().click();
   await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
   await page.waitForURL(/\/roadmap/);
@@ -46,7 +46,7 @@ test('1학년: 한 학기 상자 하나에서 시작하고, 채우면 다음 학
 test('트랙 조합: 고르면 고른 조합과 시작 단추만, 자세한 내용은 눌러야 나온다', async ({ page }) => {
   await page.goto('/explore');
   await ready(page);
-  await page.getByLabel('진로 이름으로 찾기').fill('게임');
+  await page.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('게임');
   await page.locator('[data-pair-found] [data-partner]').first().click();
   await expect(page.locator('[data-pair-start]')).toBeInViewport();
   await expect(page.locator('[data-pair-picks], [data-pair-required], [data-pair-partners]')).toHaveCount(0);
