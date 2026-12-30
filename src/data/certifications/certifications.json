@@ -6219,6 +6219,7 @@
    "name": "영미문학문화트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5572",
    "listed": [
     "무역영어",
     "관광통역안내사(영어)",
@@ -6247,6 +6248,7 @@
    "name": "영미언어정보트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5579",
    "listed": [
     "무역영어",
     "관광통역안내사(영어)",
@@ -6285,6 +6287,7 @@
    "name": "한국어교육트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5586",
    "listed": [
     "한국어교원 2급 자격취득(영역별 교과목 이수 필수, 졸업 후 국립국어원에 개별 신청)",
     "컴퓨터 관련 자격증",
@@ -6327,6 +6330,7 @@
    "name": "문학문화콘텐츠트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5593",
    "listed": [
     "전자출판기능사(국가기술)",
     "멀티미디어콘텐츠제작 전문가",
@@ -6364,6 +6368,7 @@
    "name": "글로컬역사트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5601",
    "listed": [
     "박물관 및 미술관준학예사"
    ],
@@ -6385,6 +6390,7 @@
    "name": "역사문화콘텐츠트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5608",
    "listed": [
     "박물관 및 미술관 준학예사"
    ],
@@ -6408,6 +6414,7 @@
    "name": "지식정보문화트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5615",
    "listed": [
     "정사서 2급 자격증",
     "기록관리전문요원(대학원 또는 교육원과정과 연계필요)"
@@ -6430,6 +6437,7 @@
    "name": "디지털인문정보학트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5622",
    "listed": [
     "정사서 2급 자격증(트랙졸업 시 취득)",
     "기록관리전문요원(기록관리전공대학원/기록관리교육원 연계 필요)",
@@ -6471,6 +6479,7 @@
    "name": "역사문화큐레이션트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5629",
    "listed": [
     "박물관 및 미술관 학예사 자격시험",
     "국내여행안내사",
@@ -6503,6 +6512,7 @@
    "name": "역사콘텐츠트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5636",
    "listed": [
     "박물관 및 미술관 학예사 자격시험",
     "국내여행안내사",
@@ -6533,6 +6543,7 @@
    "name": "영미문화콘텐츠트랙",
    "college": "크리에이티브인문예술대학",
    "kind": "track",
+   "unit": "track-hmnart-5643",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -6582,6 +6593,7 @@
    "name": "국제무역트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5262",
    "listed": [
     "관세사",
     "원산지관리사",
@@ -6688,6 +6700,7 @@
    "name": "글로벌비즈니스트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5269",
    "listed": [
     "브랜드관리사",
     "경영지도사",
@@ -6911,6 +6924,7 @@
    "name": "금융·데이터분석트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5290",
    "listed": [
     "금융투자상담사",
     "펀드투자권유대행인",
@@ -6996,6 +7010,7 @@
    "name": "공공행정트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5297",
    "listed": [
     "변호사",
     "변리사",
@@ -7045,6 +7060,7 @@
    "name": "법&정책트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5305",
    "listed": [
     "정보처리기사/산업기사",
     "한국사능력검정시험",
@@ -7099,6 +7115,7 @@
    "name": "부동산트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5315",
    "listed": [
     "지적기사",
     "산업기사",
@@ -7171,6 +7188,7 @@
    "name": "스마트도시ㆍ교통계획트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5323",
    "listed": [
     "공인중개사",
     "공간정보",
@@ -7208,6 +7226,7 @@
    "name": "기업경영트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5330",
    "listed": [
     "경영지도사",
     "노무사",
@@ -7269,6 +7288,7 @@
    "name": "비즈니스애널리틱스트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5338",
    "listed": [
     "데이터분석 준전문가",
     "데이터분석 전문가",
@@ -7319,6 +7339,7 @@
    "name": "회계ㆍ재무경영트랙",
    "college": "미래융합사회과학대학",
    "kind": "track",
+   "unit": "track-sclscn-5346",
    "listed": [
     "회계사(CPA)",
     "세무사(CTA)",
@@ -7392,6 +7413,7 @@
    "name": "패션마케팅트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5105",
    "listed": [
     "유통관리사",
     "샵마스터",
@@ -7443,6 +7465,7 @@
    "name": "패션디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5112",
    "listed": [
     "컬러리스트산업기사",
     "VMD",
@@ -7511,6 +7534,7 @@
    "name": "패션크리에이티브디렉션트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5119",
    "listed": [
     "컴퓨터패션디자인운용마스터",
     "ACA",
@@ -7562,6 +7586,7 @@
    "name": "미디어디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5126",
    "listed": [
     "서비스/경험디자인 기사",
     "GTQ",
@@ -7630,6 +7655,7 @@
    "name": "영상ㆍ애니메이션디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5133",
    "listed": [
     "컴퓨터그래픽스 운용기능사(국가기술)",
     "방송통신기능사(국가기술)"
@@ -7667,6 +7693,7 @@
    "name": "제품 · 서비스디자인 트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5140",
    "listed": [
     "제품디자인기사(산업기사, 기술사)",
     "제품응용모델링기능사",
@@ -7732,6 +7759,7 @@
    "name": "시각디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5147",
    "listed": [
     "GTQ",
     "GTQi",
@@ -7782,6 +7810,7 @@
    "name": "VMDㆍ전시디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5154",
    "listed": [
     "비주얼머천다이징(VMD)",
     "실내건축산업기사",
@@ -7853,6 +7882,7 @@
    "name": "인테리어디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5161",
    "listed": [
     "실내건축산업기사",
     "실내디자인자격시험(KOSID)",
@@ -7902,6 +7932,7 @@
    "name": "게임그래픽디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5168",
    "listed": [
     "게임기획전문가(한국콘텐츠진흥원)",
     "게임그래픽전문가(한국콘텐츠진흥원)",
@@ -7931,6 +7962,7 @@
    "name": "UX/UI 디자인트랙",
    "college": "디자인대학",
    "kind": "track",
+   "unit": "track-design-5175",
    "listed": [
     "서비스경험디자인기사",
     "제품디자인기사(산업기사, 기술사)",
@@ -7969,6 +8001,7 @@
    "name": "뷰티디자인매니지먼트학과",
    "college": "디자인대학",
    "kind": "department",
+   "unit": "dept-design-5182",
    "listed": [
     "미용사(일반, 메이크업, 피부, 네일)자격증",
     "맞춤형화장품조제관리사",
@@ -8007,6 +8040,7 @@
    "name": "뷰티매니지먼트계약학과",
    "college": "디자인대학",
    "kind": "department",
+   "unit": "dept-design-5189",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -8034,6 +8068,7 @@
    "name": "모바일소프트웨어트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4889",
    "listed": [
     "네트워크 관련(시스코 CCNA, CCNP)",
     "프로그래밍 관련(SUN 마이크로시스템즈 SCJP, SCJD, WCD)",
@@ -8123,6 +8158,7 @@
    "name": "디지털콘텐츠ㆍ가상현실트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4903",
    "listed": [
     "컴퓨터그래픽스운용기능사",
     "멀티미디어 콘텐츠제작 전문가",
@@ -8154,6 +8190,7 @@
    "name": "웹공학트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4910",
    "listed": [
     "시스코 CCNA",
     "CCNP",
@@ -8184,6 +8221,7 @@
    "name": "전자트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4917",
    "listed": [
     "무선설비기사",
     "정보통신기사",
@@ -8228,6 +8266,7 @@
    "name": "시스템반도체트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4924",
    "listed": [
     "반도체설계산업기사",
     "반도체장비유지보수기능사",
@@ -8265,6 +8304,7 @@
    "name": "기계시스템디자인트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4931",
    "listed": [
     "기계설계산업기사",
     "컴퓨터응용기계제도사",
@@ -8303,6 +8343,7 @@
    "name": "AI로봇융합트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4938",
    "listed": [
     "ROS (Robot Operating System) Certification",
     "한국로봇산업협회 로봇기술자격 (RBT)",
@@ -8383,6 +8424,7 @@
    "name": "정보시스템트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4945",
    "listed": [
     "MCSE",
     "MCSA",
@@ -8587,6 +8629,7 @@
    "name": "지능시스템트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4966",
    "listed": [
     "지능시스템 기술 자격증",
     "U-로봇",
@@ -8637,6 +8680,7 @@
    "name": "사물인터넷트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4973",
    "listed": [
     "정보처리기사",
     "산업기사",
@@ -8671,6 +8715,7 @@
    "name": "사이버보안트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4980",
    "listed": [
     "정보보안기사",
     "정보시스템감사사(CISA)",
@@ -8708,6 +8753,7 @@
    "name": "ICT융합엔터테인먼트트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4987",
    "listed": [
     "컴퓨터그래픽스운용기능사",
     "게임국가기술자격검증",
@@ -8744,6 +8790,7 @@
    "name": "산업공학트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-4994",
    "listed": [
     "CPIM(국제 생산 및 재고 관리사)",
     "SAP Global Certification",
@@ -8851,6 +8898,7 @@
    "name": "응용산업데이터공학트랙",
    "college": "IT공과대학",
    "kind": "track",
+   "unit": "track-engineering-5022",
    "listed": [
     "데이터분석전문가(ADP)",
     "SAS Global Certification",
@@ -8895,6 +8943,7 @@
    "name": "문학문화콘텐츠학과",
    "college": "창의융합대학",
    "kind": "department",
+   "unit": "dept-crecon-2771",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -8910,6 +8959,7 @@
    "name": "AI응용학과",
    "college": "창의융합대학",
    "kind": "department",
+   "unit": "dept-crecon-2779",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -8939,6 +8989,7 @@
    "name": "미래모빌리티학과",
    "college": "창의융합대학",
    "kind": "department",
+   "unit": "dept-crecon-2798",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -8976,6 +9027,7 @@
    "name": "한국언어문화교육학과",
    "college": "글로벌인재대학",
    "kind": "department",
+   "unit": "dept-global-1513",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9020,6 +9072,7 @@
    "name": "패션뷰티크리에이션학과",
    "college": "글로벌인재대학",
    "kind": "department",
+   "unit": "dept-global-1528",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9075,6 +9128,7 @@
    "name": "융합행정학과",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-733",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9089,6 +9143,7 @@
    "name": "호텔외식경영학과",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-736",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9104,6 +9159,7 @@
    "name": "뷰티디자인학과",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-739",
    "listed": [
     "미용사종합면허"
    ],
@@ -9124,6 +9180,7 @@
    "name": "비즈니스컨설팅학과",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-742",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9138,6 +9195,7 @@
    "name": "ICT융합디자인학과",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-745",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9153,6 +9211,7 @@
    "name": "AI·소프트웨어학과",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-748",
    "listed": [
     "정보처리기사",
     "정보보안기사",
@@ -9196,6 +9255,7 @@
    "name": "뷰티매니지먼트학과(계약학과)",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-751",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9210,6 +9270,7 @@
    "name": "디지털콘텐츠디자인학과(계약학과)",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-756",
    "listed": [],
    "certifications": [],
    "unmatched": [],
@@ -9235,6 +9296,7 @@
    "name": "스마트제조혁신컨설팅학과(계약학과)",
    "college": "미래플러스대학",
    "kind": "department",
+   "unit": "dept-futureplus-766",
    "listed": [],
    "certifications": [],
    "unmatched": [],

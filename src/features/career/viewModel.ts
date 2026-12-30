@@ -24,6 +24,10 @@ export interface CareerViewModel {
   careers: { unitName: string; lines: string[]; source: string }[];
   courses: CareerItem[];
   certs: CareerItem[];
+  /** 자격증이 어디서 왔는지: 내 조합의 소개 페이지, 또는 다른 전공의 소개 페이지 */
+  certsSub: string;
+  /** 맞는 자격증이 없을 때의 한 줄 */
+  certsEmpty: string;
   programs: CareerItem[];
   operated: CareerItem[];
   grad: CareerItem[];
@@ -39,8 +43,10 @@ export function buildCareerViewModel(pkg: CareerPackage): CareerViewModel {
     lead: count > 0 ? c.lead(pkg.job.name, count) : c.leadEmpty(pkg.job.name),
     keywords: c.keywords(pkg.job.keywords),
     careers: pkg.careers,
-    courses: pkg.courses.map((x) => ({ key: x.code, name: x.name, sub: `${x.unitName} · ${x.reasons.map(reasonText).join(', ')}`, mark: x.passed ? c.passed : x.planned ? c.inPlan : null })),
-    certs: pkg.certs.map((x) => ({ key: x.id, name: x.name, sub: x.listedBy.length > 0 ? x.listedBy.join(', ') : ko.careerPack.certOwn, mark: null })),
+    courses: pkg.courses.map((x) => ({ key: x.code, name: x.name, sub: [x.unitName, x.reasons.map(reasonText).join(', ')].filter(Boolean).join(' · '), mark: x.passed ? c.passed : x.planned ? c.inPlan : null })),
+    certs: pkg.certs.map((x) => ({ key: x.id, name: x.name, sub: x.elsewhere ? careerGoal.certListed(x.listedBy) : x.listedBy.length > 0 ? x.listedBy.join(', ') : ko.careerPack.certOwn, mark: null })),
+    certsSub: pkg.certs.some((x) => x.elsewhere) ? careerGoal.certsOther : careerGoal.certsSub,
+    certsEmpty: pkg.listedCerts.length > 0 ? careerGoal.certsListed(pkg.listedCerts) : careerGoal.certsEmpty,
     programs: pkg.programs.map((x) => ({ key: x.id, name: x.name, sub: `${x.points}점 · ${x.reasons.map(reasonText).join(', ')}`, mark: x.done ? c.passed : null })),
     operated: pkg.operated.map((x) => ({ key: x.id, name: x.name, sub: x.points === null ? x.term : `${x.term} · ${x.points}점`, mark: null })),
     grad: pkg.grad.map((g) => ({ key: g.id, name: g.name, sub: g.field, mark: null })),

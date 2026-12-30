@@ -110,7 +110,8 @@ export function buildOverview(plans: readonly DemandPlan[], data: PackageData): 
       f.students += 1;
       for (const c of pkg.courses) if (of(c.name)) f.courses.add(c.code);
       for (const p of pkg.programs) if (of(p.name)) f.programs.add(p.id);
-      for (const c of pkg.certs) if (of(c.name)) f.certs.add(c.id);
+      // 다른 전공 소개에서 찾은 자격증은 세지 않는다: 내 전공 자료가 비어 있는 분야가 보여야 한다
+      for (const c of pkg.certs) if (!c.elsewhere && of(c.name)) f.certs.add(c.id);
       fields.set(t.word, f);
     }
   }

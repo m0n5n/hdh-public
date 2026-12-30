@@ -9,6 +9,7 @@ import { ko } from '@/content/ko';
 import { loadCalendar } from '@/lib/calendar';
 import { careerGoal } from '@/content/careerGoal';
 import { NO_GOAL, bookGoalId, bookGoalName, careerPackage, fitGoal, goalLinks, jobById, loadJobs } from '@/lib/career';
+import { careerNameSource, loadPageCareers } from '@/lib/career/pageCareers';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { graduationCalendar, withCombination } from '@/lib/roadmap';
 import type { Roadmap } from '@/lib/roadmap';
@@ -26,11 +27,19 @@ import { buildCareerViewModel, buildPreview, type CareerItem } from '../viewMode
 const c = ko.careerPack;
 const cal = loadCalendar();
 const jobs = loadJobs();
-/** 로드맵의 두 트랙에 적힌 책자 진로(책자 순서, 겹치면 한 번). 지금 목표가 목록에 없는 책자 진로(연계 추천의 진로 분야)면 맨 위에 넣는다 */
-function bookCareers(roadmap: Roadmap, jobId: string | null): string[] {
-  const { byUnit } = loadTrackCareers();
+/**
+ * 로드맵의 두 트랙에 적힌 진로(적힌 순서, 겹치면 한 번): 책자의 진로와, 책자에 직업 이름이 없는 전공의 소개 페이지 진로.
+ * 지금 목표가 목록에 없는 책자 진로(연계 추천의 진로 분야)면 맨 위에 넣는다
+ */
+function unitCareers(roadmap: Roadmap, jobId: string | null): { book: string[]; page: string[] } {
+  const careers = loadTrackCareers();
+  const pages = loadPageCareers();
   const now = bookGoalName(jobId);
-  return [...new Set([...(now ? [now] : []), ...[roadmap.slots.primary, roadmap.slots.secondary].flatMap((id) => (id ? (byUnit.get(id)?.jobs ?? []) : []))])];
+  const ids = [roadmap.slots.primary, roadmap.slots.secondary].filter((id) => !!id) as string[];
+  const inBook = (id: string) => careers.byUnit.get(id)?.jobs ?? [];
+  const onPage = ids.flatMap((id) => (inBook(id).length > 0 ? [] : (pages.get(id)?.jobs ?? [])));
+  const book = [...new Set([...(now && !onPage.includes(now) ? [now] : []), ...ids.flatMap(inBook)])];
+  return { book, page: [...new Set(onPage)].filter((name) => !book.includes(name)) };
 }
 
 function ItemList({ title, sub, empty, items }: { title: string; sub: string; empty: string; items: CareerItem[] }) {
@@ -99,8 +108,10 @@ export function GoalPackage({
 }) {
   const { student, updateRoadmap, showToast, log } = useApp();
   const job = useMemo(() => jobById(jobId), [jobId]);
-  const book = bookGoalName(jobId) !== null;
-  const careers = useMemo(() => bookCareers(roadmap, jobId), [roadmap, jobId]);
+  const goalName = bookGoalName(jobId);
+  const book = goalName !== null;
+  const fromPage = useMemo(() => goalName !== null && careerNameSource(goalName, loadTrackCareers(), loadPageCareers()) === 'page', [goalName]);
+  const careers = useMemo(() => unitCareers(roadmap, jobId), [roadmap, jobId]);
   const { data, failed } = usePackageData();
   const pkg = useMemo(() => (job && data ? careerPackage(job, student, roadmap, data) : null), [job, student, roadmap, data]);
   const vm = useMemo(() => (pkg ? buildCareerViewModel(pkg) : null), [pkg]);
@@ -141,14 +152,17 @@ export function GoalPackage({
           className="w-full sm:w-auto sm:min-w-72"
         >
           <option value={NO_GOAL}>{g.jobNone}</option>
-          {careers.length > 0 && (
-            <optgroup label={careerGoal.bookGroup}>
-              {careers.map((name) => (
-                <option key={name} value={bookGoalId(name)}>
-                  {name}
-                </option>
-              ))}
-            </optgroup>
+          {([[careerGoal.bookGroup, careers.book], [careerGoal.pageGroup, careers.page]] as const).map(
+            ([label, names]) =>
+              names.length > 0 && (
+                <optgroup key={label} label={label}>
+                  {names.map((name) => (
+                    <option key={name} value={bookGoalId(name)}>
+                      {name}
+                    </option>
+                  ))}
+                </optgroup>
+              ),
           )}
           <optgroup label={careerGoal.jobGroup}>
             {jobs.map((j) => (
@@ -159,7 +173,7 @@ export function GoalPackage({
           </optgroup>
         </Select>
         <Tag tone="warn" icon="info">
-          {book ? careerGoal.bookBadge : c.badge}
+          {fromPage ? careerGoal.pageBadge : book ? careerGoal.bookBadge : c.badge}
         </Tag>
       </div>
       <p className="text-caption text-muted">{pkg && pkg.fromTracks.length > 0 ? careerGoal.fromTracks(pkg.fromTracks) : book ? careerGoal.bookNote : c.badgeNote}</p>
@@ -259,8 +273,8 @@ export function GoalPackage({
           </Section>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <ItemList title={c.coursesTitle} sub={c.coursesSub} empty={c.coursesEmpty} items={vm.courses} />
-            <ItemList title={c.certsTitle} sub={c.certsSub} empty={c.certsEmpty} items={vm.certs} />
+            <ItemList title={c.coursesTitle} sub={careerGoal.coursesSub} empty={c.coursesEmpty} items={vm.courses} />
+            <ItemList title={c.certsTitle} sub={vm.certsSub} empty={vm.certsEmpty} items={vm.certs} />
             <ItemList title={c.programsTitle} sub={c.programsSub} empty={c.programsEmpty} items={[...vm.programs, ...vm.operated]} />
             <Card>
               <SectionTitle as="h3">{c.gradTitle}</SectionTitle>

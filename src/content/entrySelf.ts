@@ -15,6 +15,8 @@ export const entrySelf = {
   job: {
     /** 트랙가이드북의 "졸업 후 진로" */
     unit: (name: string) => `${name} 진로(트랙가이드북)`,
+    /** 책자에 직업 이름이 없는 전공 */
+    page: (name: string) => `${name} 진로(학교 소개 페이지)`,
     general: 'HDH 추천 직무',
     more: (n: number) => `${n}개 더 보기`,
   },
