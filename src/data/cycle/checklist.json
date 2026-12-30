@@ -10,7 +10,6 @@
     { "id": "recruiting", "phase": "in-term", "screen": "activities" },
     { "id": "change-apply", "phase": "in-term", "screen": "change", "events": ["track-change", "track-select", "transfer", "extra-unit"], "when": "change-period" },
     { "id": "grade-entry", "phase": "wrap-up", "screen": "input" },
-    { "id": "wrapped", "phase": "wrap-up", "screen": "wrapped" },
     { "id": "next-plan", "phase": "wrap-up", "screen": "roadmap" },
     { "id": "consult-check", "phase": "wrap-up", "screen": "consult" },
     { "id": "seasonal", "phase": "break", "screen": "calendar", "events": ["seasonal"] },

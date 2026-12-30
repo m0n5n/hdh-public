@@ -68,13 +68,17 @@ test('탭을 누르면 주소가 바뀌고 뒤로 가기로 앞 탭에 돌아온
   await page.goto('/#kim/status');
   await page.waitForFunction(() => location.pathname === '/status' && location.hash === '');
   const tabs = page.getByRole('navigation', { name: '이 화면의 탭' });
-  // AK-1: 이수 현황은 졸업요건 아래 펼침이라 옛 주소에서도 졸업요건 탭이 켜진다
-  await expect(tabs.getByRole('link', { name: '졸업요건' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: '졸업 내비' }).click();
-  await expect(page).toHaveURL(/\/navigate$/);
+  // 졸업요건 첫 화면에는 탭이 없다(아래 접힌 칸에서 간다). 간 화면에는 돌아올 탭이 있다
+  await expect(tabs).toHaveCount(0);
+  await page.goto('/navigate');
+  await tabs.getByRole('link', { name: '재수강' }).click();
+  await expect(page).toHaveURL(/\/retake$/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/status$/);
-  await expect(tabs.getByRole('link', { name: '졸업요건' })).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/\/navigate$/);
+  await expect(tabs.getByRole('link', { name: '졸업 내비' })).toHaveAttribute('aria-current', 'page');
+  await tabs.getByRole('link', { name: '졸업요건' }).click();
+  await expect(page).toHaveURL(/\/status/);
+  await expect(tabs).toHaveCount(0);
 });
 
 test('개발용 디자인 갤러리는 배포 빌드에서 열리지 않는다', async ({ page }) => {

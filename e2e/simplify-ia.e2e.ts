@@ -15,11 +15,12 @@ async function asSong(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => location.hash === '');
 }
 
-test('위 메뉴의 탭: 로드맵 넷 · 졸업요건 셋 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
+test('위 메뉴의 탭: 로드맵 넷 · 졸업요건 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
   await asSong(page);
   for (const [path, tabs] of [
     ['/roadmap', ['내 로드맵', '트랙 조합', '트랙 바꾸면?', '선배 로드맵']],
-    ['/status?tab=requirements', ['졸업요건', '졸업 내비', '재수강']],
+    ['/status?tab=requirements', []],
+    ['/navigate', ['졸업요건', '졸업 내비', '재수강']],
     ['/activities', []],
     ['/consult', ['물어보기', '상담 카드']],
   ] as const) {
@@ -37,6 +38,11 @@ test('옛 탭 주소는 404 없이 열리고 새 자리의 탭이 켜진다', as
     await page.goto(m.from);
     await ready(page);
     await expect(page.getByText('찾는 화면이 없어요'), m.from).toHaveCount(0);
+    // 졸업요건 첫 화면에는 탭 줄이 없다
+    if (m.tab === 'requirements') {
+      await expect(page.locator('[data-way-tabs]'), m.from).toHaveCount(0);
+      continue;
+    }
     // 더 보기 안의 화면(휴학하면? · 선배 로드맵)은 접힌 목록의 줄이 켜진다
     const on = page.locator(`[data-way-tab="${m.tab}"][aria-current="page"], [data-way-more-item="${m.tab}"][aria-current="page"]`);
     await expect(on, m.from).toHaveCount(1);

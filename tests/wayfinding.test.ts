@@ -72,6 +72,9 @@ describe('화면 안 탭 한 줄', () => {
     expect(tabsOf('home')).toBeNull();
     expect(tabsOf('todo')!.main.map((t) => t.to)).toEqual(['todo', 'calendar']);
     expect(tabsOf('sources')).toBeNull();
+    // 졸업요건 첫 화면은 아래 접힌 칸에서 가고, 간 화면에는 돌아올 탭이 있다
+    expect(tabsOf('status')).toBeNull();
+    for (const s of ['navigate', 'retake'] as const) expect(tabsOf(s)!.main[0].to).toBe('requirements');
   });
 });
 

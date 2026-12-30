@@ -3807,7 +3807,6 @@ export const ko = {
       recruiting: '모집 중인 비교과 신청',
       'change-apply': '트랙변경·다전공 신청 확인(대상이면)',
       'grade-entry': '성적 입력(성적표 붙여넣기)',
-      wrapped: '학기 결산(Wrapped) 보기',
       'next-plan': '다음 학기 계획 세우기',
       'consult-check': '상담 약속·할 일 점검',
       seasonal: '계절학기 일정 확인',
