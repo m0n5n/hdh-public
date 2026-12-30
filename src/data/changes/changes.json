@@ -1,6 +1,7 @@
 {
   "_note": "업데이트 노트(/changes). 사람이 읽는 말로 한 줄씩. git log·docs/design-changelog.md·docs/decisions.md에 있는 사실만 옮긴다. 새 PR마다 맨 위에 한 줄을 더한다(docs/data-refresh.md \"업데이트 노트\"). kind: feature 새 기능 · data 학교 자료 · design 디자인 · fix 고침",
   "entries": [
+    { "date": "2026-12-30", "kind": "feature", "ref": "D-075", "title": "내게 맞는 자격증이 로드맵에 나와요", "body": "접수까지 남은 날과 시험일을 보고 바로 넣어요. 이름으로도 찾아요." },
     { "date": "2026-12-30", "kind": "data", "ref": "D-074", "title": "과목마다 담당 교수님이 나와요", "body": "학교 시간표에 공개된 이름이에요. 2027년 1학기는 시간표가 올라온 전공부터 보여요." },
     { "date": "2026-12-30", "kind": "feature", "ref": "D-074", "title": "주간과 야간을 나눠 보여요", "body": "내 학적을 고르면 신청할 수 있는 과목과 분반만 추천해요." },
     { "date": "2026-12-30", "kind": "feature", "ref": "D-073", "title": "신청 기간을 한 달 전부터 알려 줘요", "body": "트랙변경·다전공·수강신청처럼 내게 맞는 신청이 할 일과 알림함에 먼저 나와요." },

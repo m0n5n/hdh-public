@@ -51,6 +51,7 @@ import { buildGoalHead } from '../goal';
 import { takeGoalSheetRequest } from '../goalRequest';
 import { roadmapMenu, simpleMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
 import { requestNewRoadmap } from '../onePageRequest';
+import { certLane as certText } from '@/content/certLane';
 import { claimMajors } from '../recordFix';
 import { claimable } from '@/features/entry/viewModel';
 import { buildRemaining, type RemainingRow } from '../remaining';
@@ -64,6 +65,7 @@ import { LiberalLine } from './LiberalLine';
 import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
 import { ShiftPick } from './CourseReviews';
+import { CertLane } from './CertLane';
 import { VacationHelp } from './VacationHelp';
 import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
 import { SimpleTop, TermStrip } from './SimpleRoadmap';
@@ -124,6 +126,7 @@ export function RoadmapEditor() {
   const goal = useMemo(() => roadmapGoal(roadmap, JOB_OF[studentId] ?? (studentId === 'me' ? me?.goals.jobId : undefined)), [roadmap, studentId, me]);
   const { data: packData, failed: packFailed } = usePackageData();
   const pkg = useMemo(() => (goal.kind === 'job' && packData ? careerPackage(goal.job, student, roadmap, packData) : null), [goal, student, roadmap, packData]);
+  const certInput = useMemo(() => (packData ? { student, roadmap, cur, certs: packData.certs, cal: calendarData, today: todayIso(), goal: pkg && goal.kind === 'job' ? { job: goal.job.name, ids: pkg.certs.map((c) => c.id) } : null } : null), [packData, student, roadmap, pkg, goal]);
   const links = useMemo(() => (pkg ? goalLinks(pkg, roadmap) : null), [pkg, roadmap]);
   const head = useMemo(() => buildGoalHead({ goal, links, panel, waiting: packData ? null : packFailed ? 'failed' : 'loading' }), [goal, links, panel, packData, packFailed]);
   const notices = useMemo(
@@ -708,6 +711,22 @@ export function RoadmapEditor() {
         <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}
 
+      {certInput && !check.combinationError && (
+        <CertLane
+          input={certInput}
+          onAdd={(r) => {
+            addItem(r.term, { kind: 'external', name: r.name, status: 'planned' });
+            showToast(certText.added(r.name, r.termText));
+            log('roadmap_cert', { id: r.id });
+          }}
+          onRemove={(r) => {
+            if (!r.at) return;
+            const { term, index } = r.at;
+            setTerms((terms) => terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)));
+            showToast(certText.removed(r.name));
+          }}
+        />
+      )}
       <OverseasPanel roadmap={roadmap} />
       <Basis>{q.basisNote}</Basis>
 

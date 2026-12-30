@@ -168,6 +168,21 @@ test('학점이 모자라면 방학에 채우는 방법이 나오고, 홈 할 �
   await expect(page.locator('main')).toContainText('트랙변경');
 });
 
+test('로드맵에서 자격증을 찾아 넣고 뺀다(D-075)', async ({ page }) => {
+  await start(page, TEXT);
+  const lane = page.locator('[data-cert-lane]');
+  await expect(lane.locator('[data-cert]').first()).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await lane.scrollIntoViewIfNeeded();
+  await lane.getByRole('textbox', { name: '자격증 이름으로 찾기' }).fill('정보보안');
+  const card = lane.locator('[data-cert]').first();
+  await card.locator('[data-cert-add]').click();
+  await expect(card).toContainText('에 있어요');
+  await card.getByRole('button', { name: /빼기/ }).click();
+  await expect(card.locator('[data-cert-add]')).toBeVisible();
+  await noHorizontalScroll(page);
+});
+
 test('종강한 학기: 정규 과목은 못 넣고, 계절학기 과목을 넣고, 성적을 넣어 마친다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
   // 2학기 첫 과목만 성적이 아직이다
