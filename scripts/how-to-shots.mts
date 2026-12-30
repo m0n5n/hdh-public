@@ -14,9 +14,10 @@ const base = take('base', `http://localhost:${port}`);
 const student = take('student', 'song');
 
 const SHOTS = [
-  { file: 'step-1.jpg', path: `/#${student}/career` },
-  { file: 'step-2.jpg', path: '/input' },
-  { file: 'step-3.jpg', path: `/#${student}/roadmap` },
+  { file: 'step-1.jpg', path: `/#${student}/career`, width: 1280 },
+  // 한 화면에 질문 하나(D-077)라 좁게 찍어야 글자가 보인다
+  { file: 'step-2.jpg', path: '/input', width: 720 },
+  { file: 'step-3.jpg', path: `/#${student}/roadmap`, width: 1280 },
 ];
 
 async function waitUp(url: string) {
@@ -35,18 +36,19 @@ const server = args.includes('--base') ? null : spawn('npx', ['next', 'start', '
 try {
   await waitUp(base);
   const browser = await chromium.launch();
-  // 1280×800 화면을 720×450 그림으로(0.5625배)
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 0.5625, reducedMotion: 'reduce' });
-  await ctx.addInitScript(() => {
-    // 처음이에요 안내 · 설치 안내가 그림을 가리지 않게
-    localStorage.setItem('hdh-guide-seen', '1');
-  });
-  const page = await ctx.newPage();
   for (const s of SHOTS) {
+    // 16:10 화면을 720×450 그림으로(1280×800이면 0.5625배)
+    const ctx = await browser.newContext({ viewport: { width: s.width, height: s.width * 0.625 }, deviceScaleFactor: 720 / s.width, reducedMotion: 'reduce' });
+    await ctx.addInitScript(() => {
+      // 처음이에요 안내 · 설치 안내가 그림을 가리지 않게
+      localStorage.setItem('hdh-guide-seen', '1');
+    });
+    const page = await ctx.newPage();
     await page.goto(base + s.path, { waitUntil: 'networkidle' });
     await page.waitForTimeout(800);
     await page.screenshot({ path: `public/how-to-use/${s.file}`, type: 'jpeg', quality: 72 });
     console.log(`public/how-to-use/${s.file}`);
+    await ctx.close();
   }
   await browser.close();
 } finally {

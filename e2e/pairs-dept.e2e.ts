@@ -1,6 +1,8 @@
 // 학과 학생의 트랙 조합: 제1 칸에서 자기 학과를 고를 수 있고, 로그인한 학과 학생은 자기 학과로 열린다.
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { axe, fullView, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
+import { answerMajors, at, go, pick, readTranscript } from './start-steps';
 
 test.beforeEach(async ({ page }) => {
   await fullView(page);
@@ -61,28 +63,49 @@ test('제2전공 없음: 학과 전공만으로 로드맵을 짜고, 다시 열�
   await expect(second).toHaveValue('none');
 });
 
-test('내 성적표로 시작하기: 융합보안학과를 고르면 제2전공이 "없음"이고, 골랐다가 되돌릴 수 있다', async ({ page }) => {
+test('처음 시작하기: 융합보안학과를 고르면 "학과 하나로 졸업"이고, 제2전공을 골랐다가 되돌릴 수 있다', async ({ page }) => {
   await open(page, '/input');
-  const program = page.getByLabel('이수 과정', { exact: true });
-  const second = page.getByLabel('제2트랙(제2전공)', { exact: true });
-  await page.getByLabel('소속 학부·학과', { exact: true }).selectOption('융합보안학과');
-  await expect(second).toHaveValue('none');
-  await expect(program).toHaveValue('deep');
-  await expect(page.locator('[data-same-dept]')).toBeVisible();
+  await pick(page, 'current');
+  await pick(page, '2024');
+  await pick(page, '융합보안학과');
+  await at(page, 'second');
+  const none = page.locator('[data-start-pick="none"]');
+  await expect(none).toHaveAttribute('aria-pressed', 'true');
+  await expect(none).toContainText('제1 · 제2전공이 같은 학과로 나와도');
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
-  await second.selectOption('track-bigdata');
+  await pick(page, 'track-bigdata');
+  await readTranscript(page, readFileSync('tests/transcript/dept-security.txt', 'utf8'));
+  await go(page).click();
+  await at(page, 'points');
+  await go(page).click();
+  await at(page, 'done');
+  const row = page.locator('[data-row="second"]');
+  const program = page.getByLabel('이수 과정');
+  await expect(row).toContainText('빅데이터트랙');
+  await page.locator('[data-start-fold="more"]').click();
   await expect(program).toHaveValue('convergence-1');
-  await second.selectOption('none');
+  await row.getByRole('button').click();
+  await at(page, 'second');
+  await pick(page, 'none');
+  await at(page, 'done');
+  await expect(row).toContainText('없음 · 학과 하나로 졸업');
   await expect(program).toHaveValue('deep');
   // 이수 과정부터 융합전공 I로 바꾸면 저절로 고르지 않고 골라 달라고 한다
   await program.selectOption('convergence-1');
-  await expect(second.locator('option:checked')).toHaveText('골라 주세요');
-  // 트랙제 소속은 전과 같다
-  await page.getByLabel('소속 학부·학과', { exact: true }).selectOption('컴퓨터공학부');
-  await expect(program).toHaveValue('convergence-1');
-  await expect(second.locator('option[value="none"]')).toHaveCount(0);
-  await expect(second).not.toHaveValue('');
+  await expect(row).toContainText('골라 주세요');
+  await go(page).click();
+  await at(page, 'second');
+  await expect(go(page)).toBeDisabled();
+  await expect(page.locator('main [aria-pressed="true"]')).toHaveCount(0);
+});
+
+test('처음 시작하기: 트랙제 소속은 "학과 하나로 졸업"이 없고 제2트랙을 골라야 한다', async ({ page }) => {
+  await open(page, '/input');
+  await answerMajors(page, { year: 2024, school: '컴퓨터공학부', first: 'track-bigdata', second: 'track-biz-econ' });
+  await page.goBack();
+  await at(page, 'second');
+  await expect(page.locator('[data-start-pick="none"]')).toHaveCount(0);
 });
 
 test('학과 체험 학생은 자기 학과가 제1로 골라져 있고, 내 학점은 전공 설계에서 본다(#park)', async ({ page }) => {

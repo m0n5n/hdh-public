@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { addFirstCourse, boardCells, noHorizontalScroll, openOtherStudents, openTop, pickStudent, prepare, ready, showTerm } from './helpers';
+import { answerMajors, at, finishStart, go, pick } from './start-steps';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -20,24 +21,18 @@ test('1. 체험 학생 → 홈', async ({ page }) => {
 test('2. 성적표 붙여넣기 → 로드맵 → 홈(송바름 80학점)', async ({ page }) => {
   await page.goto('/input');
   await ready(page);
-  // 1단계: 기본 정보(송바름: 2021학번 사회과학부, 융합전공 I, 금융·데이터분석트랙 + 기업ㆍ경제분석트랙)
-  await page.getByLabel('입학년도').selectOption({ label: '2021학번(2021 입학)' });
-  await page.getByLabel('소속 학부·학과').selectOption({ label: '사회과학부' });
-  await page.getByLabel('이수 과정').selectOption({ label: '융합전공 I' });
-  await page.getByLabel(/제1트랙/).selectOption({ label: '금융·데이터분석트랙' });
-  await page.getByLabel(/제2트랙/).selectOption({ label: '기업ㆍ경제분석트랙' });
-  await page.getByRole('button', { name: '다음', exact: true }).click();
-  // 2단계: 붙여넣기. 시험용 성적표의 학번 칸은 0000000이라 학번 확인은 "고칠게요"로 넘긴다(1단계 값 그대로)
+  // 기본 정보(송바름: 2021학번 사회과학부, 금융·데이터분석트랙 + 기업ㆍ경제분석트랙. 이수 과정은 융합전공 I이 기본)
+  await answerMajors(page, { year: 2021, school: '사회과학부', first: 'track-sclscn-5290', second: 'track-biz-econ' });
+  await pick(page, 'none');
+  // 붙여넣기. 시험용 성적표의 학번 칸은 0000000이라 입학연도는 견주지 않는다(고른 값 그대로)
+  await at(page, 'paste');
   await page.locator('textarea').fill(readFileSync('tests/transcript/song-tab.txt', 'utf8'));
   await page.getByRole('button', { name: '내용 인식하기' }).click();
   await expect(page.getByText('28과목 80학점을 읽었어요')).toBeVisible();
   await noHorizontalScroll(page);
-  await page.getByRole('button', { name: '아니에요, 고칠게요' }).click();
-  await page.getByRole('button', { name: '다음', exact: true }).click();
-  await expect(page.getByText('28과목 80학점을 읽었어요')).toBeVisible();
-  await page.getByRole('button', { name: '다음', exact: true }).click();
-  await page.getByRole('button', { name: '다음', exact: true }).click();
-  await page.getByRole('button', { name: '다 했어요' }).click();
+  await go(page).click();
+  await at(page, 'now');
+  await finishStart(page);
   // AN-4: 질문 3개로 계획을 내려, 붙여넣기를 마치면 자동으로 채운 로드맵이 바로 열린다
   await expect(page).toHaveURL(/\/roadmap$/);
   await expect(page.locator('[data-roadmap-board]')).toBeVisible();
