@@ -57,7 +57,7 @@ test('일반선택으로 적힌 전공 과목을 전공으로 세고, 선택필�
   const ask = page.locator('[data-claim-ask]');
   await expect(ask).toContainText('일반선택으로 적혀 있어요');
   await ask.getByRole('button', { name: '전공으로 세기' }).click();
-  await expect(page.locator('[data-claim-note]')).toContainText('이수구분 변경을 신청해야');
+  await expect(page.locator('[data-claim-note]')).toContainText('학사운영팀에 확인해요');
   const line = page.locator('[data-liberal-line]');
   await expect(line).toContainText('3/3개 영역');
   await expect(line.locator('[data-liberal-area="사회과학"]')).toHaveAttribute('data-state', 'empty');

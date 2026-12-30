@@ -11,15 +11,15 @@ const at = (today: string, completedTerms: number) => alertsFor(cal, { ...calend
 
 describe('학사일정 신청 할 일', () => {
   it('3학년 2학기를 마친 트랙제 학생, 12월 30일: 트랙변경 신청(1월 18~22일)이 19일 전부터 보인다', () => {
-    const list = calendarTodos(at('2026-12-30', 6), { claimed: false, plannedChange: false });
+    const list = calendarTodos(at('2026-12-30', 6), { plannedChange: false });
     expect(list.map((t) => [t.title, t.due])).toEqual([['트랙을 바꿀 거면 1월 18~22일에 신청해요', '2027-01-22']]);
     expect(list[0].reason).toContain('19일 뒤 시작해요');
   });
   it('이미 바꾸기 계획이 있으면 그 할 일이 따로 있으므로 겹쳐 적지 않는다', () => {
-    expect(calendarTodos(at('2026-12-30', 6), { claimed: false, plannedChange: true })).toEqual([]);
+    expect(calendarTodos(at('2026-12-30', 6), { plannedChange: true })).toEqual([]);
   });
   it('한 달보다 먼 신청은 적지 않고, 많아도 둘까지', () => {
-    expect(calendarTodos(at('2026-12-10', 6), { claimed: false, plannedChange: false })).toEqual([]);
-    expect(calendarTodos(at('2027-01-20', 6), { claimed: false, plannedChange: false })).toHaveLength(2);
+    expect(calendarTodos(at('2026-12-10', 6), { plannedChange: false })).toEqual([]);
+    expect(calendarTodos(at('2027-01-20', 6), { plannedChange: false })).toHaveLength(2);
   });
 });

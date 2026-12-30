@@ -156,8 +156,8 @@ export function pickTopTodos(input: {
     .slice(0, input.limit ?? 3);
 }
 
-/** 학사일정 신청 할 일(결정 84): 한 달 안에 시작하는 신청을 가까운 순으로 둘까지. claimed: 일반선택으로 적힌 전공 과목을 전공으로 세고 있는지 */
-export function calendarTodos(alerts: readonly CalendarAlert[], opts: { claimed: boolean; plannedChange: boolean }): { id: string; title: string; reason: string; to: Destination; due: string }[] {
+/** 학사일정 신청 할 일(결정 84): 한 달 안에 시작하는 신청을 가까운 순으로 둘까지. */
+export function calendarTodos(alerts: readonly CalendarAlert[], opts: { plannedChange: boolean }): { id: string; title: string; reason: string; to: Destination; due: string }[] {
   const t = vacation.todo;
   return alerts
     .flatMap((a) => {
@@ -172,7 +172,7 @@ export function calendarTodos(alerts: readonly CalendarAlert[], opts: { claimed:
         : a.kind === 'graduation-deferral' ? [t.deferral(period), 'requirements']
         : [null, 'todo'];
       if (!title || a.daysToStart > CALENDAR_TODO_DAYS) return [];
-      const why = a.kind === 'category-change' && opts.claimed ? t.claimed : a.lastChance ? t.last : t.onlyThen;
+      const why = a.kind === 'category-change' ? t.category2 : a.lastChance ? t.last : t.onlyThen;
       return [{ id: `cal-${a.id}`, title, reason: `${a.ongoing ? t.now(a.daysToEnd) : t.starts(a.daysToStart)} · ${why}`, to, due: a.end }];
     })
     .sort((a, b) => a.due.localeCompare(b.due))

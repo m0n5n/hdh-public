@@ -24,7 +24,7 @@ export const vacation = {
     now: (days: number) => (days === 0 ? '오늘까지예요' : `신청 중 · ${days}일 남았어요`),
     onlyThen: '이 기간에만 신청할 수 있어요',
     last: '이번이 마지막 기회일 수 있어요',
-    claimed: '일반선택으로 적힌 전공 과목이 있어요. 졸업예정자 신청이라 대상인지 학사운영팀에 확인해요',
+    category2: '복수 · 부전공을 듣는 졸업예정자만 신청해요. 내가 대상인지 학사운영팀에 확인해요',
   },
   period: (start: string, end: string) => {
     const [, m, d] = start.split('-').map(Number);

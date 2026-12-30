@@ -2,18 +2,21 @@
 
 // 방학에 학점 채우기(결정 85): 정규 학기만으로 졸업 학점이 모자란 학생에게만 보인다. 모자란 학점과 방법은 lib/change creditFillPlan,
 // 계절학기 시기와 공지는 SeasonalCard, 학점교류 자격은 lib/engine이 센 값이다.
+import dynamic from 'next/dynamic';
 import { useId, useMemo, useState } from 'react';
 import { ko } from '@/content/ko';
 import { vacation as t } from '@/content/vacation';
 import { Icon } from '@/components/icons';
 import { Button, Collapse } from '@/components/ui';
-import { FillCard } from '@/features/creditSources/components/CreditSources';
-import { SeasonalCard } from '@/features/creditSources/components/SeasonalCard';
 import { buildFillViewModel, reasonText } from '@/features/creditSources/viewModel';
 import { useApp } from '@/features/demo/appContext';
 import { cur } from '@/features/demo/data';
 import { creditFillPlan, graduationOutlook } from '@/lib/change';
 import { exchangeEligibilityFor, inProgressOf, seasonAfter, type Roadmap } from '@/lib/roadmap';
+
+// 펼칠 때 받는다
+const FillCard = dynamic(() => import('@/features/creditSources/components/CreditSources').then((m) => m.FillCard));
+const SeasonalCard = dynamic(() => import('@/features/creditSources/components/SeasonalCard').then((m) => m.SeasonalCard));
 
 export function VacationHelp({ roadmap, onTerm }: { roadmap: Roadmap; onTerm: (term: number) => void }) {
   const { student } = useApp();

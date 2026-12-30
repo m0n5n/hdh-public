@@ -4,11 +4,11 @@
 // 기준 날짜는 학사일정 화면의 체험 날짜(없으면 오늘)를 쓴다.
 import { useEffect, useMemo } from 'react';
 import { ko } from '@/content/ko';
-import { vacation } from '@/content/vacation';
-import { alertsFor, checklistFor, cycleNow, dayDiff, loadChecklist, nextPeriod } from '@/lib/calendar';
+import { alertsFor, checklistFor, cycleNow, loadChecklist } from '@/lib/calendar';
 import { consultTodos } from '@/lib/consult';
 import { loadExCatalog, openRecruiting } from '@/lib/extracurricular';
 import { isRetired } from '@/features/demo/screens';
+import { INBOX_SOON_DAYS } from '@/lib/inbox';
 import { loadNotices, recentNotices } from '@/lib/notices';
 import { criticalPath, regularTerms, withCombination } from '@/lib/roadmap';
 import { basisAssessment } from '@/features/status/basis';
@@ -60,15 +60,7 @@ export function useHub() {
   const cTodos = useMemo(() => consultTodos(notes, today), [notes, today]);
   const calVm = useMemo(() => buildCalendarViewModel({ student, cur, cal: calendar, today, roadmap: representative, consultTodos: cTodos }), [student, representative, cTodos, today]);
 
-  // 이수구분 변경은 졸업예정자 신청이지만, 일반선택으로 적힌 전공 과목이 있는 학생에게는 미리 알린다(결정 84)
-  const claimed = useMemo(() => student.records.some((r) => r.claimed), [student]);
-  const alerts = useMemo(() => {
-    const all = alertsFor(calendar, calendarProfile(student, cur), today);
-    if (!claimed || all.some((a) => a.kind === 'category-change')) return all;
-    const e = nextPeriod(calendar, 'category-change', today);
-    return e ? [...all, { id: `${e.start}|${e.name}`, kind: 'category-change' as const, name: e.name, start: e.start, end: e.end, ongoing: e.ongoing, daysToStart: dayDiff(today, e.start), daysToEnd: dayDiff(today, e.end), soon: false, term: student.completedTerms + 1, grade: null, planned: false, lastChance: false }] : all;
-  }, [student, today, claimed]);
-  const extra = useMemo(() => alerts.filter((a) => a.kind === 'category-change' && !calVm.items.some((i) => i.id === a.id)), [alerts, calVm]);
+  const alerts = useMemo(() => alertsFor(calendar, calendarProfile(student, cur), today), [student, today]);
 
   // 학생에게 해당하는 학사일정 신청 기간(안내 일정 제외): 알림함과 "지난 방문 뒤 바뀐 것"(V-3)이 함께 쓴다
   const periods = useMemo(() => calVm.items.filter((i) => !i.info).map((i) => ({ id: i.id, start: i.start, end: i.end })), [calVm]);
@@ -85,7 +77,7 @@ export function useHub() {
     return buildInboxView(
       {
         today,
-        calendar: [...calVm.items.filter((i) => !i.info).map((i) => ({ id: i.id, title: i.title, start: i.start, end: i.end, to: i.mine.to })), ...extra.map((a) => ({ id: a.id, title: vacation.todo.category(vacation.period(a.start, a.end)), start: a.start, end: a.end, to: 'consult' as const }))],
+        calendar: calVm.items.filter((i) => !i.info).map((i) => ({ id: i.id, title: i.title, start: i.start, end: i.end, to: i.mine.to })),
         certs: certView.ics.filter((i) => i.id.endsWith('|apply')).map((i) => ({ id: i.id, title: i.title, start: i.start, end: i.end })),
         recruits,
         consult: cTodos.flatMap((t) => (t.due ? [{ id: `${t.noteId}|${t.decisionId}`, title: t.text, due: t.due, to: LINK_SCREEN[t.link.kind] }] : [])),
@@ -96,7 +88,7 @@ export function useHub() {
       },
       hub.read,
     );
-  }, [today, student, calVm, extra, certView, cTodos, warnings, hub.seen, hub.read, cycle]);
+  }, [today, student, calVm, certView, cTodos, warnings, hub.seen, hub.read, cycle]);
 
   const regular = useMemo(() => regularTerms(student, representative), [student, representative]);
   // AC-1: 홈의 학점 숫자는 "내 졸업 계획"과 같은 판정(이번 학기 수강 중 포함, features/status/basis.ts)으로 센다. 직전 학기 기준과 섞지 않는다
@@ -111,11 +103,11 @@ export function useHub() {
       freshmanTodos({ completedTerms: student.completedTerms, isDept: cur.units.get(student.slots.primary)?.kind === 'department', trackSelect: nextTrackSelect(today), today, todos: pickTopTodos({
         consult: consultTodoViews(cTodos),
         oneYear: oneYearTodos(nav.path, nameOf),
-        todos: [...calendarTodos(alerts, { claimed, plannedChange: !!student.plannedChange }), ...todosFor(studentId, student, assessment, today, representative)],
+        todos: [...(studentId === 'me' ? calendarTodos(alerts, { plannedChange: !!student.plannedChange }) : []), ...todosFor(studentId, student, assessment, today, representative)],
         today,
         limit: Number.POSITIVE_INFINITY,
       }) }),
-    [alerts, claimed, cTodos, nav, nameOf, studentId, student, assessment, today, representative],
+    [alerts, cTodos, nav, nameOf, studentId, student, assessment, today, representative],
   );
   const todos = useMemo(() => allTodos.slice(0, 3), [allTodos]);
 
@@ -131,7 +123,7 @@ export function useHub() {
     todos,
     allTodos,
     // 같은 할 일은 홈에 한 번만(D-016 P-3): "지금 할 일"에 있는 마감은 "곧 마감"에서 뺀다
-    soon: soonRows(inbox, 3, todos),
+    soon: soonRows({ ...inbox, rows: inbox.rows.filter((r) => r.daysToStart === null || r.daysToStart <= INBOX_SOON_DAYS) }, 3, todos),
     inbox,
     periods,
     cycle,

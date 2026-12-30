@@ -62,8 +62,8 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
   const all = buildCreditsBoard(student, roadmap, cur, 'plan');
   const fixed = buildCreditsBoard(student, withoutSlots(roadmap), cur, 'plan');
   const pairOf = (board: typeof all, id: 'liberal' | 'free') => {
-    const [earned, required] = (board.summary.find((x) => x.id === id)?.text ?? '0/0').match(/\d+/g)!.map(Number);
-    return { earned, required };
+    const [earned, required, over = 0] = (board.summary.find((x) => x.id === id)?.text ?? '0/0').match(/\d+/g)!.map(Number);
+    return { earned, required, over };
   };
   const now = buildCreditsBoard(student, roadmap, cur, 'now');
   // 이수구분마다 남은 학점: 아직 듣지 않은 학점(남은 과목 목록과 같은 값)과, 그 가운데 로드맵에 과목을 넣어 둔 만큼. 못 고른 칸은 넣은 것이 아니다
@@ -110,7 +110,12 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
   const tone = liberalTone(units.map((u) => (u.tone === 'free' ? null : u.tone)));
   const rest = (id: 'liberal' | 'free') => {
     const p = pairOf(all, id);
-    return bar(id, id === 'liberal' ? tone : 'free', b.need[id], p.earned, pairOf(fixed, id).earned, pairOf(now, id).earned, p.required);
+    const x = bar(id, id === 'liberal' ? tone : 'free', b.need[id], p.earned, pairOf(fixed, id).earned, pairOf(now, id).earned, p.required);
+    // 교양을 넘게 들었는데 일반선택이 모자라면 까닭을 적는다(결정 87)
+    const over = pairOf(fixed, 'liberal').over;
+    if (id === 'liberal' || over === 0 || x.fixed >= x.required) return x;
+    const note = b.need.overLiberal(x.note, over);
+    return { ...x, note, split: true, aria: b.need.aria(x.name, x.text, note, x.done) };
   };
   return [...units, rest('liberal'), rest('free')].filter((x) => x.required > 0 || x.fixed > 0 || x.open > 0);
 }

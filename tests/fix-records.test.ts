@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildInitialRoadmap, cur, termEnded, withKmoocTodos } from '../src/features/demo/data';
 import type { MyInfo } from '../src/features/demo/appContext';
 import { buildTranscriptView, claimable, settleAreas } from '../src/features/entry/viewModel';
-import { buildLiberalLine, recordDoubts } from '../src/features/roadmap/board';
+import { buildLiberalLine, needBars, recordDoubts } from '../src/features/roadmap/board';
 import { applyRecordFix, claimMajors, finishTerm, recordKey } from '../src/features/roadmap/recordFix';
 import { basisAssessment } from '../src/features/status/basis';
 import type { CourseRecord, Grade } from '../src/lib/curriculum/schema';
@@ -114,6 +114,20 @@ describe('선택필수교양 한 줄', () => {
   it('덜 채웠으면 몇 개 영역이 남았는지 말한다', () => {
     const v = line(TEXT.split('\n').filter((l) => !/GEN0649|GEN072[68]/.test(l)).join('\n'));
     expect(v).toMatchObject({ done: false, counts: ['1/3개 영역'], note: '2개 영역을 더 들어야 해요', areasLeft: true, brief: '선필교 1/3 · 사회·자연·예체·융합 중 2개 더' });
+  });
+});
+
+describe('넘친 교양(결정 87)', () => {
+  it('교양이 28학점을 넘고 일반선택이 모자라면 막대에 까닭을 적는다', () => {
+    const base = buildStudent(parseTranscript(TEXT), PROFILE);
+    const more = ['GCH0001', 'GCH0002', 'GCH0003', 'GCH0004', 'GCH0005', 'GCH0006'].map((code) => ({ code, term: '2023-1', grade: 'A0' as const, area: 'liberal' as const }));
+    const student = { ...base, records: [...base.records, ...more] };
+    const empty = { ...buildInitialRoadmap('me', student), terms: [] };
+    const over = assess(student, cur).report.liberal.earned - 28;
+    expect(over).toBeGreaterThan(0);
+    const free = needBars(student, empty, cur, checkRoadmap(student, empty, cur), {}).find((x) => x.id === 'free')!;
+    expect(free.note).toContain(`넘친 교양 ${over}학점은 빼고 셌어요`);
+    expect(free.aria).toContain(free.note);
   });
 });
 
