@@ -80,7 +80,7 @@
 | 같은 과목도 학기마다 영역이 바뀜(2020년 이후 10개). 들은 학기의 영역으로 판정 | 시간표 조회 2016~2026 | `engine/liberal.ts` `areaAt` |
 | 19~23학번: 2024 이전에 교양필수로 들은 디자인씽킹·삶과 꿈·상상력이노베이터와 '글로벌 시민의식 및 사회봉사' 과목군은 표의 영역 학점으로 인정 | 학업이수가이드 p.19 | `liberalRules.legacyAreaCredit` |
 | 영어 우수자 영어커뮤니케이션 면제(교양 31학점은 그대로), 상상력인재학부(2025학번부터) 한성 이마기난스 → 창의융합 전공탐색·AI＋X 전공탐색 | 학업이수가이드 p.16~17 | `englishExemption`, `variants`, 학생 정보 `englishExempt` |
-| 1학년 교양필수의 단과대학별 일괄 등록 학기 | 학업이수가이드 p.16 | `offeringByCollege`, 로드맵 초안 |
+| 1학년 교양필수의 단과대학별 일괄 등록 학기 | 학업이수가이드 p.16 | `offeringByCollege`, 로드맵 초안과 자동 배치(`src/lib/roadmap/freshman-liberal.ts`). 표에 없는 글로벌인재대학 · 미래플러스대학은 학기를 정하지 않는다 |
 | 평점 A+ 4.5 ~ F 0, 총 평점평균 = 총 평점계 / 총 신청학점수(11학번 이후 F 포함) | [성적](https://www.hansung.ac.kr/hansung/6231/subview.do) | `evaluate.ts` GRADE_POINT |
 | 상상력인재학부(자유전공): 2학년이 되기 전에 두 전공을 고른다. 제1트랙은 예술학부를 뺀 43개, 제2트랙은 예술학부까지 48개(성인학습자단과대학 · 계약학과 · 외국인학부 제외). 2026-12-30 확인 | https://www.hansung.ac.kr/hansung/6023/subview.do | `src/lib/curriculum/directory.ts`의 `openMajorEntries`, `tests/first-visit.test.ts` |
 | 신입생이 고르는 트랙은 2026 트랙가이드북의 38개. 책자에 없는 옛 트랙 11개는 2025학번까지의 학생에게만 보인다 | 2026 트랙가이드북, 2026 학업이수가이드 p.15 | `src/features/entry/viewModel.ts`의 `currentUnits` |
