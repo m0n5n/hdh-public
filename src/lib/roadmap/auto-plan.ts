@@ -358,15 +358,24 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
       } else if (t.credits <= room) {
         items.push(itemOf(t));
         used += t.credits;
-      } else if (t.splittable && room > 0) {
-        items.push(itemOf(t, 'regular', room));
-        used += room;
-        rest.push({ ...t, credits: t.credits - room });
       } else rest.push(t);
     }
     terms.push({ term, calendar: calendarOf(student, term), credits: used, cap, outside: 0, items });
     pending = rest;
   }
+  // 고르지 않은 칸을 잘게 나누는 것은 통째로 놓을 자리가 없을 때만(AO-3): 1학점짜리 칸이 학기마다 흩어지지 않게
+  pending = pending.flatMap((t): Task[] => {
+    if (!t.splittable) return [t];
+    let left = t.credits;
+    for (const at of terms) {
+      const n = Math.min(at.cap - at.credits, left);
+      if (n <= 0) continue;
+      at.items.push(itemOf(t, 'regular', n));
+      at.credits += n;
+      left -= n;
+    }
+    return left > 0 ? [{ ...t, credits: left }] : [];
+  });
 
   // 자리가 없어 남은 과목은 같은 학기의 교양·일반선택 칸과 바꾼다(과목은 학기에, 학점 칸은 남은 쪽으로)
   pending = pending.flatMap((t): Task[] => {
@@ -492,6 +501,7 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
     }
   }
 
+  for (const t of terms) t.items = tidySlots(t.items);
   const roadmapTerms = toRoadmapTerms(terms, seasons, opts.labels);
   const keep = (opts.keep ?? []).filter((t) => t.term >= first);
   const roadmap: Roadmap = {
@@ -541,6 +551,22 @@ export function planOnce(student: Student, cur: Curriculum, opts: AutoPlanOption
 }
 
 const isRequired = (i: Pick<AutoItem, 'category'>) => i.category === '전공기초' || i.category === '전공필수';
+
+/** 같은 학기의 같은 자리 칸(고르지 않은 학점)은 모아서 한 과목 크기(3학점)로 다시 나눈다: 1학점 + 2학점 + 1학점 → 3학점 + 1학점. 학생이 놓은 칸과 영역이 정해진 칸은 그대로 둔다 */
+function tidySlots(items: readonly AutoItem[]): AutoItem[] {
+  const loose = (i: AutoItem) => !i.code && !i.fixed && !i.liberalArea && i.source === 'regular';
+  const keyOf = (i: AutoItem) => `${i.area}:${i.category ?? ''}`;
+  const total = new Map<string, number>();
+  for (const i of items) if (loose(i)) total.set(keyOf(i), (total.get(keyOf(i)) ?? 0) + i.credits);
+  return items.flatMap((i) => {
+    if (!loose(i)) return [i];
+    let left = total.get(keyOf(i)) ?? 0;
+    total.delete(keyOf(i));
+    const out: AutoItem[] = [];
+    for (; left > 0; left -= PLACEHOLDER) out.push({ ...i, credits: Math.min(PLACEHOLDER, left) });
+    return out;
+  });
+}
 
 /** 정규 학기에 넣은 칸의 학기를 고르고(terms를 바꾼다) 지키지 못한 권장 조건을 돌려준다 */
 function balance(terms: AutoTerm[], opens: (code: string, term: number) => boolean, prerequisites: (code: string) => string[], recommended: (code: string) => string[], nameOf: (code: string) => string, syllabus: (code: string, inPlan: readonly string[]) => string[]): AutoRelaxed[] {
