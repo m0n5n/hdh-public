@@ -735,7 +735,7 @@ export function RoadmapEditor() {
       <OverseasPanel roadmap={roadmap} />
       <Basis>{q.basisNote}</Basis>
 
-      <Sheet open={itemSheet.open && !!item} onClose={itemSheet.close} title={item && sel ? itemName(item, roadmap, cur, sel.term < current) : ''} closeLabel={q.close} dock>
+      <Sheet open={itemSheet.open && !!item} onClose={itemSheet.close} title={item && sel ? itemName(item, roadmap, cur, sel.term < current) : ''} closeLabel={q.close} wide>
         {itemBody()}
       </Sheet>
       <Sheet open={termSheet.open} onClose={termSheet.close} title={b.term.title(termLabel(termSel))} closeLabel={q.close}>

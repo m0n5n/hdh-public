@@ -141,6 +141,27 @@ test('빈칸 고르기: 고칠 점의 단추 → 과목, 두 번이면 칸이 �
   await expect.poll(async () => Number((await need.innerText()).split('/')[0])).toBeGreaterThan(before);
 });
 
+test('첫 칸 고르기 창: PC는 화면 가운데(위아래 여백이 같음), 휴대폰은 아래에 붙는다', async ({ page }) => {
+  // 노트북에서 배율을 키운 창 크기(D-076을 고치게 된 화면)
+  if (isPc(page)) await page.setViewportSize({ width: 1280, height: 664 });
+  await open(page, 'lee');
+  await page.locator('[data-next-act="open"]').click();
+  await expect(sheet(page).locator('[data-pick-course]').first()).toBeInViewport();
+  const { height } = page.viewportSize()!;
+  // 올라오는 움직임이 끝난 자리를 잰다
+  const gaps = async () => {
+    const box = (await sheet(page).boundingBox())!;
+    return { top: Math.round(box.y), bottom: Math.round(height - box.y - box.height) };
+  };
+  if (isPc(page)) {
+    await expect.poll(async () => Math.abs((await gaps()).top - (await gaps()).bottom)).toBeLessThanOrEqual(2);
+    expect((await gaps()).bottom).toBeGreaterThan(40);
+  } else {
+    await expect.poll(async () => (await gaps()).bottom).toBe(0);
+  }
+  await noHorizontalScroll(page);
+});
+
 test('막대의 숫자는 졸업요건 "로드맵대로"와 같다(송바름)', async ({ page }) => {
   await open(page, 'song');
   const bars = await page.locator('[data-need]').evaluateAll((els) => els.map((e) => ({ id: e.getAttribute('data-need')!, text: e.querySelector('[data-need-text]')!.textContent!.trim() })));
