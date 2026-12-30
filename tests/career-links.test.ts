@@ -5,7 +5,7 @@ import { careerGoal } from '../src/content/careerGoal';
 import { buildCareerViewModel } from '../src/features/career/viewModel';
 import { packageData } from '../src/features/career/packageData';
 import { jobGroups } from '../src/features/entry/viewModel';
-import { bookGoalId, careerPackage, jobById, loadJobs } from '../src/lib/career';
+import { bookGoalId, careerPackage, jobById, loadJobs, type PackageCert } from '../src/lib/career';
 import { careerNameSource, loadPageCareers } from '../src/lib/career/pageCareers';
 import { careerStartPlan } from '../src/lib/career/startPlan';
 import { topicsIn } from '../src/lib/career/topics';
@@ -21,6 +21,16 @@ const pages = loadPageCareers();
 const majors = [...cur.units.values()].filter((u) => u.kind !== 'md');
 /** 그 전공만 듣는 학생의 목표 패키지 */
 const pkgOf = (unit: string, career: string) => careerPackage(jobById(bookGoalId(career))!, { ...han, program: 'deep', slots: { primary: unit }, additions: [] }, null, data);
+
+/** 모든 전공 × 그 전공의 모든 진로의 자격증. 자격증은 비교과와 상관없어 비교과 자료를 비우고 한 번만 센다(CI에서 느리지 않게) */
+const certsOnly = { ...data, ex: { ...data.ex, programs: [] }, operated: { ...data.operated, items: [] } };
+let every: PackageCert[][] | null = null;
+const allCerts = (): PackageCert[][] =>
+  (every ??= majors.flatMap((u) =>
+    [...(book.byUnit.get(u.id)?.jobs ?? []), ...(pages.get(u.id)?.jobs ?? [])].map(
+      (career) => careerPackage(jobById(bookGoalId(career))!, { ...han, program: 'deep', slots: { primary: u.id }, additions: [] }, null, certsOnly).certs,
+    ),
+  ));
 
 describe('전공과 소개 페이지 잇기', () => {
   it('소개 페이지가 없는 예술학부 다섯 전공을 빼고 모든 전공이 이어져 있다', () => {
@@ -86,11 +96,11 @@ describe('목표에 맞는 자격증', () => {
   it('내 전공 소개에 맞는 것이 있으면 그것만', () => {
     const pkg = pkgOf('track-sclscn-5290', '보험계리인');
     for (const c of pkg.certs) if (!c.elsewhere) expect(c.listedBy).toEqual(['금융·데이터분석트랙']);
-    const mixed = majors.flatMap((u) => [...(book.byUnit.get(u.id)?.jobs ?? []), ...(pages.get(u.id)?.jobs ?? [])].map((j) => pkgOf(u.id, j).certs)).filter((l) => l.some((c) => c.elsewhere) && l.some((c) => !c.elsewhere));
+    const mixed = allCerts().filter((l) => l.some((c) => c.elsewhere) && l.some((c) => !c.elsewhere));
     expect(mixed).toEqual([]);
   });
   it('다른 전공 소개에서 찾을 때: 뜻이 넓은 낱말만 맞은 것, 경력이 있어야 보는 기술사는 권하지 않는다', () => {
-    const found = majors.flatMap((u) => [...(book.byUnit.get(u.id)?.jobs ?? []), ...(pages.get(u.id)?.jobs ?? [])].flatMap((j) => pkgOf(u.id, j).certs.filter((c) => c.elsewhere).map((c) => c.name)));
+    const found = allCerts().flatMap((l) => l.filter((c) => c.elsewhere).map((c) => c.name));
     expect(found.length).toBeGreaterThan(50);
     expect(found.filter((n) => n.endsWith('기술사'))).toEqual([]);
     expect(pkgOf('dept-convergence-security', '정보관리전문가').certs).toEqual([]);
