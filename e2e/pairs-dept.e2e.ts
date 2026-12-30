@@ -16,6 +16,9 @@ test('로그인 없이: 융합보안학과를 제1로 고르고 로드맵을 짠
   await open(page, '/explore');
   await pickTracksDirectly(page);
   await first(page).selectOption('dept-convergence-security');
+  // 학과는 하나로도 졸업해서 제2전공은 비어 있다. 원하면 더한다(D-065)
+  await expect(page.locator('[data-pair-label]')).toHaveText('학과 전공만 하는 계획이에요');
+  await page.getByLabel('제2트랙', { exact: true }).selectOption('track-bigdata');
   await expect(page.locator('[data-pair-label]')).toHaveText('학교가 추천한 조합이에요');
   await expect(page).toHaveURL(/a=dept-convergence-security&b=track-bigdata$/);
   await expect(page.locator('[data-pair-required]')).toContainText('정보보안개론');
@@ -40,7 +43,7 @@ test('제2전공 없음: 학과 전공만으로 로드맵을 짜고, 다시 열�
   // 트랙은 두 개를 골라야 해서 "없음"이 없다
   await expect(second.locator('option[value="none"]')).toHaveCount(0);
   await first(page).selectOption('dept-convergence-security');
-  await second.selectOption('none');
+  await expect(second).toHaveValue('none');
   await expect(page).toHaveURL(/a=dept-convergence-security&b=none$/);
   await expect(page.locator('[data-pair-label]')).toHaveText('학과 전공만 하는 계획이에요');
   await expect(page.locator('[data-pair-facts]')).toContainText('학과 전공 78학점');
@@ -50,7 +53,7 @@ test('제2전공 없음: 학과 전공만으로 로드맵을 짜고, 다시 열�
   await first(page).selectOption('track-bigdata');
   await expect(second).not.toHaveValue('none');
   await first(page).selectOption('dept-convergence-security');
-  await second.selectOption('none');
+  await expect(second).toHaveValue('none');
   await startAndFill(page);
   await expect(page.locator('main')).toContainText('정보보안개론');
   await open(page, '/explore');

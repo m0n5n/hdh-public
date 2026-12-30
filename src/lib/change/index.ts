@@ -190,7 +190,9 @@ export function checkChange(original: Student, request: ChangeRequest, cur: Curr
     // 졸업 시기는 홈·로드맵·졸업 내비와 같은 배치기(기준 계획의 자동 배치, 기본 조건)로 센다(#76: 배치기는 하나만)
     const planned = (s: Student) => {
       const p = pickPlan(autoPlan(s, cur)).plan;
-      return { term: p.verdict.graduation.term, unplaced: p.unmet.flatMap((u) => (u.kind === 'course' ? [u.code] : [])) };
+      // 비교과를 학기 한도까지 받아도 더 걸리면 그 학기까지 센다. 홈 · 로드맵의 점검(checkRoadmap)과 같은 규칙이다(결정 76)
+      const byPoints = s.completedTerms + assess(s, cur).report.extracurricular.minTermsNeeded;
+      return { term: Math.max(p.verdict.graduation.term, byPoints), unplaced: p.unmet.flatMap((u) => (u.kind === 'course' ? [u.code] : [])) };
     };
     const planAfter = planned(changed);
     const afterIfDenied = changed === plain ? planAfter.term : planned(plain).term;

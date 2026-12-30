@@ -6,6 +6,7 @@ import { CATEGORIES, type Area, type Category, type CategoryMin, type CourseReco
 import { liberalDetailOf, type LiberalDetail } from './liberal';
 import { creditSources, sourceOfCode, sourceRule, type CreditSourceId, type OtherSourceId } from '../curriculum/credit-sources';
 import { countsInGpa } from './credit-sources';
+import { termsForPoints } from '../extracurricular/carry';
 import type { ReportTrace, TraceEntry, TraceSkip, TraceTarget } from './trace';
 
 
@@ -454,7 +455,7 @@ export function evaluate(cur: Curriculum, bundle: Bundle, student: Student, adju
       earned: exEarned,
       target: common.extracurricular.target,
       remaining: exRemaining,
-      minTermsNeeded: Math.ceil(exRemaining / common.extracurricular.perTermCap),
+      minTermsNeeded: termsForPoints(common.extracurricular, exRemaining, student.completedTerms, carriedCounted),
       perTermCap: common.extracurricular.perTermCap,
       carryOverCap: common.extracurricular.carryOverCap,
       finalTermFrom: common.extracurricular.finalTermFrom,

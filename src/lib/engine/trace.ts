@@ -72,6 +72,9 @@ export interface GraduationTrace {
   byCredits: number;
   extracurricularRemaining: number;
   perTermCap: number;
+  /** 이 학기 순번부터는 finalTermCap까지 인정한다 */
+  finalTermFrom?: number;
+  finalTermCap?: number;
   byPoints: number;
   termsNeeded: number;
   completedTerms: number;
