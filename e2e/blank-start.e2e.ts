@@ -33,7 +33,8 @@ test('1학년: 하고 싶은 일 → 빈 로드맵 → 과목 놓기 → 자동�
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
 
-  const name = await page.locator('[data-tray-item] span span').first().innerText();
+  // 과목 이름만(목표 과목이면 옆에 화면낭독기용 글자가 붙는다)
+  const name = await page.locator('[data-tray-item] span span span').first().innerText();
   await placeFirst(page);
   await expect(boardCells(page)).toHaveCount(1);
   await expect(page.locator('[role="status"], [data-toast]').filter({ hasText: '1학년 1학기에 넣었어요' }).first()).toBeVisible();
