@@ -19,11 +19,9 @@ const t = ko.retake;
 const timetables = { 1: new Set(timetableData(1).courses.map((c) => c.code)), 2: new Set(timetableData(2).courses.map((c) => c.code)) } as const;
 const inTimetable = (code: string, semester: 1 | 2) => timetables[semester].has(code);
 
-export function RetakeScreen() {
-  const { student, assessment, representative, updateRoadmap, showToast, log } = useApp();
-  const [expected, setExpected] = useState<Record<string, ExpectedGrade>>({});
-  const [picked, setPicked] = useState<string[]>([]);
-  const [target, setTarget] = useState('');
+/** 재수강 화면 값(계산기 화면과 졸업요건 접힌 칸이 같은 값을 쓴다) */
+function useRetakeView(expected: Record<string, ExpectedGrade>, picked: string[], target: string) {
+  const { student, assessment, representative } = useApp();
   const bundle = useMemo(() => selectBundle(cur, student), [student]);
   // 이번 학기를 다니는 중이면 재수강은 그다음 학기부터(시간표 짜 보기와 같은 기준)
   const from = student.completedTerms + (isAttending(student, representative) ? 2 : 1);
@@ -31,6 +29,45 @@ export function RetakeScreen() {
     () => buildRetakeViewModel({ cur, bundle, student, report: assessment.report, roadmap: representative, expected, picked, target, from, inTimetable }),
     [bundle, student, assessment.report, representative, expected, picked, target, from],
   );
+  return { vm, bundle, from };
+}
+
+const NONE: Record<string, ExpectedGrade> = {};
+const NO_PICK: string[] = [];
+
+/**
+ * 졸업요건 맨 아래 접힌 칸 "재수강하면 평점이 얼마나 오르나"(AO-2, C+ 이하 과목이 있을 때만 보인다):
+ * 결론 한 줄과 12학점으로 가장 많이 올리는 조합 한 줄. 과목 고르기 · 로드맵에 넣기는 재수강 계산기에서
+ */
+export function RetakeSummary() {
+  const { go } = useApp();
+  const { vm } = useRetakeView(NONE, NO_PICK, '');
+  if (!vm) return null;
+  return (
+    <div className="space-y-2" data-retake-summary>
+      <p className="text-body font-bold text-deep">{vm.lead}</p>
+      <p className="text-caption text-muted">{vm.limit.text}</p>
+      {vm.rows.length > 0 && (
+        <>
+          <p className="text-body text-ink tabular-nums" data-retake-best>
+            {vm.best.title} · {vm.best.line ?? t.bestNone}
+          </p>
+          <p className="text-caption text-muted">{vm.assume}</p>
+        </>
+      )}
+      <Button kind="secondary" size="sm" onClick={() => go('retake')}>
+        {t.quickOpen}
+      </Button>
+    </div>
+  );
+}
+
+export function RetakeScreen() {
+  const { student, representative, updateRoadmap, showToast, log } = useApp();
+  const [expected, setExpected] = useState<Record<string, ExpectedGrade>>({});
+  const [picked, setPicked] = useState<string[]>([]);
+  const [target, setTarget] = useState('');
+  const { vm, bundle, from } = useRetakeView(expected, picked, target);
   if (!vm) return <PageHeader title={t.title} />;
 
   const toggle = (code: string) => setPicked((p) => (p.includes(code) ? p.filter((c) => c !== code) : [...p, code]));

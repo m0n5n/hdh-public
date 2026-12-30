@@ -405,6 +405,8 @@ test('홈 다시 배치(D-016 P-3): 할 일 제목 → 설명 시트(Esc·뒤로
   // 나머지(이번 학기 체크 포함)는 "전체 보기" 한 번으로 할 일 화면에서
   await now.getByRole('button', { name: '전체 보기' }).click();
   await expect(page).toHaveURL(/\/todo$/);
+  // AO-2: 이번 학기 체크는 할 일 목록 아래 접힌 칸
+  await page.getByRole('button', { name: '이번 학기 체크' }).click();
   await expect(page.getByRole('checkbox').first()).toBeVisible();
   // 계획 허브: 남은 학기 2 + 기능 한 줄 목록
   await page.goto('/plan#song/plan');

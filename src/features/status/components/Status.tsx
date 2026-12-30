@@ -1,12 +1,13 @@
 'use client';
 
-// 이수 현황(트랙 이수 현황판 + 이번 학기 모니터링), 졸업요건, 비교과·자격증, 할 일 상세
+// 이수 현황(트랙 이수 현황판 + 이번 학기 모니터링), 졸업요건, 비교과·자격증, 할 일
+import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useInViewOnce } from '@/components/motion';
 import { barRatio, buildStatusViewModel, statusSummary, statusTable, type StatusTableRow } from '@/features/status/viewModel';
 import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
-import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, nextRequired, offeredText, todosFor } from '@/features/demo/data';
+import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
 import { pathOf, useApp } from '@/features/demo/appContext';
@@ -15,7 +16,7 @@ import { requestGoalSheet } from '@/features/roadmap/goalRequest';
 import { selectBundle } from '@/lib/curriculum/load';
 import { retakeChip } from '@/features/retake/viewModel';
 import { SeasonalCard, SeasonalPullLine } from '@/features/creditSources/components/SeasonalCard';
-import { Bar, Button, SURFACE, Card, Cells, Details, EmptyState, FIELD, MobileFold, Note, PageTitle, SectionTitle, Segmented, Stat, Tag, Dot } from '@/components/ui';
+import { Bar, Button, SURFACE, Card, Cells, Details, FIELD, MobileFold, PageTitle, SectionTitle, Segmented, Stat, Tag, Dot } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { Morph } from '@/components/depth';
 import { CATEGORY, TOTAL, liberalAreaClass } from '@/components/palette';
@@ -27,23 +28,37 @@ import { BoardLegend, BoardModeSwitch, BoardSource, TrackCard, useCreditsBoard }
 import { DataTable, ListRow, PageGrid, PageHeader, SECTION_GAP, Section, Sheet, SummaryNumber, useSheetState } from '@/components/page';
 import { PageInfoPortal } from '@/components/pageInfo';
 import { AutoPlanLink } from '@/features/roadmap/components/AutoPlanLink';
-import { usePrepare } from '@/features/consult/useConsult';
-import { SoonDeadlines } from '@/features/calendar/components/Calendar';
+import { calendar, usePrepare } from '@/features/consult/useConsult';
+import { studentOf, useConsultStore } from '@/features/consult/store';
+import { buildCalendarViewModel, myRecruits, recruitsToTell } from '@/features/calendar/viewModel';
+import { consultTodos } from '@/lib/consult';
+import { loadExCatalog } from '@/lib/extracurricular';
 import { SourceChipRow, SourceSummary } from '@/features/creditSources/components/CreditSources';
 import { sourceChips } from '@/features/creditSources/viewModel';
 import { CompetencyPairsCard } from '@/features/courseStyle/components/CourseStyle';
 import { OptimizeCard } from '@/features/extracurricular/components/Optimize';
-import { OperatedLogCard, PointSummaryCard } from '@/features/extracurricular/components/OperatedLog';
+import { OperatedLogCard, PointSummaryCard, PointWarnings } from '@/features/extracurricular/components/OperatedLog';
 import { CertScheduleCard } from '@/features/calendar/components/CertSchedule';
 import { CycleChecklist } from '@/features/home/components/CycleChecklist';
 import { Why } from '@/features/explain/components/Why';
 import { useExplain } from '@/features/explain/useExplain';
 import { Term, TermsLine } from '@/features/glossary/components/Term';
 import { useHub } from '@/features/home/useHub';
+import { hubActions } from '@/features/home/store';
+import { useComeBack } from '@/features/home/useComeBack';
+import { MomentSheet } from '@/features/home/components/Moment';
+import { TabLoading } from '@/features/hub/components/TabLoading';
 import { StackedTermBars } from '@/components/charts';
 import { buildTermCreditsChart, CREDIT_PARTS } from '../chartViewModel';
-import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
-import { GuideLink } from '@/features/guide/components/GuideLink';
+import { buildTodoRows, type TodoRow } from '../todoViewModel';
+import { OpenFold } from './OpenFold';
+
+// 졸업요건 맨 아래 접힌 칸(AO-2)의 안. 펼칠 때 받는다
+const NavCourseList = dynamic(() => import('@/features/navigate/components/Navigate').then((m) => m.NavCourseList), { loading: () => <TabLoading /> });
+const RetakeSummary = dynamic(() => import('@/features/retake/components/RetakeScreen').then((m) => m.RetakeSummary), { loading: () => <TabLoading /> });
+const LeaveQuick = dynamic(() => import('@/features/timemachine/components/TimeMachine').then((m) => m.LeaveQuick), { loading: () => <TabLoading /> });
+
+const exCatalog = loadExCatalog();
 
 function useStatus() {
   const app = useApp();
@@ -302,11 +317,12 @@ function MobileBar({ ratio }: { ratio: number }) {
 }
 
 /**
- * 졸업요건(AN-4): 세 덩어리만 — ① 졸업까지 할 일 ② 영역별 남은 학점 ③ "자세한 표" 펼침 하나.
+ * 졸업요건(AN-4 → AO-2): 펼쳐 둔 것은 ① 졸업까지 할 일 ② 영역별 남은 학점 둘. 맨 아래에 접힌 칸(제때 들을 과목 · 재수강 · 휴학 · 자세한 표).
+ * "왜?"는 총 이수 학점 카드의 하나만 늘 보이고 나머지는 그 카드의 "자세히" 안에 모았다.
  * children: 자세한 표 맨 아래에 이어 붙이는 이수 현황. detailOpen: 옛 이수 현황 주소로 들어왔을 때 펼친 채로
  */
 export function Requirements({ children, detailOpen = false }: { children?: ReactNode; detailOpen?: boolean } = {}) {
-  const { student, representative, go, updateRoadmap, showToast } = useApp();
+  const { student, studentId, representative, go, updateRoadmap, showToast } = useApp();
   const { graduation, nav, recruitsOpen } = useHub();
   const q = ko.requirementsScreen;
   const rb = ko.requirementsBasis;
@@ -417,13 +433,25 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
               {q.remaining(r.remaining.credits, r.remaining.majorCredits)}
               <Why view={why.remaining} />
             </p>
-            <p className="flex flex-wrap items-center gap-2 text-caption text-muted">
-              {vm.when}
-              <Why view={why.graduation} />
-            </p>
+            <p className="text-caption text-muted">{vm.when}</p>
           </div>
           {/* 졸업 카드의 다른 방법(AF-5): 학기 한도 · 계절학기 n학점이면 졸업이 몇 학기 당겨지는지 · 트랙마다 다른 이수구분. 접어 둔다(AL-3: 첫 화면 글을 줄임) */}
           <Details className="mt-1" data-grad-more-ways>
+            {/* AO-2: 졸업 시기 · 트랙 · 비교과의 "왜?"를 여기 한곳에 */}
+            <p className="flex flex-wrap items-center gap-2">
+              {q.whenWhy}
+              <Why view={why.graduation} />
+            </p>
+            {vm.slots.map((slot, i) => (
+              <p key={slot.label} className="flex flex-wrap items-center gap-2">
+                {q.slotWhy(slot.label, slot.unitName)}
+                <Why view={why.slots[i] ?? null} />
+              </p>
+            ))}
+            <p className="flex flex-wrap items-center gap-2">
+              {q.pointsWhy}
+              <Why view={why.extracurricular} />
+            </p>
             <p className="flex flex-wrap items-center gap-2">
               {why.termCap.result}
               <Why view={why.termCap} />
@@ -445,9 +473,8 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
                   <span className={CATEGORY[slot.hue].text}>{slot.label}</span> {slot.unitName}
                 </span>
               </Morph>
-              <span className="flex flex-none items-center gap-1 tabular-nums text-deep">
+              <span className="flex-none tabular-nums text-deep">
                 {slot.earned} / {slot.required}
-                <Why view={why.slots[i] ?? null} />
               </span>
             </p>
             <div className="mt-2">
@@ -476,14 +503,9 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
       </div>
       {/* AF-2(휴대폰): 요건마다 한 줄 + 막대(채운 정도). PC는 세 칸(졸업시험은 AL-3부터 "졸업까지 할 일") */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" data-small-reqs>
-        <div className="relative">
-          <Stat label={q.small.extracurricular} value={ko.progress(vm.extracurricular.earned, vm.extracurricular.target)} onClick={() => go('activities')}>
-            <MobileBar ratio={barRatio(vm.extracurricular.earned, vm.extracurricular.target)} />
-          </Stat>
-          <span className="absolute right-10 top-2">
-            <Why view={why.extracurricular} />
-          </span>
-        </div>
+        <Stat label={q.small.extracurricular} value={ko.progress(vm.extracurricular.earned, vm.extracurricular.target)} onClick={() => go('activities')}>
+          <MobileBar ratio={barRatio(vm.extracurricular.earned, vm.extracurricular.target)} />
+        </Stat>
         <Stat label={q.small.gpa} value={vm.gpa.text} done={vm.gpa.ok === true} />
         {/* 다 채운 교양은 위 "교양 세부 요건"이 이미 말한다(AL-3) */}
         {!vm.liberalCredits.done && (
@@ -492,7 +514,21 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
           </Stat>
         )}
       </div>
-      <div id="status-detail" className="mt-8 scroll-mt-24" data-status-fold>
+      {/* AO-2: 졸업 내비 · 재수강 · 휴학하면?의 답을 이 화면에서 찾는다. 계산은 그 화면과 같다. 학생을 바꾸면 펼침 · 고른 값을 처음으로(key) */}
+      <div key={studentId} className="mt-8 space-y-4" data-req-folds>
+        <OpenFold fold="critical" title={q.fold.critical}>
+          {() => <NavCourseList nav={nav.path} vm={nav.vm} />}
+        </OpenFold>
+        {retake && (
+          <OpenFold fold="retake" title={q.fold.retake}>
+            {() => <RetakeSummary />}
+          </OpenFold>
+        )}
+        <OpenFold fold="leave" title={q.fold.leave}>
+          {() => <LeaveQuick />}
+        </OpenFold>
+      </div>
+      <div id="status-detail" className="mt-4 scroll-mt-24" data-status-fold>
       <Section collapsible defaultOpen={detailOpen} title={q.detailTitle} summary={q.detailHint}>
       {added === null && kmoocList}
       {/* D-044: 교양과 다른 곳 학점은 나란히(휴대폰은 한 줄) */}
@@ -594,7 +630,8 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
 export function Activities() {
   const vm = useActivities();
   const x = ko.extracurricular;
-  // D-016 P-5: 결론(남은 점수 하나) → 포인트 6칸(접힘) → 지금 모집 중(3개) → 맞춤 추천 → 나머지 접힌 묶음.
+  // AO-2: 남은 점수 → 지금 모집 중(3개) → 맞춤 추천(3개)만 펼쳐 둔다. 접힌 칸은 둘: 자격증과 시험 일정 · 점수 기록과 핵심역량.
+  // 사라지는 점수 경고는 접지 않는다.
   // 용어 줄·모집 기준일 배지·목록 기준은 화면 머리 ⓘ → 기준·출처 시트. 알림·확인할 점 줄은 알림함(상단 종)에만
   return (
     <div>
@@ -616,35 +653,32 @@ export function Activities() {
           )}
           {vm.pendingCarry && <p className="mt-1 text-caption text-muted">{vm.pendingCarry}</p>}
         </section>
-        <PointSummaryCard planLost={vm.plan.lost} said={!!vm.doneLine} />
-        {/* AN-4: 공지 탭을 내리고 학교 게시판으로 바로 보낸다 */}
-        <p className="flex flex-wrap items-center gap-x-4 text-caption text-muted" data-school-boards>
-          {ko.boards.label}
-          {ko.boards.links.map((b) => (
-            <a key={b.url} href={b.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1 font-bold text-ink underline-offset-4 hover:underline">
-              {b.name}
-              <Icon name="external" size={16} />
-            </a>
-          ))}
-        </p>
+        <PointWarnings planLost={vm.plan.lost} />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Recruiting />
           <Recommendations vm={vm} />
-          <MobileFold contents always data-act-fold="pointPlan" title={ko.fold.pointPlan}>
-          <OperatedLogCard />
-          <PointPlan vm={vm} />
-          <OptimizeCard />
-          </MobileFold>
+          {/* AN-4: 공지 탭을 내리고 학교 게시판으로 바로 보낸다 */}
+          <p className="flex flex-wrap items-center gap-x-4 text-caption text-muted lg:col-span-2" data-school-boards>
+            {ko.boards.label}
+            {ko.boards.links.map((b) => (
+              <a key={b.url} href={b.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1 font-bold text-ink underline-offset-4 hover:underline">
+                {b.name}
+                <Icon name="external" size={16} />
+              </a>
+            ))}
+          </p>
           <MobileFold contents always data-act-fold="certs" title={ko.fold.certs}>
-          <Certifications />
-          <CertScheduleCard />
+            <Certifications />
+            <CertScheduleCard />
           </MobileFold>
-          <MobileFold contents always data-act-fold="competency" title={ko.fold.competency} summary={vm.weakNote ?? undefined}>
-          <CompetencyPairsCard ex={vm.competencies} weakNote={vm.weakNote} exDetails={[x.competencySub, x.competencyIndex]} />
-          <Talent />
-          </MobileFold>
-          <MobileFold contents always data-act-fold="outside" title={ko.fold.outside}>
-          <OutsideActivities />
+          <MobileFold contents always data-act-fold="records" title={ko.fold.records} summary={vm.weakNote ?? undefined}>
+            <PointSummaryCard planLost={vm.plan.lost} />
+            <OperatedLogCard />
+            <PointPlan vm={vm} />
+            <OptimizeCard />
+            <CompetencyPairsCard ex={vm.competencies} weakNote={vm.weakNote} exDetails={[x.competencySub, x.competencyIndex]} />
+            <Talent />
+            <OutsideActivities />
           </MobileFold>
         </div>
       </PageGrid>
@@ -654,75 +688,63 @@ export function Activities() {
 }
 
 export function TodoDetail() {
-  const { student, assessment, go } = useStatus();
-  const { representative } = useApp();
-  // 고를 것이 남았으면 그 과목, 다 넣어 두었으면 다음 학기에 넣어 둔 과목을 보인다(D-058)
-  const next = nextRequired(student, assessment, representative);
-  const { gaps } = next;
-  const picking = next.open.length > 0;
-  const req = picking ? next.open : next.planned;
-  const t = ko.todoScreen;
-  const { cycle, allTodos: fromHub } = useHub();
-  // 홈과 같은 할 일 목록(목표 준비까지, D-058)
+  const { student, studentId, representative, go } = useApp();
+  const hub = useHub();
+  const h = ko.hub;
+  // AO-2: 할 일 목록 하나(홈 "지금 할 일"의 전체, ../todoViewModel.ts)와 접힌 "이번 학기 체크"만 둔다
   const prep = goalPrepTodo(useGoalBrief());
-  const allTodos = prep ? [...fromHub.slice(0, 1), prep, ...fromHub.slice(1)] : fromHub;
+  const moment = useComeBack(hub.periods).moment;
+  const events = useMemo(() => buildCalendarViewModel({ student, cur, cal: calendar, today: hub.today, roadmap: representative }).items, [student, representative, hub.today]);
+  const notes = studentOf(useConsultStore(), studentId).notes;
+  // 홈의 시기별 할 일이 비교과 모집이면 맨 앞 모집(home/moment.ts와 같은 순서). 번호로 알림함과 맞춘다
+  const recruit = useMemo(() => recruitsToTell(myRecruits(student, cur, exCatalog, hub.today))[0] ?? null, [student, hub.today]);
+  const rows = buildTodoRows({
+    today: hub.today,
+    inbox: hub.inbox,
+    // 목표 준비는 홈과 같이 둘째 줄에(D-058)
+    todos: prep ? [...hub.allTodos.slice(0, 1), prep, ...hub.allTodos.slice(1)] : hub.allTodos,
+    calendar: events,
+    consult: consultTodos(notes, hub.today),
+    recruit: recruit && moment?.moment.kind === 'recruit' ? { id: recruit.item.no, name: recruit.item.name, daysLeft: moment.moment.daysToEnd } : null,
+    moment: moment && moment.moment.kind !== 'recruit' ? { view: moment.view, eventId: `${moment.moment.basis.start}|${moment.moment.basis.name}` } : null,
+  });
+  const momentSheet = useSheetState();
+  const press = (r: TodoRow) => {
+    r.readIds.forEach((id) => hubActions.markRead(studentId, id));
+    if (r.go === null) return momentSheet.show();
+    if (r.id === `todo:${GOAL_PREP_TODO}`) requestGoalSheet();
+    go(r.go);
+  };
   return (
     <div className="lg:max-w-[640px]">
-      <PageTitle title={picking || req.length === 0 ? t.title(req.length) : t.plannedTitle(req.length)} />
-      <SoonDeadlines className="mb-4" />
-      {/* AM-3: 홈은 앞 세 줄만 보인다. 나머지 할 일까지 모두 여기에 */}
-      <Card className="mb-4">
-        <SectionTitle className="mb-2">{ko.hub.todoList}</SectionTitle>
-        <ul data-todo-list>
-          {allTodos.map((x) => (
-            <ListRow as="li" key={x.id} title={x.title} sub={x.reason} value={x.when ?? undefined} onClick={() => { if (x.id === GOAL_PREP_TODO) requestGoalSheet(); go(x.to); }} />
-          ))}
-        </ul>
-      </Card>
-      {/* 학기 사이클 체크리스트(M-2): 홈 "이번 학기" 칸과 같은 체크 */}
-      <Card className="mb-4" guide="todo-check">
-        <SectionTitle className="mb-2">{ko.hub.termTitle}</SectionTitle>
-        <CycleChecklist cycle={cycle} />
-      </Card>
-      {/* 휴대폰 캘린더에 넣기(V-3): 미리 알림이 든 캘린더 파일은 할 일 › 학사일정 탭에서 만든다 */}
-      <Card className="mb-4">
-        <ListRow icon="calendar" title={ko.calendar.phoneTitle} sub={ko.calendar.phoneSub} onClick={() => go('calendar')} />
-      </Card>
-      <Note title={t.whyTitle} tone="info">
-        {t.why}
-        {picking && gaps.length > 0 && <span className="mt-1 block font-semibold">{t.gaps(gaps)}</span>}
-      </Note>
-      {req.length === 0 && (
-        <div className="mt-4">
-          <EmptyState art={ILLUSTRATION_SLOT.todoEmpty} guide={<GuideLink chapter="activities" />} title={t.emptyTitle} text={t.emptyText} />
-        </div>
+      <PageTitle title={rows.length > 0 ? h.nowHead(rows.length) : h.nowNone} />
+      {rows.length > 0 && (
+        <Card>
+          <ul aria-label={h.todoList} className="divide-y divide-line-soft" data-todo-list>
+            {rows.map((r) => (
+              <li key={r.id}>
+                <button type="button" aria-haspopup={r.go === null ? 'dialog' : undefined} onClick={() => press(r)} className="hdh-press flex min-h-[56px] w-full items-center gap-3 py-2 text-left" data-todo-row={r.kind}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold text-ink">{r.title}</span>
+                    {r.warn && <span className="block text-caption font-bold text-warn">{r.warn}</span>}
+                    {r.sub && <span className="block text-caption text-muted">{r.sub}</span>}
+                    {r.when && <span className={`block text-caption font-bold tabular-nums ${r.urgent ? 'text-warn' : 'text-muted'}`}>{r.when}</span>}
+                  </span>
+                  <Icon name="chevron-right" size={20} className="flex-none text-muted" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
-      <div className="mt-4 space-y-2">
-        {req.map((c) => (
-          <Card key={c.code}>
-            <p className="text-section text-ink">{courseName(c.code)}</p>
-            <p className="text-caption text-muted">
-              {c.slotLabel} {c.category} · 3학점 · {offeredText(c.code)}
-            </p>
-            {c.followers > 0 && (
-              <p className="mt-2">
-                <Tag>{t.followers(c.followers)}</Tag>
-              </p>
-            )}
-          </Card>
-        ))}
-      </div>
+      {/* 학기 사이클 체크리스트(M-2): 홈 "이번 학기" 칸과 같은 체크 */}
       <div className="mt-4">
-        <Button
-          full
-          onClick={() => go('roadmap')}
-        >
-          {t.add}
-        </Button>
+        <Section collapsible title={h.termTitle} guide="todo-check">
+          <CycleChecklist cycle={hub.cycle} />
+        </Section>
       </div>
-      <p className="mt-2 text-center text-caption text-muted">{t.cap}</p>
+      {moment && <MomentSheet view={moment.view} sheet={momentSheet} />}
       <Basis />
     </div>
   );
 }
-

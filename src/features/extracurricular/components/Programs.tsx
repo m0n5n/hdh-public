@@ -39,7 +39,7 @@ export function CompetencyChips({ tags }: { tags: { id: string; name: string }[]
       {tags.map((t) => {
         const h = competencyHue(t.id);
         return (
-          <span key={t.id} className={`inline-flex min-h-8 items-center gap-1 rounded-chip border px-2 text-caption font-semibold ${h.border} ${h.bg} ${h.text}`}>
+          <span key={t.id} data-competency={t.id} className={`inline-flex min-h-8 items-center gap-1 rounded-chip border px-2 text-caption font-semibold ${h.border} ${h.bg} ${h.text}`}>
             <span aria-hidden className={`h-2 w-2 rounded-full ${h.solid}`} />
             {t.name}
           </span>
@@ -83,7 +83,8 @@ export function Recommendations({ vm }: { vm: ActivitiesViewModel }) {
                   <div className="min-w-0">
                     <p className="text-body font-bold text-ink">{r.name}</p>
                     <p className="text-caption text-muted">{r.meta}</p>
-                    <CompetencyChips tags={r.competencyTags} />
+                    {/* AO-2: 역량 배지는 하나만 보이고 나머지는 "자세히" 안 */}
+                    <CompetencyChips tags={r.competencyTags.slice(0, 1)} />
                     {r.competenciesNote && <p className="sr-only">{r.competenciesNote}</p>}
                   </div>
                   {r.inRoadmap ? (
@@ -106,6 +107,7 @@ export function Recommendations({ vm }: { vm: ActivitiesViewModel }) {
                 )}
                 {/* 추천 이유와 참여 시작 학기는 기본으로 숨긴다(D-008) */}
                 <Details>
+                  <CompetencyChips tags={r.competencyTags.slice(1)} />
                   {r.reasons.map((t) => (
                     <p key={t}>· {t}</p>
                   ))}
