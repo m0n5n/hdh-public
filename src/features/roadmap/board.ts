@@ -110,6 +110,8 @@ function liberalTags(check: RoadmapCheck): ((code: string) => string) | null {
 
 export interface LiberalLine {
   done: boolean;
+  /** 이 계획대로 해도 모자란다(영역 칸조차 없다). 보드 위에 보인다 */
+  short: boolean;
   /** "2/3개 영역" · "6/15학점" */
   counts: string[];
   note: string;
@@ -140,6 +142,7 @@ export function buildLiberalLine(now: Report, check: RoadmapCheck, cur: Curricul
   const others = [...new Set(now.trace.entries.flatMap((e) => (e.to.area === 'liberal' && e.code && !counted.has(e.code) ? [courseName(cur, e.code)] : [])))];
   return {
     done: note === t.ok,
+    short: need > 0 || dist.needCredits > 0,
     counts: [t.count(Math.min(sure, dist.minAreas), dist.minAreas), ...(dist.minCredits !== null ? [t.credits(Math.min(dist.earnedCredits, dist.minCredits), dist.minCredits)] : [])],
     note,
     areas,
@@ -319,7 +322,7 @@ export function buildBoard({ student, roadmap, cur, check, places, canFix = fals
           goal: goalMarks.has(`${term}:${index}`),
           open: !past,
           ...(past && canFix && item.kind === 'course' ? { fix: recordText.fix.cell(name, tag, label) } : {}),
-          aria: slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
+          aria: slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits, tag) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
         },
       ];
     });

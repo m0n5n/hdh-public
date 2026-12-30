@@ -60,6 +60,7 @@ export const records = {
   held: (n: number) => `성적이 아직 다 나오지 않은 학기라 ${n}과목을 수강 중으로 두었어요`,
   liberal: {
     title: '선택필수교양',
+    brief: (count: string) => `선필교 ${count}`,
     /** 좁은 칸의 이름표 */
     short: { 인문학: '인문', 사회과학: '사회', '자연과학 및 정보기술': '자연', '예술과 체육': '예체', 융합교양: '융합' } as Record<string, string>,
     tag: (area: string) => `선필교 ${area}`,

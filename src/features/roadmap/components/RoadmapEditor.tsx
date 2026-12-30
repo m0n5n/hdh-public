@@ -44,7 +44,7 @@ import { useOpenPageInfo } from '@/components/pageInfo';
 import { Sheet, useSheetState } from '@/components/sheet';
 import { Button, Chip, STATUS_TEXT, Tag } from '@/components/ui';
 import { takeAutoPlanRequest } from '../autoPlanRequest';
-import { buildBoard, buildLiberalLine, buildMove, buildNext, buildPick, courseFacts, itemName, needBars, partnerName, recordDoubts, type MoveChoice, type NextIssue, type PickChoice } from '../board';
+import { buildBoard, buildLiberalLine, buildMove, buildNext, buildPick, courseFacts, itemName, needBars, partnerName, recordDoubts, type MoveChoice, type NeedBar, type NextIssue, type PickChoice } from '../board';
 import { courseName } from '@/features/names';
 import { buildCheckPanel, itemPlaces, type RoadmapBasis } from '../checkPanel';
 import { buildGoalHead } from '../goal';
@@ -97,6 +97,9 @@ function itemLink(item: PlanItem): string | null {
   if (item.kind === 'program' || item.kind === 'external') return item.link ?? Object.entries(PROGRAM_LINKS).find(([k]) => item.name.includes(k))?.[1] ?? null;
   return null;
 }
+
+/** 막대의 아래 글을 바꾼다. 화면 낭독기 이름에도 같은 글이 들어간다 */
+const withNote = (x: NeedBar, note: string): NeedBar => ({ ...x, note, aria: b.need.aria(x.name, x.text, note, x.done) });
 
 export function RoadmapEditor() {
   const app = useApp();
@@ -152,7 +155,7 @@ export function RoadmapEditor() {
   const remaining = useMemo(() => buildRemaining(student, roadmap, cur, check), [student, roadmap, check]);
   const leftRows = useMemo(() => remaining.flatMap((u) => u.groups.flatMap((g) => g.rows.filter((r) => !r.planned))), [remaining]);
   const [leftOpen, setLeftOpen] = useState(false);
-  const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks, canFix: studentId === 'me', ended: termEnded(calendarOf(student, current)) }), [student, panel, places, goalMarks, tray, studentId, current]);
+  const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks, canFix: studentId === 'me', ended: studentId === 'me' && termEnded(calendarOf(student, current)) }), [student, panel, places, goalMarks, tray, studentId, current]);
   // 성적표를 잘못 읽은 학기(내 정보): 보드 위에서 바로 고치러 간다(결정 78)
   const doubt = useMemo(() => (studentId === 'me' ? (recordDoubts(student, panel.roadmap, cur)[0] ?? null) : null), [studentId, student, panel]);
   // 성적표에 일반선택으로 적힌 내 전공 과목(결정 79): 물어보고 전공으로 센다
@@ -598,7 +601,7 @@ export function RoadmapEditor() {
       {simple && box ? (
         <SimpleTop left={leftToPut} total={planTotal?.required ?? 0} building={building} term={box.label} issue={next.issues[0] ?? null} onRun={runNext} />
       ) : (
-        <NeedBars bars={bars} picked={need} onPick={setNeed} />
+        <NeedBars bars={liberal ? bars.map((x) => (x.id === 'liberal' ? withNote(x, `${x.note} · ${records.liberal.brief(liberal.counts[0])}`) : x)) : bars} picked={need} onPick={setNeed} />
       )}
       {simple ? null : building && tray ? (
         <BuildSteps goal={goal.kind === 'none' ? null : goal.kind === 'job' ? goal.job.name : goal.text} credits={tray.credits} onGoal={goalSheet.show} onCheck={checkSheet.show} />
@@ -635,8 +638,8 @@ export function RoadmapEditor() {
           </button>
         </p>
       )}
-      {/* 선택필수교양(D-068): 전체 보기는 늘, 간단히 보기는 다 짰는데도 덜 채웠을 때만 */}
-      {liberal && (simple ? !building && !liberal.done : true) && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
+      {/* 선택필수교양(D-068): 계획대로 해도 모자라면 보드 위, 아니면 보드 아래(여덟 학기가 한 화면에 들어가게). 간단히 보기는 덜 채웠을 때만 */}
+      {liberal?.short && !building && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
       {!simple && leftToggle('mb-2 lg:hidden')}
       {simple && box && <TermStrip terms={ahead.filter(isMade)} hidden={ahead.filter((t) => !isMade(t))} focus={box.term} onPick={pickTerm} onAll={() => setSimpleView(false)} />}
       <div className={showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : undefined}>
@@ -697,6 +700,7 @@ export function RoadmapEditor() {
         )}
       </div>
 
+      {liberal && !simple && (!liberal.short || building) && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
       {!building && !simple && (
         <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}

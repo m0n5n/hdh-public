@@ -793,7 +793,7 @@ export const ko = {
     etcAria: (text: string, term: string) => `${term} ${text} 펼치기`,
     termMenu: (term: string, n: number) => `${term} 더 보기${n > 0 ? `, 확인할 것 ${n}개` : ''}`,
     cell: (name: string, tag: string | null, place: string, credits: number, state: string) => [tag ? `${name} ${tag}` : name, place, `${credits}학점`, state].filter(Boolean).join(', '),
-    slotCell: (name: string, credits: number) => `${name} 고르기 ${credits}학점, 과목 고르기`,
+    slotCell: (name: string, credits: number, tag: string | null = null) => `${name} 고르기 ${credits}학점${tag ? ` ${tag}` : ''}, 과목 고르기`,
     sheet: {
       label: (name: string) => `${name} 옮기기와 바꾸기`,
       year: (n: number) => `2026년 시간표의 이수 학년 ${n}학년`,
