@@ -1,7 +1,9 @@
 // 짜는 보드(AM-2, D-045) 화면 값: 남은 학점 막대 · 고칠 점 한 줄 · 학년 × 학기 보드 · 옮길 학기 단추 · 과목 고르기 목록.
 // 판정은 계산 모듈(checkRoadmap · reviewRoadmap · movePlan · courseOptions)이 하고 여기서는 자리와 문장만 만든다. 컴포넌트는 이 값만 그린다.
 import { careerGoal } from '../../content/careerGoal';
+import { courseRows } from '../../content/courseRows';
 import { ko } from '../../content/ko';
+import { classHoursOf } from '../../lib/curriculum/class-hours';
 import type { Curriculum } from '../../lib/curriculum/load';
 import { courseYearOf } from '../../lib/curriculum/course-year';
 import type { CategoryHue } from '../../lib/curriculum/hues';
@@ -99,8 +101,10 @@ export interface BoardCell {
   term: number;
   index: number;
   name: string;
-  /** 이름 옆 글자: "필수", 못 고른 칸은 비움 */
+  /** 이름 옆 글자: 전공의 이수구분 "기초" · "필수" · "선택"(또는 재수강 · 미이수). 교양 · 일반선택 · 못 고른 칸은 비움 */
   tag: string | null;
+  /** 졸업에 꼭 필요한 이수구분(전공기초 · 전공필수)이면 진하게 */
+  strong: boolean;
   tone: BoardTone;
   /** 막대를 눌렀을 때 진하게 볼 자리 */
   need: string;
@@ -215,7 +219,7 @@ export function buildBoard({ student, roadmap, cur, check, places, goalMarks = N
       const name = itemName(item, roadmap, cur, past);
       const credits = item.kind === 'course' ? (cur.catalog.get(item.code)?.credits ?? 0) : item.kind === 'overseas' ? item.terms.reduce((n, t) => n + t.credits.reduce((m, c) => m + c.credits, 0), 0) : item.credits;
       const retake = item.kind === 'course' && !past && item.retake === true;
-      const tag = state === 'missed' ? b.missed : state === 'dropped' ? b.dropped : retake ? ko.retake.roadmapTag : place?.chip === '전공필수' && !slot ? b.required : null;
+      const tag = state === 'missed' ? b.missed : state === 'dropped' ? b.dropped : retake ? ko.retake.roadmapTag : place && !slot ? (courseRows.kind[place.chip] ?? null) : null;
       const stateText = { done: b.state.done, missed: b.missed, enrolled: b.state.enrolled, planned: '', dropped: b.dropped }[state];
       return [
         {
@@ -223,6 +227,7 @@ export function buildBoard({ student, roadmap, cur, check, places, goalMarks = N
           index,
           name,
           tag,
+          strong: tag !== courseRows.kind.전공선택,
           tone: kind === 'free' ? 'free' : kind === 'liberal' ? tone : (place?.hue ?? 'free'),
           need: kind === 'unit' && area ? area : kind,
           state,
@@ -457,6 +462,8 @@ export interface PickChoice {
   reason: string;
   /** "전공선택 · 3학점 · 목표 직무와 맞아요" */
   line: string;
+  /** "대면 1.5시간 · 온라인 1.5시간". 시간표에 없으면 null */
+  hours: string | null;
 }
 
 export interface PickView {
@@ -505,7 +512,7 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
     .filter((o) => o.blockedBy.length === 0 && (need === null || o.category === need) && after(o.code) <= Math.max(0, room))
     .map((o, i) => ({ o, i, must: o.category === '전공필수' || o.category === '전공기초', goal: goalCodes.has(o.code), word: !!goalWord?.(o.name), open: !!o.fillsOpenArea, same: item.kind === 'credits' && !!item.liberalArea && o.liberalArea === item.liberalArea }))
     .sort((x, y) => rank(x) - rank(y) || x.i - y.i)
-    .map(({ o, must, goal, open }): Omit<PickChoice, 'line'> => ({
+    .map(({ o, must, goal, open }): Omit<PickChoice, 'line' | 'hours'> => ({
       code: o.code,
       name: o.name,
       credits: o.credits,
@@ -515,7 +522,7 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
       reason: must ? b.pick.reason.required : goal ? b.pick.reason.goal : open && o.liberalArea ? b.pick.reason.area(o.liberalArea) : b.pick.reason.plain[o.area === 'liberal' || o.area === 'free' ? o.area : 'major'],
     }))
     .map((c) => (goalWord?.(c.name) && c.reason !== b.pick.reason.goal && c.reason !== b.pick.reason.required ? { ...c, reason: careerGoal.pickWord(c.reason) } : c))
-    .map((c) => ({ ...c, line: b.pick.line(c.category ?? (c.area === 'free' ? b.need.free : b.need.liberal), c.credits, c.reason) }));
+    .map((c) => ({ ...c, line: b.pick.line(c.category ?? (c.area === 'free' ? b.need.free : b.need.liberal), c.credits, c.reason), hours: courseRows.hours(classHoursOf(c.code)) }));
   return { title: item.kind === 'credits' ? b.pick.title(area, item.credits) : b.sheet.replace, lead: b.pick.lead(termLabel(term)), choices };
 }
 

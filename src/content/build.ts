@@ -23,8 +23,7 @@ export const build = {
     hintDrag: '학기 칸으로 끌어 놓거나 누르세요',
     hintTap: '누르면 그 학기에 들어가요',
     addTo: (term: string) => `${term}에 넣기`,
-    required: '필수',
-    /** 필수 과목은 이수구분 대신 앞의 "필수"만 */
+    /** 전공 과목의 이수구분은 앞에 따로 진하게 적는다 */
     line: (kind: string | null, credits: number, only: number | null) => [kind, `${credits}학점`, only ? `${only}학기만` : null].filter(Boolean).join(' · '),
     slotLine: (credits: number) => `${credits}학점 · 과목은 나중에`,
     slotArea: (area: string) => `교양 · ${area}`,

@@ -36,15 +36,19 @@ test('송바름: 로드맵에서 뺀 필수 과목을 졸업요건에서 넣으�
   await expect(course(page)).toHaveCount(1);
 });
 
-test('박세종: 일반선택은 후보 3개에서 고르고, 되돌리면 그대로. 졸업시험은 상담 질문에 더한다', async ({ page }) => {
+test('박세종: 일반선택은 넣을 수 있는 과목에서 이름으로 찾아 고르고, 되돌리면 그대로. 졸업시험은 상담 질문에 더한다', async ({ page }) => {
   await open(page, 'park', '/status?tab=requirements');
   await gaps(page).locator('[data-gap-more]').click();
   const free = gaps(page).locator('[data-gap="free"]');
   await free.getByRole('button', { name: '과목 고르기' }).click();
   const picks = free.locator('[data-gap-picks] li');
-  await expect(picks).toHaveCount(3);
+  // 천 과목이 넘으면 200개까지만 그리고 이름으로 찾는다
+  await expect(picks).toHaveCount(200);
+  await free.getByLabel('과목 이름으로 찾기').fill('경영');
+  await expect(picks.first()).toContainText('경영');
   const names = await picks.allInnerTexts();
-  await axe(page);
+  expect(names.length).toBeGreaterThan(1);
+  expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
   await picks.first().getByRole('button').click();
   await expect(page.locator('[data-gap-done]')).toBeVisible();
@@ -53,6 +57,7 @@ test('박세종: 일반선택은 후보 3개에서 고르고, 되돌리면 그�
   await page.locator('[data-gap-undo]').click();
   await expect(page.locator('[data-gap-done]')).toHaveCount(0);
   await free.getByRole('button', { name: '과목 고르기' }).click();
+  await free.getByLabel('과목 이름으로 찾기').fill('경영');
   await expect(picks).toHaveText(names.map((n) => new RegExp(n.split('\n')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
 
   const exam = gaps(page).locator('[data-gap="exam"]');
@@ -60,4 +65,20 @@ test('박세종: 일반선택은 후보 3개에서 고르고, 되돌리면 그�
   await exam.getByRole('button', { name: '상담 카드 보기' }).click();
   await expect(page).toHaveURL(/tab=consult-card/);
   await expect(page.locator('[data-guide="consult-questions"]').locator('input, textarea').last()).toHaveValue('졸업시험·논문은 언제, 어떻게 준비하면 될까요?');
+});
+
+test('이새로이: 선택필수교양은 영역마다 모두 보이고, 영역 단추로 내려가 대면 · 온라인 시간을 보고 넣는다', async ({ page }) => {
+  await open(page, 'lee', '/status?tab=requirements');
+  await gaps(page).locator('[data-gap-more]').click();
+  const row = gaps(page).locator('[data-gap="liberal:areas"]');
+  await row.getByRole('button', { name: '과목 고르기' }).click();
+  await expect(row.locator('[data-pick-group]')).toHaveCount(4);
+  expect(await row.locator('[data-pick-group] li').count()).toBeGreaterThan(100);
+  await row.getByRole('button', { name: /^융합교양 \d+과목$/ }).click();
+  await expect(row.getByRole('heading', { name: /^융합교양/ })).toBeInViewport();
+  await expect(row.locator('[data-pick-group]').last()).toContainText('대면 1.5시간 · 온라인 1.5시간');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  await row.locator('[data-pick-group]').last().locator('li').first().getByRole('button').click();
+  await expect(page.locator('[data-gap-done]')).toBeVisible();
 });

@@ -57,6 +57,8 @@ import { ExportSection } from "./ExportSection";
 import { PlaceSheet } from "./PlaceSheet";
 import { PlanPicker } from "./PlanPicker";
 import { PlanReview } from "./PlanReview";
+import { buildRemaining } from "@/features/roadmap/remaining";
+import { areaHues } from "@/features/roadmap/viewModel";
 import { TimetableGrid } from "./TimetableGrid";
 
 const calendar = loadCalendar();
@@ -114,6 +116,15 @@ export function Timetable() {
       }),
     [representative, term, data, path, goalCodes, board.extra, entries],
   );
+  // 내 트랙의 남은 과목 가운데 이 학기 시간표에 있고 아직 목록에 없는 것
+  const remaining = useMemo(() => {
+    const open = new Set(data.courses.map((c) => c.code));
+    const listed = new Set(cards.map((c) => c.code));
+    return buildRemaining(student, representative, cur, check)
+      .map((u) => ({ ...u, groups: u.groups.map((g) => ({ ...g, rows: g.rows.filter((r) => open.has(r.code) && !listed.has(r.code) && r.offered.includes(cal.semester)) })).filter((g) => g.rows.length > 0) }))
+      .filter((u) => u.groups.length > 0);
+  }, [student, representative, check, data, cards, cal.semester]);
+  const tones = useMemo(() => areaHues(student, representative), [student, representative]);
   const cardOf = useCallback(
     (code: string) => cards.find((c) => c.code === code),
     [cards],
@@ -348,6 +359,8 @@ export function Timetable() {
       onPointerDown={onPointerDown}
       onKey={onKey}
       onOpen={openSheet}
+      remaining={remaining}
+      tones={Object.fromEntries(Object.entries(tones).map(([k, v]) => [k, v ?? "free"]))}
       onAdd={(code) =>
         boardActions.set(key, (b) => ({
           ...b,

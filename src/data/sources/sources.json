@@ -194,6 +194,7 @@
       "files": [
         "src/data/timetable/2026-1.json",
         "src/data/timetable/2026-2.json",
+        "src/data/timetable/hours.json",
         "src/data/timetable/years.json"
       ],
       "count": 1522,

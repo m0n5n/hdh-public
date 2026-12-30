@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { Icon } from '@/components/icons';
-import { FIELD } from '@/components/ui';
+import { Chip, FIELD } from '@/components/ui';
 import type { StyleFilter } from '@/lib/curriculum/style';
 import { CourseFilter, courseStyles } from '@/features/courseStyle/components/CourseStyle';
 import { filterByStyle, type StyleSort } from '@/features/courseStyle/viewModel';
@@ -47,11 +47,22 @@ export function PickList({ view, onPick }: { view: PickView; onPick: (c: PickCho
   const [text, setText] = useState('');
   const [filters, setFilters] = useState<StyleFilter[]>([]);
   const [sort, setSort] = useState<StyleSort>('default');
-  const shown = matchName(filterByStyle(view.choices, courseStyles, filters, sort).items, text);
+  const [area, setArea] = useState('');
+  const areas = [...new Set(view.choices.flatMap((c) => (c.liberalArea ? [c.liberalArea] : [])))];
+  const shown = matchName(filterByStyle(area ? view.choices.filter((c) => c.liberalArea === area) : view.choices, courseStyles, filters, sort).items, text);
   if (view.choices.length === 0) return <p className="text-body text-ink">{b.pick.none}</p>;
   return (
     <div data-pick-list>
       <input value={text} onChange={(e) => setText(e.target.value)} placeholder={b.pick.search} aria-label={b.pick.search} className={`w-full ${FIELD}`} />
+      {areas.length > 1 && (
+        <div role="group" aria-label={ko.liberal.filterTitle} data-pick-areas className="mt-2 flex flex-wrap gap-x-2">
+          {['', ...areas].map((a) => (
+            <Chip key={a} on={area === a} onClick={() => setArea(a)}>
+              {a || ko.liberal.filterAll}
+            </Chip>
+          ))}
+        </div>
+      )}
       <CourseFilter filters={filters} onFilters={setFilters} sort={sort} onSort={setSort} />
       <p className="mb-1 text-caption text-muted">
         {view.lead} · {b.pick.count(shown.length)}
@@ -64,6 +75,7 @@ export function PickList({ view, onPick }: { view: PickView; onPick: (c: PickCho
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-semibold text-ink">{c.name}</span>
                 <span className="block text-caption tabular-nums text-muted">{c.line}</span>
+                {c.hours && <span className="block text-caption tabular-nums text-muted">{c.hours}</span>}
               </span>
             </button>
           </li>

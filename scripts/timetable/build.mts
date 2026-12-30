@@ -9,7 +9,7 @@
 // 같은 과목코드가 여러 개설 단위에 있으면 하나로 합치고, 분반(bunban)은 겹치지 않게 모은다. 읽지 못한 표기가 있으면 쓰지 않고 멈춘다.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseClassroom, type PeriodTable } from './classroom.mts';
+import { classHours, parseClassroom, type PeriodTable } from './classroom.mts';
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -85,6 +85,8 @@ const failed: string[] = [];
 let offGrid = 0;
 /** 과목코드 → 이수 학년. 행 · 학기마다 다르면 가장 낮은 학년, "전학년"뿐이면 넣지 않는다(자동 배치의 권장 조건, src/lib/curriculum/course-year.ts) */
 const years = new Map<string, number>();
+/** 과목코드 → 분반마다의 "대면 시간/온라인 시간"(주당, 학교 시간표 표기 그대로) */
+const hours = new Map<string, string[]>();
 for (const r of rows.slice(1)) {
   const term = r[cTerm].trim();
   const code = r[cCode].trim();
@@ -115,6 +117,10 @@ for (const r of rows.slice(1)) {
   if (c.seen.has(id)) continue; // 다른 개설 단위에 같은 분반이 또 있음
   c.seen.add(id);
   c.sectionCount += 1;
+  const face = classHours(info.meetings);
+  // 온라인 100%인데 시간이 없으면("사이버") 시간을 지어내지 않고 온라인이라는 것만 남긴다
+  const online = info.onlineHours ?? (r[cMode].trim() === '온라인100%' && face === 0 ? '?' : 0);
+  if (face > 0 || online !== 0) hours.set(code, [...(hours.get(code) ?? []), `${face}/${online}`]);
   if (info.meetings.length > 0) c.sections.push({ id, meetings: info.meetings.map(({ day, start, end }) => ({ day, start, end })) });
 }
 
@@ -159,6 +165,32 @@ for (const [term, courses] of [...byTerm].sort()) {
       terms: [...byTerm.keys()].sort(),
       collected,
       years: Object.fromEntries([...years].sort(([a], [b]) => a.localeCompare(b))),
+    };
+    writeFileSync(path, JSON.stringify(out) + '\n');
+    console.log(`${path}에 썼어요`);
+  }
+}
+{
+  // 분반마다 다르면 가장 많은 분반의 값(같으면 대면이 긴 쪽)을 쓰고 vary에 남긴다. 같은 시간인 과목끼리 묶어 파일을 작게 한다
+  const kinds = new Map<string, string[]>();
+  const vary: string[] = [];
+  for (const [code, list] of [...hours].sort(([a], [b]) => a.localeCompare(b))) {
+    const count = new Map<string, number>();
+    for (const x of list) count.set(x, (count.get(x) ?? 0) + 1);
+    const [best] = [...count].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0];
+    kinds.set(best, [...(kinds.get(best) ?? []), code]);
+    if (count.size > 1) vary.push(code);
+  }
+  const path = join('src/data/timetable', 'hours.json');
+  console.log(`대면 · 온라인 시간이 있는 과목 ${[...kinds.values()].flat().length}개, 분반마다 다른 과목 ${vary.length}개`);
+  if (write) {
+    const out = {
+      _source: `https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp (시간표 및 수업계획서조회의 강의실 칸 "온라인강좌 n시간"과 교시, ${csvPath})`,
+      _note: 'scripts/timetable/build.mts로 만든다. 손으로 고치지 않는다. 열쇠는 "주당 대면 시간/온라인 시간"(교시 1시간 = 50분), ?는 온라인 100%인데 시간이 적혀 있지 않은 과목. vary는 분반마다 달라 가장 많은 분반의 값을 쓴 과목',
+      terms: [...byTerm.keys()].sort(),
+      collected,
+      kinds: Object.fromEntries([...kinds].sort(([a], [b]) => a.localeCompare(b))),
+      vary,
     };
     writeFileSync(path, JSON.stringify(out) + '\n');
     console.log(`${path}에 썼어요`);

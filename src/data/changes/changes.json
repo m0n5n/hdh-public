@@ -1,6 +1,8 @@
 {
   "_note": "업데이트 노트(/changes). 사람이 읽는 말로 한 줄씩. git log·docs/design-changelog.md·docs/decisions.md에 있는 사실만 옮긴다. 새 PR마다 맨 위에 한 줄을 더한다(docs/data-refresh.md \"업데이트 노트\"). kind: feature 새 기능 · data 학교 자료 · design 디자인 · fix 고침",
   "entries": [
+    { "date": "2026-12-30", "kind": "feature", "ref": "D-063", "title": "넣을 수 있는 교양이 모두 보여요", "body": "영역마다 묶어 보고, 과목 옆에 대면·온라인 시간이 나와요." },
+    { "date": "2026-12-30", "kind": "feature", "ref": "D-063", "title": "트랙별 남은 과목을 한눈에 봐요", "body": "전공기초·전공필수·전공선택으로 나눠 로드맵과 시간표에 바로 넣어요." },
     { "date": "2026-12-29", "kind": "feature", "ref": "D-062", "title": "졸업하고 뭘 할지 골라요", "body": "취업이나 대학원을 고르면 3·4학년에 할 일이 로드맵에 들어가요." },
     { "date": "2026-12-29", "kind": "feature", "ref": "D-061", "title": "빈 로드맵에서 하나씩 짜요", "body": "추천 과목을 학기 칸에 끌어 놓고, 남은 학기는 한 번에 채워요." },
     { "date": "2026-12-29", "kind": "design", "ref": "D-061", "title": "로드맵 화면을 덜어냈어요", "body": "더보기를 다섯 개로 줄이고, 짜는 순서를 세 칸으로 보여요." },

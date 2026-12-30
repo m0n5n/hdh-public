@@ -95,6 +95,16 @@ export function parseToken(table: PeriodTable, token: string, room: string): Cla
   return { day, start: a.start, end: b.end, room, raw: token, onGrid };
 }
 
+/** 학교가 세는 대면 수업 시간(주당): 25분 단위 둘이 1시간이다("화10~12M" = 3시간, "월5M~6M" 75분 = 1.5시간). "온라인강좌 1.5시간"과 같은 셈이라 둘을 나란히 적을 수 있다 */
+export function classHours(meetings: readonly Pick<ClassMeeting, 'raw'>[]): number {
+  return meetings.reduce((sum, { raw }) => {
+    const m = TOKEN.exec(raw);
+    if (!m) return sum;
+    const s = unitOf(m[2], m[3]);
+    return sum + ((m[4] ? unitOf(m[4], m[5]) : s) - s + 1) / 2;
+  }, 0);
+}
+
 /** classroom 칸 하나 → 강의실 · 요일 · 시각 */
 export function parseClassroom(table: PeriodTable, raw: string): ClassroomInfo {
   const out: ClassroomInfo = { meetings: [], rooms: [], onlineHours: null, cyber: false, failed: [] };
