@@ -35,7 +35,7 @@ export function NeedBars({ bars, picked, onPick }: { bars: NeedBar[]; picked: st
               <span className={c.mid} style={{ width: `${x.parts[1]}%` }} />
               <span className={`hdh-hatch ${c.solid}`} style={{ width: `${x.parts[2]}%` }} />
             </span>
-            <span className="block text-caption text-muted max-md:hidden">{x.note}</span>
+            <span data-need-note className={`block text-caption ${x.split ? 'font-semibold text-ink' : 'text-muted max-md:hidden'}`}>{x.note}</span>
           </button>
         );
       })}
@@ -146,21 +146,24 @@ export function Term({ term, need, landed, guide, actions, alone = false, wide =
     >
       {landed?.term === term.term && <span key={landed.n} aria-hidden className="hdh-land pointer-events-none absolute inset-0 z-10 rounded-card" />}
       <div className="flex min-h-[32px] items-center gap-x-2 max-lg:min-h-[44px]">
-        <h3 className="flex-none text-body font-bold text-ink">
-          {alone ? term.label : term.short}
-          {!alone && <span className="sr-only"> ({term.label})</span>}
-        </h3>
-        {term.state && <span className={`flex-none text-caption ${term.now ? 'font-bold text-blue' : 'text-muted'}`}>{term.state}</span>}
-        <span className="min-w-0 flex-1 text-right text-body font-bold tabular-nums">
-          <span className={term.over ? 'text-warn' : 'text-ink'} data-term-credits>
-            {term.credits}
-          </span>
-          {term.plus.map((p) => (
-            <span key={p} className="ml-1 text-caption font-semibold text-muted" data-term-plus>
-              {p}
+        {/* 칸이 좁으면 학점이 글자마다 꺾이지 않고 다음 줄로 내려간다 */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+          <h3 className="flex-none text-body font-bold text-ink">
+            {alone ? term.label : term.short}
+            {!alone && <span className="sr-only"> ({term.label})</span>}
+          </h3>
+          {term.state && <span className={`flex-none whitespace-nowrap text-caption ${term.now ? 'font-bold text-blue' : 'text-muted'}`}>{term.state}</span>}
+          <span className="ml-auto text-right text-body font-bold tabular-nums">
+            <span className={`whitespace-nowrap ${term.over ? 'text-warn' : 'text-ink'}`} data-term-credits>
+              {term.credits}
             </span>
-          ))}
-        </span>
+            {term.plus.map((p) => (
+              <span key={p} className="ml-1 whitespace-nowrap text-caption font-semibold text-muted" data-term-plus>
+                {p}
+              </span>
+            ))}
+          </span>
+        </div>
         <button type="button" data-term-menu={term.term} aria-haspopup="dialog" aria-label={term.menuAria} title={term.menuAria} onClick={() => actions.onMenu(term.term)} className="hdh-press -mr-1 inline-flex h-7 w-7 flex-none items-center justify-center rounded-box text-muted max-lg:h-11 max-lg:w-11">
           <Icon name={term.checks > 0 ? 'alert' : 'more'} size={16} className={term.checks > 0 ? 'text-warn' : ''} />
         </button>

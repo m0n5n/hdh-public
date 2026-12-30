@@ -37,7 +37,7 @@ export interface RemainingUnit {
 
 type By = SlotReport['byCategory'];
 /** 이수구분의 모자란 학점. 전공기초 · 전공필수를 넘겨 들은 학점은 전공선택으로 센다(gaps.ts와 같다) */
-const shortOf = (by: By | undefined, c: Category): number => {
+export const shortOf = (by: By | undefined, c: Category): number => {
   if (!by) return 0;
   const over = (x: Category) => Math.max(0, by[x].earned - by[x].required);
   return Math.max(0, by[c].required - by[c].earned - (c === '전공선택' ? over('전공기초') + over('전공필수') : 0));

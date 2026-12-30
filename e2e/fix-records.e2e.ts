@@ -67,6 +67,14 @@ test('일반선택으로 적힌 전공 과목을 전공으로 세고, 선택필�
   await noHorizontalScroll(page);
 });
 
+test('막대에 남은 필수 · 선택과 남은 선택필수교양 영역이 보인다(D-069)', async ({ page }) => {
+  await start(page, TEXT.split('\n').filter((l) => !/GEN0649/.test(l)).join('\n'));
+  await expect(page.locator('[data-need="secondary"] [data-need-note]')).toHaveText(/^남은 학점: (기초 \d+ · )?필수 \d+ · 선택 \d+$/);
+  await expect(page.locator('[data-need="liberal"] [data-need-note]')).toHaveText('선필교 2/3 · 사회·자연·예체 중 1개 더');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+});
+
 test('종강한 학기: 정규 과목은 못 넣고, 계절학기 과목을 넣고, 성적을 넣어 마친다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-30T05:00:00Z'));
   // 2학기 첫 과목만 성적이 아직이다

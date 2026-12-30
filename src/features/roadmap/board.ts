@@ -8,12 +8,13 @@ import { classHoursOf } from '../../lib/curriculum/class-hours';
 import type { Curriculum } from '../../lib/curriculum/load';
 import { courseYearOf } from '../../lib/curriculum/course-year';
 import type { CategoryHue } from '../../lib/curriculum/hues';
-import type { Area, Student } from '../../lib/curriculum/schema';
+import { CATEGORIES, type Area, type Student } from '../../lib/curriculum/schema';
 import { hasPassed, passedCodes } from '../../lib/engine/evaluate';
 import { termLabel } from '../../lib/engine/graduation';
 import type { Report } from '../../lib/engine';
-import { ADVISORY_PROBLEMS, calendarOf, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { ADVISORY_PROBLEMS, calendarOf, checkRoadmap, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
 import { HEAVY_TERM } from '../entry/viewModel';
+import { shortOf } from '../../lib/roadmap/remaining';
 import { courseLabel, courseName, areaName } from '../names';
 import { buildCreditsBoard } from '../status/boardViewModel';
 import type { ItemPlace } from './checkPanel';
@@ -36,6 +37,8 @@ export interface NeedBar {
   /** "정한 학점/필요한 학점" */
   text: string;
   note: string;
+  /** 전공 자리: note가 필수 · 선택마다 남은 학점이다(D-069). 휴대폰에서도 보인다 */
+  split: boolean;
   done: number;
   fixed: number;
   open: number;
@@ -62,20 +65,31 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
     return { earned, required };
   };
   const now = buildCreditsBoard(student, roadmap, cur, 'now');
-  const bar = (id: string, tone: BoardTone, name: string, total: number, sure: number, done: number, required: number): NeedBar => {
+  // 이수구분마다 남은 학점: 과목을 정한 것까지만 센 판정(못 고른 칸은 남은 것이다). 남은 과목 목록과 같은 함수로 센다
+  const sureReport = checkRoadmap(student, withoutSlots(roadmap), cur).projected?.report;
+  const splitOf = (role: string, unitId: string): string | null => {
+    const by = sureReport?.slots.find((x) => x.role === role && x.unitId === unitId)?.byCategory ?? sureReport?.additions.find((x) => x.type === role && x.unitId === unitId)?.byCategory;
+    if (!by) return null;
+    const parts = CATEGORIES.map((c) => ({ c, name: b.need.splitName[c], left: shortOf(by, c) }));
+    if (parts.every((p) => p.left === 0)) return null;
+    // 기초는 남았을 때만 적는다. 필수 · 선택은 0이어도 적어야 다 채운 것을 안다
+    return b.need.split(parts.filter((p) => p.left > 0 || (p.c !== '전공기초' && by[p.c].required > 0)));
+  };
+  const bar = (id: string, tone: BoardTone, name: string, total: number, sure: number, done: number, required: number, split: string | null = null): NeedBar => {
     const open = Math.max(0, total - sure);
     const max = Math.max(required, total, 1);
     const pct = (n: number) => Math.round((n / max) * 1000) / 10;
     const mark = Math.min(done, sure);
     const short = Math.max(0, required - total);
     const text = b.need.pair(sure, required);
-    const note = open > 0 ? b.need.left(open) : short > 0 ? b.need.short(short) : b.need.done;
+    const note = split ? split : open > 0 ? b.need.left(open) : short > 0 ? b.need.short(short) : b.need.done;
     return {
       id,
       tone,
       name,
       text,
       note,
+      split: split !== null,
       done: mark,
       fixed: sure,
       open,
@@ -87,7 +101,7 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
   const units = all.cards.map((c, i) => {
     const at = c.id.indexOf(':');
     const unitId = c.id.slice(at + 1);
-    return bar(c.id.slice(0, at), hues[unitId] ?? c.hue, c.unitName, c.shownEarned, fixed.cards[i]?.shownEarned ?? 0, now.cards.find((x) => x.id === c.id)?.shownEarned ?? 0, c.required);
+    return bar(c.id.slice(0, at), hues[unitId] ?? c.hue, c.unitName, c.shownEarned, fixed.cards[i]?.shownEarned ?? 0, now.cards.find((x) => x.id === c.id)?.shownEarned ?? 0, c.required, splitOf(c.id.slice(0, at), unitId));
   });
   const tone = liberalTone(units.map((u) => (u.tone === 'free' ? null : u.tone)));
   const rest = (id: 'liberal' | 'free') => {
@@ -115,6 +129,10 @@ export interface LiberalLine {
   /** "2/3개 영역" · "6/15학점" */
   counts: string[];
   note: string;
+  /** 교양 막대에 적는 한 줄: 남은 영역의 이름(D-069). 영역을 다 채웠으면 센 개수만 */
+  brief: string;
+  /** 과목이 아직 없는 영역이 남았는지 */
+  areasLeft: boolean;
   areas: { name: string; short: string; state: 'done' | 'planned' | 'slot' | 'empty'; stateText: string; courses: string[] }[];
   /** 영역으로 세지 않은 교양 */
   others: string | null;
@@ -136,6 +154,7 @@ export function buildLiberalLine(now: Report, check: RoadmapCheck, cur: Curricul
   // 과목을 고르지 않은 칸은 채운 것으로 세지 않는다
   const sure = areas.filter((a) => a.state === 'done' || a.state === 'planned').length;
   const need = dist.needAreas;
+  const moreAreas = Math.max(0, dist.minAreas - sure);
   const toPick = Math.min(slots, Math.max(0, dist.minAreas - sure - need));
   const note = need > 0 ? t.needAreas(need) : toPick > 0 ? t.toPick(toPick) : dist.needCredits > 0 ? t.needCredits(dist.needCredits) : t.ok;
   const counted = new Set([...dist.areas.flatMap((a) => a.courses), ...plan.required.flatMap((g) => (g.taken ? [g.taken] : []))]);
@@ -145,6 +164,8 @@ export function buildLiberalLine(now: Report, check: RoadmapCheck, cur: Curricul
     short: need > 0 || dist.needCredits > 0,
     counts: [t.count(Math.min(sure, dist.minAreas), dist.minAreas), ...(dist.minCredits !== null ? [t.credits(Math.min(dist.earnedCredits, dist.minCredits), dist.minCredits)] : [])],
     note,
+    brief: moreAreas > 0 ? t.left(sure, dist.minAreas, areas.filter((a) => a.state === 'slot' || a.state === 'empty').map((a) => a.short), moreAreas) : t.brief(t.count(dist.minAreas, dist.minAreas)),
+    areasLeft: moreAreas > 0,
     areas,
     others: others.length > 0 ? t.others(others) : null,
     legacy: dist.areas.some((a) => a.courses.some((c) => legacyCodes.has(c))) ? t.legacy : null,

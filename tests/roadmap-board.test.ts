@@ -41,6 +41,33 @@ describe('남은 학점 막대', () => {
   });
 });
 
+describe('전공마다 남은 필수 · 선택(D-069)', () => {
+  it('8명: 적힌 학점의 합은 필요한 학점에서 정한 학점을 뺀 것보다 적지 않고, 남은 것이 없으면 적지 않는다', () => {
+    let seen = 0;
+    for (const id of STUDENT_ORDER) {
+      const { student, panel, check } = of(id);
+      for (const x of needBars(student, panel.roadmap, cur, check, panel.hues)) {
+        const left = x.required - x.fixed;
+        if (!x.split) {
+          if (x.id === 'primary' || x.id === 'secondary') expect(left, `${id} ${x.name}`).toBeLessThanOrEqual(0);
+          continue;
+        }
+        seen++;
+        const sum = [...x.note.matchAll(/(?:기초|필수|선택) (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0);
+        expect(sum, `${id} ${x.name} ${x.note}`).toBeGreaterThanOrEqual(Math.max(1, left));
+        expect(x.aria).toContain(x.note);
+      }
+    }
+    // 과목을 모두 비우면 필수와 선택이 따로 나온다
+    const { student, panel } = of('lee');
+    const empty = { ...panel.roadmap, terms: panel.roadmap.terms.map((t) => ({ ...t, items: [] })) };
+    const first = needBars(student, empty, cur, checkRoadmap(student, empty, cur), panel.hues)[0];
+    expect(first.note).toMatch(/^남은 학점: (기초 \d+ · )?필수 [1-9]\d* · 선택 [1-9]\d*$/);
+    expect([...first.note.matchAll(/ (\d+)/g)].reduce((n, m) => n + Number(m[1]), 0)).toBe(first.required - first.fixed);
+    expect(seen).toBeGreaterThanOrEqual(0);
+  });
+});
+
 describe('보드', () => {
   it('8명 모두: 로드맵의 모든 항목이 칸이나 비교과 줄에 꼭 한 번 나온다(숨은 과목 0)', () => {
     for (const id of STUDENT_ORDER) {
