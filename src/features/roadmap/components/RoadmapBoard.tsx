@@ -126,6 +126,7 @@ function Cell({ cell, need, guide, actions }: { cell: BoardCell; need: string | 
     </>
   );
   const key = { [PICK_ATTR]: `${cell.term}:${cell.index}` };
+  if (cell.fix) return <button type="button" data-record-cell aria-haspopup="dialog" aria-label={cell.fix} onClick={() => actions.onMenu(cell.term)} className={`hdh-press ${face}`} data-state={cell.state}>{body}</button>;
   if (!cell.open) return <div className={face} data-state={cell.state}>{body}</div>;
   return (
     <button type="button" {...key} data-guide={guide ? 'roadmap-cell' : undefined} data-state={cell.state} data-slot={cell.slot ? '' : undefined} data-need-area={cell.need} aria-haspopup="dialog" aria-label={cell.goal ? `${cell.aria} · ${careerGoal.mark}` : cell.aria} onClick={() => actions.onOpen(cell.term, cell.index)} onPointerDown={(e) => actions.onGrab(e, cell.term, cell.index)} className={`${face} hdh-press select-none lg:cursor-grab`}>

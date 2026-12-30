@@ -43,6 +43,7 @@ export function toCustomRecord(c: ParsedCourse): CustomRecord {
 export function toRecord(c: ParsedCourse): CourseRecord {
   const r: CourseRecord = { term: c.term, code: c.code, grade: c.grade!, area: c.area };
   if (c.retake) r.retake = true;
+  if (/summer|winter/.test(c.termKey)) r.season = c.termKey.endsWith('summer') ? 'summer' : 'winter';
   return r;
 }
 

@@ -23,6 +23,8 @@ export const PlanItemSchema = z.discriminatedUnion('kind', [
     source: CreditSourceIdSchema.optional(),
     /** 재수강(AK-3): 이미 C+ 이하로 들은 과목을 다시 듣는다. 이미 들은 과목이어도 경고하지 않고 학기당 · 재학 중 재수강 한도를 본다 */
     retake: z.boolean().optional(),
+    /** 이 학기 뒤 계절학기에 듣는 과목(여름: 1학기 뒤, 겨울: 2학기 뒤). 학기 한도가 아니라 계절학기 한도로 센다 */
+    season: z.enum(['summer', 'winter']).optional(),
   }),
   /**
    * 직접 입력 과목(과목코드 없음): K-MOOC 강좌, 타대학 학점교류 과목, 내가그린학기 프로그램(산학협력교육·창업실습·진로탐색).

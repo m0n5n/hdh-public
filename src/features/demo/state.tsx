@@ -465,6 +465,14 @@ export function AppProvider({ children, scene }: { children: ReactNode; scene?: 
       // 성적표 붙여넣기를 마치면 바로 질문 3개로 계획 만들기(T-1). 신입생 시작(AK-2)은 4년 초안이 바로 있는 홈으로. 홈 알림은 홈에 들어갈 때 한 번
       jumpTo(to, { studentId: 'me', signedIn: true, role: 'student' });
     },
+    fixMe: (info, roadmap) => {
+      remember('records', 'me', stored);
+      setMe(info);
+      if (!scene) saveMine(info);
+      setCustomBy((all) => ({ ...all, me: undefined }));
+      setRoadmapsBy((all) => ({ ...all, me: [RoadmapSchema.parse(roadmap), ...stored.filter((r) => r.id !== roadmap.id && roadmapFits(info.student, r, cur))] }));
+      log('records_fix');
+    },
     clearMe: () => {
       setMe(null);
       if (!scene) saveMine(null);

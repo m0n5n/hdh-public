@@ -18,9 +18,9 @@ export const shift = (t: CalendarTerm, n: number): CalendarTerm => {
   return { year: Math.floor(index / 2), semester: ((index % 2) + 1) as 1 | 2 };
 };
 
-/** 성적 기록에 나온 학기들(오래된 순). 한 학기에 기록이 하나라도 있으면 그 학기를 다녔다고 본다. */
+/** 성적 기록에 나온 학기들(오래된 순). 한 학기에 기록이 하나라도 있으면 그 학기를 다녔다고 본다(계절학기 기록은 빼고). */
 function recordedTerms(student: TermStudent): CalendarTerm[] {
-  return [...new Set((student.records ?? []).map((r) => r.term))].sort().map(parse);
+  return [...new Set((student.records ?? []).filter((r) => !r.season).map((r) => r.term))].sort().map(parse);
 }
 
 /**

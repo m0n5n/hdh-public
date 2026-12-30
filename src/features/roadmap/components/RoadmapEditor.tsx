@@ -11,9 +11,11 @@ import { build } from '@/content/build';
 import { careerGoal } from '@/content/careerGoal';
 import { courseRows } from '@/content/courseRows';
 import { ko } from '@/content/ko';
+import { records } from '@/content/records';
 import { simple as simpleText } from '@/content/simple';
 import type { Area } from '@/lib/curriculum/schema';
-import { termLabel } from '@/lib/engine';
+import { selectBundle } from '@/lib/curriculum/load';
+import { assess, termLabel } from '@/lib/engine';
 import { imagineOfferings, sourceOfCode } from '@/lib/curriculum/credit-sources';
 import { NO_GOAL, afterFromOther, careerPackage, goalItemOf, goalLinks, jobById, roadmapGoal, withGoalJob, wordHits } from '@/lib/career';
 import { CAREER_STEP_IDS } from '@/lib/career/careerSteps';
@@ -21,8 +23,8 @@ import { careerStartPlan } from '@/lib/career/startPlan';
 import { addRest } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
-import { autoPlanActivities, checkRoadmap, criticalPath, fillSlot, moveItem as movedRoadmap, overseasData, placeRemaining, programOf, remainingTerms, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
-import { JOB_OF, cur, passedCodes, thisSemester, todayIso } from '@/features/demo/data';
+import { autoPlanActivities, calendarOf, checkRoadmap, criticalPath, fillSlot, moveItem as movedRoadmap, overseasData, placeRemaining, programOf, remainingTerms, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { JOB_OF, cur, passedCodes, termEnded, thisSemester, todayIso } from '@/features/demo/data';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { Basis } from '@/features/demo/Basis';
 import { UndoIcons } from '@/features/demo/Undo';
@@ -42,13 +44,15 @@ import { useOpenPageInfo } from '@/components/pageInfo';
 import { Sheet, useSheetState } from '@/components/sheet';
 import { Button, Chip, STATUS_TEXT, Tag } from '@/components/ui';
 import { takeAutoPlanRequest } from '../autoPlanRequest';
-import { buildBoard, buildMove, buildNext, buildPick, courseFacts, itemName, needBars, partnerName, type MoveChoice, type NextIssue, type PickChoice } from '../board';
+import { buildBoard, buildLiberalLine, buildMove, buildNext, buildPick, courseFacts, itemName, needBars, partnerName, recordDoubts, type MoveChoice, type NeedBar, type NextIssue, type PickChoice } from '../board';
 import { courseName } from '@/features/names';
 import { buildCheckPanel, itemPlaces, type RoadmapBasis } from '../checkPanel';
 import { buildGoalHead } from '../goal';
 import { takeGoalSheetRequest } from '../goalRequest';
 import { roadmapMenu, simpleMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
 import { requestNewRoadmap } from '../onePageRequest';
+import { claimMajors } from '../recordFix';
+import { claimable } from '@/features/entry/viewModel';
 import { buildRemaining, type RemainingRow } from '../remaining';
 import { buildReviewView, reviewOf } from '../review';
 import type { RoadId } from '../roads';
@@ -56,6 +60,7 @@ import { buildTray, hasMissing, isBuilding, placeRest, trayChoices, trayTarget, 
 import { problemText } from '../viewModel';
 import { BoardHead } from './BoardHead';
 import { BoardItemSheet } from './BoardSheet';
+import { LiberalLine } from './LiberalLine';
 import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
 import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
@@ -93,9 +98,12 @@ function itemLink(item: PlanItem): string | null {
   return null;
 }
 
+/** 막대의 아래 글을 바꾼다. 화면 낭독기 이름에도 같은 글이 들어간다 */
+const withNote = (x: NeedBar, note: string): NeedBar => ({ ...x, note, aria: b.need.aria(x.name, x.text, note, x.done) });
+
 export function RoadmapEditor() {
   const app = useApp();
-  const { student, studentId, roadmaps, openRoadmapId, updateRoadmap, setRepresentative, showToast, go, log, isDept, me } = app;
+  const { student, studentId, roadmaps, openRoadmapId, updateRoadmap, setRepresentative, showToast, go, log, isDept, me, fixMe } = app;
   const router = useRouter();
   const openInfo = useOpenPageInfo();
   const roadmap = roadmaps.find((r) => r.id === openRoadmapId) ?? roadmaps[0];
@@ -147,7 +155,23 @@ export function RoadmapEditor() {
   const remaining = useMemo(() => buildRemaining(student, roadmap, cur, check), [student, roadmap, check]);
   const leftRows = useMemo(() => remaining.flatMap((u) => u.groups.flatMap((g) => g.rows.filter((r) => !r.planned))), [remaining]);
   const [leftOpen, setLeftOpen] = useState(false);
-  const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks }), [student, panel, places, goalMarks, tray]);
+  const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks, canFix: studentId === 'me', ended: studentId === 'me' && termEnded(calendarOf(student, current)) }), [student, panel, places, goalMarks, tray, studentId, current]);
+  // 성적표를 잘못 읽은 학기(내 정보): 보드 위에서 바로 고치러 간다(결정 78)
+  const doubt = useMemo(() => (studentId === 'me' ? (recordDoubts(student, panel.roadmap, cur)[0] ?? null) : null), [studentId, student, panel]);
+  // 성적표에 일반선택으로 적힌 내 전공 과목(결정 79): 물어보고 전공으로 센다
+  const toClaim = useMemo(() => (studentId === 'me' ? claimable(cur, student).length : 0), [studentId, student]);
+  const claimed = studentId === 'me' ? student.records.filter((r) => r.claimed).length : 0;
+  const claim = (on: boolean) => {
+    if (!me) return;
+    const next = claimMajors(me, student, roadmap, cur, on);
+    fixMe(next.info, next.roadmap);
+    showToast(on ? records.claim.done(toClaim) : records.claim.undone);
+  };
+  const liberal = useMemo(() => {
+    const bundle = panel.check.combinationError ? null : selectBundle(cur, student);
+    const legacy = new Set(bundle?.common.liberalRules?.legacyAreaCredit.flatMap((l) => l.codes) ?? []);
+    return buildLiberalLine(assess(student, cur).report, panel.check, cur, legacy);
+  }, [student, panel]);
 
   // 간단히 보기(AO-5): 학기 상자 하나씩. 짜는 중이면 추천이 남은 가장 이른 학기, 다 짰으면 다음에 다닐 학기부터
   const simple = useSimpleView();
@@ -577,13 +601,45 @@ export function RoadmapEditor() {
       {simple && box ? (
         <SimpleTop left={leftToPut} total={planTotal?.required ?? 0} building={building} term={box.label} issue={next.issues[0] ?? null} onRun={runNext} />
       ) : (
-        <NeedBars bars={bars} picked={need} onPick={setNeed} />
+        <NeedBars bars={liberal ? bars.map((x) => (x.id === 'liberal' ? withNote(x, `${x.note} · ${records.liberal.brief(liberal.counts[0])}`) : x)) : bars} picked={need} onPick={setNeed} />
       )}
       {simple ? null : building && tray ? (
         <BuildSteps goal={goal.kind === 'none' ? null : goal.kind === 'job' ? goal.job.name : goal.text} credits={tray.credits} onGoal={goalSheet.show} onCheck={checkSheet.show} />
       ) : (
         <NextLine key={roadmap.id} view={next} onRun={runNext} />
       )}
+      {doubt && (
+        <p role="status" data-record-doubt className="mb-2 flex flex-wrap items-center gap-x-3 rounded-card bg-warn-bg px-4 py-1 text-body font-semibold text-warn">
+          <Icon name="alert" size={20} className="flex-none" />
+          <span className="min-w-0 flex-1">{doubt.text}</span>
+          <button type="button" onClick={() => openTerm(doubt.term)} className="hdh-press inline-flex min-h-[44px] items-center rounded-box border border-line bg-card px-4 text-caption font-bold text-ink">
+            {records.fix.open}
+          </button>
+        </p>
+      )}
+      {!doubt && toClaim > 0 && (
+        <p role="status" data-claim-ask className="mb-2 flex flex-wrap items-center gap-x-3 rounded-card bg-warn-bg px-4 py-1 text-body font-semibold text-warn">
+          <Icon name="alert" size={20} className="flex-none" />
+          <span className="min-w-0 flex-1">{records.claim.ask(toClaim)}</span>
+          <button type="button" onClick={() => claim(true)} className="hdh-press inline-flex min-h-[44px] items-center rounded-box border border-line bg-card px-4 text-caption font-bold text-ink">
+            {records.claim.yes}
+          </button>
+        </p>
+      )}
+      {toClaim === 0 && claimed > 0 && (
+        <p data-claim-note className="mb-2 flex flex-wrap items-center gap-x-3 rounded-card bg-card px-4 text-caption text-ink">
+          <Icon name="info" size={16} className="flex-none text-blue" />
+          <span className="min-w-0 flex-1 py-2">{records.claim.note(claimed)}</span>
+          <button type="button" onClick={() => go('calendar')} className="hdh-press inline-flex min-h-[44px] items-center font-bold text-blue">
+            {records.claim.calendar}
+          </button>
+          <button type="button" onClick={() => claim(false)} className="hdh-press inline-flex min-h-[44px] items-center font-bold text-muted">
+            {records.claim.undo}
+          </button>
+        </p>
+      )}
+      {/* 선택필수교양(D-068): 계획대로 해도 모자라면 보드 위, 아니면 보드 아래(여덟 학기가 한 화면에 들어가게). 간단히 보기는 덜 채웠을 때만 */}
+      {liberal?.short && !building && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
       {!simple && leftToggle('mb-2 lg:hidden')}
       {simple && box && <TermStrip terms={ahead.filter(isMade)} hidden={ahead.filter((t) => !isMade(t))} focus={box.term} onPick={pickTerm} onAll={() => setSimpleView(false)} />}
       <div className={showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : undefined}>
@@ -644,6 +700,7 @@ export function RoadmapEditor() {
         )}
       </div>
 
+      {liberal && !simple && (!liberal.short || building) && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
       {!building && !simple && (
         <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}
@@ -677,6 +734,7 @@ export function RoadmapEditor() {
           onOpenItem={(index) => termSheet.closeThen(() => openItem(termSel, index))}
           onTimetable={() => termSheet.closeThen(() => toTimetable(termSel))}
           onLeave={(to) => termSheet.closeThen(() => go(to))}
+          onFixed={termSheet.close}
         />
       </Sheet>
       <Sheet open={autoSheet.open} onClose={autoSheet.close} title={b.again} closeLabel={q.close} wide>
