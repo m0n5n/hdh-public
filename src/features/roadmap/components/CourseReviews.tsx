@@ -3,16 +3,18 @@
 // 과목 시트의 담당 교수와 수강평 자리(결정 88). 수강평은 아직 연결하지 않아 준비 중이라고만 적는다. 바깥으로 요청을 보내지 않는다.
 import { professors as t } from '@/content/professors';
 import { useApp } from '@/features/demo/appContext';
-import { TIMETABLE_LOOKUP_URL } from '@/lib/timetable';
+import { TIMETABLE_LOOKUP_URL } from '@/lib/timetable/links';
 import { teacherView } from '../teachers';
+import { useProfessors } from '../useProfessors';
 
 export function CourseReviews({ code, semester }: { code: string; semester: 1 | 2 | null }) {
   const { student } = useApp();
-  const v = teacherView(code, semester, student.shift) ?? teacherView(code, null, student.shift);
+  const { file, failed } = useProfessors();
+  const v = teacherView(code, semester, student.shift, file) ?? teacherView(code, null, student.shift, file);
   return (
     <section aria-label={t.title} data-course-teacher className="space-y-1 rounded-box border border-line px-3 py-2">
       <p className="text-caption font-bold text-muted">{t.title}</p>
-      <p className="text-body font-semibold text-ink">{v ? (v.names.length > 1 ? v.names.map(t.one).join(', ') : v.text) : t.none}</p>
+      <p className="text-body font-semibold text-ink">{v ? (v.names.length > 1 ? v.names.map(t.one).join(', ') : v.text) : file ? t.none : failed ? t.failed : t.loading}</p>
       {v?.blocked && <p className="text-caption font-bold text-warn">{v.blocked}</p>}
       {v && <p className="text-caption text-muted">{v.basis}</p>}
       <a href={TIMETABLE_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-caption font-bold text-blue underline underline-offset-4">
@@ -27,6 +29,7 @@ export function CourseReviews({ code, semester }: { code: string; semester: 1 | 
 /** 내 학적(주간 · 야간) 고르기. 내 정보로 시작한 학생만 */
 export function ShiftPick() {
   const { me, student, studentId, roadmaps, openRoadmapId, fixMe } = useApp();
+  const { failed } = useProfessors();
   if (studentId !== 'me' || !me) return null;
   const roadmap = roadmaps.find((r) => r.id === openRoadmapId) ?? roadmaps[0];
   return (
@@ -39,6 +42,7 @@ export function ShiftPick() {
           </button>
         ))}
       </div>
+      {student.shift && failed && <p className="mt-1 text-caption font-bold text-warn">{t.shift.failed}</p>}
       {!student.shift && <p className="mt-1 text-caption text-muted">{t.shift.ask}</p>}
     </div>
   );

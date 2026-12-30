@@ -81,7 +81,7 @@ export function periodAt(day: Day, minute: number): number | null {
 /** 학기(1 · 2)마다 쓰는 학교 시간표. 다음 해 같은 학기 시간표가 나오기 전까지 "지난해 같은 학기 기준 예상"이다(docs/timetable-update.md) */
 const TERM_DATA: Record<1 | 2, unknown> = { 1: timetable2026_1, 2: timetable2026_2 };
 /** 학교 시간표 조회(시간표 및 수업계획서조회) */
-export const TIMETABLE_LOOKUP_URL = 'https://info.hansung.ac.kr/jsp/haksa/siganpyo_aui.jsp';
+export { TIMETABLE_LOOKUP_URL } from './links';
 
 /** 계획하는 학기(1 · 2학기)의 시간표 자료. 2027-1 계획은 2026-1, 2027-2 계획은 2026-2 시간을 쓴다 */
 export function timetableData(semester: 1 | 2 = 1): TimetableData {

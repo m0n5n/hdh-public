@@ -81,7 +81,11 @@ function rowOf(input: Input, cert: Certification, why: string | null): CertRow &
 }
 
 const shownCert = (c: Certification) => c.status === 'verified' && !c.discontinued;
-const strip = ({ order: _order, ...row }: CertRow & { order: number }): CertRow => row;
+const strip = (r: CertRow & { order: number }): CertRow => {
+  const { order, ...row } = r;
+  void order;
+  return row;
+};
 
 /** 목표에 맞는 것과 내 전공 소개에 적힌 것을 접수가 가까운 순으로. 접수일을 모르는 것은 뒤로 */
 export function buildCertLane(input: Input): CertLaneView {

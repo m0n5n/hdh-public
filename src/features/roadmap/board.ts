@@ -15,7 +15,7 @@ import { termLabel } from '../../lib/engine/graduation';
 import type { Report } from '../../lib/engine';
 import { ADVISORY_PROBLEMS, calendarOf, checkRoadmap, isKmooc, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
 import { HEAVY_TERM } from '../entry/viewModel';
-import { shiftOpen } from '../../lib/timetable/professors';
+import { shiftOpen, type ProfessorFile } from '../../lib/timetable/professors';
 import { remainingMajors, shortOf } from '../../lib/roadmap/remaining';
 import { courseLabel, courseName, areaName } from '../names';
 import { buildCreditsBoard } from '../status/boardViewModel';
@@ -608,7 +608,7 @@ export function matchName<T extends { name: string }>(items: readonly T[], text:
  * 같은 자리(전공 · 교양 · 일반선택)의 그 학기에 열리는 과목 가운데 선수과목이 끝났고 학기 한도를 넘지 않는 것만.
  * 순서는 졸업에 꼭 필요한 것 → 목표 직무와 맞는 것 → 안 채운 영역 → 그 밖(같으면 계산 모듈의 순서).
  */
-export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string>; /** 과목 이름에 목표의 낱말이 있는지(교양 · 일반선택) */ goalWord?: (name: string) => boolean; /** 내 공부 스타일(같은 요건 안에서만 위로) */ style?: CourseOptionsOptions }, term: number, index: number): PickView | null {
+export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curriculum; check: RoadmapCheck; goalCodes?: ReadonlySet<string>; /** 과목 이름에 목표의 낱말이 있는지(교양 · 일반선택) */ goalWord?: (name: string) => boolean; /** 내 공부 스타일(같은 요건 안에서만 위로) */ style?: CourseOptionsOptions; /** 담당 교수와 주야. 받기 전이면 비운다 */ teachers?: ProfessorFile | null }, term: number, index: number): PickView | null {
   const { student, roadmap, cur, check, goalCodes = new Set(), goalWord } = input;
   const items = roadmap.terms.find((t) => t.term === term)?.items ?? [];
   const item = items[index];
@@ -618,7 +618,7 @@ export function buildPick(input: { student: Student; roadmap: Roadmap; cur: Curr
   const category = item.kind === 'credits' ? (item.category ?? null) : (check.combinationError ? null : (courseOptions(student, { ...roadmap, terms: roadmap.terms.map((t) => (t.term === term ? { ...t, items: t.items.filter((_, i) => i !== index) } : t)) }, term, cur).find((g) => g.area === item.area)?.options.find((o) => o.code === item.code)?.category ?? null));
   let groups;
   try {
-    groups = courseOptions(student, roadmap, term, cur, { ...input.style, open: (code, sem) => shiftOpen(code, sem, student.shift) });
+    groups = courseOptions(student, roadmap, term, cur, { ...input.style, open: (code, sem) => shiftOpen(code, sem, student.shift, input.teachers ?? null) });
   } catch {
     return null;
   }

@@ -7,6 +7,7 @@ import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { termLabel } from '../../lib/engine';
 import { remainingMajors, type Roadmap, type RoadmapCheck } from '../../lib/roadmap';
 import { courseName } from '../names';
+import type { ProfessorFile } from '../../lib/timetable/professors';
 import { teacherView } from './teachers';
 
 const t = courseRows.remaining;
@@ -42,7 +43,7 @@ export interface RemainingUnitView {
   groups: RemainingGroupView[];
 }
 
-export function buildRemaining(student: Student, roadmap: Roadmap, cur: Curriculum, check: RoadmapCheck): RemainingUnitView[] {
+export function buildRemaining(student: Student, roadmap: Roadmap, cur: Curriculum, check: RoadmapCheck, teachers: ProfessorFile | null = null): RemainingUnitView[] {
   return remainingMajors(student, roadmap, cur, check).map((u) => ({
     id: u.unitId,
     area: u.area,
@@ -62,8 +63,8 @@ export function buildRemaining(student: Student, roadmap: Roadmap, cur: Curricul
           name: courseName(cur, c.code),
           line: [year ? t.year(year) : null, courseRows.credits(c.credits), c.closed ? t.closed : c.offered.length === 1 ? t.only(c.offered[0]) : null].filter(Boolean).join(' · '),
           hours: courseRows.hours(classHoursOf(c.code)),
-          teacher: teacherView(c.code, null, student.shift)?.text ?? null,
-          blocked: ([1, 2] as const).map((sem) => teacherView(c.code, sem, student.shift)).filter((x) => x !== null).every((x) => x.blocked) ? (teacherView(c.code, null, student.shift)?.blocked ?? null) : null,
+          teacher: teacherView(c.code, null, student.shift, teachers)?.text ?? null,
+          blocked: ([1, 2] as const).map((sem) => teacherView(c.code, sem, student.shift, teachers)).filter((x) => x !== null).every((x) => x.blocked) ? (teacherView(c.code, null, student.shift, teachers)?.blocked ?? null) : null,
           planned: c.plannedTerm === null ? null : t.planned(termLabel(c.plannedTerm)),
           offered: c.offered,
         })),
