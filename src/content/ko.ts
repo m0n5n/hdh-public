@@ -3605,8 +3605,6 @@ export const ko = {
       none: '아직 넣은 과목이 없어요',
       leave: '지난 휴학 학기 수',
       leaveHint: (n: number) => (n > 0 ? `성적표의 빈 학기로 ${n}학기로 어림했어요` : '성적표에 빈 학기가 없어요'),
-      points: '비교과 누적 포인트(선택)',
-      pointsHint: '"졸업 인정 비교과 포인트"(모르면 비워요)',
     },
     goal: {
       title: '목표를 알려 주세요',

@@ -9,6 +9,7 @@ import type { Area } from '@/lib/curriculum/schema';
 import type { InProgressCourse } from '@/lib/roadmap';
 import { blankRoadmap, buildInitialRoadmap, courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
 import { loadJobs } from '@/lib/career';
+import { loadTrackCareers } from '@/lib/career/trackCareers';
 import { useApp, type MyInfo } from '@/features/demo/appContext';
 import {
   admissionYears,
@@ -27,7 +28,10 @@ import {
   bundleProblem,
   collegeOfUnit,
   guessArea,
+  jobGroups,
   nextTermAfter,
+  pickedJob,
+  pointsPasteView,
   previewReport,
   programOptions,
   searchCourses,
@@ -39,11 +43,13 @@ import { Button, Card, Chip, FIELD, Mark, Note, PageTitle, Select, Tag } from '@
 import { Illustration } from '@/components/illustrations/Isometric';
 import { ILLUSTRATION_SLOT } from '@/components/illustrations/slots';
 import { Icon } from '@/components/icons';
+import { entrySelf } from '@/content/entrySelf';
 import { records } from '@/content/records';
 import { singleMajor } from '@/content/singleMajor';
 import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { markGuideSeen } from '@/features/home/guide';
+import { JobPicker } from './JobPicker';
 
 const t = ko.entry;
 const known = (code: string) => cur.catalog.has(code);
@@ -51,8 +57,9 @@ const EMPTY: TranscriptParse = { header: { admissionYear: null, affiliation: nul
 type Role = 'primary' | 'secondary' | 'minor';
 const omit = <T,>(o: Record<string, T>, key: string): Record<string, T> => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 
-// 목표 직무 목록: 직무 → 키워드 대응표(src/data/career/jobs.json) 하나를 쓴다(RM-2: 예전 "진로 역산" 가상 목록을 지움). 고른 직무는 로드맵의 목표가 된다
+// 목표 직무 목록: 고른 트랙 · 학과의 트랙가이드북 진로와 직무 → 키워드 대응표(src/data/career/jobs.json). 로드맵의 목표 시트와 같은 두 자료다. 고른 직무는 로드맵의 목표가 된다
 const JOBS = loadJobs();
+const CAREERS = loadTrackCareers();
 
 export function Onboarding() {
   const { saveMe, me, clearMe, go } = useApp();
@@ -83,8 +90,9 @@ export function Onboarding() {
   const [query, setQuery] = useState('');
   const [leave, setLeave] = useState('');
   const [points, setPoints] = useState('');
+  const [pointsText, setPointsText] = useState('');
   // 4단계
-  const [jobId, setJobId] = useState<string>('');
+  const [picked, setPicked] = useState<string>('');
   const [jobText, setJobText] = useState('');
   const [target, setTarget] = useState('');
   const [interests, setInterests] = useState<string[]>([]);
@@ -93,16 +101,21 @@ export function Onboarding() {
   const roles = programs.find((p) => p.id === program)?.roles ?? ['primary'];
   const isDept = cur.units.get(slots.primary)?.kind === 'department';
   const shownRoles: Role[] = isDept && program === 'deep' ? ['primary', 'secondary'] : roles;
+  const slotIds: Profile['slots'] = { primary: slots.primary, ...((freshman || roles.includes('secondary')) && slots.secondary ? { secondary: slots.secondary } : {}), ...(!freshman && roles.includes('minor') && slots.minor ? { minor: slots.minor } : {}) };
+  const groups = jobGroups(cur, CAREERS, JOBS, [slotIds.primary, slotIds.secondary]);
+  // 트랙을 바꿔 목록에 없어진 진로는 고르지 않은 것으로 본다
+  const job = pickedJob(groups, picked);
+  const jobId = picked === 'own' ? picked : (job?.id ?? '');
   const profile: Profile = {
     displayName: t.meName,
     admissionYear: year,
     affiliation,
     college: collegeOfUnit(directory, slots.primary),
     program: freshman ? freshmanProgram(slots.secondary) : program,
-    slots: { primary: slots.primary, ...((freshman || roles.includes('secondary')) && slots.secondary ? { secondary: slots.secondary } : {}), ...(!freshman && roles.includes('minor') && slots.minor ? { minor: slots.minor } : {}) },
+    slots: slotIds,
     leaveTerms: leave === '' ? undefined : Math.max(0, Math.min(12, Number(leave) || 0)),
     extracurricularPoints: points === '' ? undefined : Math.max(0, Math.floor(Number(points) || 0)),
-    targetJob: jobId === 'own' ? jobText.trim() || undefined : JOBS.find((j) => j.id === jobId)?.name,
+    targetJob: jobId === 'own' ? jobText.trim() || undefined : job?.name,
   };
   // 고른 값이 바뀔 때마다 다시 만든다(과목 수십 개라 가볍다)
   const made = (() => {
@@ -295,13 +308,7 @@ export function Onboarding() {
               {f.unsure}
             </button>
             <p className="mt-4 text-body font-bold text-deep">{f.job}</p>
-            <div className="mt-1 flex flex-wrap gap-2">
-              {JOBS.map((j) => (
-                <Chip key={j.id} on={jobId === j.id} onClick={() => setJobId(jobId === j.id ? '' : j.id)}>
-                  {j.name}
-                </Chip>
-              ))}
-            </div>
+            <JobPicker groups={groups} value={jobId} onPick={setPicked} />
             <p className="mt-4 text-caption text-muted">{t.storedHere}</p>
           </div>
         </Card>
@@ -419,18 +426,14 @@ export function Onboarding() {
                 ))}
             </ul>
           )}
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4">
             <label className="text-caption text-muted">
               {t.term.leave}
               <input type="number" min={0} max={12} inputMode="numeric" value={leave} onChange={(e) => setLeave(e.target.value)} placeholder={String(inferGaps(parse ?? EMPTY).reduce((n, g) => n + g.terms, 0))} className={`mt-1 w-full ${FIELD}`} />
               <span className="mt-1 block">{t.term.leaveHint(inferGaps(parse ?? EMPTY).reduce((n, g) => n + g.terms, 0))}</span>
             </label>
-            <label className="text-caption text-muted">
-              {t.term.points}
-              <input type="number" min={0} inputMode="numeric" value={points} onChange={(e) => setPoints(e.target.value)} placeholder="0" className={`mt-1 w-full ${FIELD}`} />
-              <span className="mt-1 block">{t.term.pointsHint}</span>
-            </label>
           </div>
+          <PointsPaste text={pointsText} setText={setPointsText} points={points} setPoints={setPoints} />
         </Card>
       )}
 
@@ -439,16 +442,11 @@ export function Onboarding() {
           <p className="text-section text-deep">{t.goal.title}</p>
           <p className="mb-4 text-caption text-muted">{t.goal.sub}</p>
           <p className="text-body font-bold text-deep">{t.goal.job}</p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {JOBS.map((j) => (
-              <Chip key={j.id} on={jobId === j.id} onClick={() => setJobId(jobId === j.id ? '' : j.id)}>
-                {j.name}
-              </Chip>
-            ))}
-            <Chip on={jobId === 'own'} onClick={() => setJobId(jobId === 'own' ? '' : 'own')}>
+          <JobPicker groups={groups} value={jobId} onPick={setPicked}>
+            <Chip on={jobId === 'own'} onClick={() => setPicked(jobId === 'own' ? '' : 'own')}>
               {t.goal.jobOwn}
             </Chip>
-          </div>
+          </JobPicker>
           {jobId === 'own' && <input value={jobText} onChange={(e) => setJobText(e.target.value.slice(0, 60))} placeholder={t.goal.jobPlaceholder} aria-label={t.goal.jobOwn} className={`mt-2 w-full ${FIELD}`} />}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-caption text-muted">
@@ -491,6 +489,44 @@ export function Onboarding() {
             {freshman ? f.finish : step === 3 ? t.finish : t.next} {step < 3 && !freshman && <Icon name="chevron-right" size={16} />}
           </Button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** 비교과 포인트: 학교 화면을 붙여 넣으면 졸업 인정 점수를 찾아 숫자 칸에 넣는다. 붙여 넣은 글은 저장하지 않는다 */
+function PointsPaste({ text, setText, points, setPoints }: { text: string; setText: (v: string) => void; points: string; setPoints: (v: string) => void }) {
+  const p = entrySelf.points;
+  const view = pointsPasteView(text);
+  const paste = (v: string) => {
+    setText(v);
+    const read = pointsPasteView(v);
+    if (read && read.points !== null) setPoints(String(read.points));
+  };
+  return (
+    <div className="mt-6" data-points-paste>
+      <p className="text-body font-bold text-deep">{p.title}</p>
+      <p className="text-caption text-muted">{p.how}</p>
+      <div className="mt-2 grid gap-4 sm:grid-cols-2">
+        <div>
+          <textarea
+            value={text}
+            onChange={(e) => paste(e.target.value)}
+            placeholder={p.placeholder}
+            aria-label={p.paste}
+            spellCheck={false}
+            autoComplete="off"
+            className="h-28 w-full rounded-box border border-line bg-sunken p-4 text-caption text-ink"
+          />
+          <p role="status" className={`text-caption font-semibold ${view?.ok ? 'text-success' : 'text-warn'}`}>
+            {view?.note}
+          </p>
+        </div>
+        <label className="text-caption text-muted">
+          {p.number}
+          <input type="number" min={0} inputMode="numeric" value={points} onChange={(e) => setPoints(e.target.value)} className={`mt-1 w-full ${FIELD}`} />
+          {points === '' && <span className="mt-1 block font-semibold text-warn">{p.blank}</span>}
+        </label>
       </div>
     </div>
   );
