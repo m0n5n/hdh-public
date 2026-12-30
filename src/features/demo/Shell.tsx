@@ -38,18 +38,20 @@ function Frame({ children }: { children: ReactNode }) {
   // 길 안내는 두 겹(AC-2): 위 메뉴 한 줄(휴대폰은 아래 고정 탭) + 화면 제목 아래 탭 한 줄. 왼쪽 하위 메뉴는 없다
   const student_ = signedIn && role === 'student';
   // 글자 단계(D-024): 로그인 뒤 화면은 촘촘한 단계(tokens.css [data-density='compact']). 로그인 전 화면과 서비스 소개·사용 가이드는 웹사이트 단계 그대로
-  const compact = signedIn && screen !== 'about' && screen !== 'guide';
+  // 처음 시작하기(D-077): 한 화면에 질문 하나만 보이게 위 메뉴 · 아래 탭 · 바닥 · 의견 단추를 그리지 않는다. 뒤로 가기는 질문 화면이 갖는다
+  const starting = screen === 'input';
+  const compact = signedIn && !starting && screen !== 'about' && screen !== 'guide';
   return (
-    <div className={`flex min-h-screen flex-col ${student_ ? 'max-lg:pb-[calc(56px+env(safe-area-inset-bottom))]' : ''}`} data-density={compact ? 'compact' : undefined} data-app-canvas={compact ? '' : undefined} data-bottom-tabs-on={student_ ? '' : undefined}>
+    <div className={`flex min-h-screen flex-col ${student_ && !starting ? 'max-lg:pb-[calc(56px+env(safe-area-inset-bottom))]' : ''}`} data-density={compact ? 'compact' : undefined} data-app-canvas={compact ? '' : undefined} data-bottom-tabs-on={student_ && !starting ? '' : undefined}>
       <MotionRoot />
       <SkipLink />
       {/* 새 버전 알림은 맨 위 얇은 띠(D-016 P-2). 오프라인 배너·홈 화면에 추가 안내는 제자리(fixed) */}
       <AppStatus />
-      <UtilityBar />
-      <SiteHeader />
+      {!starting && <UtilityBar />}
+      {!starting && <SiteHeader />}
       {/* 본문 높이는 적어도 화면 하나(W-3): 내용을 불러오는 동안 큰 바닥이 첫 화면에 올라왔다가 밀려나며 화면이 밀리지 않게(CLS) */}
       {/* 본문: 가운데 정렬 최대 폭 1200(좌우 여백 PC 32 · 휴대폰 16). 화면이 바뀌면 내용이 아래에서 8px 올라오며 나타난다 */}
-      <main id="main" tabIndex={-1} key={screen} className="hdh-page mx-auto min-h-[100svh] w-full max-w-[1264px] flex-1 px-4 pb-12 pt-6 outline-none lg:px-8 lg:pb-16 lg:pt-8">
+      <main id="main" tabIndex={-1} key={screen} className={`mx-auto min-h-[100svh] w-full max-w-[1264px] flex-1 px-4 outline-none lg:px-8 ${starting ? '' : 'hdh-page pb-12 pt-6 lg:pb-16 lg:pt-8'}`}>
         <div>
           <div className="min-w-0">
             <SubNavContext.Provider value={student_ ? <WayTabsRow /> : null}>
@@ -76,14 +78,18 @@ function Frame({ children }: { children: ReactNode }) {
                 {children}
               </PageInfoHost>
             </SubNavContext.Provider>
-            <Helpful />
+            {!starting && <Helpful />}
           </div>
         </div>
       </main>
       {/* 바닥(D-026): 로그인 전 화면(첫 화면·/about·/guide)은 짙은 남색 큰 바닥, 로그인 뒤 화면은 낮은 옅은 바닥 */}
-      <SiteFooter basis={headBasis.text} tone={compact ? 'light' : 'night'} />
-      <BottomTabs />
-      <TopButton />
+      {!starting && (
+        <>
+          <SiteFooter basis={headBasis.text} tone={compact ? 'light' : 'night'} />
+          <BottomTabs />
+          <TopButton />
+        </>
+      )}
       <Toast text={toast} />
       <Coach />
       <FirstPaint />
@@ -213,13 +219,16 @@ function Loading({ boot = false }: { boot?: boolean }) {
       {/* AA: 이 짧은 스크립트는 보이는 내용보다 앞에 둔다. 위 메뉴와 약속 문장 사이에 있으면 스타일을 기다리는 동안 위 메뉴만 먼저 그려져
           약속 문장(가장 큰 글자)이 한 박자 늦게 그려진다 */}
       {landing && <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />}
-      <div className="border-b border-line bg-card">
-        <div className="mx-auto flex h-16 max-w-[1264px] items-center gap-2 px-4 lg:px-8">
-          {LOGO}
-          <span className="text-section text-deep">HDH</span>
-          <Skeleton className="ml-auto h-8 w-24" />
+      {/* 처음 시작하기에는 위 메뉴가 없으니 뼈대에도 두지 않는다(잠깐 비쳤다가 사라지지 않게) */}
+      {pathname !== '/input' && (
+        <div className="border-b border-line bg-card">
+          <div className="mx-auto flex h-16 max-w-[1264px] items-center gap-2 px-4 lg:px-8">
+            {LOGO}
+            <span className="text-section text-deep">HDH</span>
+            <Skeleton className="ml-auto h-8 w-24" />
+          </div>
         </div>
-      </div>
+      )}
       {landing && (
         <div className="mx-auto w-full max-w-[1264px] px-4 pt-6 lg:px-8 lg:pt-8">
           <LandingBoot />

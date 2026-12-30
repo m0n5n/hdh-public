@@ -1,17 +1,18 @@
-// 로그인 전 첫 화면(D-050): 약속 한 문장 + 단추 둘 + 로드맵 그림, 카드 네 장, 믿을 수 있는 까닭 한 줄. 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
+// 로그인 전 첫 화면(D-050): 약속 한 문장 + 큰 단추 하나 + 로드맵 그림, 카드 네 장, 믿을 수 있는 까닭 한 줄. 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
 import { test, expect } from '@playwright/test';
 import { axe, noHorizontalScroll, openFooterLink, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
-test('첫 화면: 스크롤 전에 약속 문장과 버튼 두 개가 다 보인다', async ({ page }) => {
+test('첫 화면: 스크롤 전에 약속 문장과 큰 단추 하나 · 체험 학생 링크가 다 보인다', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   const hero = page.locator('[data-landing-hero]');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(hero.getByRole('link', { name: '내 로드맵 짜기' }).or(hero.getByRole('button', { name: '내 로드맵 짜기' }))).toBeInViewport({ ratio: 1 });
-  await expect(hero.getByRole('button', { name: '내 성적표로 시작' })).toBeInViewport({ ratio: 1 });
+  await expect(hero.getByRole('link', { name: '내 로드맵 짜기' })).toBeInViewport({ ratio: 1 });
+  // 큰 단추는 하나뿐이다(D-077)
+  await expect(hero.locator('.hdh-btn-primary')).toHaveCount(1);
   await expect(hero.getByRole('link', { name: '체험 학생으로 둘러보기' })).toBeInViewport({ ratio: 1 });
   // 시연 투어는 첫 화면 버튼이 아니라 시연 주소(/?tour=1)로만 연다(AK-1)
   await expect(hero.getByRole('button', { name: '3분 둘러보기' })).toHaveCount(0);
@@ -61,10 +62,10 @@ for (const [id, url] of [
     if (id === 'roadmap' || id === 'change') await expect(page.getByRole('banner').getByText(/송바름/).first()).toBeVisible();
   });
 
-test('버튼 이동: 내 성적표로 시작 → 성적표 넣기, 체험해 보기 → 체험 학생 고르기, 시연 주소 → 투어', async ({ page }) => {
+test('버튼 이동: 내 로드맵 짜기 → 처음 시작하기, 체험해 보기 → 체험 학생 고르기, 시연 주소 → 투어', async ({ page }) => {
   await page.goto('/');
   await ready(page);
-  await page.getByRole('button', { name: '내 성적표로 시작' }).click();
+  await page.locator('[data-landing-hero]').getByRole('link', { name: '내 로드맵 짜기' }).click();
   await expect(page).toHaveURL(/\/input$/);
   await page.goto('/');
   await ready(page);
@@ -109,7 +110,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
   await page.goto('/');
   const boot = page.locator('[data-boot-landing]');
   await expect(boot.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
-  await expect(boot.getByRole('link', { name: /내 성적표로 시작/ })).toHaveAttribute('href', '/input');
+  await expect(boot.getByRole('link', { name: /내 로드맵 짜기/ })).toHaveAttribute('href', '/input');
   await expect(page.locator('[data-boot-loading]')).toBeHidden();
 
   await page.evaluate(() => localStorage.setItem('hdh-demo-v1', JSON.stringify({ roadmaps: {}, events: [], session: { studentId: 'song', signedIn: true, role: 'student' } })));

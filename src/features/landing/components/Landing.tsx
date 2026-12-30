@@ -1,7 +1,7 @@
 'use client';
 
 // 로그인 전 첫 화면(/). AN-4(D-050): 예전 첫 화면처럼 그림 하나와 카드 네 장만.
-// ① 첫 장면: 왼쪽 제목 · 한 줄 · 단추 둘(체험 학생은 작은 글자 링크), 오른쪽 흰 카드에 학기별 진로 로드맵 그림(./RoadmapArt.tsx)
+// ① 첫 장면: 왼쪽 제목 · 한 줄 · 큰 단추 하나(체험 학생은 작은 글자 링크), 오른쪽 흰 카드에 학기별 진로 로드맵 그림(./RoadmapArt.tsx)
 // ② 그라데이션 아래에 반쯤 걸친 카드 네 장(누르면 그 기능이 바로 열린다) ③ 믿을 수 있는 까닭 한 줄. 그 아래는 전체 틀의 바닥.
 // 기능 조각 · 숫자 띠 · 자주 묻는 질문은 소개와 사용법에 있다(./Sections.tsx). 이 화면은 계산 모듈도 교육과정 자료도 받지 않는다.
 import Link from 'next/link';
@@ -17,7 +17,9 @@ import { RoadmapArt } from './RoadmapArt';
 
 const l = ko.landing;
 
-/** 첫 장면: 한 문장 + 단추 둘, 오른쪽(PC) · 아래(휴대폰)에 로드맵 그림 */
+const START = 'hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto';
+
+/** 첫 장면: 한 문장 + 큰 단추 하나(D-077: 바로 시작 질문으로. 내 정보가 있으면 이어서 보기), 오른쪽(PC) · 아래(휴대폰)에 로드맵 그림 */
 function Hero() {
   const { go, me, signIn } = useApp();
   return (
@@ -29,17 +31,20 @@ function Hero() {
             {ko.contestDesign.title} <span className="text-blue">HDH</span>
           </h1>
           <p className="mx-auto mt-5 max-w-read text-lead text-ink lg:mx-0">{ko.contestDesign.intro}</p>
-          <div className="mt-8 flex flex-col items-center gap-x-6 gap-y-2 sm:flex-row sm:justify-center lg:justify-start">
+          <div className="mt-8 flex justify-center lg:justify-start">
             <Magnet className="flex w-full sm:inline-flex sm:w-auto">
-              <Link href="/explore" className="hdh-press hdh-pill hdh-btn-primary inline-flex min-h-[56px] w-full items-center justify-center gap-1 px-8 text-body font-bold text-on-blue sm:w-auto">
-                {l.findPair}
-                <Icon name="chevron-right" size={20} />
-              </Link>
+              {me ? (
+                <button type="button" onClick={() => signIn('me')} className={START}>
+                  {l.resume}
+                  <Icon name="chevron-right" size={20} />
+                </button>
+              ) : (
+                <Link href="/input" className={START}>
+                  {l.findPair}
+                  <Icon name="chevron-right" size={20} />
+                </Link>
+              )}
             </Magnet>
-            <button type="button" onClick={() => (me ? signIn('me') : go('input'))} className="hdh-press inline-flex min-h-[48px] items-center gap-1 text-body font-bold text-deep underline-offset-4 hover:underline">
-              {me ? l.resume : l.mine}
-              <Icon name="arrow-right" size={20} />
-            </button>
           </div>
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 lg:justify-start">
             <Link href="/login" className="hdh-press inline-flex min-h-[44px] items-center text-caption font-semibold text-muted underline underline-offset-4">

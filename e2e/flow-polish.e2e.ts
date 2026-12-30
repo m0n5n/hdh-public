@@ -2,6 +2,7 @@
 // 신입생 시작(세 가지만), 첫 화면 길이 · 처음부터 보이는 구역, 로드맵 아래 고정 버튼 두 개. PC · 휴대폰 두 크기에서 돈다.
 import { expect, test, type Page } from '@playwright/test';
 import { addFirstCourse, axe, boardCells, noHorizontalScroll, prepare, ready } from './helpers';
+import { at, go, pick } from './start-steps';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
@@ -78,23 +79,22 @@ test('신입생 시작: 트랙을 직접 고르면 빈 로드맵이 열리고, �
   test.setTimeout(90_000);
   await page.goto('/input');
   await ready(page);
-  await page.locator('[data-freshman-toggle]').click();
-  const form = page.locator('[data-freshman-form]');
-  await expect(form).toBeVisible();
-  // 트랙은 저절로 고르지 않는다(AN-1): 소속을 고른 뒤 두 칸을 직접 고를 때까지 단추가 잠긴다
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('내 로드맵 짜기');
-  // 숨긴 단계 막대(재학생 입력용)는 빼고 보이는 글자만 본다
+  await pick(page, 'freshman');
+  // 트랙은 저절로 고르지 않는다(AN-1): 직접 고를 때까지 단추가 잠긴다
+  await at(page, 'school');
+  await pick(page, '컴퓨터공학부');
+  await at(page, 'first');
+  await expect(go(page)).toBeDisabled();
+  await page.getByRole('button', { name: '빅데이터트랙' }).click();
+  await at(page, 'second');
+  await expect(go(page)).toBeDisabled();
+  await pick(page, 'dept-convergence-security');
+  await at(page, 'job');
+  await page.getByRole('button', { name: '침해사고 대응 담당자' }).click();
+  await at(page, 'done');
   expect(await page.locator('main').innerText()).not.toContain('성적표');
-  await expect(form.locator('[data-year-note]')).toHaveText('2027학번 요건이 나오면 바뀔 수 있어요. 지금은 2024~2026학번 기준이에요');
-  const finish = page.getByRole('button', { name: '빈 로드맵 열기' });
-  await expect(finish).toBeDisabled();
-  await form.getByLabel('소속 학부·학과').selectOption('컴퓨터공학부');
-  await expect(form.getByLabel('제1트랙')).toHaveValue('');
-  await form.getByLabel('제1트랙').selectOption({ label: '빅데이터트랙' });
-  await expect(finish).toBeDisabled();
-  await form.getByLabel('제2트랙').selectOption({ label: '융합보안학과' });
-  await form.getByRole('button', { name: '침해사고 대응 담당자' }).click();
-  await finish.click();
+  await expect(page.locator('[data-year-note]')).toHaveText('2027학번 요건이 나오면 바뀔 수 있어요. 지금은 2024~2026학번 기준이에요');
+  await go(page).click();
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
   await expect(page.locator('[data-term-empty]')).toHaveCount(8);

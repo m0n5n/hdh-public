@@ -1,6 +1,7 @@
 // 물어보기(AN-5): 답 네 종류, 없는 것은 보낼 글까지, "확인 필요" 옆 링크, 대화는 이 탭에만. AI 열쇠 없이(시연과 같은 상태) 본다.
 import { expect, test, type Page } from '@playwright/test';
 import { axe, noHorizontalScroll } from './helpers';
+import { answerMajors, at, go, pick } from './start-steps';
 
 async function open(page: Page, path = '/consult') {
   await page.goto('/#song/home');
@@ -82,9 +83,16 @@ test('내 정보가 없으면 체험 학생의 값으로 답하지 않는다', a
 
 test('성적표 없이 지난 학번으로는 끝내지 못한다(졸업 시기가 지난 날짜로 나오지 않게)', async ({ page }) => {
   await page.goto('/input');
-  await page.getByLabel('입학년도').selectOption({ label: '2022학번(2022 입학)' });
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '다음', exact: true }).click();
-  await page.getByRole('button', { name: '다 했어요' }).click();
+  await answerMajors(page, { year: 2022, school: '컴퓨터공학부', first: 'track-bigdata', second: 'track-biz-econ' });
+  await pick(page, 'none');
+  // 성적표 질문에서 멈춘다: 붙여 넣기 전에는 단추가 잠겨 있고, "받은 성적이 없어요"도 없다
+  await at(page, 'paste');
+  await expect(go(page)).toBeDisabled();
+  await expect(page.locator('[data-start-small="no-grades"]')).toHaveCount(0);
+  await expect(page.locator('[data-start-small="trial"]')).toBeVisible();
+  // 듣는 과목만 있는 글도 지난 학번이면 까닭을 알리고 넘어가지 않는다
+  await page.locator('textarea').fill('2026 학년도 2 학기\n전선\t마케팅원론\tR010057\t3\t');
+  await go(page).click();
   await expect(page.getByText(/성적표를 넣어야 졸업 시기를 셀 수 있어요/)).toBeVisible();
   await expect(page).toHaveURL(/\/input$/);
 });

@@ -33,7 +33,7 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
   expect(rows.map((r) => r.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   for (const r of rows) {
     // 1~4번은 한 흐름: 주소를 치지 않고 단추로 넘어간다(고른 두 트랙이 빈 로드맵으로 이어지는지 본다)
-    if (r.order === 2) await page.locator('[data-landing-hero]').getByRole('link', { name: '내 로드맵 짜기' }).click();
+    if (r.order === 2) await page.locator('[data-landing-card="pairs"]').click();
     else if (r.order === 3) await page.getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
     else if (r.order === 4) {
       await page.locator('[data-tray-fill]').click();
