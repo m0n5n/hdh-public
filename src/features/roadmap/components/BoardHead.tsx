@@ -9,7 +9,7 @@ import type { GoalHeadView } from '../goal';
 
 const b = ko.roadmapBoard;
 
-export function BoardHead({ view, name, onGoal, picker, right }: { view: GoalHeadView; /** 목표 이름. 없으면 null */ name: string | null; onGoal: () => void; picker: ReactNode; right: ReactNode }) {
+export function BoardHead({ view, name, onGoal, picker, right, simple = false, quiet = false }: { /** 짜는 중에는 결론 줄을 화면 낭독기에만 */ quiet?: boolean; /** 간단히 보기: 로드맵 고르기와 화면 탭은 ⋯에 */ simple?: boolean; view: GoalHeadView; /** 목표 이름. 없으면 null */ name: string | null; onGoal: () => void; picker: ReactNode; right: ReactNode }) {
   const { canGoBack, back } = useNav();
   const tabs = useSubNav();
   return (
@@ -28,12 +28,12 @@ export function BoardHead({ view, name, onGoal, picker, right }: { view: GoalHea
               <Icon name="chevron-down" size={16} className="flex-none text-blue" />
             </button>
           </h1>
-          <p role="status" aria-live="polite" data-roadmap-conclusion className="text-caption font-semibold text-ink">
+          <p role="status" aria-live="polite" data-roadmap-conclusion className={quiet ? 'sr-only' : 'text-caption font-semibold text-ink'}>
             {view.conclusion}
           </p>
         </div>
-        {picker}
-        <div className="[&>nav]:mt-0 max-md:order-last max-md:[&_a]:px-3 max-md:[&_button]:px-3">{tabs}</div>
+        {!simple && picker}
+        {!simple && <div className="[&>nav]:mt-0 max-md:order-last max-md:[&_a]:px-3 max-md:[&_button]:px-3">{tabs}</div>}
         <div className="ml-auto flex items-center gap-1">{right}</div>
       </div>
     </div>

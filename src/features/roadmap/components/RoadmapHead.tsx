@@ -16,8 +16,9 @@ const ROW = 'hdh-press flex min-h-[48px] w-full items-center gap-2 rounded-box p
 function MenuBody({ items, onPick }: { items: RoadmapMenuItem[]; onPick: (item: RoadmapMenuItem) => void }) {
   return (
     <ul className="p-2">
-      {items.map((it) => (
+      {items.map((it, i) => (
         <li key={it.id}>
+          {it.group && it.group !== items[i - 1]?.group && <p className="px-2 pt-2 text-caption font-bold text-muted">{it.group}</p>}
           <button type="button" data-menu={it.id} onClick={() => onPick(it)} className={ROW}>
             <Icon name={it.icon} size={20} className="flex-none text-blue" />
             <span className="min-w-0 flex-1">{it.label}</span>

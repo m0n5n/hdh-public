@@ -11,6 +11,7 @@ import { build } from '@/content/build';
 import { careerGoal } from '@/content/careerGoal';
 import { courseRows } from '@/content/courseRows';
 import { ko } from '@/content/ko';
+import { simple as simpleText } from '@/content/simple';
 import type { Area } from '@/lib/curriculum/schema';
 import { termLabel } from '@/lib/engine';
 import { imagineOfferings, sourceOfCode } from '@/lib/curriculum/credit-sources';
@@ -46,7 +47,7 @@ import { courseName } from '@/features/names';
 import { buildCheckPanel, itemPlaces, type RoadmapBasis } from '../checkPanel';
 import { buildGoalHead } from '../goal';
 import { takeGoalSheetRequest } from '../goalRequest';
-import { roadmapMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
+import { roadmapMenu, simpleMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
 import { requestNewRoadmap } from '../onePageRequest';
 import { buildRemaining, type RemainingRow } from '../remaining';
 import { buildReviewView, reviewOf } from '../review';
@@ -57,7 +58,9 @@ import { BoardHead } from './BoardHead';
 import { BoardItemSheet } from './BoardSheet';
 import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
-import { Board, NeedBars, NextLine } from './RoadmapBoard';
+import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
+import { SimpleTop, TermStrip } from './SimpleRoadmap';
+import { setSimpleView, useSimpleView } from '@/features/app/simpleView';
 import { GoalLane } from './GoalLane';
 import { ItemSheetBody } from './RoadmapItem';
 import { MoreMenu } from './RoadmapHead';
@@ -146,6 +149,23 @@ export function RoadmapEditor() {
   const [leftOpen, setLeftOpen] = useState(false);
   const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks }), [student, panel, places, goalMarks, tray]);
 
+  // 간단히 보기(AO-5): 학기 상자 하나씩. 짜는 중이면 추천이 남은 가장 이른 학기, 다 짰으면 다음에 다닐 학기부터
+  const simple = useSimpleView();
+  const [termPick, setTermPick] = useState<number | null>(null);
+  const [made, setMade] = useState<ReadonlySet<number>>(new Set());
+  const taking = roadmap.terms.some((t) => t.term === current && t.items.some((i) => i.kind === 'course' && i.status === 'enrolled'));
+  const focus = termPick ?? (building && trayNow ? trayNow.term : taking ? current + 1 : current);
+  const ahead = years.flatMap((y) => y.terms).filter((t) => !t.past);
+  const box = ahead.find((t) => t.term === focus) ?? ahead[0];
+  const isMade = (t: (typeof ahead)[number]) => t.cells.length > 0 || t.term === box?.term || made.has(t.term);
+  const pickTerm = (term: number) => {
+    setMade((x) => new Set([...x, term]));
+    const inTray = building && !!tray?.terms.some((t) => t.term === term);
+    // 추천이 남은 학기는 채우면 저절로 다음 학기로 넘어간다
+    setTermPick(inTray ? null : term);
+    if (inTray) setTrayPick(term);
+  };
+
   // ----- 시트 -----
   const itemSheet = useSheetState();
   const termSheet = useSheetState();
@@ -225,6 +245,7 @@ export function RoadmapEditor() {
     setLanded((l) => ({ term: to, index, n: (l?.n ?? 0) + 1, at }));
     // 다음에 놓을 것도 같은 학기에서 이어 고른다
     setTrayPick(trayNow?.term ?? null);
+    if (trayNow && to !== trayNow.term) setMade((x) => new Set([...x, to]));
     showToast(build.tray.added(item.name, termLabel(to)));
     log('roadmap_tray', { how: at ? 'drag' : 'tap' });
   };
@@ -247,6 +268,7 @@ export function RoadmapEditor() {
     const index = next.terms.find((t) => t.term === to)?.items.findIndex((i) => i.kind === 'course' && i.code === row.code) ?? 0;
     updateRoadmap(roadmap.id, (r) => placeRemaining(r, row, to, cur));
     setLanded((l) => ({ term: to, index, n: (l?.n ?? 0) + 1, at }));
+    setTermPick(to);
     showToast(courseRows.remaining.added(row.name, termLabel(to)));
     log('roadmap_tray', { how: at ? 'left-drag' : 'left-tap' });
   };
@@ -282,6 +304,7 @@ export function RoadmapEditor() {
       const filled = autoPlanActivities(addRest(r, rows), student, cur, 'fill');
       return first && packData ? careerStartPlan(student, filled, goal.kind === 'job' ? goal.job : null, packData, careerGoal) : filled;
     });
+    setTermPick(null);
     showToast(build.tray.filled(rows.length));
     log('roadmap_tray', { how: 'fill' });
   };
@@ -349,10 +372,16 @@ export function RoadmapEditor() {
       go('roadmaps');
     },
     basis: openInfo,
+    all: () => setSimpleView(false),
+    simple: () => setSimpleView(true),
+    remaining: () => setLeftOpen(true),
+    after: () => openRoad(roadmap.afterRoad ?? 'job'),
+    auto: autoSheet.show,
   };
   const runMenu = (item: RoadmapMenuItem) => {
     const a = item.action;
     if (a.kind === 'open') opens[a.what]();
+    else if (a.kind === 'go') go(a.to);
     else {
       setRepresentative(roadmap.id);
       showToast(ko.roadmapPicker.representativeDone(roadmap.title));
@@ -481,7 +510,19 @@ export function RoadmapEditor() {
   };
 
   const tones = Object.fromEntries(bars.map((x) => [x.id, x.tone]));
-  const showTray = !!tray && !!trayNow;
+  const showTray = !!tray && !!trayNow && (!simple || trayNow.term === box?.term);
+  const planTotal = check.projected?.report.total;
+  // 총학점을 다 넣어도 전공 · 교양이 모자라면 추천이 센 학점을 보인다
+  const leftToPut = Math.max(0, (planTotal?.required ?? 0) - (planTotal?.earned ?? 0)) || (building ? (tray?.credits ?? 0) : 0);
+  const boardActions: BoardActions = {
+    onOpen: openItem,
+    onMenu: (term) => openTerm(term),
+    onGrab: pickUp,
+    ...(simple
+      ? { emptyHint: showTray ? <><span className="max-lg:hidden">{simpleText.road.drop}</span><span className="lg:hidden">{simpleText.road.dropPhone}</span></> : b.empty }
+      : { onFillTerm: tray ? { terms: new Set(tray.terms.map((t) => t.term)), run: (term: number) => { setLeftOpen(false); setTrayPick(term); } } : undefined }),
+  };
+  const following = simple && box ? ahead.find((t) => t.term > box.term && !isMade(t)) : undefined;
   const trayTabs = remaining.length > 0 && (
     <div role="group" aria-label={courseRows.remaining.tabs} className="mb-2 grid grid-cols-2 gap-1 rounded-box bg-band p-1">
       {([false, true] as const).map((on) => (
@@ -504,20 +545,22 @@ export function RoadmapEditor() {
   return (
     <div>
       <BoardHead
+        simple={simple}
+        quiet={simple && building}
         view={building ? { ...head, conclusion: build.headline } : head}
         name={goal.kind === 'job' ? goal.job.name : goal.kind === 'text' ? goal.text : null}
         onGoal={goalSheet.show}
         picker={<RoadmapPicker roadmap={roadmap} />}
         right={
           <>
-            {leftToggle('max-lg:hidden')}
+            {!simple && leftToggle('max-lg:hidden')}
             <UndoIcons />
-            {!check.combinationError && !building && (
+            {!simple && !check.combinationError && !building && (
               <Button size="sm" kind="secondary" icon="redo" onClick={autoSheet.show} guide="roadmap-auto-open">
                 {b.again}
               </Button>
             )}
-            <MoreMenu items={roadmapMenu({ representative: roadmap.representative })} run={runMenu} />
+            <MoreMenu items={simple ? simpleMenu({ representative: roadmap.representative, building, isDept }) : [...roadmapMenu({ representative: roadmap.representative }), { id: 'simple', label: simpleText.road.back, icon: 'roadmap', action: { kind: 'open', what: 'simple' } }]} run={runMenu} />
           </>
         }
       />
@@ -531,13 +574,18 @@ export function RoadmapEditor() {
           </button>
         </p>
       )}
-      <NeedBars bars={bars} picked={need} onPick={setNeed} />
-      {building && tray ? (
+      {simple && box ? (
+        <SimpleTop left={leftToPut} total={planTotal?.required ?? 0} building={building} term={box.label} issue={next.issues[0] ?? null} onRun={runNext} />
+      ) : (
+        <NeedBars bars={bars} picked={need} onPick={setNeed} />
+      )}
+      {simple ? null : building && tray ? (
         <BuildSteps goal={goal.kind === 'none' ? null : goal.kind === 'job' ? goal.job.name : goal.text} credits={tray.credits} onGoal={goalSheet.show} onCheck={checkSheet.show} />
       ) : (
         <NextLine key={roadmap.id} view={next} onRun={runNext} />
       )}
-      {leftToggle('mb-2 lg:hidden')}
+      {!simple && leftToggle('mb-2 lg:hidden')}
+      {simple && box && <TermStrip terms={ahead.filter(isMade)} hidden={ahead.filter((t) => !isMade(t))} focus={box.term} onPick={pickTerm} onAll={() => setSimpleView(false)} />}
       <div className={showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : undefined}>
         {showTray && !leftOpen && (
           <CourseTray
@@ -550,12 +598,24 @@ export function RoadmapEditor() {
             onFill={fillRest}
             onOther={() => openTerm(trayNow.term)}
             onGrab={(e, index) => pickUp(e, FROM_TRAY, index)}
-            tabs={trayTabs}
+            tabs={simple ? undefined : trayTabs}
+            simple={simple}
           />
         )}
         {leftOpen && (
           <section aria-label={courseRows.remaining.open} className="mb-3 self-start rounded-card bg-card p-3 lg:sticky lg:top-20 lg:mb-0">
-            {showTray ? trayTabs : <h2 className="mb-2 text-body font-bold text-deep">{courseRows.remaining.open}</h2>}
+            {showTray && !simple ? (
+              trayTabs
+            ) : (
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h2 className="text-body font-bold text-deep">{courseRows.remaining.open}</h2>
+                {simple && (
+                  <button type="button" onClick={() => setLeftOpen(false)} aria-label={courseRows.remaining.close} className="hdh-press inline-flex h-11 w-11 flex-none items-center justify-center text-muted">
+                    <Icon name="x" size={20} />
+                  </button>
+                )}
+              </div>
+            )}
             <p className="mb-2 text-caption text-muted">
               <span className="max-lg:hidden">{courseRows.remaining.hintDrag}</span>
               <span className="lg:hidden">{courseRows.remaining.hint}</span>
@@ -563,21 +623,28 @@ export function RoadmapEditor() {
             <RemainingList units={remaining} tones={tones} onAdd={tapLeft} onGrab={(e, row) => pickUp(e, FROM_LEFT, leftRows.indexOf(row))} />
           </section>
         )}
-        <Board
-          key={`${studentId}:${roadmap.id}`}
-          years={years}
-          need={need}
-          landed={landed}
-          actions={{
-            onOpen: openItem,
-            onMenu: (term) => openTerm(term),
-            onGrab: pickUp,
-            onFillTerm: tray ? { terms: new Set(tray.terms.map((t) => t.term)), run: (term) => { setLeftOpen(false); setTrayPick(term); } } : undefined,
-          }}
-        />
+        {simple && box ? (
+          <div data-simple-board data-roadmap-board className="min-w-0">
+            <Term key={box.term} term={box} need={null} landed={landed} guide={false} alone wide={!showTray && !leftOpen} actions={boardActions} />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {!showTray && (
+                <Button size="sm" kind="secondary" icon="plus" onClick={() => openTerm(box.term)}>
+                  {simpleText.road.add}
+                </Button>
+              )}
+              {building && box.cells.length > 0 && following && (
+                <Button size="sm" onClick={() => pickTerm(following.term)}>
+                  <span data-term-next>{simpleText.road.make(following.label)}</span>
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <Board key={`${studentId}:${roadmap.id}`} years={years} need={need} landed={landed} actions={boardActions} />
+        )}
       </div>
 
-      {!building && (
+      {!building && !simple && (
         <GoalLane goal={goal} links={links} graduation={degree} roadmap={roadmap} stale={afterFromOther(roadmap)} onKeep={() => updateRoadmap(roadmap.id, (r) => ({ ...r, afterFor: undefined }))} fromTracks={pkg?.fromTracks ?? []} marked={years.some((y) => y.terms.some((t) => t.cells.some((c) => c.goal)))} onGoal={goalSheet.show} onRoad={openRoad} />
       )}
 

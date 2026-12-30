@@ -34,6 +34,8 @@ import {
   type SearchRow,
 } from '@/features/explore/pairs';
 import { build } from '@/content/build';
+import { simple as simpleText } from '@/content/simple';
+import { useSimpleView } from '@/features/app/simpleView';
 import { freshCareerPlan } from '@/features/explore/freshPlan';
 import { buildInterestSearch, INTEREST_MAX, INTERESTS } from '@/features/explore/interest';
 import { bookGoalId, withGoalJob } from '@/lib/career';
@@ -290,6 +292,9 @@ export function Pairs() {
   const yearNote = counted ? null : yearRuleNote(cur, year);
   // 처음 온 사람(AO-1): 일을 고르기 전에는 찾는 칸만, 고르면 조합과 시작 단추가 맨 위에
   const early = isExample && !career && !direct;
+  // 간단히 보기(AO-5): 처음 짜는 학생이 조합을 고르면 고른 조합과 시작 단추만. 진로 전체 · 4년 과목 · 함께 들을 트랙은 눌러야 나온다
+  const [detail, setDetail] = useState(false);
+  const brief = useSimpleView() && !detail && !dept && (!counted || isFresh(counted));
   const maker = (
       <div className="flex flex-wrap items-end gap-3" data-pair-make>
         {savedMine ? (
@@ -338,10 +343,12 @@ export function Pairs() {
               {maker}
             </section>
           )}
+          {(!brief || direct || !career) && (
           <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
             <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
             <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />
           </div>
+          )}
           {isExample && (
             <p className="mt-2 flex items-center gap-1 text-caption text-muted" data-pair-example>
               <Icon name="info" size={16} className="flex-none" />
@@ -349,6 +356,12 @@ export function Pairs() {
             </p>
           )}
 
+          {brief ? (
+            <button type="button" data-pair-detail onClick={() => setDetail(true)} className="hdh-press mt-2 inline-flex min-h-[44px] items-center gap-1 text-body font-bold text-blue">
+              {simpleText.pairs.detail}
+              <Icon name="chevron-right" size={16} />
+            </button>
+          ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
             <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
               <section aria-label={t.career} data-pair-career>
@@ -495,6 +508,7 @@ export function Pairs() {
               </button>
             </aside>
           </div>
+          )}
         </>
       )}
 

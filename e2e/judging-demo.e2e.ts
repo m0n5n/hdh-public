@@ -25,8 +25,8 @@ function demoRows(): Row[] {
     });
 }
 
-test.beforeEach(async ({ page }) => prepare(page));
-
+test.describe('간단히 보기(처음 온 사람의 기본)에서', () => {
+test.beforeEach(async ({ page }) => prepare(page, { simple: true }));
 test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면에 보인다', async ({ page }) => {
   test.setTimeout(120_000);
   const rows = demoRows();
@@ -35,7 +35,11 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
     // 1~4번은 한 흐름: 주소를 치지 않고 단추로 넘어간다(고른 두 트랙이 빈 로드맵으로 이어지는지 본다)
     if (r.order === 2) await page.locator('[data-landing-hero]').getByRole('link', { name: '내 로드맵 짜기' }).click();
     else if (r.order === 3) await page.getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
-    else if (r.order === 4) await page.locator('[data-tray-fill]').click();
+    else if (r.order === 4) {
+      await page.locator('[data-tray-fill]').click();
+      await expect(page.locator('[data-board-term]')).toHaveCount(1);
+      await page.locator('[data-view-full]').click();
+    }
     else await page.goto(r.path);
     if (r.order >= 2 && r.order <= 4) await page.waitForURL(new RegExp(`${r.path}(\\?|$)`));
     await ready(page);
@@ -44,8 +48,6 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
       // 하고 싶은 일부터 찾는다(D-058): 찾은 조합을 누르면 두 트랙과 목표가 함께 정해진다
       await main.getByLabel('진로 이름으로 찾기').fill('글로벌 데이터');
       await main.locator('[data-pair-found]').getByRole('button', { name: /글로벌비즈니스트랙 \+ 산업공학트랙/ }).click();
-      await expect(main.getByLabel('제1트랙', { exact: true }).locator('option:checked')).toHaveText('글로벌비즈니스트랙');
-      await expect(main.getByLabel('제2트랙', { exact: true }).locator('option:checked')).toHaveText('산업공학트랙');
     }
     if (r.path === '/change') await main.locator('select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
     if (r.path === '/consult') {
@@ -57,19 +59,22 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
       await expect(main.locator('[data-ask-answer="none"] [data-ask-draft]')).toBeVisible();
     }
     if (r.order === 3) {
-      // 여덟 학기가 모두 빈칸이고, 첫 과목을 놓으면 그 막대가 찬다
-      await expect(main.locator('[data-term-empty]')).toHaveCount(8);
-      const before = await main.locator('[data-need-text]').allInnerTexts();
-      expect(before.every((x) => x.startsWith('0/'))).toBe(true);
+      // 1학년 1학기 상자 하나만 있고, 첫 과목을 놓으면 더 넣을 학점이 준다
+      await expect(main.locator('[data-term-empty]')).toHaveCount(1);
+      const left = main.locator('[data-simple="left"]');
+      const before = await left.innerText();
       await placeFirst(page);
-      await expect(main.locator('[data-term-empty]')).toHaveCount(7);
-      await expect.poll(() => main.locator('[data-need-text]').allInnerTexts()).not.toEqual(before);
+      await expect(main.locator('[data-term-empty]')).toHaveCount(0);
+      await expect.poll(() => left.innerText()).not.toEqual(before);
     }
     // 화면에 보이는 글(innerText, 칸 사이 띄어쓰기 포함)로 본다
     for (const v of r.values) await expect.poll(async () => (await main.innerText()).replace(/\s+/g, ' '), { message: `${r.order}. ${r.path}: ${v}` }).toContain(v);
   }
 });
+});
 
+test.describe('시간이 남으면', () => {
+test.beforeEach(async ({ page }) => prepare(page));
 test('시간이 남으면: 시간표 추천을 그대로 쓰면 6과목 18학점', async ({ page }) => {
   await page.goto('/#song/timetable');
   await ready(page);
@@ -90,4 +95,5 @@ test('시간이 남으면: 1학년 이새로이의 못 고른 칸 하나를 채�
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(text).toContain('아직 과목을 고르지 않은 칸 11개(30학점)');
   expect(await text()).toContain('교양 19/31');
+});
 });

@@ -1,6 +1,10 @@
 // 학과 학생의 트랙 조합: 제1 칸에서 자기 학과를 고를 수 있고, 로그인한 학과 학생은 자기 학과로 열린다.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
+import { axe, fullView, noHorizontalScroll, pickTracksDirectly, ready, startAndFill } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await fullView(page);
+});
 
 const open = async (page: Page, path: string) => {
   await page.goto(path);
