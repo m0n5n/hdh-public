@@ -4,16 +4,17 @@
 // 기준 날짜는 학사일정 화면의 체험 날짜(없으면 오늘)를 쓴다.
 import { useEffect, useMemo } from 'react';
 import { ko } from '@/content/ko';
-import { checklistFor, cycleNow, loadChecklist } from '@/lib/calendar';
+import { alertsFor, checklistFor, cycleNow, loadChecklist } from '@/lib/calendar';
 import { consultTodos } from '@/lib/consult';
 import { loadExCatalog, openRecruiting } from '@/lib/extracurricular';
 import { isRetired } from '@/features/demo/screens';
+import { INBOX_SOON_DAYS } from '@/lib/inbox';
 import { loadNotices, recentNotices } from '@/lib/notices';
 import { criticalPath, regularTerms, withCombination } from '@/lib/roadmap';
 import { basisAssessment } from '@/features/status/basis';
 import { cur, nextTrackSelect, todosFor } from '@/features/demo/data';
 import { useApp } from '@/features/demo/appContext';
-import { buildCalendarViewModel, myRecruits, recruitsToTell } from '@/features/calendar/viewModel';
+import { buildCalendarViewModel, calendarProfile, myRecruits, recruitsToTell } from '@/features/calendar/viewModel';
 import type { Student } from '@/lib/curriculum/schema';
 import { useCalendarToday } from '@/features/calendar/store';
 import { useCertSchedule } from '@/features/calendar/components/CertSchedule';
@@ -24,7 +25,7 @@ import { SUMMARY_CATEGORIES } from '@/features/notices/viewModel';
 import { buildNavViewModel } from '@/features/navigate/viewModel';
 import { groupFeatures } from '@/features/hub/groups';
 import { expectedGraduation } from '@/features/numbers';
-import { buildCycleView, buildGroupCards, buildHomeHero, buildInboxView, freshmanTodos, groupNumbers, navWarnings, oneYearTodos, pickTopTodos, soonRows } from './viewModel';
+import { buildCycleView, buildGroupCards, calendarTodos, buildHomeHero, buildInboxView, freshmanTodos, groupNumbers, navWarnings, oneYearTodos, pickTopTodos, soonRows } from './viewModel';
 import { hubActions, useHubStore } from './store';
 
 const checklist = loadChecklist();
@@ -58,6 +59,8 @@ export function useHub() {
 
   const cTodos = useMemo(() => consultTodos(notes, today), [notes, today]);
   const calVm = useMemo(() => buildCalendarViewModel({ student, cur, cal: calendar, today, roadmap: representative, consultTodos: cTodos }), [student, representative, cTodos, today]);
+
+  const alerts = useMemo(() => alertsFor(calendar, calendarProfile(student, cur), today), [student, today]);
 
   // 학생에게 해당하는 학사일정 신청 기간(안내 일정 제외): 알림함과 "지난 방문 뒤 바뀐 것"(V-3)이 함께 쓴다
   const periods = useMemo(() => calVm.items.filter((i) => !i.info).map((i) => ({ id: i.id, start: i.start, end: i.end })), [calVm]);
@@ -100,11 +103,11 @@ export function useHub() {
       freshmanTodos({ completedTerms: student.completedTerms, isDept: cur.units.get(student.slots.primary)?.kind === 'department', trackSelect: nextTrackSelect(today), today, todos: pickTopTodos({
         consult: consultTodoViews(cTodos),
         oneYear: oneYearTodos(nav.path, nameOf),
-        todos: todosFor(studentId, student, assessment, today, representative),
+        todos: [...(studentId === 'me' ? calendarTodos(alerts, { plannedChange: !!student.plannedChange }) : []), ...todosFor(studentId, student, assessment, today, representative)],
         today,
         limit: Number.POSITIVE_INFINITY,
       }) }),
-    [cTodos, nav, nameOf, studentId, student, assessment, today, representative],
+    [alerts, cTodos, nav, nameOf, studentId, student, assessment, today, representative],
   );
   const todos = useMemo(() => allTodos.slice(0, 3), [allTodos]);
 
@@ -120,7 +123,7 @@ export function useHub() {
     todos,
     allTodos,
     // 같은 할 일은 홈에 한 번만(D-016 P-3): "지금 할 일"에 있는 마감은 "곧 마감"에서 뺀다
-    soon: soonRows(inbox, 3, todos),
+    soon: soonRows({ ...inbox, rows: inbox.rows.filter((r) => r.daysToStart === null || r.daysToStart <= INBOX_SOON_DAYS) }, 3, todos),
     inbox,
     periods,
     cycle,

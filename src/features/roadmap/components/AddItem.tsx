@@ -26,7 +26,7 @@ type AddKind = 'course' | 'season' | 'activity' | 'program' | 'external' | 'over
 const PRACTICUM_CHOICE = '현장실습 학기';
 const PROGRAM_CHOICES = ['마이크로디그리 이수', '내가 그린 학기', PRACTICUM_CHOICE, '교환학생', '휴학', '졸업종합시험'];
 
-export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = false }: { /** 수강신청이 끝난 학기: 정규 과목은 넣지 않는다 */ closed?: boolean; /** 수강 중인데 빠진 과목을 넣는 중 */ late?: boolean; term: number; roadmap: Roadmap; onAdd: (item: PlanItem) => void; onClose: () => void }) {
+export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = false, seasonOnly = false }: { /** 계절학기 과목만 */ seasonOnly?: boolean; /** 수강신청이 끝난 학기: 정규 과목은 넣지 않는다 */ closed?: boolean; /** 수강 중인데 빠진 과목을 넣는 중 */ late?: boolean; term: number; roadmap: Roadmap; onAdd: (item: PlanItem) => void; onClose: () => void }) {
   const { student, showToast } = useApp();
   const [kind, setKind] = useState<AddKind>(closed ? 'season' : 'course');
   const inSeason = kind === 'season';
@@ -67,7 +67,7 @@ export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = 
           [
             ...(closed ? [] : [['course', '교과'] as const]),
             ...(late || !seasonalEligible(term) ? [] : [['season', records.season.kind] as const]),
-            ...(late ? [] : ([['activity', '비교과'], ['program', '학사제도'], ['external', '교외활동'], ['overseas', '해외']] as const)),
+            ...(late || seasonOnly ? [] : ([['activity', '비교과'], ['program', '학사제도'], ['external', '교외활동'], ['overseas', '해외']] as const)),
           ] as const
         ).map(([k, l]) => (
           <Chip key={k} on={kind === k} onClick={() => setKind(k)}>
@@ -141,7 +141,7 @@ export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = 
                   <button
                     data-testid="course-option"
                     onClick={() => {
-                      onAdd({ kind: 'course', code: o.code, area: o.area as Area, status: late ? 'enrolled' : 'planned', ...(inSeason ? { season } : {}) });
+                      onAdd({ kind: 'course', code: o.code, area: o.area as Area, status: late || seasonOnly ? 'enrolled' : 'planned', ...(inSeason ? { season } : {}) });
                       showToast(inSeason ? records.season.added(o.name, seasonName) : `${ko.josa.eul(o.name)} 넣었어요`);
                     }}
                     className="hdh-press flex min-h-[44px] w-full items-center gap-2 rounded-box bg-tint2 px-2 py-1 text-left text-caption"

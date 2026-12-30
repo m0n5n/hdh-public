@@ -7,7 +7,7 @@ export const reviews = {
   badge: '가상 예시',
   prof: (p: VirtualProf) => `${p} 교수님`,
   /** 과목 줄에 붙는 짧은 글 */
-  inline: (p: VirtualProf) => `${p} 교수님(가상)`,
+  inline: (p: VirtualProf) => `${p}\u00a0교수님(가상)`,
   open: '에브리타임 수강평 보기(가상 연결)',
   close: '수강평 접기',
   note: '에브리타임과 실제로 연결하지 않았어요. 교수님과 수강평은 모두 지어낸 화면 예시이고, 이 과목의 평가가 아니에요',

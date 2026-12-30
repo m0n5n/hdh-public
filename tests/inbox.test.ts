@@ -6,17 +6,19 @@ const TODAY = '2026-11-27';
 const empty: InboxInput = { today: TODAY, calendar: [], certs: [], recruits: [], consult: [], notices: [], navWarnings: [], phase: null };
 
 describe('알림 모으기', () => {
-  it('곧 마감: 시작 7일 안이고 아직 끝나지 않은 신청 기간. 지난 것과 8일 넘게 남은 것은 뺀다', () => {
+  it('곧 마감: 학사일정은 시작 30일 안(결정 84), 자격증 접수는 7일 안. 지난 것과 더 먼 것은 뺀다', () => {
     const items = collectInbox({
       ...empty,
       calendar: [
         { id: 'past', start: '2026-11-02', end: '2026-11-20' },
         { id: 'ongoing', start: '2026-11-25', end: '2026-11-30' },
         { id: 'd7', start: '2026-12-04', end: '2026-12-09' },
-        { id: 'd8', start: '2026-12-05', end: '2026-12-07' },
+        { id: 'd30', start: '2026-12-27', end: '2026-12-28' },
+        { id: 'd31', start: '2026-12-28', end: '2026-12-29' },
       ],
+      certs: [{ id: 'c8', start: '2026-12-05', end: '2026-12-07' }],
     });
-    expect(items.map((i) => i.id)).toEqual(['calendar-deadline|ongoing', 'calendar-deadline|d7']);
+    expect(items.map((i) => i.id)).toEqual(['calendar-deadline|ongoing', 'calendar-deadline|d7', 'calendar-deadline|d30']);
     expect(items[0]).toMatchObject({ daysLeft: 3, daysToStart: null, date: '2026-11-30' });
     expect(items[1]).toMatchObject({ daysLeft: 12, daysToStart: 7 });
   });
