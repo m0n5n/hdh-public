@@ -591,7 +591,10 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
   const satisfied = shortfall.credits === 0 && shortfall.points === 0 && shortfall.units.length === 0 && (report.liberalDetail?.done ?? true);
   // 졸업 학기는 교과 기준이다(#77): 계획을 다 들은 학기 + 남은 학점을 채우는 학기. 비교과 부족은 학기를 늘려도 교과 배치로는 채워지지 않으므로
   // 졸업 학기를 미루지 않고 shortfall.points로 따로 알린다(complete는 비교과까지 채워야 true).
-  const graduationTerm = Math.max(lastStudyTerm + projected.graduation.trace.byCredits, lastStudyTerm, NORMAL_TERMS);
+  // 다만 이 계획이 추가 학기의 비교과까지 세어야 기준을 채우면, 그 학기를 마쳐야 졸업한다(결정 76).
+  let pointsLeft = shortfall.points > 0 ? 0 : extracurricular.target - s.extracurricularPoints;
+  const pointsTerm = recognition.find((r) => pointsLeft > 0 && (pointsLeft -= r.recognized) <= 0)?.term ?? 0;
+  const graduationTerm = Math.max(lastStudyTerm + projected.graduation.trace.byCredits, pointsTerm, NORMAL_TERMS);
 
   return {
     combinationError: null,

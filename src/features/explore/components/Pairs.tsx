@@ -221,13 +221,15 @@ export function Pairs() {
 
   const has = (list: readonly PairUnit[], id: string | null | undefined) => list.find((u) => u.id === id);
   const a = has(firsts, picked.a) ?? has(firsts, (counted ?? dept)?.slots.primary) ?? has(firsts, FIRST_PAIR[0]) ?? firsts[0];
-  // 학과 · 전공은 제2전공 없이도 된다. 직접 "없음"을 골랐거나, 학과 전공만 하는 학생이 처음 열었을 때
+  // 학과 · 전공은 제2전공 없이도 된다. 직접 "없음"을 골랐거나, 학과만 고르고 제2전공은 아직 고르지 않았을 때(D-065)
   const canSkip = canBeSingle(cur, a.id);
-  const single = canSkip && (picked.b === NONE || (!picked.b && dept?.program === 'deep'));
+  const single = canSkip && (picked.b === NONE || (!picked.b && (!dept || dept.program === 'deep')));
   const b = single ? null : [picked.b, (counted ?? dept)?.slots.secondary, FIRST_PAIR[1], FIRST_PAIR[0]].map((id) => has(units, id)).find((u) => u && u.id !== a.id) ?? units.find((u) => u.id !== a.id)!;
 
   const choose = (next: { a?: string; b?: string }) => {
-    const to = { a: next.a ?? a.id, b: next.b ?? b?.id ?? NONE };
+    // 트랙에서 학과로 바꾸면 제2전공은 비운다. 학과는 하나로도 졸업한다(D-065)
+    const alone = !!next.a && !next.b && canBeSingle(cur, next.a) && !canSkip;
+    const to = { a: next.a ?? a.id, b: next.b ?? (alone ? NONE : (b?.id ?? NONE)) };
     // 같은 트랙을 두 자리에 고르면 나머지 자리와 맞바꾼다(제1트랙으로 고를 수 있을 때만)
     if (to.a === to.b) {
       if (next.b && b && has(firsts, b.id)) to.a = b.id;
@@ -295,6 +297,8 @@ export function Pairs() {
   // 간단히 보기(AO-5): 처음 짜는 학생이 조합을 고르면 고른 조합과 시작 단추만. 진로 전체 · 4년 과목 · 함께 들을 트랙은 눌러야 나온다
   const [detail, setDetail] = useState(false);
   const brief = useSimpleView() && !detail && !dept && (!counted || isFresh(counted));
+  // 찾아서 고른 사람에게는 고르기 칸 두 개를 접어 둔다(직접 고르기나 제2전공 더하기를 누르면 나온다)
+  const showPicks = !brief || direct || (!career && showStart === 0);
   const maker = (
       <div className="flex flex-wrap items-end gap-3" data-pair-make>
         {savedMine ? (
@@ -340,10 +344,21 @@ export function Pairs() {
               <p className="text-caption font-bold text-blue">{build.pick}</p>
               <p className="text-section text-deep [overflow-wrap:anywhere]">{b ? `${a.name} + ${b.name}` : a.name}</p>
               {view.career && <p className="mb-3 text-body text-ink">{build.pickGoal(view.career)}</p>}
+              {single && (
+                <div className="mb-3 flex flex-wrap items-center gap-x-3" data-pair-single>
+                  <p className="text-body text-ink">{singleMajor.enough}</p>
+                  {!showPicks && (
+                    <button type="button" onClick={() => setDirect(true)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-blue">
+                      <Icon name="plus" size={16} />
+                      {singleMajor.add}
+                    </button>
+                  )}
+                </div>
+              )}
               {maker}
             </section>
           )}
-          {(!brief || direct || !career) && (
+          {showPicks && (
           <div className="grid gap-4 sm:grid-cols-2" data-pair-picks>
             <TrackSelect label={t.first} hue="primary" value={a.id} units={firsts} off="" onChange={(id) => choose({ a: id })} />
             <TrackSelect label={t.second} hue="secondary" value={b?.id ?? NONE} units={units} off={a.id} none={canSkip ? singleMajor.none : undefined} check onChange={(id) => choose({ b: id })} />

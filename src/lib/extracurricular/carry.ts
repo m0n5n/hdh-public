@@ -43,6 +43,20 @@ export function termCap(rules: PointRules, term: number): number {
 }
 
 /**
+ * 남은 포인트를 학기마다 인정 한도까지 받을 때 걸리는 학기 수. 8학기째부터 한도가 달라 남은 점수를 한도로 나누지 않고 학기를 하나씩 센다.
+ * used: 첫 학기 한도 가운데 이미 찬 만큼(넘어온 포인트)
+ */
+export function termsForPoints(rules: PointRules, remaining: number, completedTerms: number, used = 0): number {
+  let left = remaining;
+  let terms = 0;
+  while (left > 0) {
+    terms += 1;
+    left -= Math.max(0, termCap(rules, completedTerms + terms) - (terms === 1 ? used : 0));
+  }
+  return terms;
+}
+
+/**
  * terms: 학기 순번 순서대로, 빠진 학기 없이(활동이 없는 학기는 earned 0으로) 넣는다.
  * carryIn: 첫 학기에 넘어오는 포인트(지난 학기에 한도를 넘겨 둔 포인트).
  * 마지막 학기에서 넘어갈 포인트는 받을 학기가 없으므로 사라진 것으로 센다.

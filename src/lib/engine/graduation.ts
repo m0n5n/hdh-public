@@ -42,6 +42,8 @@ export function estimateGraduation(report: Pick<Report, 'remaining' | 'extracurr
       byCredits,
       extracurricularRemaining: report.extracurricular.remaining,
       perTermCap: report.extracurricular.perTermCap,
+      finalTermFrom: report.extracurricular.finalTermFrom,
+      finalTermCap: report.extracurricular.finalTermCap,
       byPoints: report.extracurricular.minTermsNeeded,
       termsNeeded,
       completedTerms,

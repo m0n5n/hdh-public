@@ -261,20 +261,43 @@ export interface SearchRow {
   /** 조합이면 두 트랙, 트랙이면 하나 */
   a: string | null;
   b: string;
-  /** 고르면 목표가 될 진로(책자의 글 그대로) */
-  career: string;
+  /** 고르면 목표가 될 진로(책자의 글 그대로). 이름으로 찾은 트랙 · 학과는 null */
+  career: string | null;
 }
 export interface CareerSearchView {
   rows: SearchRow[];
   /** 책자에 없는 말이라 같은 뜻의 이 말로 찾았다 */
   as: string | null;
 }
-/** 진로 이름으로 찾기: 그 진로가 적힌 트랙과 조합. firsts: 제1트랙으로 고를 수 있는 트랙(조합은 한쪽이 여기에 있을 때만, 그쪽을 제1트랙으로) */
+/** 이름이 아니라 종류를 적은 말. 이 말로는 이름을 찾지 않는다 */
+const KINDS = ['트랙', '학과', '전공'];
+const squash = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+/** 이름에 그 말이 있는 트랙 · 학과(이름이 꼭 같은 것부터) */
+function byName(units: readonly PairUnit[], query: string): PairUnit[] {
+  const q = squash(query);
+  if (q.length < 2 || KINDS.includes(q)) return [];
+  const hit = units.filter((u, i) => squash(u.name).includes(q) && units.findIndex((x) => x.id === u.id) === i);
+  return hit.sort((x, y) => Number(squash(y.name) === q) - Number(squash(x.name) === q));
+}
+/** 책자의 진출 분야를 몇 개까지 보일지 */
+const FOUND_PLACES = 3;
+
+/** 진로 · 학과 · 트랙 이름으로 찾기: 이름이 맞는 트랙과 학과, 그 진로가 적힌 트랙과 조합. firsts: 제1트랙으로 고를 수 있는 트랙(조합은 한쪽이 여기에 있을 때만, 그쪽을 제1트랙으로) */
 export function buildCareerSearch(careers: TrackCareers, units: readonly PairUnit[], firsts: readonly PairUnit[], query: string): CareerSearchView {
   const found = searchCareers(careers, units, query);
   const name = new Map(units.map((u) => [u.id, u.name]));
   const first = new Set(firsts.map((u) => u.id));
+  // 이름이 맞고 그 진로도 적혀 있으면 진로로 찾은 줄(고르면 목표까지 정해진다) 하나만 둔다
+  const named = byName([...units, ...firsts], query).filter((u) => found.as || !found.tracks.some((x) => x.unit.id === u.id));
+  const nameRow = (u: PairUnit): SearchRow => {
+    const { jobs = [], workplaces = [] } = careers.byUnit.get(u.id) ?? {};
+    const about = jobs.length > 0 ? t.foundJobs(jobs.slice(0, FOUND_JOBS), jobs.length) : workplaces.length > 0 ? singleMajor.fields(workplaces.slice(0, FOUND_PLACES)) : t.noJobs;
+    return { key: u.id, title: u.name, why: about, a: null, b: u.id, career: null };
+  };
+  // 이름으로 찾았으면 같은 뜻의 말로 바꿔 찾은 결과는 섞지 않는다
+  if (found.as && named.length > 0) return { rows: named.map(nameRow), as: null };
   const rows: SearchRow[] = [
+    ...named.map(nameRow),
     ...found.tracks.map((x) => ({ key: x.unit.id, title: x.unit.name, why: t.foundJobs(x.jobs.slice(0, FOUND_JOBS), x.jobs.length), a: null, b: x.unit.id, career: x.jobs[0] })),
     ...found.pairs.flatMap((r): SearchRow[] => {
       const [a, b] = first.has(r.from) ? [r.from, r.to] : [r.to, r.from];
@@ -286,13 +309,17 @@ export function buildCareerSearch(careers: TrackCareers, units: readonly PairUni
 
 /**
  * 진로를 찾아 고른 결과를 두 자리에 놓는다(D-058). 조합이면 그대로.
- * 트랙 하나면: 이미 다니는 학생은 제1트랙을 지키고 제2트랙에, 처음 온 사람은 그 트랙을 제1트랙에 두고 학교 추천 1순위 짝을 곁에 놓는다
+ * 트랙 하나면: 이미 다니는 학생은 제1트랙을 지키고 제2트랙에, 처음 온 사람은 그 트랙을 제1트랙에 두고 학교 추천 1순위 짝을 곁에 놓는다.
+ * 학과는 단일전공으로 졸업할 수 있으므로 처음 온 사람에게 짝을 붙이지 않는다(D-065)
  */
 export function pickFromSearch(row: SearchRow, input: { careers: TrackCareers; units: readonly PairUnit[]; firsts: readonly PairUnit[]; own: string | null }): { a?: string; b?: string } {
   if (row.a) return { a: row.a, b: row.b };
   if (row.b === input.own) return {};
+  // 제1전공으로만 고르는 자기 학부의 전공(예술학부)은 제1 자리에
+  if (input.own && !input.units.some((u) => u.id === row.b)) return { a: row.b };
   const unit = input.own ? undefined : input.firsts.find((u) => u.id === row.b);
   if (!unit) return { b: row.b };
+  if (unit.needsCheck) return { a: unit.id, b: NONE };
   const { rows } = buildPartners(input.careers, input.units, unit, row.career);
   const mate = rows.book[0] ?? rows.all[0];
   return mate ? { a: unit.id, b: mate.id } : { a: unit.id };

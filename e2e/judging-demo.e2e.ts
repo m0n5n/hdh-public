@@ -46,7 +46,7 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
     const main = page.locator('main').first();
     if (r.path === '/explore') {
       // 하고 싶은 일부터 찾는다(D-058): 찾은 조합을 누르면 두 트랙과 목표가 함께 정해진다
-      await main.getByLabel('진로 이름으로 찾기').fill('글로벌 데이터');
+      await main.getByLabel('진로 · 학과 · 트랙 이름으로 찾기').fill('글로벌 데이터');
       await main.locator('[data-pair-found]').getByRole('button', { name: /글로벌비즈니스트랙 \+ 산업공학트랙/ }).click();
     }
     if (r.path === '/change') await main.locator('select').filter({ has: page.locator('option[value="dept-convergence-security"]') }).first().selectOption('dept-convergence-security');
