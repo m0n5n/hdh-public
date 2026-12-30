@@ -3472,6 +3472,8 @@ export const ko = {
       },
       who: (name: string, grade: string) => `가상 학생 ${name} · ${grade}`,
       whoNew: '하고 싶은 일부터 골라요',
+      /** 보던 학생이나 내 정보가 남아 있을 때만 */
+      resume: '하던 것 이어서 보기',
       others: '다 짠 예시 보기',
       othersSub: '가상 학생 여덟 명 · 운영자 · 상담 교수',
       sso: '한성대 통합 로그인',

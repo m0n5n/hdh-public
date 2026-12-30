@@ -16,12 +16,12 @@ import { TRIAL_TYPES } from '../trialTypes';
 export { Onboarding as Input } from './Onboarding';
 
 export function Login() {
-  const { signIn, startTrial, signInAdmin, signInAdvisor, go, me } = useApp();
+  const { signIn, startTrial, signInAdmin, signInAdvisor, go, me, signedIn, role, student } = useApp();
   // AK-1: 체험 학생을 고른 뒤의 "어디부터 볼까요?" 시트는 뺐다(안내는 홈의 3단계 한 장과 사용법 한 페이지)
   // AK-2: 학생 고르기 대신 "어떤 학생인가요?" 카드 3장. 나머지는 "다른 학생 보기"에 접는다
-  // AO-1: 카드는 빈 로드맵(마친 학기만 채움)에서 시작한다. 1학년은 하고 싶은 일부터 고르고, 짜던 것이 있으면 이어서 연다
-  const start = (id: (typeof TRIAL_TYPES)[number]['id']) => (id ? startTrial(id) : me ? signIn('me', 'roadmap') : go('explore'));
+  // AO-1: 카드는 늘 빈 로드맵(마친 학기만 채움)에서 처음부터 시작한다. 하던 것은 카드 아래 한 줄에서 이어서 본다
   const t = ko.entry.trial;
+  const viewing = signedIn && role === 'student';
   return (
     <div>
       <PageTitle title={t.title} />
@@ -31,7 +31,7 @@ export function Login() {
           <li key={type}>
             <button
               type="button"
-              onClick={() => start(id)}
+              onClick={() => startTrial(id)}
               data-trial-type={type}
               className="hdh-press flex h-full min-h-[120px] w-full flex-col items-start gap-1 rounded-card border border-line bg-card p-4 text-left hover:border-blue hover:bg-tint"
             >
@@ -42,6 +42,12 @@ export function Login() {
           </li>
         ))}
       </ul>
+      {(viewing || me) && (
+        <button type="button" onClick={() => (viewing ? go('roadmap') : signIn('me', 'roadmap'))} data-trial-resume className="hdh-press mt-3 inline-flex min-h-[44px] items-center gap-1 text-body font-bold text-blue">
+          {t.resume} · {viewing ? student.name : ko.entry.meName}
+          <Icon name="chevron-right" size={16} />
+        </button>
+      )}
       <details className="group mt-6 rounded-card border border-line-soft" data-trial-others>
         <summary data-guide="trial-examples" className="hdh-press flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-2 px-4 text-body font-bold text-deep">
           <span>

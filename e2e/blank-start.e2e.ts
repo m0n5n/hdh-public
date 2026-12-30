@@ -16,6 +16,8 @@ test('1학년: 하고 싶은 일 → 빈 로드맵 → 과목 놓기 → 자동�
   await page.getByLabel('진로 이름으로 찾기').fill('게임');
   await page.locator('[data-pair-found] [data-partner]').first().click();
   await expect(page.locator('[data-pair-start]')).toBeVisible();
+  // 시작 단추는 고르는 순간 화면 안에 있다(목록 아래로 숨지 않는다)
+  await expect(page.getByRole('button', { name: '이 조합으로 로드맵 짜기' })).toBeInViewport();
   await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
   await page.waitForURL(/\/roadmap/);
   await ready(page);
@@ -81,6 +83,48 @@ test('3학년: 1 · 2학년과 지금 듣는 학기는 채워져 있고 4학년�
   await page.locator('[data-trial-others] summary').click();
   await page.locator('[data-guide="pick-kim"]').click();
   await expect(page.locator('[data-answer="when"]')).toContainText('2028년 2월에 졸업할 수 있어요');
+});
+
+test('체험 카드는 몇 번을 눌러도 처음부터: 다른 학생을 보다가 1학년을 눌러도 찾는 칸만 보이고, 하던 것은 한 줄로 이어서 본다', async ({ page }) => {
+  // 먼저 복학생으로 보던 브라우저
+  await page.goto('/#song/roadmap');
+  await ready(page);
+  const card = async (type: string) => {
+    await page.goto('/login');
+    await ready(page);
+    await page.locator(`[data-trial-type="${type}"]`).click();
+    await ready(page);
+  };
+  await card('freshman');
+  await expect(page).toHaveURL(/\/explore$/);
+  await expect(page.locator('[data-pair-direct]')).toBeVisible();
+  await expect(page.locator('[data-pair-start]')).toHaveCount(0);
+  await expect(page.locator('header').first()).not.toContainText('송바름');
+  // 1학년으로 다 채운 뒤 다시 1학년: 또 빈 로드맵에서 시작한다
+  for (const again of [false, true]) {
+    if (again) await card('freshman');
+    await page.getByLabel('진로 이름으로 찾기').fill('게임');
+    await page.locator('[data-pair-found] [data-partner]').first().click();
+    await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
+    await page.waitForURL(/\/roadmap/);
+    await ready(page);
+    await expect(page.locator('[data-term-empty]')).toHaveCount(8);
+    await page.locator('[data-tray-fill]').click();
+    await expect(page.locator('[data-tray]')).toHaveCount(0);
+  }
+  // 3학년도 두 번째에 다시 빈 4학년에서
+  await card('current');
+  await page.locator('[data-tray-fill]').click();
+  await expect(page.locator('[data-tray]')).toHaveCount(0);
+  // 하던 것 이어서 보기: 채운 채로
+  await page.goto('/login');
+  await ready(page);
+  await expect(page.locator('[data-trial-resume]')).toContainText('김상상');
+  await page.locator('[data-trial-resume]').click();
+  await expect(page).toHaveURL(/\/roadmap$/);
+  await expect(page.locator('[data-tray]')).toHaveCount(0);
+  await card('current');
+  await expect(page.locator('[data-term-empty]')).toHaveCount(2);
 });
 
 test('열리지 않는 학기에는 놓이지 않고 까닭을 말한다(PC 끌기)', async ({ page }) => {
