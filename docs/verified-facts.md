@@ -82,6 +82,8 @@
 | 영어 우수자 영어커뮤니케이션 면제(교양 31학점은 그대로), 상상력인재학부(2025학번부터) 한성 이마기난스 → 창의융합 전공탐색·AI＋X 전공탐색 | 학업이수가이드 p.16~17 | `englishExemption`, `variants`, 학생 정보 `englishExempt` |
 | 1학년 교양필수의 단과대학별 일괄 등록 학기 | 학업이수가이드 p.16 | `offeringByCollege`, 로드맵 초안 |
 | 평점 A+ 4.5 ~ F 0, 총 평점평균 = 총 평점계 / 총 신청학점수(11학번 이후 F 포함) | [성적](https://www.hansung.ac.kr/hansung/6231/subview.do) | `evaluate.ts` GRADE_POINT |
+| 상상력인재학부(자유전공): 2학년이 되기 전에 두 전공을 고른다. 제1트랙은 예술학부를 뺀 43개, 제2트랙은 예술학부까지 48개(성인학습자단과대학 · 계약학과 · 외국인학부 제외). 2026-12-30 확인 | https://www.hansung.ac.kr/hansung/6023/subview.do | `src/lib/curriculum/directory.ts`의 `openMajorEntries`, `tests/first-visit.test.ts` |
+| 신입생이 고르는 트랙은 2026 트랙가이드북의 38개. 책자에 없는 옛 트랙 11개는 2025학번까지의 학생에게만 보인다 | 2026 트랙가이드북, 2026 학업이수가이드 p.15 | `src/features/entry/viewModel.ts`의 `currentUnits` |
 | AI 활용 마이크로디그리 과목코드: AI와 SW 기초 GEN0926, 생활속의 빅데이터 GEN0726, 생활속의 인공지능 GEN0727, 생성형 AI의 활용 GEN0960 | 상상력교양대학 교육과정소개 | `units/md-ai.json` |
 | 교과목명 변경·대체 인정 관계 | 학업이수가이드 p.20~25 | `substitutions.json` |
 
@@ -177,6 +179,7 @@
 | 상시·반복 표시: 같은 이름 활동이 2025·2026학년도 모두 운영된 것(21개)만 "해마다 다시 받을 수 있어요". 해마다 포인트를 다시 주는지는 확인하지 않음 | `operated.json` recurring | 운영부서 |
 | 지난 학기 운영 기록을 기록하면 그 학기 한도(200)를 다시 세지 않고 졸업 인정에 그대로 더함(그 학기 전체 포인트를 몰라서) | `lib/extracurricular/operated.ts` recordOperated | 스마트자기관리시스템 |
 | 6칸 요약의 전체 누적 = 졸업 인정 + 이번 학기 한도를 넘긴 포인트(지난 학기 소멸분은 자료에 없어 넣지 않음) | `lib/extracurricular/operated.ts` pointSummary | 스마트자기관리시스템 |
+| 비교과 포인트 붙여넣기: 스마트자기관리시스템 화면을 복사했을 때 글이 놓이는 모양은 보지 못함. "졸업 인정"이라는 칸 이름 바로 옆 · 아래 · 위의 숫자만 읽고, 확실하지 않으면 읽지 않고 직접 적게 함. 활동별 점수는 더하지 않음(학기 한도 · 이월 때문에 졸업 인정과 다름) | `lib/entry/parse-points.ts` | 스마트자기관리시스템 마이페이지 › 비교과 포인트 내역 |
 | 학번에 맞는 트랙·학과·부전공·MD 판이 없으면(예: 21학번) 가장 가까운 판(2023학번)으로 계산하고 "학부(과)에 확인해요"를 붙임 | `lib/curriculum/load.ts` nearestUnitVersion, versionNotes | 학부(과) |
 | 평균평점 버림 표시(위 "종합정보시스템 성적 화면에서 관찰한 것") | `features/gpa.ts` | 학사운영팀 |
 | 트랙변경 뒤 일반선택으로 들은 새 전공 과목이 전공으로 인정되는지(부전공과 같은 pending으로 계산) | `lib/change` pending, graduationOutlook | 학사운영팀 |

@@ -195,7 +195,7 @@ export function moreGroups(): WayGroup[] {
     {
       id: 'plan',
       label: g.plan,
-      items: [entry('how-to-use', ko.howTo.title, ko.howTo.desc, 'question'), item('timetable', 'timetable', 'calendar'), item('checklist', 'todo', 'check'), item('calendar', 'calendar', 'calendar')],
+      items: [entry('how-to-use', ko.howTo.title, ko.howTo.desc, 'question'), item('timetable', 'timetable', 'calendar'), entry('todo', ko.way.agenda.name, ko.way.agenda.desc, 'check')],
     },
     {
       id: 'help',

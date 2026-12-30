@@ -160,6 +160,8 @@ export const ko = {
   way: {
     top: { home: '홈', roadmap: '로드맵', grad: '졸업요건', activities: '비교과', consult: '상담' },
     homeDesc: '내 목표와 졸업 시기, 지금 할 일',
+    /** 할 일과 학사일정은 한 화면의 두 탭이라 메뉴에는 한 줄로 */
+    agenda: { name: '할 일 · 학사일정', desc: '지금 할 일, 신청 기간과 마감' },
     bottomLabel: '주요 메뉴(아래)',
     more: '더 보기',
     moreOf: (current: string) => `더 보기: ${current}`,
@@ -3607,8 +3609,6 @@ export const ko = {
       none: '아직 넣은 과목이 없어요',
       leave: '지난 휴학 학기 수',
       leaveHint: (n: number) => (n > 0 ? `성적표의 빈 학기로 ${n}학기로 어림했어요` : '성적표에 빈 학기가 없어요'),
-      points: '비교과 누적 포인트(선택)',
-      pointsHint: '"졸업 인정 비교과 포인트"(모르면 비워요)',
     },
     goal: {
       title: '목표를 알려 주세요',
