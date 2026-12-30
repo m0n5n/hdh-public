@@ -97,7 +97,7 @@ export function useHub() {
   // 할 일 전체(급한 순). 홈은 앞 3개를 보이고 "할 일 전체"로 나머지를 펼친다. 이수 현황은 맨 앞 하나(D-016 P-5)
   const allTodos = useMemo(
     () =>
-      freshmanTodos({ completedTerms: student.completedTerms, trackSelect: nextTrackSelect(today), today, todos: pickTopTodos({
+      freshmanTodos({ completedTerms: student.completedTerms, isDept: cur.units.get(student.slots.primary)?.kind === 'department', trackSelect: nextTrackSelect(today), today, todos: pickTopTodos({
         consult: consultTodoViews(cTodos),
         oneYear: oneYearTodos(nav.path, nameOf),
         todos: todosFor(studentId, student, assessment, today, representative),

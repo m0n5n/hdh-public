@@ -113,6 +113,8 @@ export function sectionTabs(top: TopId, isDept = false): WayTabs | null {
 /** 지금 화면의 탭 한 줄. 홈 묶음에서는 할 일 화면만 탭(할 일 · 학사일정)이 있다 */
 export function tabsOf(screen: ScreenId, isDept = false): WayTabs | null {
   if (screen === 'todo') return { main: [t('todo', ko.tabs.todo), t('calendar', ko.tabs.calendar)], more: [] };
+  // 졸업요건 첫 화면은 탭을 두지 않는다. 졸업 내비 · 재수강 · 휴학은 맨 아래 접힌 칸에서 가고(AO-2), 간 화면에서는 탭으로 돌아온다
+  if (screen === 'status' || screen === 'check') return null;
   const top = SCREEN_TOP[screen];
   return top ? sectionTabs(top, isDept) : null;
 }

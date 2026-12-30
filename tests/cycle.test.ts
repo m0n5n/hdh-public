@@ -103,10 +103,10 @@ describe('체크리스트', () => {
     expect(checklistFor(items, only, n, []).map((e) => e.id)).not.toContain('change-apply');
   });
 
-  it('학기 마무리: 성적 입력·Wrapped·다음 학기 계획·상담 점검', () => {
+  it('학기 마무리: 성적 입력·다음 학기 계획·상담 점검', () => {
     const n = cycleNow(cal, '2026-12-10');
     if (!n.known) throw new Error('known');
-    expect(checklistFor(items, cal, n, []).map((e) => e.id)).toEqual(['grade-entry', 'wrapped', 'next-plan', 'consult-check']);
+    expect(checklistFor(items, cal, n, []).map((e) => e.id)).toEqual(['grade-entry', 'next-plan', 'consult-check']);
   });
 
   it('체크는 학기별로 저장한다(다른 학기 값은 그대로)', () => {

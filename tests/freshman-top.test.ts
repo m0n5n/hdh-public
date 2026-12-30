@@ -9,6 +9,10 @@ const cal = loadCalendar();
 const track = (list: HomeTodo[]) => list.find((t) => t.id === 'cond')!;
 
 describe('freshmanTodos', () => {
+  it('학과 소속 1학년에게는 트랙 고르기를 말하지 않는다', () => {
+    const v = freshmanTodos({ completedTerms: 0, isDept: true, todos: [], trackSelect: null, today: '2026-10-01' });
+    expect(v.map((x) => x.id)).toEqual(['alumni']);
+  });
   it('2학기 이상 마친 학생은 할 일 그대로', () => {
     expect(freshmanTodos({ completedTerms: 2, todos, trackSelect: null, today: '2026-10-01' })).toEqual(todos);
   });

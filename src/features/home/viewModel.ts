@@ -510,7 +510,7 @@ export function swipeDone(dx: number, width: number): boolean {
  * 트랙 고르기 줄에 신청까지 남은 날을 붙이고(줄이 없으면 더한다), 선배 로드맵(예시) 줄이 없으면 맨 뒤에 더한다(AL-2). 그 밖의 학생은 그대로.
  * trackSelect: 학사일정의 다음(또는 지금) 트랙선택 신청 기간(lib/calendar nextPeriod). 오늘 날짜는 인자로 받는다. 다음 기간이 없으면 날짜를 지어내지 않는다.
  */
-export function freshmanTodos(input: { completedTerms: number; todos: readonly HomeTodo[]; trackSelect: { start: string; end: string; ongoing: boolean } | null; today: string }): HomeTodo[] {
+export function freshmanTodos(input: { completedTerms: number; /** 학과 소속(트랙을 고르지 않는다) */ isDept?: boolean; todos: readonly HomeTodo[]; trackSelect: { start: string; end: string; ongoing: boolean } | null; today: string }): HomeTodo[] {
   if (input.completedTerms >= 2) return [...input.todos];
   const t = ko.home.freshman;
   const p = input.trackSelect;
@@ -518,7 +518,7 @@ export function freshmanTodos(input: { completedTerms: number; todos: readonly H
   const line = !p ? t.trackUnknown : p.ongoing ? t.trackOpen(Number(p.end.slice(5, 7)), Number(p.end.slice(8, 10))) : t.trackDays(Number(p.start.slice(5, 7)), Number(p.start.slice(8, 10)));
   const has = input.todos.some((x) => x.id === TRACK_TODO);
   const track: HomeTodo = { id: TRACK_TODO, title: ko.demoTodo.cond, reason: line, to: 'explore', urgent: false, when };
-  const todos = has ? input.todos.map((x) => (x.id === TRACK_TODO ? { ...x, when } : x)) : [...input.todos.slice(0, 1), track, ...input.todos.slice(1)];
+  const todos = input.isDept ? input.todos.filter((x) => x.id !== TRACK_TODO) : has ? input.todos.map((x) => (x.id === TRACK_TODO ? { ...x, when } : x)) : [...input.todos.slice(0, 1), track, ...input.todos.slice(1)];
   return todos.some((x) => x.to === 'shared') ? todos : [...todos, { id: 'alumni', title: t.shared, reason: ko.demoTodo.alumniReason, to: 'shared', urgent: false }];
 }
 /** 트랙 고르기 할 일의 id(features/demo/data.ts todosFor와 같다) */

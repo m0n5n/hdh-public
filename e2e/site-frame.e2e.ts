@@ -52,14 +52,13 @@ test('깊은 화면에는 탭 대신 "돌아가기" 하나: 지나온 화면이 
   await expect(page.locator('main [data-back]')).toHaveCount(0);
 });
 
-test('화면 안 탭 한 줄(AN-4): 졸업요건 / 졸업 내비 / 재수강, 휴학은 더 보기', async ({ page }) => {
+test('화면 안 탭 한 줄(AN-4): 졸업요건에는 없고, 졸업 내비에서 재수강 · 휴학 · 졸업요건으로', async ({ page }) => {
   await page.goto('/#kim/status');
   await ready(page);
   const nav = page.getByRole('navigation', { name: '이 화면의 탭' });
+  await expect(nav).toHaveCount(0);
+  await page.goto('/navigate');
   await expect(nav.locator('[data-way-tab]')).toHaveText(['졸업요건', '졸업 내비', '재수강']);
-  await expect(nav.getByRole('link', { name: '졸업요건', exact: true })).toHaveAttribute('aria-current', /page|true/);
-  await openTab(page, '졸업 내비');
-  await expect(page).toHaveURL(/\/navigate$/);
   await expect(nav.getByRole('link', { name: '졸업 내비', exact: true })).toHaveAttribute('aria-current', /page|true/);
   await openTab(page, '휴학하면?');
   await expect(page).toHaveURL(/tab=timemachine/);
