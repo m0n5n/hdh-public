@@ -892,10 +892,6 @@ html[data-motion='reduce'] .hdh-skeleton::after {
   .hdh-collapse {
     visibility: visible;
   }
-  /* 상담 준비 카드: 옆 칸(공유·기록)을 숨기고 카드만 한 칸으로 */
-  .print-single {
-    display: block !important;
-  }
   /* AF-4: 한 장 인쇄 화면(상담 준비 카드)에서는 화면 머리(카드 제목과 같은 말)를 빼고 카드만 */
   [data-print-card] [data-page-title] {
     display: none !important;

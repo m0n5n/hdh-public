@@ -1,5 +1,5 @@
 {
-  "_note": "기능 목록의 원본(G-1). 가이드(/guide)·투어(코치)·/help 기능 한눈에·첫 화면 기능 소개·ⓘ가 모두 이 파일의 이름과 한 줄 설명을 읽는다(화면 문구 ko.hub.features·ko.hub.uses·ko.landing.core는 이 파일에서 만든다). features: 메뉴·묶음 화면에 있는 기능(키는 features/hub/groups.ts와 같아야 한다, tests/guide-features.test.ts). start: 시작하기 묶음(메뉴 밖). name 이름 · desc 한 줄 설명(무엇을 대신해 주는지) · who 어떤 학생에게 필요한지(학생 말투) · uses 이럴 때 써요 문장 · group 묶음(start 시작하기 / plan 계획 / check 현황 / act 활동 / help 상담·도움) · screen 들어가는 화면 id(deptScreen: 학과 소속이면) · time 걸리는 시간 · chapter 가이드 장 id(src/data/guide/scenes). find: 통합 검색이 찾는 말(옛 이름·평소 말, AC-2).",
+  "_note": "기능 목록의 원본(G-1). 가이드(/guide)·투어(코치)·/help 기능 한눈에·ⓘ가 모두 이 파일의 이름과 한 줄 설명을 읽는다(화면 문구 ko.hub.features·ko.hub.uses는 이 파일에서 만든다). features: 메뉴·묶음 화면에 있는 기능(키는 features/hub/groups.ts와 같아야 한다, tests/guide-features.test.ts). start: 시작하기 묶음(메뉴 밖). name 이름 · desc 한 줄 설명(무엇을 대신해 주는지) · who 어떤 학생에게 필요한지(학생 말투) · uses 이럴 때 써요 문장 · group 묶음(start 시작하기 / plan 계획 / check 현황 / act 활동 / help 상담·도움) · screen 들어가는 화면 id(deptScreen: 학과 소속이면) · time 걸리는 시간 · chapter 가이드 장 id(src/data/guide/scenes). find: 통합 검색이 찾는 말(옛 이름·평소 말, AC-2).",
   "groups": {
     "start": "시작하기",
     "plan": "계획",
@@ -626,33 +626,6 @@
       "screen": "home",
       "time": "30초",
       "chapter": "start"
-    }
-  },
-  "landing": {
-    "plan": {
-      "feature": "roadmap",
-      "title": "한 장 진로 로드맵",
-      "line": "학기별 계획과 점검"
-    },
-    "left": {
-      "feature": "status",
-      "title": "졸업요건 한눈에",
-      "line": "남은 것을 표 하나로"
-    },
-    "change": {
-      "feature": "change",
-      "title": "트랙 바꾸면? 미리 계산",
-      "line": "바꾸기 전에 졸업 시기"
-    },
-    "miss": {
-      "feature": "navigate",
-      "title": "놓치면 1년 밀리는 것",
-      "line": "한 학기만 열리는 과목·마감"
-    },
-    "consult": {
-      "feature": "consultCard",
-      "title": "상담 준비 카드",
-      "line": "교수님께 보여 줄 한 장"
     }
   }
 }

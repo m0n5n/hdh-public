@@ -66,14 +66,10 @@ describe('기능 목록(features.json)', () => {
     for (const id of ids) expect(featuresOfChapter(id).length, id).toBeGreaterThan(0);
   });
 
-  it('화면 문구(기능 이름·한 줄 설명·"이럴 때 써요"·첫 화면 핵심 기능)는 이 목록에서 나온다', () => {
+  it('화면 문구(기능 이름·한 줄 설명·"이럴 때 써요")는 이 목록에서 나온다', () => {
     for (const [k, f] of Object.entries(raw.features)) {
       expect(ko.hub.features[k as keyof typeof ko.hub.features]).toEqual({ name: f.name, desc: f.desc });
       expect(ko.hub.uses[k as keyof typeof ko.hub.uses]).toEqual(f.uses);
-    }
-    for (const [k, c] of Object.entries(raw.landing)) {
-      expect(ko.landing.core[k as keyof typeof ko.landing.core]).toEqual({ title: c.title, line: c.line });
-      expect(Object.keys(raw.features), k).toContain(c.feature);
     }
   });
 

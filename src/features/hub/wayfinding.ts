@@ -227,9 +227,9 @@ export function whereOf(to: Destination, isDept: boolean): string | null {
   if (to === 'community') return ko.way.where(topName('consult'), ko.way.tabs.consult);
   if (to === 'status') return ko.way.where(topName('grad'), ko.way.tabs.requirements);
   if (to === 'questions') return ko.way.where(topName('consult'), ko.way.tabs.consult);
-  // 바닥에서 뺀 화면: 소개 안(자료 신뢰 · 개인정보)과 사용법 안(도움)
+  // 바닥에서 뺀 화면: 소개 안(자료 신뢰 · 개인정보)과 사용법(도움. 사용법의 도움 링크는 AO에서 뺐지만 같은 자리로 말한다)
   if (to === 'sources' || to === 'privacy') return ko.way.where(ko.howTo.more.about, ko.hub.features[to].name);
-  if (to === 'help') return ko.way.where(ko.howTo.title, ko.howTo.more.help);
+  if (to === 'help') return ko.howTo.title;
   if (to === 'career') return ko.way.where(topName('roadmap'), ko.way.tabs.roadmap);
   const top = SCREEN_TOP[screen];
   if (!top) return null;

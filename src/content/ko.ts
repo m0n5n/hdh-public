@@ -7,8 +7,6 @@ import guide from '../data/guide/features.json';
 type GuideFeatureKey = keyof typeof guide.features;
 const GUIDE_FEATURES = Object.fromEntries(Object.entries(guide.features).map(([k, v]) => [k, { name: v.name, desc: v.desc }])) as unknown as Record<GuideFeatureKey, { name: string; desc: string }>;
 const GUIDE_USES = Object.fromEntries(Object.entries(guide.features).map(([k, v]) => [k, v.uses])) as unknown as Record<GuideFeatureKey, readonly string[]>;
-type GuideCoreKey = keyof typeof guide.landing;
-const GUIDE_LANDING = Object.fromEntries(Object.entries(guide.landing).map(([k, v]) => [k, { title: v.title, line: v.line }])) as unknown as Record<GuideCoreKey, { title: string; line: string }>;
 
 const terms = (n: number) => (n === 1 ? '한 학기' : `${n}학기`);
 const months = (m: number[]) => m.map((x) => `${x}월`).join('·');
@@ -926,7 +924,6 @@ export const ko = {
   },
   landing: {
     promise: '졸업까지 뭘 들어야 하는지, 대신 계산해 드려요',
-    sub: '성적표 넣으면 졸업까지 한 장',
     mine: '내 성적표로 시작',
     findPair: '내 로드맵 짜기',
     /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
@@ -941,71 +938,19 @@ export const ko = {
       ask: { title: '물어보기', line: '학과 사무실에 전화하기 전에 물어봐요.' },
     },
     resume: '내 졸업 계획 보기',
-    demo: '체험해 보기',
-    tour: '3분 둘러보기',
-    coreTitle: '이런 걸 대신 해 줘요',
-    who: (name: string, grade: string) => `체험 학생 ${name}(${grade}) 값으로 계산했어요`,
-    open: (screen: string) => `${screen} 체험으로 열기`,
-    loading: '화면 조각을 불러오는 중이에요',
-    more: (n: number) => `외 ${n}과목`,
-    /** 핵심 기능 5개의 제목과 한 줄: 기능 목록(src/data/guide/features.json)의 landing */
-    core: GUIDE_LANDING,
-    /** AA: 숫자를 앞세우지 않는다. 개수는 펼침 버튼에만 */
-    moreTitle: '필요할 때 꺼내 쓰는 기능들',
-    moreAll: (n: number) => `그 밖에 ${n}개 기능 모두 보기`,
-    moreFold: '기능 목록 접기',
     trustTitle: '믿을 수 있게',
-    trust: {
-      sources: { label: '학교 공개 자료', unit: '종' },
-      rules: { label: '교육과정 규칙', unit: '개' },
-      tests: { label: '테스트', unit: '개' },
-    },
     trustNote: '배포할 때 직접 센 숫자예요',
     /** 테스트 수가 무엇인지 드러내는 작은 줄(AA, 정의는 docs/measure/numbers.md): 끝-끝 테스트는 넣지 않은 수 */
     testsNote: '배포할 때 돌려 통과한 계산 · 데이터 · 화면 값 테스트 수예요',
-    steps: [
-      { title: '성적 화면 복사', line: '종합정보시스템에서 복사해요', art: 'books' },
-      { title: '붙여넣기', line: '과목을 알아서 읽어요', art: 'checklist' },
-      { title: '계획 받기', line: '학기별 계획이 나와요', art: 'cap' },
-    ],
     privacy: '이름·학번은 저장 안 해요. 성적은 이 브라우저에만 둬요',
     /** W-2(D-022) 웹사이트형 첫 화면 */
     /** 두 톤 제목: 앞부분은 회색, 뒷부분은 진하게. 이어 붙이면 promise와 같은 문장 */
     /** 두 톤 제목(D-026): 핵심 낱말 하나(accent)만 주색, 나머지는 기본 글자색. accent는 strong 안에 있는 낱말이다 */
     promiseTone: { soft: '졸업까지 뭘 들어야 하는지,', strong: '대신 계산해 드려요', accent: '계산' },
-    /** 제목 위 알약 배지 한 줄: 실제 값(졸업요건 규칙이 있는 가장 이른 학번, 규칙 갱신일) */
-    badge: (fromYear: number, m: number, d: number) => `한성대 ${fromYear}학번부터의 교육과정 기준 · 규칙 갱신 ${m}월 ${d}일`,
     /** 버튼 아래 믿음 한 줄: 빌드 때 센 실제 숫자만(테스트 수를 세지 못했으면 그 부분은 뺀다) */
     proof: (tests: number | null, sources: number) => [tests !== null ? `자동 테스트 ${tests.toLocaleString()}개 통과` : null, `학교 공개 자료 ${sources.toLocaleString()}종 기준`].filter(Boolean).join(' · '),
-    scroll: '아래로 내리면 이어져요',
-    heroCard: {
-      label: '체험 학생의 학기별 로드맵',
-      terms: '학기와 학점',
-      extra: '추가',
-      termAria: (state: string) => `학점 · ${state}`,
-      when: (degree: string) => `지금 계획이면 ${degree}`,
-      next: (courses: number, credits: number) => `다음 학기 ${courses}과목 · ${credits}학점`,
-    },
     trustChips: { label: '계산에 쓰는 자료', items: ['한성대 공개 교육과정표', '학사 안내', '비교과 가이드북', '시간표 2016~2026 기준'] },
-    corridor: {
-      name: '학기 복도',
-      title: '남은 학기가 이렇게 채워져요',
-      lead: '체험 학생 계획',
-      state: { done: '마침', now: '수강 중', plan: '계획' },
-      /** 카드를 앞으로 꺼내면(마우스·초점·누르기) 보이는 한 줄 */
-      detail: (courses: number, credits: number) => `${courses}과목 · ${credits}학점`,
-      door: (degree: string) => `졸업 ${degree}`,
-      /** 카드 줄 위 작은 세 단계(AD-1: 예전 세 토막 문장을 낱말로) */
-      steps: ['넣기', '배치', '졸업 시기'],
-      loading: '학기 복도를 불러오는 중이에요',
-    },
     stats: { sources: { label: '학교 공개 자료', unit: '종' }, rules: { label: '교육과정 규칙', unit: '개' }, tests: { label: '자동 테스트', unit: '개' }, students: { label: '체험 학생', unit: '명' } },
-    differTitle: '다른 곳과 다른 점 세 가지',
-    differ: [
-      { icon: 'check', title: '그리는 순간 판정', line: '과목을 놓으면 바로 다시 세요', art: 'checklist' },
-      { icon: 'swap', title: '트랙 바꾸면 졸업 시기까지', line: '인정 학점·졸업 연월 먼저', art: 'signpost' },
-      { icon: 'community', title: '상담으로 이어 줌', line: '한 장 정리해 링크로', art: 'chat' },
-    ],
     trustName: '믿을 수 있는 이유',
     trustHeading: '계산은 규칙으로만 해요',
     trustPoints: [
@@ -1014,7 +959,6 @@ export const ko = {
       { title: '학교 확인 필요', line: '모르는 건 그렇다고 써요' },
     ],
     trustLink: '자료 신뢰 보기',
-    moreName: '기능',
     faqTitle: '시작하기 전에 궁금한 것',
     faq: [
       { q: '로그인해야 쓸 수 있나요?', a: '아니요. 바로 써요.' },
@@ -1023,7 +967,6 @@ export const ko = {
       { q: '결과를 그대로 믿어도 되나요?', a: '참고용이에요. 최종 확인은 학사 안내에서 해요.' },
       { q: '우리 학과도 되나요?', a: '트랙·학과 71개 단위가 들어 있어요.' },
     ],
-    finalLine: '학생을 고르면 바로 보여요',
   },
   /** K-MOOC·외부 강좌 빠른 입력(Y-1, 졸업요건 화면). 규칙은 K-1 그대로 */
   quickKmooc: {
