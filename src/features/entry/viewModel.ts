@@ -1,7 +1,8 @@
 // 성적표 붙여넣기·온보딩 화면에 보일 값. 계산은 lib/entry(인식·검산)와 lib/engine(판정)이 하고, 여기서는 문장과 줄을 만든다.
+import { records } from '../../content/records';
 import { ko } from '../../content/ko';
 import { affiliationReform, unitReform, type Directory } from '../../lib/curriculum/directory';
-import { selectBundle, type Curriculum } from '../../lib/curriculum/load';
+import { selectBundle, type Curriculum, matchInVersion } from '../../lib/curriculum/load';
 import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { assess, type Report } from '../../lib/engine';
 import { attendedTerms, checkTotals, sumCourses, unknownCourses, type CheckStatus, type ParsedTerm, type TotalsCheck, type TranscriptParse } from '../../lib/entry/parse-transcript';
@@ -40,6 +41,8 @@ export interface UnknownRow {
   credits: number;
   grade: string;
 }
+/** 한 학기 최대 21학점 + 계절학기 6학점 */
+export const HEAVY_TERM = 27;
 export interface TranscriptView {
   /** 과목이 하나라도 있으면 true */
   any: boolean;
@@ -52,6 +55,8 @@ export interface TranscriptView {
   overall: CheckRow;
   /** 계절학기가 있으면 안내 문장 */
   seasonNote: string | null;
+  /** 한 학기에 들을 수 없는 학점(두 학기가 합쳐졌을 때) */
+  heavy: string | null;
   courses: CourseRow[];
   unknown: UnknownRow[];
   unread: string[];
@@ -90,6 +95,7 @@ export function buildTranscriptView(p: TranscriptParse, isKnown: (code: string) 
     terms: check.terms.map((c) => row(c, labelOf.get(c.key) ?? c.key)),
     overall: row(check.overall, e.overall),
     seasonNote: p.terms.some((t) => t.season) ? e.seasonNote : null,
+    heavy: p.terms.filter((t) => !t.season && t.courses.reduce((n, c) => n + c.credits, 0) > HEAVY_TERM).map((t) => `${labelOf.get(t.key) ?? t.key} · ${records.heavyTerm}`)[0] ?? null,
     courses: p.courses.map((c) => ({
       key: `${c.termKey}:${c.code}:${c.line}`,
       term: labelOf.get(c.termKey) ?? c.term,
@@ -282,6 +288,42 @@ export function searchCourses(cur: Curriculum, query: string, limit = 8): Option
     if (out.length >= limit) break;
   }
   return out;
+}
+
+/** 그 과목이 들어 있는 내 전공 자리(코드가 바뀐 같은 과목도 본다). 없으면 null */
+export function majorOf(cur: Curriculum, s: Student, code: string): Area | null {
+  try {
+    const hit = selectBundle(cur, s).slots.find((slot) => matchInVersion(cur, slot.version, code));
+    return hit ? (hit.role as Area) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 성적표에 이수구분이나 트랙 이름이 없어 어림한 자리를 고른 전공의 과목표로 바로잡는다(결정 79).
+ * 구분 칸이 없으면 과목표에 있는 자리 → 교양 → 일반선택. "전필"처럼 전공인 것만 알면 과목표에 있는 자리(없으면 그대로)
+ */
+export function settleAreas(cur: Curriculum, s: Student, p: TranscriptParse): Student {
+  const guessed = new Map(p.courses.filter((c) => c.areaGuessed).map((c) => [`${c.term}:${c.code}`, c.category]));
+  if (guessed.size === 0) return s;
+  return {
+    ...s,
+    records: s.records.map((r) => {
+      const category = guessed.get(`${r.term}:${r.code}`);
+      if (category === undefined) return r;
+      return { ...r, area: majorOf(cur, s, r.code) ?? (category === null ? guessArea(cur, s, r.code) : r.area) };
+    }),
+  };
+}
+
+/** 성적표에는 일반선택인데 내 전공 과목표에 있는 과목 */
+export function claimable(cur: Curriculum, s: Student): { code: string; term: string; area: Area }[] {
+  return s.records.flatMap((r) => {
+    if (r.area !== 'free' || r.grade === 'F' || r.grade === 'NP') return [];
+    const area = majorOf(cur, s, r.code);
+    return area ? [{ code: r.code, term: r.term, area }] : [];
+  });
 }
 
 /** 수강 중 과목이 세어질 자리: 제1·제2 자리 과목표에 있으면 그 자리, 교양 과목이면 교양, 아니면 일반선택 */

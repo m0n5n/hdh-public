@@ -473,7 +473,13 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
           problems.push({ kind: 'already-passed', term: pt.term, code });
           continue;
         }
-        credits += course.credits;
+        // 계절학기 과목: 학기 한도가 아니라 계절학기 한도로 센다. 8학기 뒤에는 들을 수 없다
+        if (item.season && !seasonalEligible(pt.term)) {
+          problems.push({ kind: 'seasonal-ineligible', term: pt.term, credits: course.credits, limit: SEASONAL_ELIGIBLE_TERMS, name: course.name });
+          continue;
+        }
+        if (item.season) seasonalCredits += course.credits;
+        else credits += course.credits;
         if (retake) {
           retakeCredits += course.credits;
           if (!retake.isF) retakeLimitCredits += course.credits;
@@ -485,7 +491,7 @@ export function checkRoadmap(student: Student, roadmap: Roadmap, cur: Curriculum
         plannedNow.push(code);
         // 통과한 과목의 재수강은 이수 학점을 다시 세지 않는다(마지막 성적만 남고 학점은 한 번). 평점은 재수강 계산기에서 본다
         if (!(retake && done)) plannedRecords.push({ term: plannedTermKey(pt.term), code, grade: 'P', area: item.area, ...(item.source && item.source !== 'regular' ? { source: item.source } : {}) });
-        if (!isOffered(cur, code, semester)) problems.push({ kind: 'not-offered', term: pt.term, code, semester });
+        if (!item.season && !isOffered(cur, code, semester)) problems.push({ kind: 'not-offered', term: pt.term, code, semester });
         for (const requires of unmetPrerequisites(cur, versions, code, passed, plannedEarlier)) problems.push({ kind: 'prerequisite', term: pt.term, code, requires });
         const recommendedSource = recommendedPrerequisiteSource(versions, code);
         if (recommendedSource) for (const requires of unmetPrerequisites(cur, versions, code, passed, plannedEarlier, 'recommended')) problems.push({ kind: 'recommended-prerequisite', term: pt.term, code, requires, source: recommendedSource });

@@ -401,6 +401,10 @@ export const RecordSchema = z.object({
   retake: z.boolean().optional(),
   /** 학점 출처(K-MOOC, 외부사이버 등). 비우면 정규(외부사이버 U121·U122 과목은 과목코드로 안다, credit-sources.ts sourceOfCode) */
   source: CreditSourceIdSchema.optional(),
+  /** 계절학기에 들은 과목(여름: 그해 1학기 뒤, 겨울: 2학기 뒤). 이것만 있는 학기는 다닌 학기로 세지 않는다 */
+  season: z.enum(['summer', 'winter']).optional(),
+  /** 성적표에는 일반선택인데 학생이 전공으로 세기로 한 과목. 학교에 이수구분 변경을 신청해야 인정된다(결정 79) */
+  claimed: z.boolean().optional(),
 });
 export type CourseRecord = z.infer<typeof RecordSchema>;
 

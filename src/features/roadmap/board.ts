@@ -2,6 +2,7 @@
 // 판정은 계산 모듈(checkRoadmap · reviewRoadmap · movePlan · courseOptions)이 하고 여기서는 자리와 문장만 만든다. 컴포넌트는 이 값만 그린다.
 import { careerGoal } from '../../content/careerGoal';
 import { courseRows } from '../../content/courseRows';
+import { records as recordText } from '../../content/records';
 import { ko } from '../../content/ko';
 import { classHoursOf } from '../../lib/curriculum/class-hours';
 import type { Curriculum } from '../../lib/curriculum/load';
@@ -10,7 +11,9 @@ import type { CategoryHue } from '../../lib/curriculum/hues';
 import type { Area, Student } from '../../lib/curriculum/schema';
 import { hasPassed, passedCodes } from '../../lib/engine/evaluate';
 import { termLabel } from '../../lib/engine/graduation';
+import type { Report } from '../../lib/engine';
 import { ADVISORY_PROBLEMS, calendarOf, type CourseOptionsOptions, capCredits, courseOptions, fillSlot, inSession, isExtraTerm, movePlan, semestersBetween, withCombination, type MoveBlock, type PlanItem, type PlanProblem, type ReviewAction, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { HEAVY_TERM } from '../entry/viewModel';
 import { courseLabel, courseName, areaName } from '../names';
 import { buildCreditsBoard } from '../status/boardViewModel';
 import type { ItemPlace } from './checkPanel';
@@ -94,6 +97,79 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
   return [...units, rest('liberal'), rest('free')].filter((x) => x.required > 0 || x.fixed > 0 || x.open > 0);
 }
 
+// ---------- 선택필수교양 ----------
+/** 교양 과목이 졸업요건에서 어디에 세어졌는지: 교필 · 선필교 영역 · 그 밖의 교양. 세부 요건이 없는 학번이면 null */
+function liberalTags(check: RoadmapCheck): ((code: string) => string) | null {
+  const d = check.projected?.report.liberalDetail;
+  if (!d) return null;
+  const t = recordText.liberal;
+  const area = new Map((d.distribution?.areas ?? []).flatMap((a) => a.courses.map((c) => [c, t.tag(t.short[a.name] ?? a.name)] as const)));
+  const required = new Set(d.required.flatMap((g) => (g.taken ? [g.taken] : [])));
+  return (code) => (required.has(code) ? t.required : (area.get(code) ?? t.other));
+}
+
+export interface LiberalLine {
+  done: boolean;
+  /** "2/3개 영역" · "6/15학점" */
+  counts: string[];
+  note: string;
+  areas: { name: string; short: string; state: 'done' | 'planned' | 'slot' | 'empty'; stateText: string; courses: string[] }[];
+  /** 영역으로 세지 않은 교양 */
+  others: string | null;
+  legacy: string | null;
+  basis: string;
+}
+/** 선택필수교양 한 줄: 영역마다 들었는지 · 넣었는지 · 비었는지. 판정은 졸업요건과 같은 값(liberalDetail)이다 */
+export function buildLiberalLine(now: Report, check: RoadmapCheck, cur: Curriculum, legacyCodes: ReadonlySet<string>): LiberalLine | null {
+  const plan = check.projected?.report.liberalDetail;
+  const dist = plan?.distribution;
+  if (!plan || !dist) return null;
+  const t = recordText.liberal;
+  const before = now.liberalDetail?.distribution;
+  const areas = dist.areas.map((a) => {
+    const state = before?.areas.find((x) => x.name === a.name)?.done ? 'done' : a.courses.length > 0 ? 'planned' : a.done ? 'slot' : 'empty';
+    return { name: a.name, short: t.short[a.name] ?? a.name, state, stateText: t.state[state], courses: a.courses.map((c) => courseName(cur, c)) } as const;
+  });
+  const slots = areas.filter((a) => a.state === 'slot').length;
+  // 과목을 고르지 않은 칸은 채운 것으로 세지 않는다
+  const sure = areas.filter((a) => a.state === 'done' || a.state === 'planned').length;
+  const need = dist.needAreas;
+  const toPick = Math.min(slots, Math.max(0, dist.minAreas - sure - need));
+  const note = need > 0 ? t.needAreas(need) : toPick > 0 ? t.toPick(toPick) : dist.needCredits > 0 ? t.needCredits(dist.needCredits) : t.ok;
+  const counted = new Set([...dist.areas.flatMap((a) => a.courses), ...plan.required.flatMap((g) => (g.taken ? [g.taken] : []))]);
+  const others = [...new Set(now.trace.entries.flatMap((e) => (e.to.area === 'liberal' && e.code && !counted.has(e.code) ? [courseName(cur, e.code)] : [])))];
+  return {
+    done: note === t.ok,
+    counts: [t.count(Math.min(sure, dist.minAreas), dist.minAreas), ...(dist.minCredits !== null ? [t.credits(Math.min(dist.earnedCredits, dist.minCredits), dist.minCredits)] : [])],
+    note,
+    areas,
+    others: others.length > 0 ? t.others(others) : null,
+    legacy: dist.areas.some((a) => a.courses.some((c) => legacyCodes.has(c))) ? t.legacy : null,
+    basis: t.basis(plan.label, dist.minAreas, dist.areas.length),
+  };
+}
+
+// ---------- 들은 과목이 이상한 학기 ----------
+export interface RecordDoubt {
+  term: number;
+  text: string;
+}
+/** 성적표를 잘못 읽었을 때 나타나는 두 가지: 한 학기 학점이 너무 많음 · 수강 중 과목이 마친 학기에도 있음 */
+export function recordDoubts(student: Student, roadmap: Pick<Roadmap, 'terms'>, cur: Curriculum): RecordDoubt[] {
+  const current = student.completedTerms + 1;
+  const codes = (term: number) => roadmap.terms.find((t) => t.term === term)?.items.flatMap((i) => (i.kind === 'course' ? [i] : [])) ?? [];
+  const taking = new Set(codes(current).flatMap((i) => (i.status === 'enrolled' && !i.retake && !i.season ? [i.code] : [])));
+  const out: RecordDoubt[] = [];
+  for (let term = 1; term < current; term++) {
+    const items = codes(term).filter((i) => !i.season);
+    const credits = items.reduce((n, i) => n + (cur.catalog.get(i.code)?.credits ?? 0), 0);
+    const twice = term === current - 1 ? items.filter((i) => taking.has(i.code)).length : 0;
+    if (credits > HEAVY_TERM) out.push({ term, text: recordText.fix.heavy(termLabel(term), credits) });
+    else if (twice > 0) out.push({ term, text: recordText.fix.twice(termLabel(term), twice) });
+  }
+  return out;
+}
+
 // ---------- 보드 ----------
 export type CellState = 'done' | 'missed' | 'enrolled' | 'planned' | 'dropped';
 
@@ -112,6 +188,8 @@ export interface BoardCell {
   slot: boolean;
   /** 목표와 이름이 이어진 과목(D-055) */
   goal: boolean;
+  /** 지난 학기 과목: 누르면 들은 과목 고치기 */
+  fix?: string;
   /** 누르면 시트가 열리는지(지난 학기는 학기 ⋯에서 본다) */
   open: boolean;
   aria: string;
@@ -163,6 +241,10 @@ export interface BoardInput {
   cur: Curriculum;
   check: RoadmapCheck;
   places: Record<string, ItemPlace>;
+  /** 들은 과목을 고칠 수 있는 학생(내 정보)인지: 지난 학기 과목을 누르면 고치기가 열린다 */
+  canFix?: boolean;
+  /** 수강 중인 학기가 종강했는지 */
+  ended?: boolean;
   /** 목표와 이어진 항목의 자리("학기:순서") */
   goalMarks?: ReadonlySet<string>;
 }
@@ -183,12 +265,14 @@ const isStudy = (i: PlanItem): i is Extract<PlanItem, { kind: 'course' | 'credit
 /** 좁은 줄에 넣을 이름: 앞의 운영 연도 · 학기를 뺀다("2026년 1학기 현직자 …" → "현직자 …") */
 const shortName = (name: string) => name.replace(/^\[?20\d\d(학년도|년도|년)?(-\d(학기)?)?\]?\s*(\d학기\s+)?/, '') || name;
 const NO_MARKS: ReadonlySet<string> = new Set();
-export function buildBoard({ student, roadmap, cur, check, places, goalMarks = NO_MARKS }: BoardInput): BoardYear[] {
+export function buildBoard({ student, roadmap, cur, check, places, canFix = false, ended = false, goalMarks = NO_MARKS }: BoardInput): BoardYear[] {
   const s = withCombination(student, roadmap);
   const passed = passedCodes(cur, student);
   const current = student.completedTerms + 1;
   const last = Math.max(8, ...roadmap.terms.map((t) => t.term));
   const tone = liberalTone(Object.values(places).map((p) => p.hue ?? null));
+  const counted = liberalTags(check);
+  const doubts = canFix ? recordDoubts(student, roadmap, cur) : [];
   const years: BoardYear[] = [];
   for (let term = 1; term <= last; term++) {
     const items = roadmap.terms.find((t) => t.term === term)?.items ?? [];
@@ -219,7 +303,7 @@ export function buildBoard({ student, roadmap, cur, check, places, goalMarks = N
       const name = itemName(item, roadmap, cur, past);
       const credits = item.kind === 'course' ? (cur.catalog.get(item.code)?.credits ?? 0) : item.kind === 'overseas' ? item.terms.reduce((n, t) => n + t.credits.reduce((m, c) => m + c.credits, 0), 0) : item.credits;
       const retake = item.kind === 'course' && !past && item.retake === true;
-      const tag = state === 'missed' ? b.missed : state === 'dropped' ? b.dropped : retake ? ko.retake.roadmapTag : place && !slot ? (courseRows.kind[place.chip] ?? null) : null;
+      const tag = state === 'missed' ? b.missed : state === 'dropped' ? b.dropped : item.kind === 'course' && item.season ? recordText.season.tag(ko.seasonal.season[item.season]) : retake ? ko.retake.roadmapTag : place && !slot ? (courseRows.kind[place.chip] ?? (kind === 'liberal' && item.kind === 'course' ? (counted?.(item.code) ?? null) : null)) : slot && !past && item.kind === 'credits' && item.liberalArea ? recordText.liberal.tag(recordText.liberal.short[item.liberalArea] ?? item.liberalArea) : null;
       const stateText = { done: b.state.done, missed: b.missed, enrolled: b.state.enrolled, planned: '', dropped: b.dropped }[state];
       return [
         {
@@ -227,13 +311,14 @@ export function buildBoard({ student, roadmap, cur, check, places, goalMarks = N
           index,
           name,
           tag,
-          strong: tag !== courseRows.kind.전공선택,
+          strong: tag !== courseRows.kind.전공선택 && !(item.kind === 'course' && item.season) && kind !== 'liberal',
           tone: kind === 'free' ? 'free' : kind === 'liberal' ? tone : (place?.hue ?? 'free'),
           need: kind === 'unit' && area ? area : kind,
           state,
           slot: slot && !past,
           goal: goalMarks.has(`${term}:${index}`),
           open: !past,
+          ...(past && canFix && item.kind === 'course' ? { fix: recordText.fix.cell(name, tag, label) } : {}),
           aria: slot && !past ? b.slotCell(slotArea(item as Extract<PlanItem, { kind: 'credits' }>, roadmap, cur), credits) : b.cell(name, tag, place?.place ?? '', credits, stateText === tag ? '' : stateText),
         },
       ];
@@ -252,7 +337,7 @@ export function buildBoard({ student, roadmap, cur, check, places, goalMarks = N
           ...Object.entries(sum.sources).flatMap(([id, n]) => (n && id !== 'cyber' ? [id === 'kmooc' ? b.plus(ko.sources.name[id] ?? id, n) : b.within(ko.sources.name[id] ?? id, n)] : [])),
           ...(sum.seasonalCredits > 0 ? [b.plus(b.seasonal, sum.seasonalCredits)] : []),
         ];
-    const checks = past ? 0 : (sum?.problems ?? []).filter((p) => !ADVISORY_PROBLEMS.has(p.kind)).length;
+    const checks = past ? doubts.filter((d) => d.term === term).length : (sum?.problems ?? []).filter((p) => !ADVISORY_PROBLEMS.has(p.kind)).length;
     const gap = term > 1 ? Math.max(0, semestersBetween(calendarOf(s, term - 1), calendarOf(s, term)) - 1) : 0;
     const view: BoardTerm = {
       term,
@@ -260,7 +345,7 @@ export function buildBoard({ student, roadmap, cur, check, places, goalMarks = N
       short: b.semester(term % 2 === 1 ? 1 : 2),
       now,
       past,
-      state: past ? b.state.done : now ? (cells.some((c) => c.state === 'enrolled') ? b.state.enrolled : b.state.now) : '',
+      state: past ? b.state.done : now ? (cells.some((c) => c.state === 'enrolled') ? (ended ? recordText.closed.state : b.state.enrolled) : b.state.now) : '',
       credits: over ? b.overCredits(credits, cap) : b.credits(credits),
       over,
       plus,

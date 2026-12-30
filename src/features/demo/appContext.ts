@@ -105,6 +105,8 @@ export interface Ctx {
   me: MyInfo | null;
   /** 온보딩을 마치면: 내 정보를 저장하고 내 정보로 들어가 질문 3개로 계획 만들기(T-1) → 홈 허브에서 알림을 한 번 보인다(M-2) */
   /** to: 저장한 뒤 갈 화면(기본 질문 3개로 계획, 신입생 시작은 홈) */
+  /** 들은 과목을 고친다(결정 78). 화면은 그대로 두고 되돌리기 기록을 남긴다. 다른 로드맵은 지금 학생에게 맞는 것만 남는다 */
+  fixMe: (info: MyInfo, roadmap: Roadmap) => void;
   saveMe: (info: MyInfo, to?: 'plan-quick' | 'home' | 'roadmap', roadmap?: Roadmap) => void;
   /** 내 정보 다시 입력: 저장한 내 정보를 지우고 온보딩으로 간다 */
   clearMe: () => void;

@@ -4,11 +4,12 @@
 import { useMemo, useState } from 'react';
 import { courseRows } from '@/content/courseRows';
 import { ko } from '@/content/ko';
+import { records } from '@/content/records';
 import { classHoursOf } from '@/lib/curriculum/class-hours';
 import type { Area } from '@/lib/curriculum/schema';
 import type { StyleFilter } from '@/lib/curriculum/style';
 import { sourceOfCode } from '@/lib/curriculum/credit-sources';
-import { courseOptions, newPracticumItem, practicumRules, semesterOf, type PlanItem, type Roadmap } from '@/lib/roadmap';
+import { SEASONAL_MAX_CREDITS, courseOptions, newPracticumItem, practicumRules, seasonAfter, seasonalEligible, semesterOf, type PlanItem, type Roadmap } from '@/lib/roadmap';
 import { Icon } from '@/components/icons';
 import { liberalAreaClass } from '@/components/palette';
 import { Button, Chip, CreditKindTag, FIELD, Select, Tag } from '@/components/ui';
@@ -21,13 +22,16 @@ import { useStyleStore } from '@/features/courseStyle/store';
 import { matchName } from '../board';
 import { courseOptionHints } from '../viewModel';
 
-type AddKind = 'course' | 'activity' | 'program' | 'external' | 'overseas';
+type AddKind = 'course' | 'season' | 'activity' | 'program' | 'external' | 'overseas';
 const PRACTICUM_CHOICE = '현장실습 학기';
 const PROGRAM_CHOICES = ['마이크로디그리 이수', '내가 그린 학기', PRACTICUM_CHOICE, '교환학생', '휴학', '졸업종합시험'];
 
-export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadmap: Roadmap; onAdd: (item: PlanItem) => void; onClose: () => void }) {
+export function AddItem({ term, roadmap, onAdd, onClose, closed = false, late = false }: { /** 수강신청이 끝난 학기: 정규 과목은 넣지 않는다 */ closed?: boolean; /** 수강 중인데 빠진 과목을 넣는 중 */ late?: boolean; term: number; roadmap: Roadmap; onAdd: (item: PlanItem) => void; onClose: () => void }) {
   const { student, showToast } = useApp();
-  const [kind, setKind] = useState<AddKind>('course');
+  const [kind, setKind] = useState<AddKind>(closed ? 'season' : 'course');
+  const inSeason = kind === 'season';
+  const season = seasonAfter(student, term);
+  const seasonName = ko.seasonal.season[season];
   const [name, setName] = useState('');
   const [points, setPoints] = useState('40');
   // 학사제도 "현장실습 학기": 학업이수가이드의 현장실습 과정을 고르면 인정 학점 칸으로 넣는다(졸업장 미리보기의 산학협력)
@@ -38,11 +42,11 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
   const [styleSort, setStyleSort] = useState<StyleSort>('default');
   const groups = useMemo(() => {
     try {
-      return courseOptions(student, roadmap, term, cur, { studyStyle, styles: courseStyles });
+      return courseOptions(student, roadmap, term, cur, { studyStyle, styles: courseStyles, season: inSeason });
     } catch {
       return [];
     }
-  }, [student, roadmap, term, studyStyle]);
+  }, [student, roadmap, term, studyStyle, inSeason]);
   const [group, setGroup] = useState(0);
   const g = groups[Math.min(group, groups.length - 1)];
   // 교양: "선택필수교양 · 영역별" 필터. 안 채운 영역 과목은 계산 모듈(courseOptions)이 이미 위로 올려 둔다.
@@ -61,11 +65,9 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
       <div className="mb-2 flex flex-wrap gap-1">
         {(
           [
-            ['course', '교과'],
-            ['activity', '비교과'],
-            ['program', '학사제도'],
-            ['external', '교외활동'],
-            ['overseas', '해외'],
+            ...(closed ? [] : [['course', '교과'] as const]),
+            ...(late || !seasonalEligible(term) ? [] : [['season', records.season.kind] as const]),
+            ...(late ? [] : ([['activity', '비교과'], ['program', '학사제도'], ['external', '교외활동'], ['overseas', '해외']] as const)),
           ] as const
         ).map(([k, l]) => (
           <Chip key={k} on={kind === k} onClick={() => setKind(k)}>
@@ -76,12 +78,12 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
           닫기
         </button>
       </div>
-      {kind === 'course' &&
+      {(kind === 'course' || inSeason) &&
         (groups.length === 0 ? (
           <p className="text-caption text-muted">이 학기에 더 넣을 수 있는 과목이 없어요.</p>
         ) : (
           <>
-            <p className="mb-1 text-caption text-muted">{semesterOf(student, term)}학기에 열리고 아직 듣지 않은 과목만 보여요</p>
+            <p className="mb-1 text-caption text-muted" data-season-lead={inSeason ? season : undefined}>{inSeason ? `${records.season.lead(seasonName, SEASONAL_MAX_CREDITS)}. ${records.season.basis}` : `${semesterOf(student, term)}학기에 열리고 아직 듣지 않은 과목만 보여요`}</p>
             <Select
               label="영역"
               value={String(group)}
@@ -139,8 +141,8 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
                   <button
                     data-testid="course-option"
                     onClick={() => {
-                      onAdd({ kind: 'course', code: o.code, area: o.area as Area, status: 'planned' });
-                      showToast(`${o.name}을 넣었어요`);
+                      onAdd({ kind: 'course', code: o.code, area: o.area as Area, status: late ? 'enrolled' : 'planned', ...(inSeason ? { season } : {}) });
+                      showToast(inSeason ? records.season.added(o.name, seasonName) : `${ko.josa.eul(o.name)} 넣었어요`);
                     }}
                     className="hdh-press flex min-h-[44px] w-full items-center gap-2 rounded-box bg-tint2 px-2 py-1 text-left text-caption"
                   >
@@ -183,7 +185,7 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
           }}
         />
       )}
-      {kind !== 'course' && kind !== 'overseas' && (
+      {kind !== 'course' && kind !== 'season' && kind !== 'overseas' && (
         <div className="space-y-2">
           {kind === 'program' ? (
             <Select label="학사제도" value={name} onChange={setName} className="w-full">
