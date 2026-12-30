@@ -3,7 +3,7 @@
 // 졸업요건 맨 위 "졸업까지 할 일"(AL-3): 못 채운 요건마다 한 줄(무엇이 · 왜 · 해결 버튼 하나). 처음에는 3줄, 나머지는 펼치기.
 // 계산은 lib/roadmap/gaps.ts, 문장은 ../gapViewModel.ts. 넣은 뒤 달라진 값은 달라졌을 때만 한 번 보인다.
 import { useMemo, useState } from 'react';
-import { Button, Card, Chip, Tag } from '@/components/ui';
+import { Button, Card, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { ko } from '@/content/ko';
 import { AskLink } from '@/features/ask/components/AskLink';
@@ -14,6 +14,7 @@ import { consultActions, studentOf, useConsultStore } from '@/features/consult/s
 import { defaultQuestions } from '@/features/consult/viewModel';
 import type { Report } from '@/lib/engine';
 import { gapEffect, requirementGaps, withGapPick, type CriticalPath, type GapPick } from '@/lib/roadmap';
+import { GapPicks } from './GapPicks';
 import { buildGapRows, gapEffectText, type GapPickView, type GapRow } from '../gapViewModel';
 
 const g = ko.gaps;
@@ -30,6 +31,11 @@ export function GapList({ report, attending, nav, recruits }: { report: Report; 
   const rows = useMemo(
     () => buildGapRows(requirementGaps({ student, roadmap: representative, cur, report, attending, nav }), student, representative, cur, recruits),
     [student, representative, report, attending, nav, recruits],
+  );
+  // 펼친 줄만 넣을 수 있는 과목을 모두 찾는다(처음부터 다 찾으면 화면이 늦게 뜬다)
+  const picked = useMemo(
+    () => (picking ? (buildGapRows(requirementGaps({ student, roadmap: representative, cur, report, attending, nav, allFor: picking }).filter((x) => x.id === picking), student, representative, cur, recruits)[0]?.picks ?? []) : []),
+    [picking, student, representative, report, attending, nav, recruits],
   );
   if (rows.length === 0) return null;
 
@@ -113,19 +119,7 @@ export function GapList({ report, attending, nav, recruits }: { report: Report; 
                     </Button>
                   </span>
                 </div>
-                {picking === r.id && r.picks.length > 0 && (
-                  <ul className="mt-2 grid gap-2 sm:grid-cols-3" data-gap-picks>
-                    {r.picks.map((v) => (
-                      <li key={v.pick.code} className="flex items-center justify-between gap-2 rounded-box bg-band px-3 py-1">
-                        <span className="min-w-0 text-body font-semibold text-ink">{v.name}</span>
-                        <Chip tone="action" onClick={() => put(v)}>
-                          <span className="sr-only">{v.name}</span>
-                          {v.button}
-                        </Chip>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {picking === r.id && <GapPicks title={r.title} picks={picked.length > 0 ? picked : r.picks} onPut={put} />}
               </li>
             );
           })}

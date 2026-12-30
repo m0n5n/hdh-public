@@ -28,5 +28,6 @@ export * from './auto-plan';
 export * from './review';
 export * from './manage';
 export * from './gaps';
+export * from './remaining';
 export * from './balance';
 export * from './move';

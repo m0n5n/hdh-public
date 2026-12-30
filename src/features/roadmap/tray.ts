@@ -18,6 +18,8 @@ export interface TrayItem {
   line: string;
   /** 전공기초 · 전공필수 */
   required: boolean;
+  /** 이름 앞에 진하게 적을 이수구분(전공기초 · 전공필수 · 전공선택). 교양 · 일반선택 · 학점 칸은 null */
+  kind: string | null;
   goal: boolean;
   /** 과목은 나중에 고르는 학점 칸 */
   slot: boolean;
@@ -74,8 +76,9 @@ export function buildTray({ student, roadmap, cur, goalCodes }: TrayInput): Tray
     const row: TrayItem = {
       key: item.kind === 'course' ? item.code : `slot-${r.term}-${i}`,
       name: item.kind === 'course' ? courseName(cur, item.code) : (item.liberalArea ? t.slotArea(item.liberalArea) : t.slot[area]),
-      line: item.kind === 'course' ? t.line(required ? null : (r.category ?? ko.roadmapBoard.need[area === 'major' ? 'free' : area]), r.credits, offered.length === 1 ? offered[0] : null) : t.slotLine(r.credits),
+      line: item.kind === 'course' ? t.line(area === 'major' && r.category ? null : (r.category ?? ko.roadmapBoard.need[area === 'major' ? 'free' : area]), r.credits, offered.length === 1 ? offered[0] : null) : t.slotLine(r.credits),
       required,
+      kind: item.kind === 'course' && area === 'major' ? r.category : null,
       slot: item.kind === 'credits',
       goal: item.kind === 'course' && goalCodes.has(item.code),
       need: area === 'major' ? item.area : area,

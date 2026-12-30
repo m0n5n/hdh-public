@@ -120,7 +120,7 @@ function Cell({ cell, need, guide, actions }: { cell: BoardCell; need: string | 
           <span className="sr-only">{careerGoal.mark}</span>
         </span>
       )}
-      {cell.tag && <span className={`flex-none text-caption font-bold ${cell.state === 'missed' ? 'text-warn' : c.text}`}>{cell.tag}</span>}
+      {cell.tag && <span className={`flex-none text-caption ${cell.state === 'missed' ? 'font-bold text-warn' : cell.strong ? `font-bold ${c.text}` : 'text-muted'}`}>{cell.tag}</span>}
     </>
   );
   const key = { [PICK_ATTR]: `${cell.term}:${cell.index}` };

@@ -1,7 +1,7 @@
 'use client';
 
 // 넣을 과목(AO-1): 빈 로드맵을 학기마다 채우는 목록. PC는 학기 칸으로 끌어 놓거나 누르고, 휴대폰은 누르면 들어간다. 값은 ../tray.ts가 만든다.
-import { type PointerEvent as ReactPointerEvent } from 'react';
+import { type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { build } from '@/content/build';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
@@ -11,7 +11,7 @@ import { toneOf } from './RoadmapBoard';
 
 const t = build.tray;
 
-export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill, onOther, onGrab }: {
+export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill, onOther, onGrab, tabs }: {
   view: TrayView;
   /** 자리(막대의 id) → 색. 보드의 칸과 같은 색이라 어느 막대가 차는지 보인다 */
   tones: Record<string, BoardTone>;
@@ -22,6 +22,8 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
   onAddAll: () => void;
   onFill: () => void;
   onOther: () => void;
+  /** 추천 과목 · 남은 과목을 오가는 탭 */
+  tabs?: ReactNode;
   /** index: 지금 보이는 목록의 순서 */
   onGrab: (e: ReactPointerEvent<HTMLElement>, index: number) => void;
 }) {
@@ -35,6 +37,7 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
   );
   return (
     <section aria-label={t.label} data-tray={now.term} className="mb-3 self-start rounded-card bg-card p-3 lg:sticky lg:top-20 lg:mb-0">
+      {tabs}
       <div className="flex items-center">
         {arrow(at - 1, 'chevron-left', t.prev)}
         <h2 className="min-w-0 flex-1 text-center text-body font-bold text-deep" aria-live="polite">
@@ -67,7 +70,7 @@ export function CourseTray({ view, tones, term, onTerm, onAdd, onAddAll, onFill,
                   )}
                 </span>
                 <span className="block text-caption text-muted">
-                  {x.required && <b className={toneOf(tones[x.need] ?? 'free').text}>{t.required} </b>}
+                  {x.kind && <b className={x.required ? toneOf(tones[x.need] ?? 'free').text : 'font-semibold'}>{x.kind} · </b>}
                   {x.line}
                 </span>
               </span>

@@ -110,9 +110,11 @@ export interface GapInput {
   /** 이번 학기에 다니는 중이면 그 학기에는 새 과목을 넣지 않는다 */
   attending: boolean;
   nav?: CriticalPath;
+  /** 이 줄(gap id)은 후보를 세 개에서 멈추지 않고 넣을 수 있는 과목을 모두 찾는다("과목 고르기"를 펼쳤을 때) */
+  allFor?: string;
 }
 
-export function requirementGaps({ student, roadmap, cur, report, attending, nav = criticalPath(student, roadmap, cur) }: GapInput): RequirementGap[] {
+export function requirementGaps({ student, roadmap, cur, report, attending, nav = criticalPath(student, roadmap, cur), allFor }: GapInput): RequirementGap[] {
   const check = nav.check;
   if (check.combinationError) return [];
   const s = withCombination(student, roadmap);
@@ -140,7 +142,9 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
     return null;
   };
 
-  /** 골라야 하는 요건의 후보 3개: 과목 담기 목록(courseOptions)과 같은 순서에서 넣을 수 있는 것만 */
+  /** 지금 세는 줄. allFor와 같으면 후보를 모두 찾는다 */
+  let counting = '';
+  /** 골라야 하는 요건의 후보 3개(allFor 줄은 모두): 과목 담기 목록(courseOptions)과 같은 순서에서 넣을 수 있는 것만 */
   const candidates = (need: Need, only?: (code: string) => boolean): GapPick[] => {
     const out: GapPick[] = [];
     const seen = new Set<string>();
@@ -148,7 +152,7 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
     for (const term of terms) {
       for (const g of courseOptions(student, roadmap, term, cur).filter((x) => x.area === need.area)) {
         for (const o of g.options) {
-          if (out.length >= MAX_PICKS) return out;
+          if (counting !== allFor && out.length >= MAX_PICKS) return out;
           if (seen.has(o.code) || o.blockedBy.length > 0 || o.recentOffering || !o.credits) continue;
           if (need.category && o.category !== need.category) continue;
           if (only && !only(o.code)) continue;
@@ -204,6 +208,7 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
     for (const category of CATEGORIES) {
       const amount = short(unit.byCategory, category);
       if (amount <= 0) continue;
+      counting = `major:${unit.unitId}:${category}`;
       const covered = !!after && short(after.byCategory, category) <= 0;
       const inCategory = (code: string) => versionIn(version, code)?.category === category;
       const need: Need = { area, category };
@@ -241,6 +246,7 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
   report.slots.forEach((slot, i) => major(slot, projected.slots.find((x) => x.unitId === slot.unitId), bundle.slots[i].version, slot.role as Area));
   report.additions.forEach((a: AdditionReport) => {
     if (a.remaining <= 0) return;
+    counting = `addition:${a.unitId}`;
     const version = bundle.additions.find((x) => x.unit.id === a.unitId)?.version;
     const after = projected.additions.find((x) => x.unitId === a.unitId);
     const covered = !!after && after.remaining <= 0;
@@ -267,6 +273,7 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
   let liberalShown = 0;
   for (const g of detail?.required ?? []) {
     if (g.done) continue;
+    counting = `liberal:${g.label}`;
     const covered = !!after?.required.find((x) => x.label === g.label)?.done;
     const options = new Set(g.options);
     const action = resolve(covered, { area: 'liberal' }, (c) => options.has(c), () => pickOrAsk(candidates({ area: 'liberal' }, (c) => options.has(c))));
@@ -284,6 +291,7 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
     const names = new Set(dist.areas.map((a) => a.name));
     const inOpen = (code: string) => (dist.needAreas > 0 ? open.includes(areaOf(code) ?? '') : names.has(areaOf(code) ?? ''));
     const amount = Math.max(dist.needCredits, 0);
+    counting = 'liberal:areas';
     liberalShown += amount;
     add({
       id: 'liberal:areas',
@@ -295,6 +303,7 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
     });
   }
   const liberalLeft = Math.max(0, report.liberal.required - report.liberal.earned);
+  counting = 'liberal:credits';
   if (liberalLeft > liberalShown)
     add({
       id: 'liberal:credits',
@@ -306,9 +315,11 @@ export function requirementGaps({ student, roadmap, cur, report, attending, nav 
   // ---------- 일반선택 · 총 학점 ----------
   const freeLeft = Math.max(0, report.free.required - report.free.earned);
   const sum = report.slots.reduce((a, x) => a + x.remaining, 0) + Math.max(liberalLeft, liberalShown) + freeLeft;
+  counting = 'free';
   if (freeLeft > 0)
     add({ id: 'free', kind: 'free', amount: freeLeft, action: resolve(projected.free.earned >= projected.free.required, { area: 'free' }, undefined, () => pickOrAsk(candidates({ area: 'free' }))) });
   const totalLeft = Math.max(0, report.total.required - report.total.earned);
+  counting = 'total';
   if (totalLeft > sum)
     add({ id: 'total', kind: 'total', amount: totalLeft - sum, action: resolve(projected.total.earned >= projected.total.required, { area: 'free' }, undefined, () => pickOrAsk(candidates({ area: 'free' }))) });
 

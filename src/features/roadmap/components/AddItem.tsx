@@ -2,7 +2,9 @@
 
 // 학기에 넣기: 교과 · 비교과 · 학사제도 · 교외활동 · 해외(학기 ⋯ 시트와 ⋯ 메뉴의 "과목 넣기"가 함께 쓴다, AM-2에서 Roadmap.tsx에서 옮김)
 import { useMemo, useState } from 'react';
+import { courseRows } from '@/content/courseRows';
 import { ko } from '@/content/ko';
+import { classHoursOf } from '@/lib/curriculum/class-hours';
 import type { Area } from '@/lib/curriculum/schema';
 import type { StyleFilter } from '@/lib/curriculum/style';
 import { sourceOfCode } from '@/lib/curriculum/credit-sources';
@@ -146,7 +148,7 @@ export function AddItem({ term, roadmap, onAdd, onClose }: { term: number; roadm
                       <b className="text-body">{o.name}</b>{' '}
                       <span className="inline-flex flex-wrap items-center gap-1 align-middle">
                         {o.category ? <CreditKindTag label={o.category} /> : o.liberalArea ? <AreaChip area={o.liberalArea} /> : null}
-                        <span className="tabular-nums">{o.credits}학점</span>
+                        <span className="tabular-nums">{[`${o.credits}학점`, courseRows.hours(classHoursOf(o.code))].filter(Boolean).join(' · ')}</span>
                       </span>
                       {o.fillsOpenArea && (
                         <span className="ml-1">

@@ -8,6 +8,11 @@ import {
   type Ref,
 } from "react";
 import { Button, FIELD, Tag } from "@/components/ui";
+import { courseRows } from "@/content/courseRows";
+import type { BoardTone } from "@/features/roadmap/board";
+import { RemainingList } from "@/features/roadmap/components/RemainingList";
+import type { RemainingUnitView } from "@/features/roadmap/remaining";
+import { classHoursOf } from "@/lib/curriculum/class-hours";
 import { timetableData } from "@/lib/timetable";
 import { t, type DragSource } from "../grid";
 import type { TimetableCard } from "../viewModel";
@@ -21,6 +26,8 @@ export function CourseList({
   onKey,
   onOpen,
   onAdd,
+  remaining,
+  tones,
 }: {
   ref: Ref<HTMLDivElement>;
   cards: readonly TimetableCard[];
@@ -32,6 +39,9 @@ export function CourseList({
   onOpen: (code: string) => void;
   /** 찾은 과목을 목록에 더한다 */
   onAdd: (code: string) => void;
+  /** 이 학기에 열리는 내 트랙의 남은 과목(목록에 이미 있는 것은 뺀다) */
+  remaining: readonly RemainingUnitView[];
+  tones: Record<string, BoardTone>;
 }) {
   const [query, setQuery] = useState("");
   const found =
@@ -85,6 +95,7 @@ export function CourseList({
             <span className="font-bold">{t.noTime} · </span>
           )}
           {c.sub}
+          {!c.outsideCap && courseRows.hours(classHoursOf(c.code)) && ` · ${courseRows.hours(classHoursOf(c.code))}`}
           {c.placed > 0 && ` · ${t.placedTimes(c.placed)}`}
         </span>
       </button>
@@ -98,6 +109,13 @@ export function CourseList({
         <p className="text-caption text-muted">{t.listEmpty}</p>
       )}
       <ul className="space-y-2">{cards.map(cardButton)}</ul>
+      {remaining.length > 0 && (
+        <details data-tt-remaining className="rounded-box border border-line px-3">
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-caption font-bold text-blue">{courseRows.remaining.inTerm}</summary>
+          <p className="mb-2 text-caption text-muted">{courseRows.remaining.inTermHint}</p>
+          <RemainingList units={remaining} tones={tones} onAdd={(r) => onAdd(r.code)} addLabel={courseRows.remaining.toList} />
+        </details>
+      )}
       <label className="block text-caption">
         <span className="mb-1 block font-bold text-muted">{t.search}</span>
         <input

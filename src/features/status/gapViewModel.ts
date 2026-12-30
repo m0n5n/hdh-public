@@ -1,7 +1,9 @@
 // "졸업까지 할 일" 화면 값(AL-3): 계산(lib/roadmap/gaps.ts)이 준 종류와 값 → 줄 제목 · 까닭 한 줄 · 버튼. 상대 경로만 쓴다(테스트가 바로 가져온다).
+import { classHoursOf } from '../../lib/curriculum/class-hours';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { calendarLabel, calendarOf, graduationCalendar, withCombination, type GapEffect, type GapPick, type RequirementGap, type Roadmap } from '../../lib/roadmap';
+import { courseRows } from '../../content/courseRows';
 import { ko } from '../../content/ko';
 
 const g = ko.gaps;
@@ -12,6 +14,27 @@ export interface GapPickView {
   button: string;
   /** 넣은 뒤 한 줄 */
   done: string;
+  /** 묶음: 선택필수교양 영역 또는 이수구분. 없으면 null */
+  group: string | null;
+  /** "3학점 · 대면 1.5시간 · 온라인 1.5시간" */
+  line: string;
+}
+/** 과목 고르기의 묶음(영역 · 이수구분) */
+export interface GapPickGroup {
+  name: string;
+  picks: GapPickView[];
+}
+
+/** 선택필수교양 영역 차례(학교 안내 순서). 그 밖은 뒤에 */
+const AREA_ORDER = ['인문학', '사회과학', '자연과학 및 정보기술', '예술과 체육', '융합교양'];
+/** 펼친 "과목 고르기"를 영역마다 묶는다. 묶음 안의 순서는 그대로 */
+export function groupPicks(picks: readonly GapPickView[]): GapPickGroup[] {
+  const named = picks.some((p) => p.group !== null);
+  const rest = named ? courseRows.picks.other : courseRows.picks.all;
+  const by = new Map<string, GapPickView[]>();
+  for (const p of picks) by.set(p.group ?? rest, [...(by.get(p.group ?? rest) ?? []), p]);
+  const rank = (name: string) => (name === rest ? 99 : AREA_ORDER.includes(name) ? AREA_ORDER.indexOf(name) : 50);
+  return [...by].map(([name, list]) => ({ name, picks: list })).sort((a, b) => rank(a.name) - rank(b.name));
 }
 export interface GapRow {
   id: string;
@@ -33,7 +56,7 @@ export function buildGapRows(gaps: readonly RequirementGap[], student: Student, 
   const when = (term: number) => calendarLabel(calendarOf(s, term));
   const pickView = (p: GapPick): GapPickView => {
     const button = p.retake ? g.putRetake(when(p.term)) : g.put(when(p.term));
-    return { pick: p, name: name(p.code), button, done: g.done(name(p.code), when(p.term)) };
+    return { pick: p, name: name(p.code), button, done: g.done(name(p.code), when(p.term)), group: p.category ?? cur.catalog.get(p.code)?.liberalArea ?? null, line: [courseRows.credits(cur.catalog.get(p.code)?.credits ?? 0), courseRows.hours(classHoursOf(p.code)) ?? courseRows.noHours].filter(Boolean).join(' · ') };
   };
   // 트랙은 아래 카드와 같은 "제1트랙 · 제2트랙"으로 짧게, 학과 · 부전공은 이름으로
   const short = new Map((['primary', 'secondary'] as const).flatMap((role) => {

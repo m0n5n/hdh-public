@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { afterRoad } from '@/content/afterRoad';
 import { build } from '@/content/build';
 import { careerGoal } from '@/content/careerGoal';
+import { courseRows } from '@/content/courseRows';
 import { ko } from '@/content/ko';
 import type { Area } from '@/lib/curriculum/schema';
 import { termLabel } from '@/lib/engine';
@@ -19,7 +20,7 @@ import { careerStartPlan } from '@/lib/career/startPlan';
 import { addRest } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import { INFO_KINDS, alertsFor, loadCalendar } from '@/lib/calendar';
-import { autoPlanActivities, checkRoadmap, criticalPath, fillSlot, moveItem as movedRoadmap, overseasData, programOf, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
+import { autoPlanActivities, checkRoadmap, criticalPath, fillSlot, moveItem as movedRoadmap, overseasData, placeRemaining, programOf, remainingTerms, semesterOf, type PlanItem, type PlanTerm, type Roadmap } from '@/lib/roadmap';
 import { JOB_OF, cur, passedCodes, thisSemester, todayIso } from '@/features/demo/data';
 import { pathOf, useApp } from '@/features/demo/appContext';
 import { Basis } from '@/features/demo/Basis';
@@ -47,6 +48,7 @@ import { buildGoalHead } from '../goal';
 import { takeGoalSheetRequest } from '../goalRequest';
 import { roadmapMenu, type RoadmapMenuItem, type RoadmapMenuOpen } from '../menu';
 import { requestNewRoadmap } from '../onePageRequest';
+import { buildRemaining, type RemainingRow } from '../remaining';
 import { buildReviewView, reviewOf } from '../review';
 import type { RoadId } from '../roads';
 import { buildTray, hasMissing, isBuilding, placeRest, trayChoices, trayTarget, withTerms, type TrayItem } from '../tray';
@@ -59,6 +61,7 @@ import { Board, NeedBars, NextLine } from './RoadmapBoard';
 import { GoalLane } from './GoalLane';
 import { ItemSheetBody } from './RoadmapItem';
 import { MoreMenu } from './RoadmapHead';
+import { RemainingList } from './RemainingList';
 import { RoadmapPicker } from './RoadmapPicker';
 import { RoadmapExport } from './ShareBar';
 import { PICK_ATTR, usePickUp, type DropHint, type Dropped } from './pickUp';
@@ -78,6 +81,8 @@ const PROGRAM_LINKS: Record<string, string> = {
 const calendarData = loadCalendar();
 /** 넣을 과목 목록에서 끌기 시작한 것(보드의 학기는 1부터다) */
 const FROM_TRAY = 0;
+/** 트랙별 남은 과목에서 끌기 시작한 것 */
+const FROM_LEFT = -1;
 const b = ko.roadmapBoard;
 
 function itemLink(item: PlanItem): string | null {
@@ -135,6 +140,10 @@ export function RoadmapEditor() {
   const tray = useMemo(() => (missing ? buildTray({ student, roadmap, cur, goalCodes }) : null), [missing, student, roadmap, goalCodes]);
   const [trayPick, setTrayPick] = useState<number | null>(null);
   const trayNow = tray?.terms.find((t) => t.term === trayPick) ?? tray?.terms[0] ?? null;
+  // 트랙별 남은 과목(AO-4): 짜는 중이면 추천 과목 옆 탭, 아니면 단추로 연다
+  const remaining = useMemo(() => buildRemaining(student, roadmap, cur, check), [student, roadmap, check]);
+  const leftRows = useMemo(() => remaining.flatMap((u) => u.groups.flatMap((g) => g.rows.filter((r) => !r.planned))), [remaining]);
+  const [leftOpen, setLeftOpen] = useState(false);
   const years = useMemo(() => buildBoard({ student, roadmap: tray ? withTerms(panel.roadmap, tray.terms.map((t) => t.term)) : panel.roadmap, cur, check: panel.check, places, goalMarks }), [student, panel, places, goalMarks, tray]);
 
   // ----- 시트 -----
@@ -232,6 +241,28 @@ export function RoadmapEditor() {
     if (to === null) return showToast(build.tray.noRoom(item.name));
     land(item, to, null);
   };
+  const landRemaining = (row: RemainingRow, to: number, at: Dropped['at'] | null) => {
+    haptic();
+    const next = placeRemaining(roadmap, row, to, cur);
+    const index = next.terms.find((t) => t.term === to)?.items.findIndex((i) => i.kind === 'course' && i.code === row.code) ?? 0;
+    updateRoadmap(roadmap.id, (r) => placeRemaining(r, row, to, cur));
+    setLanded((l) => ({ term: to, index, n: (l?.n ?? 0) + 1, at }));
+    showToast(courseRows.remaining.added(row.name, termLabel(to)));
+    log('roadmap_tray', { how: at ? 'left-drag' : 'left-tap' });
+  };
+  /** 남은 과목을 끌 때 학기마다의 답: 옮기기와 같은 규칙에, 못 고른 같은 자리 칸이 있으면 그 칸에 놓을 수 있다 */
+  const leftMoves = (index: number): MoveChoice[] => {
+    const row = leftRows[index];
+    if (!row) return [];
+    const ok = new Set(remainingTerms(context, row).map((t) => t.term));
+    const choices = buildMove({ ...context, roadmap: { ...roadmap, terms: [{ term: 0, items: [{ kind: 'course', code: row.code, area: row.area, status: 'planned' }] }, ...roadmap.terms] } }, 0, 0).choices;
+    return choices.map((c) => (ok.has(c.term) ? { ...c, state: 'ok', swapIndex: null } : c.state === 'swap' ? { ...c, state: 'no', note: courseRows.remaining.full } : c));
+  };
+  const tapLeft = (row: RemainingRow) => {
+    const to = remainingTerms(context, row)[0]?.term;
+    if (to === undefined) return showToast(courseRows.remaining.noRoom(row.name));
+    landRemaining(row, to, null);
+  };
   const addTerm = () => {
     if (!trayNow) return;
     haptic();
@@ -257,13 +288,18 @@ export function RoadmapEditor() {
   const hintsOf = (from: number, index: number): Record<number, DropHint> => {
     const out: Record<number, DropHint> = {};
     for (let t = 1; t < current; t++) out[t] = { state: 'no', note: b.sheet.block.past };
-    for (const c of from === FROM_TRAY ? trayMoves(index) : buildMove(context, from, index).choices) out[c.term] = { state: c.state === 'swap' ? 'ok' : c.state, note: c.state === 'swap' || c.state === 'no' ? c.note : '' };
+    for (const c of from === FROM_LEFT ? leftMoves(index) : from === FROM_TRAY ? trayMoves(index) : buildMove(context, from, index).choices) out[c.term] = { state: c.state === 'swap' ? 'ok' : c.state, note: c.state === 'swap' || c.state === 'no' ? c.note : '' };
     return out;
   };
   const pickUp = usePickUp({
     hints: hintsOf,
     onDrop: ({ from, index, to, at }) => {
       if (from === FROM_TRAY) return dropTray(index, to, at);
+      if (from === FROM_LEFT) {
+        const choice = leftMoves(index).find((x) => x.term === to);
+        if (choice?.state !== 'ok') return showToast(choice?.note ?? b.sheet.block.past);
+        return landRemaining(leftRows[index], to, at);
+      }
       const c = buildMove(context, from, index).choices.find((x) => x.term === to);
       if (!c) return showToast(b.sheet.block.past);
       if (c.state === 'no') return showToast(c.note);
@@ -444,6 +480,27 @@ export function RoadmapEditor() {
     );
   };
 
+  const tones = Object.fromEntries(bars.map((x) => [x.id, x.tone]));
+  const showTray = !!tray && !!trayNow;
+  const trayTabs = remaining.length > 0 && (
+    <div role="group" aria-label={courseRows.remaining.tabs} className="mb-2 grid grid-cols-2 gap-1 rounded-box bg-band p-1">
+      {([false, true] as const).map((on) => (
+        <button key={String(on)} type="button" aria-pressed={leftOpen === on} data-tray-tab={on ? 'remaining' : 'recommend'} onClick={() => setLeftOpen(on)} className={`hdh-press min-h-[44px] rounded-box text-caption font-bold ${leftOpen === on ? 'bg-card text-deep' : 'text-muted'}`}>
+          {on ? courseRows.remaining.title : courseRows.remaining.recommend}
+        </button>
+      ))}
+    </div>
+  );
+  const leftToggle = (look: string) =>
+    !showTray && remaining.length > 0 && (
+      <div className={look}>
+        <button type="button" aria-expanded={leftOpen} data-remaining-open onClick={() => setLeftOpen((x) => !x)} className="hdh-press inline-flex min-h-[44px] w-full items-center justify-center gap-1 rounded-box border border-line bg-card px-3 text-caption font-bold text-ink">
+          {leftOpen ? courseRows.remaining.close : courseRows.remaining.title}
+          <Icon name={leftOpen ? 'chevron-up' : 'chevron-down'} size={16} className="text-blue" />
+        </button>
+      </div>
+    );
+
   return (
     <div>
       <BoardHead
@@ -453,6 +510,7 @@ export function RoadmapEditor() {
         picker={<RoadmapPicker roadmap={roadmap} />}
         right={
           <>
+            {leftToggle('max-lg:hidden')}
             <UndoIcons />
             {!check.combinationError && !building && (
               <Button size="sm" kind="secondary" icon="redo" onClick={autoSheet.show} guide="roadmap-auto-open">
@@ -479,11 +537,12 @@ export function RoadmapEditor() {
       ) : (
         <NextLine key={roadmap.id} view={next} onRun={runNext} />
       )}
-      <div className={tray && trayNow ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : undefined}>
-        {tray && trayNow && (
+      {leftToggle('mb-2 lg:hidden')}
+      <div className={showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : undefined}>
+        {showTray && !leftOpen && (
           <CourseTray
             view={tray}
-            tones={Object.fromEntries(bars.map((x) => [x.id, x.tone]))}
+            tones={tones}
             term={trayNow.term}
             onTerm={setTrayPick}
             onAdd={tapTray}
@@ -491,7 +550,18 @@ export function RoadmapEditor() {
             onFill={fillRest}
             onOther={() => openTerm(trayNow.term)}
             onGrab={(e, index) => pickUp(e, FROM_TRAY, index)}
+            tabs={trayTabs}
           />
+        )}
+        {leftOpen && (
+          <section aria-label={courseRows.remaining.open} className="mb-3 self-start rounded-card bg-card p-3 lg:sticky lg:top-20 lg:mb-0">
+            {showTray ? trayTabs : <h2 className="mb-2 text-body font-bold text-deep">{courseRows.remaining.open}</h2>}
+            <p className="mb-2 text-caption text-muted">
+              <span className="max-lg:hidden">{courseRows.remaining.hintDrag}</span>
+              <span className="lg:hidden">{courseRows.remaining.hint}</span>
+            </p>
+            <RemainingList units={remaining} tones={tones} onAdd={tapLeft} onGrab={(e, row) => pickUp(e, FROM_LEFT, leftRows.indexOf(row))} />
+          </section>
         )}
         <Board
           key={`${studentId}:${roadmap.id}`}
@@ -502,7 +572,7 @@ export function RoadmapEditor() {
             onOpen: openItem,
             onMenu: (term) => openTerm(term),
             onGrab: pickUp,
-            onFillTerm: tray ? { terms: new Set(tray.terms.map((t) => t.term)), run: setTrayPick } : undefined,
+            onFillTerm: tray ? { terms: new Set(tray.terms.map((t) => t.term)), run: (term) => { setLeftOpen(false); setTrayPick(term); } } : undefined,
           }}
         />
       </div>
