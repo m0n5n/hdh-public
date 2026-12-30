@@ -2,6 +2,7 @@
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Area, CourseRecord, Grade, Student } from '../../lib/curriculum/schema';
 import { rebuildStudent } from '../../lib/entry/edit-records';
+import { NORMAL_TERMS } from '../../lib/engine';
 import { isKmooc, type InProgressCourse, type PlanTerm, type Roadmap } from '../../lib/roadmap';
 import { buildInitialRoadmap } from '../demo/data';
 import type { MyInfo } from '../demo/appContext';
@@ -17,6 +18,16 @@ export interface RecordFix {
   /** 과목코드 → 고친 이수 자리 */
   areas?: Readonly<Record<string, Area>>;
   added: readonly { code: string; grade: Grade; to: string }[];
+}
+
+/**
+ * 아직 짜는 중인 내 로드맵(D-079): 앞으로 다닐 정규 학기 가운데 비어 있는 학기가 있다.
+ * 자동으로 채우는 것은 학생이 단추를 눌렀을 때뿐이라, 기록을 고쳐도 남은 학기를 대신 채우지 않는다
+ */
+function stillBuilding(student: Pick<Student, 'completedTerms'>, roadmap: Roadmap): boolean {
+  if (!roadmap.chosen) return false;
+  const studied = new Set(roadmap.terms.filter((t) => t.items.some((i) => i.kind === 'course' || i.kind === 'credits' || i.kind === 'custom' || i.kind === 'overseas')).map((t) => t.term));
+  return Array.from({ length: Math.max(0, NORMAL_TERMS - student.completedTerms) }, (_, i) => student.completedTerms + 1 + i).some((term) => !studied.has(term));
 }
 
 export interface FixResult {
@@ -92,19 +103,20 @@ export function claimMajors(me: MyInfo, student: Student, roadmap: Roadmap, cur:
     return to ? { ...r, area: to, claimed: true } : r;
   });
   const enrolled = (roadmap.terms.find((t) => t.term === student.completedTerms + 1)?.items ?? []).flatMap((i): InProgressCourse[] => (i.kind === 'course' && i.status === 'enrolled' && !i.season ? [{ code: i.code, area: i.area }] : []));
-  // 전공 학점이 달라지므로 남은 학기를 다시 채운다
-  return withRecords(me, student, { ...roadmap, chosen: false }, records, enrolled);
+  // 전공 학점이 달라지므로 다 짠 계획은 남은 학기를 다시 채운다. 아직 짜는 중이면 추천 과목이 새 학점으로 바뀐다
+  return withRecords(me, student, stillBuilding(student, roadmap) ? roadmap : { ...roadmap, chosen: false }, records, enrolled);
 }
 
 function withRecords(me: MyInfo, student: Student, roadmap: Roadmap, records: CourseRecord[], enrolled: InProgressCourse[]): FixResult {
   const next = rebuildStudent(student, records);
   const info: MyInfo = { ...me, student: next, enrolled, readCourses: records.length + next.customRecords.length };
   const fresh = buildInitialRoadmap('me', next, enrolled);
-  const refilled = next.completedTerms !== student.completedTerms || !roadmap.chosen;
-  const now = next.completedTerms + 1;
+  const refilled = !stillBuilding(student, roadmap) && (next.completedTerms !== student.completedTerms || !roadmap.chosen);
+  // 듣는 과목이 없으면 다음에 다닐 학기부터 학생이 짠 그대로다
+  const last = enrolled.length > 0 ? next.completedTerms + 1 : next.completedTerms;
   const done = new Set([...records.map((r) => r.code), ...enrolled.map((c) => c.code)]);
   // 다닌 학기 수가 그대로면 앞으로의 학기는 학생이 짠 그대로 두고, 이미 들은 것으로 바뀐 과목만 뺀다
-  const ahead: PlanTerm[] = roadmap.terms.filter((t) => t.term > now).map((t) => ({ ...t, items: t.items.filter((i) => !(i.kind === 'course' && !i.retake && done.has(i.code))) }));
-  const terms = keepKmooc(roadmap, refilled ? fresh.terms : [...fresh.terms.filter((t) => t.term <= now), ...ahead], student.completedTerms + 1);
+  const ahead: PlanTerm[] = roadmap.terms.filter((t) => t.term > last).map((t) => ({ ...t, items: t.items.filter((i) => !(i.kind === 'course' && ((!i.retake && done.has(i.code)) || (i.status === 'enrolled' && !i.season)))) }));
+  const terms = keepKmooc(roadmap, refilled ? fresh.terms : [...fresh.terms.filter((t) => t.term <= last), ...ahead], student.completedTerms + 1);
   return { info, refilled, roadmap: { ...roadmap, terms: terms.filter((t) => t.items.length > 0 || t.goal), chosen: !refilled } };
 }

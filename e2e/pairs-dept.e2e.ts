@@ -115,3 +115,25 @@ test('학과 체험 학생은 자기 학과가 제1로 골라져 있고, 내 학
   await page.getByRole('button', { name: '전공 설계에서 내 학점으로 보기' }).click();
   await expect(page).toHaveURL(/\/design/);
 });
+
+test('전공 설계: 추천에 없는 전공과 마이크로디그리도 이름으로 찾아 고른다(#park, D-079)', async ({ page }) => {
+  await open(page, '/#park');
+  await open(page, '/design');
+  const partner = page.locator('[data-design-pick="partner"]');
+  const md = page.locator('[data-design-pick="md"]');
+  await partner.getByRole('button', { name: /모든 전공에서 찾기/ }).click();
+  await partner.getByRole('textbox').fill('패션마케팅');
+  await partner.getByLabel('전공', { exact: true }).selectOption('패션마케팅트랙');
+  await expect(partner.getByRole('button', { name: '패션마케팅트랙' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('main')).toContainText('부전공 패션마케팅트랙');
+  await md.getByRole('button', { name: /모든 MD에서 찾기/ }).click();
+  expect(await md.locator('option').count()).toBeGreaterThan(25);
+  await md.getByRole('textbox').fill('웹툰');
+  await md.getByLabel('마이크로디그리', { exact: true }).selectOption('md-webtoon');
+  await expect(page.locator('[data-design-md="md-webtoon"]')).toContainText('9학점');
+  await expect(page.locator('[data-design-md="md-webtoon"]')).toContainText('12월 ~ 1월에 신청');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  await md.getByRole('button', { name: '더하지 않음' }).click();
+  await expect(page.locator('[data-design-md]')).toHaveCount(0);
+});

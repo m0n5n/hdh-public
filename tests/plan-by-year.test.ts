@@ -1,5 +1,5 @@
 // 자동 배치가 학년을 본다(AM-1). 이수 학년은 2026년 시간표의 이수 학년(src/data/timetable/years.json)이고 권장으로만 쓴다.
-// 우선순위: 졸업 시기 → 개설 학기 · 학기 한도 · 선수과목 → 한 학기 전공기초·전공필수 4과목 이하 → 두 학년 이상 이르지 않게 → 학기 학점을 고르게.
+// 우선순위: 졸업 시기 → 개설 학기 · 학기 한도 · 선수과목 → 한 학기 전공기초·전공필수 4과목 이하 → 두 학년 이상 이르지 않게 → 학기 학점을 고르게(4학년은 두 과목 가볍게, 고르지 않은 칸은 나눠서, D-079).
 import { describe, expect, it } from 'vitest';
 import dummyJson from '../src/data/dummy/students.json';
 import t1 from '../src/data/timetable/2026-1.json';
@@ -11,7 +11,7 @@ import { goalCourseCodes } from '../src/lib/career/goalCourses';
 import { referenceRoadmap } from '../src/lib/change';
 import { courseYearOf, gradeOfTerm, yearsEarly } from '../src/lib/curriculum/course-year';
 import { StudentSchema, type Student } from '../src/lib/curriculum/schema';
-import { balanceUnits, pickPlan, REQUIRED_PER_TERM, type AutoPlan, type Roadmap, type Unit } from '../src/lib/roadmap';
+import { balanceUnits, pickPlan, REQUIRED_PER_TERM, SENIOR_FLOOR, SENIOR_LIGHTER, type AutoPlan, type Roadmap, type Unit } from '../src/lib/roadmap';
 import { cur, lee, roadmapFor } from './fixtures';
 
 const unit = (term: number, patch: Partial<Unit> = {}): Unit => ({ term, credits: 3, required: false, year: null, allowed: [1, 2, 3, 4, 5, 6, 7, 8], requires: [], ...patch });
@@ -70,6 +70,35 @@ describe('학기 고르기(balanceUnits)', () => {
   it('학점을 고르게 나누되 학기 한도를 넘기지 않는다', () => {
     const at = balanceUnits([...Array.from({ length: 6 }, () => unit(5)), ...Array.from({ length: 2 }, () => unit(6))], caps(5, 6));
     expect(count(at)).toEqual({ 5: 4, 6: 4 });
+  });
+
+  it('4학년은 앞 학년보다 가볍다(D-079): 3학년 두 학기와 4학년 두 학기에 20과목이면 6 · 6 · 4 · 4', () => {
+    const at = balanceUnits(Array.from({ length: 20 }, (_, i) => unit([5, 6, 7, 8][i % 4])), caps(5, 6, 7, 8));
+    expect(count(at)).toEqual({ 5: 6, 6: 6, 7: 4, 8: 4 });
+    expect(SENIOR_LIGHTER).toBe(6);
+    // 4학년에만 열리는 과목은 그대로 4학년에
+    expect(count(balanceUnits(Array.from({ length: 6 }, () => unit(7, { allowed: [7] })), caps(5, 7)))).toEqual({ 7: 6 });
+  });
+
+  it('가볍게 해도 4학년은 12학점 아래로 내리지 않는다(성적우수장학금). 남은 학점이 모자라면 그대로 둔다', () => {
+    expect(SENIOR_FLOOR).toBe(12);
+    // 9과목: 6 · 3으로 나누지 않고 5 · 4
+    expect(count(balanceUnits(Array.from({ length: 9 }, () => unit(6)), caps(6, 7)))).toEqual({ 6: 5, 7: 4 });
+    expect(count(balanceUnits(Array.from({ length: 3 }, () => unit(7)), caps(7)))).toEqual({ 7: 3 });
+  });
+
+  it('한 학기는 되도록 여섯 과목까지: 1학점 칸은 과목이 적은 학기로 간다', () => {
+    // 6학기 일곱 과목(18학점), 7학기 네 과목(12학점): 4학년이 가벼워 학점만 보면 그대로다
+    const units = [...Array.from({ length: 5 }, () => unit(6)), unit(6, { credits: 2 }), unit(6, { credits: 1, slot: true }), ...Array.from({ length: 4 }, () => unit(7))];
+    const at = balanceUnits(units, caps(6, 7));
+    expect(count(at)).toEqual({ 6: 6, 7: 5 });
+  });
+
+  it('고르지 않은 칸이 한 학기에 몰리지 않는다(D-079)', () => {
+    const units = [...Array.from({ length: 8 }, () => unit(3)), ...Array.from({ length: 4 }, () => unit(4, { slot: true }))];
+    const at = balanceUnits(units, caps(3, 4));
+    expect(count(at)).toEqual({ 3: 6, 4: 6 });
+    expect(count(at, (i) => !!units[i].slot)).toEqual({ 3: 2, 4: 2 });
   });
 
   it('선수과목은 늘 앞 학기에 있다', () => {
@@ -138,6 +167,29 @@ describe('체험 학생 8명 + 더미 60명', () => {
     // 지금 데이터에는 예외가 없다. 더미 45는 남은 학기가 하나뿐인데 전공기초·전공필수가 5과목 남아 나눌 학기가 없다(진단은 전공필수만 세어 걸리지 않는다)
     expect(exceptions).toEqual([]);
     expect(dummies[44].plan!.relaxed).toMatchObject([{ kind: 'heavy', count: 5, why: 'few-terms' }]);
+  });
+
+  it('4학년은 앞 학년보다 무겁지 않고, 고를 칸이 한 학기에 몰리지 않는다(D-079)', () => {
+    const slots = (r: Roadmap, term: number) => r.terms.find((t) => t.term === term)?.items.filter((i) => i.kind === 'credits').length ?? 0;
+    const credits = (r: Roadmap, term: number) =>
+      (r.terms.find((t) => t.term === term)?.items ?? []).reduce((n, i) => n + (i.kind === 'course' ? (cur.catalog.get(i.code)?.credits ?? 0) : i.kind === 'credits' ? i.credits : 0), 0);
+    let lighter = 0;
+    let all = 0;
+    for (const { name, student, roadmap, plan } of [...trial, ...dummies]) {
+      const from = student.completedTerms + 1;
+      // 3학년 두 학기와 4학년 두 학기가 모두 남은 학생만 견준다
+      if (!plan || from > 5 || student.completedTerms >= 8) continue;
+      const junior = credits(roadmap, 5) + credits(roadmap, 6);
+      const senior = credits(roadmap, 7) + credits(roadmap, 8);
+      all++;
+      if (senior < junior) lighter++;
+      expect(senior, `${name} 3학년 ${junior} · 4학년 ${senior}`).toBeLessThanOrEqual(junior + 3);
+      for (const t of [7, 8]) expect(credits(roadmap, t), `${name} ${t}학기`).toBeGreaterThanOrEqual(SENIOR_FLOOR);
+      const each = [5, 6, 7, 8].map((t) => slots(roadmap, t));
+      expect(Math.max(...each), `${name} 고를 칸 ${each}`).toBeLessThanOrEqual(6);
+    }
+    expect(all).toBeGreaterThan(10);
+    expect(lighter / all).toBeGreaterThan(0.8);
   });
 
   it('추가 학기(9학기~)에는 고르게 하려고 학점을 더 옮기지 않는다(등록금이 학점에 따라 달라진다)', () => {

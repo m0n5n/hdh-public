@@ -3,13 +3,18 @@
 // 내 기록으로 보면(트랙 조합 화면 맨 아래, 트랙제 학부 학생), 전공 설계(학과 소속 학생)
 // 트랙 추천의 점수와 이유는 lib/recommend가 센 값이다(AL-1, 손으로 적은 점수 없음).
 // 전공 설계의 학점과 졸업 시기는 계산 엔진의 assess 결과를 그대로 쓴다. 조합 바꾸기는 트랙 바꾸면?(Change.tsx)으로 옮겼다.
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { CATEGORIES } from '@/lib/curriculum/schema';
 import type { SlotReport } from '@/lib/engine';
 import { cur, directory, JOB_OF, ro } from '@/features/demo/data';
-import { buildDesign, buildRecommend, recommendBase, type DesignOptionId, type RecommendRow, type RecommendTag } from '@/features/explore/viewModel';
+import { buildDesign, buildRecommend, designChoices, recommendBase, type DesignOptionId, type DesignPick, type RecommendRow, type RecommendTag } from '@/features/explore/viewModel';
+import { graduationCheckNote } from '@/features/units/viewModel';
+import { GraduationCheckNote, UnitPicker } from '@/features/units/components/UnitPicker';
+import { roadmapGoal } from '@/lib/career';
+import type { Unit } from '@/lib/curriculum/schema';
 import { REC_KEYS, REC_WEIGHTS, type RecWeights } from '@/lib/recommend';
 import { ko } from '@/content/ko';
+import { majors } from '@/content/majors';
 import { useApp } from '@/features/demo/appContext';
 import { Bar, Button, Card, Cells, Chip, Collapse, MoreChip, Em, Lead, Note, PageTitle, Tag } from '@/components/ui';
 import { Icon } from '@/components/icons';
@@ -144,14 +149,47 @@ export function RecommendBody() {
   );
 }
 
+/** 추천 단추 몇 개 + "모두에서 찾기"(이름 찾기와 전체 목록, D-079) */
+function PickRow({ id, title, off, picks, value, onPick, all, more, label, placeholder }: { id: string; title: string; /** 맨 앞의 "더하지 않음". 없으면 하나는 늘 골라져 있다 */ off?: string; picks: DesignPick[]; value: string; onPick: (id: string) => void; all: Unit[]; more: string; label: string; placeholder?: string }) {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+  return (
+    <div data-design-pick={id}>
+      <p className="mb-1 text-caption text-muted">{title}</p>
+      <div role="group" aria-label={title} className="flex flex-wrap items-center gap-2">
+        {off && (
+          <Chip on={value === ''} onClick={() => onPick('')}>
+            {off}
+          </Chip>
+        )}
+        {picks.map((p) => (
+          <Chip key={p.id} on={value === p.id} onClick={() => onPick(p.id)}>
+            {p.name}
+          </Chip>
+        ))}
+        <MoreChip label={more} open={open} onToggle={() => setOpen((o) => !o)} controls={panel} />
+      </div>
+      <div id={panel} hidden={!open} className="mt-1 max-w-xl">
+        {open && <UnitPicker label={label} value={value} onChange={onPick} choices={all} emptyOption={off ?? (value === '' ? majors.partner.empty : undefined)} placeholder={placeholder} />}
+      </div>
+    </div>
+  );
+}
+
 export function Design() {
-  const { student, isDept } = useApp();
+  const { student, studentId, isDept, representative, me } = useApp();
   const [partner, setPartner] = useState<string | null>(null);
-  const [withMd, setWithMd] = useState(false);
+  const [mdId, setMdId] = useState('');
   const [picked, setPicked] = useState<DesignOptionId>('deep');
   // 계산은 viewModel이 한다(#75). 학과 소속이 아니면 계산하지 않고 안내문만 보인다
-  const view = useMemo(() => buildDesign({ student, cur, isDept, partner, withMd }), [student, isDept, partner, withMd]);
-  if (!view || view.options.length === 0) {
+  const fallback = JOB_OF[studentId] ?? me?.goals.jobId;
+  const keywords = useMemo(() => {
+    const goal = roadmapGoal(representative, fallback);
+    return goal.kind === 'job' ? goal.job.keywords : null;
+  }, [representative, fallback]);
+  const choices = useMemo(() => (isDept ? designChoices({ student, cur, directory, keywords }) : null), [isDept, student, keywords]);
+  const view = useMemo(() => (choices ? buildDesign({ student, cur, isDept, choices, keywords, partner, md: mdId }) : null), [student, isDept, choices, keywords, partner, mdId]);
+  if (!choices || !view || view.options.length === 0) {
     return (
       <div>
         <PageTitle title="전공 설계" />
@@ -159,11 +197,10 @@ export function Design() {
       </div>
     );
   }
-  const { options, partners } = view;
+  const { options } = view;
   const now = options[0].x;
   const sel = options.find((o) => o.id === picked) ?? options[0];
   const later = sel.x.graduation.graduationTerm - now.graduation.graduationTerm;
-  const md = sel.x.report.additions[0];
   return (
     <div>
       <PageTitle title="전공 설계" sub="학과 전공을 어떻게 이수할지 세 가지를 나란히 봐요" />
@@ -178,18 +215,26 @@ export function Design() {
           </>
         ) : (
           <>
-            어느 쪽을 골라도 <Em>{now.graduation.label}</Em>에 졸업할 수 있어요
+            {view.sameGraduation ? majors.lead.all : majors.lead.one(sel.name)} <Em>{sel.x.graduation.label}</Em>에 졸업할 수 있어요
           </>
         )}
       </Lead>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-caption text-muted">함께 이수할 전공</span>
-        {partners.map(([id, l]) => (
-          <Chip key={id} on={view.partner === id} onClick={() => setPartner(id)}>
-            {l}
-          </Chip>
-        ))}
+      <div className="mb-4">
+        <PickRow
+          id="partner"
+          title={majors.partner.title}
+          picks={view.partners}
+          value={view.partner?.id ?? ''}
+          onPick={(id) => setPartner(id || null)}
+          all={choices.allPartners}
+          more={majors.partner.all(choices.allPartners.length)}
+          label={majors.partner.pick}
+        />
+        <p className="mt-1 text-caption text-ink" data-design-why>
+          {view.partner ? view.partner.why : majors.partner.none}
+        </p>
       </div>
+      <GraduationCheckNote text={graduationCheckNote(directory, cur, [view.partner?.id])} />
       <div className="grid gap-4 lg:grid-cols-3">
         {options.map((o) => (
           <button key={o.id} onClick={() => setPicked(o.id)} className={`hdh-lift hdh-card rounded-card border bg-raised px-4 py-4 text-left ${picked === o.id ? 'border-blue' : 'border-edge'}`}>
@@ -236,15 +281,31 @@ export function Design() {
           </div>
         ))}
       </Card>
-      <label className="mt-4 flex min-h-[56px] items-center gap-4 rounded-card border border-dashed border-blue bg-card px-4">
-        <input type="checkbox" checked={withMd} onChange={(e) => setWithMd(e.target.checked)} className="h-5 w-5 accent-blue" />
-        <span className="flex-1 text-body">
-          <b>개인정보보호 실무 마이크로디그리</b> 더하기
-          <span className="block text-caption text-muted">
-            {md ? `${md.earned} / ${md.required}학점 · ${md.remainingCourses}과목 남았어요 · 전공 학점 안에서 인정` : `${cur.additions.md?.credits ?? 0}학점 · 전공 학점 안에서 인정돼 졸업 시기는 그대로예요`}
-          </span>
-        </span>
-      </label>
+      <Card className="mt-4">
+        <PickRow
+          id="md"
+          title={majors.md.title}
+          off={majors.md.off}
+          picks={view.mds}
+          value={view.md?.id ?? ''}
+          onPick={setMdId}
+          all={choices.allMds}
+          more={majors.md.all(choices.allMds.length)}
+          label={majors.md.pick}
+          placeholder={ko.units.mdSearchPlaceholder}
+        />
+        {view.md && (
+          <div role="status" className="mt-2" data-design-md={view.md.id}>
+            <p className="text-body font-bold text-deep">{view.md.name}</p>
+            <p className="text-body text-ink">{view.md.progress}</p>
+            {view.md.notes.map((n) => (
+              <p key={n} className="text-caption text-muted">
+                {n}
+              </p>
+            ))}
+          </div>
+        )}
+      </Card>
       <p className="mt-4 text-caption text-muted">
         {options[0].x.report.slots[0].unitName} 심화전공은 {Object.entries(options[0].x.report.slots[0].byCategory).map(([k, v]) => `${k} ${v.required}`).join(', ')}학점 기준이에요. 함께 이수할 전공의 과목은 아직 듣지 않은 것으로 계산했어요.
       </p>

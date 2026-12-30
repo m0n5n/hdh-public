@@ -1,7 +1,7 @@
 // 들은 과목 고치기와 선택필수교양 한 줄(결정 78, D-068). 성적표는 만들어 낸 가상 자료다(이름 · 학번 없음, tests/transcript/two-terms.txt).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildInitialRoadmap, cur, termEnded, withKmoocTodos } from '../src/features/demo/data';
+import { blankRoadmap, buildInitialRoadmap, cur, termEnded, withKmoocTodos } from '../src/features/demo/data';
 import type { MyInfo } from '../src/features/demo/appContext';
 import { buildTranscriptView, claimable, settleAreas } from '../src/features/entry/viewModel';
 import { buildLiberalLine, needBars, recordDoubts } from '../src/features/roadmap/board';
@@ -215,6 +215,30 @@ describe('계절학기와 끝난 학기', () => {
     expect(termEnded({ year: 2026, semester: 2 }, '2026-12-30')).toBe(true);
     expect(termEnded({ year: 2026, semester: 2 }, '2026-12-01')).toBe(false);
     expect(termEnded({ year: 2027, semester: 1 }, '2026-12-30')).toBe(false);
+  });
+});
+
+describe('아직 짜는 중인 로드맵(D-079): 기록을 고쳐도 남은 학기를 대신 채우지 않는다', () => {
+  const ahead = (r: { terms: { term: number; items: { kind: string }[] }[] }, from: number) => r.terms.filter((t) => t.term >= from).flatMap((t) => t.items.filter((i) => i.kind === 'course' || i.kind === 'credits'));
+  it('전공으로 세기: 전공 학점은 바뀌고, 비어 있는 학기는 그대로 비어 있다', () => {
+    const free = parseTranscript(TEXT.replaceAll('전선\t', '일선\t'));
+    const student = settleAreas(cur, buildStudent(free, PROFILE), free);
+    const me: MyInfo = { student, enrolled: [], goals: { interests: [] }, readCourses: 0 };
+    const blank = blankRoadmap(student, buildInitialRoadmap('me', student, []));
+    const r = claimMajors(me, student, blank, cur, true);
+    expect(assess(r.info.student, cur).report.slots[0].earned).toBeGreaterThan(assess(student, cur).report.slots[0].earned);
+    expect(r.refilled).toBe(false);
+    expect(r.roadmap.chosen).toBe(true);
+    expect(ahead(r.roadmap, student.completedTerms + 1)).toEqual([]);
+  });
+  it('학기를 나눠 다닌 학기 수가 달라져도 비어 있고, 마친 학기만 새로 놓인다', () => {
+    const { student, me, roadmap } = broken();
+    const blank = blankRoadmap(student, roadmap);
+    const r = applyRecordFix(me, student, blank, cur, { rows: rowsOf(student), moves: Object.fromEntries(FIRST.map((c) => [c, '2026-1'])), added: [] })!;
+    expect(r.info.student.completedTerms).toBeGreaterThan(student.completedTerms);
+    expect(r.refilled).toBe(false);
+    expect(r.roadmap.terms.find((t) => t.term === r.info.student.completedTerms)!.items.length).toBeGreaterThan(0);
+    expect(ahead(r.roadmap, r.info.student.completedTerms + 1).filter((i) => (i as { status?: string }).status === 'planned' || i.kind === 'credits')).toEqual([]);
   });
 });
 

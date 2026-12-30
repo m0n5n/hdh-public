@@ -306,7 +306,7 @@ export function blankRoadmap(s: Pick<Student, 'completedTerms'>, full: Roadmap):
   const last = enrolled ? now : s.completedTerms;
   const { afterFor: _after, ...rest } = full;
   void _after;
-  return { ...rest, chosen: true, afterGraduation: [], terms: full.terms.filter((t) => t.term <= last).map((t) => (t.term === now ? { term: t.term, items: t.items.filter((i) => i.kind !== 'credits') } : t)) };
+  return { ...rest, chosen: true, afterGraduation: [], terms: full.terms.filter((t) => t.term <= last).map((t) => (t.term === now ? { term: t.term, items: t.items.filter((i) => i.kind !== 'credits' && !(i.kind === 'activity' && i.status === 'planned')) } : t)) };
 }
 
 /**

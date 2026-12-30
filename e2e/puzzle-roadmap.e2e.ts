@@ -106,12 +106,15 @@ test('재학생: 고르지 않은 칸만 골라도 완성된다', async ({ page 
   await expect(piece(page, 1)).toHaveAttribute('data-state', 'past');
   // 체험 학생은 메뉴를 줄이지 않는다
   await expect(topMenu(page)).toHaveCount(5);
+  // 3학점 칸이 여럿인 학기(2학년 2학기). 1학점 · 2학점 칸은 3학점 과목 하나로 함께 채워질 수 있어 하나씩 세지 못한다
+  await piece(page, 4).click();
   const slot = page.locator('[data-slot-pick]').first();
   const count = await page.locator('[data-slot-pick]').count();
+  expect(count).toBeGreaterThan(1);
   await slot.click();
   await page.getByRole('dialog').locator('[data-pick-course]').first().click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  if (count > 1) await expect(page.locator('[data-slot-pick]')).toHaveCount(count - 1);
+  await expect(page.locator('[data-slot-pick]')).toHaveCount(count - 1);
   await finishAll(page);
   await expect(page.locator('[data-finish="complete"]')).toBeVisible();
 });
@@ -133,7 +136,7 @@ test('처음부터 끝까지: 첫 화면의 큰 단추 → 시작 질문 → 퍼
   await page.waitForURL(/\/timetable/);
 });
 
-test('성적표로 시작한 재학생: 자동으로 채운 로드맵의 남은 칸을 맞추면 완성된다', async ({ page }) => {
+test('성적표로 시작한 재학생: 앞으로의 학기는 저절로 채워지지 않고, 하나씩 맞추거나 단추를 누르면 완성된다(D-079)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/input');
   await ready(page);
@@ -145,6 +148,18 @@ test('성적표로 시작한 재학생: 자동으로 채운 로드맵의 남은 
   // 마친 여섯 학기는 이미 맞춘 조각이고, 메뉴는 줄어 있다
   for (const term of [1, 6]) await expect(piece(page, term)).toHaveAttribute('data-state', 'past');
   expect(await topMenu(page).count()).toBeLessThanOrEqual(3);
+  const cells = page.locator('[data-board-term="7"] [data-course-name], [data-board-term="7"] [data-slot]');
+  await expect(piece(page, 7)).toHaveAttribute('data-state', 'todo');
+  await expect(piece(page, 8)).toHaveAttribute('data-state', 'todo');
+  await expect(cells).toHaveCount(0);
+  // 자동으로 채우는 것은 이 단추를 눌렀을 때만. 되돌리면 다시 비어 있다
+  await page.locator('[data-tray-fill]').click();
+  await expect(page.locator('[data-finish="complete"]')).toBeVisible();
+  await page.getByRole('button', { name: '되돌리기', exact: true }).click();
+  await expect(cells).toHaveCount(0);
+  // 직접 하나 넣고, 끝까지 맞춘다
+  await page.locator('[data-tray] li button').first().click();
+  await expect(cells).toHaveCount(1);
   await finishAll(page);
   await expect(page.locator('[data-finish="complete"]')).toBeVisible();
   await expect(topMenu(page)).toHaveCount(5);

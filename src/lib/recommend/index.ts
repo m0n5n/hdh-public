@@ -83,6 +83,35 @@ function averageOf(rows: ReturnType<typeof gradedIn>): TrackCandidate['grade'] {
   return { average: rows.reduce((a, r) => a + r.point * r.credits, 0) / credits, courses: rows.length };
 }
 
+export interface PartnerFit {
+  unitId: string;
+  /** 이미 들은 과목 가운데 그 과목표에 있는 학점 */
+  taken: number;
+  /** 내 전공 과목표와 겹치는 과목 수 */
+  shared: number;
+  career: TrackCandidate['career'];
+}
+/**
+ * 내 전공에 더할 만한 것(D-079, 전공 설계): 이미 들은 학점 → 목표 직무와 맞는 과목 비율 → 내 전공과 겹치는 과목 수가 많은 순. 셋 다 없으면 권하지 않는다.
+ * units: 살펴볼 전공이나 마이크로디그리. 점수를 만들지 않고 과목표에서 센 값으로만 순서를 정한다(같으면 단위 id 순)
+ */
+export function partnerFits(student: Student, cur: Curriculum, units: readonly Unit[], keywords: readonly string[] | null): PartnerFit[] {
+  const mine = [student.slots.primary, student.slots.secondary, student.slots.minor].flatMap((id) => (id && cur.units.get(id) ? versionOf(cur.units.get(id)!, student).courses.map((c) => c.code) : []));
+  const passed = latestRecordsOf(cur, student.records).filter((r) => GRADE_POINT[r.grade] !== 0);
+  return units
+    .map((u): PartnerFit => {
+      const version = versionOf(u, student);
+      return {
+        unitId: u.id,
+        taken: passed.reduce((n, r) => n + (matchInVersion(cur, version, r.code) ? (cur.catalog.get(r.code)?.credits ?? 0) : 0), 0),
+        shared: new Set(mine.filter((code) => matchInVersion(cur, version, code))).size,
+        career: careerMatch(cur, student, u, keywords),
+      };
+    })
+    .filter((f) => f.taken > 0 || f.shared > 0 || ratio(f.career) > 0)
+    .sort((a, b) => b.taken - a.taken || ratio(b.career) - ratio(a.career) || b.shared - a.shared || a.unitId.localeCompare(b.unitId));
+}
+
 /** 살펴볼 트랙: 지금 트랙 → 바꾸려는 전공 → 소속 학부의 트랙 → 목표 직무와 맞는 다른 학부 트랙 */
 function candidateUnits(cur: Curriculum, student: Student, keywords: readonly string[] | null, exclude: ReadonlySet<string>): Unit[] {
   const tracks = [...cur.units.values()].filter((u) => u.kind === 'track' && !exclude.has(u.id));
