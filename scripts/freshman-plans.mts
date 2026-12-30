@@ -81,7 +81,8 @@ function run(affiliation: string, primary: string, secondary: string | null) {
   });
 }
 
-for (const a of affiliationOptions(directory, cur)) {
+// 상상력인재학부(자유전공)는 자기 전공이 없고 다른 소속의 전공을 고르므로 두 번 세지 않는다
+for (const a of affiliationOptions(directory, cur).filter((x) => x.id !== '상상력인재학부')) {
   const units = unitsOfAffiliation(directory, cur, a.id);
   units.forEach((u, i) => {
     const kind = cur.units.get(u.id)!.kind;

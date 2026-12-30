@@ -1,10 +1,11 @@
 // 성적표 붙여넣기·온보딩 화면에 보일 값. 계산은 lib/entry(인식·검산)와 lib/engine(판정)이 하고, 여기서는 문장과 줄을 만든다.
 import { entrySelf } from '../../content/entrySelf';
+import { openMajor } from '../../content/openMajor';
 import { records } from '../../content/records';
 import { singleMajor } from '../../content/singleMajor';
 import { ko } from '../../content/ko';
-import { affiliationReform, unitReform, type Directory } from '../../lib/curriculum/directory';
-import { selectBundle, type Curriculum, matchInVersion } from '../../lib/curriculum/load';
+import { affiliationReform, OPEN_MAJOR, openMajorEntries, unitReform, type Directory, type DirectoryEntry } from '../../lib/curriculum/directory';
+import { selectBundle, type Bundle, type Curriculum, matchInVersion } from '../../lib/curriculum/load';
 import type { Area, Category, Student } from '../../lib/curriculum/schema';
 import { assess, type Report } from '../../lib/engine';
 import { bookGoalId, type Job } from '../../lib/career';
@@ -183,12 +184,30 @@ export interface Option {
   label: string;
 }
 
-/** 고를 수 있는 단위가 있는 소속(학교 목록 순서) */
-export function affiliationOptions(dir: Directory, cur: Curriculum): Option[] {
+/** 고를 수 있는 단위인지. 신입생은 지금 뽑는 트랙만(currentUnits), 재학생은 모두 */
+export type UnitFilter = (unitId: string) => boolean;
+const everyUnit: UnitFilter = () => true;
+/** 트랙가이드북(2026)이 다루는 첫 입학연도. 그 전에 입학했으면 옛 트랙을 듣고 있을 수 있다 */
+const GUIDEBOOK_YEAR = 2026;
+/**
+ * 신입생이 고를 트랙: 2026 트랙가이드북에 있는 트랙만. 옛 트랙(예: 사물인터넷트랙, IT융합공학부)은 새로 고를 수 없다.
+ * 책자에 없어도 학과 · 계약학과는 그대로 둔다(책자는 트랙제를 소개한다)
+ */
+export const currentUnits = (cur: Pick<Curriculum, 'units'>, careers: Pick<TrackCareers, 'byUnit'>, admissionYear: number): UnitFilter =>
+  admissionYear < GUIDEBOOK_YEAR ? everyUnit : (id) => cur.units.get(id)?.kind !== 'track' || careers.byUnit.has(id);
+
+/** 고를 수 있는 단위가 있는 소속(학교 목록 순서). 상상력인재학부(자유전공)는 자기 단위가 없지만 모든 트랙 · 학과에서 고른다 */
+export function affiliationOptions(dir: Directory, cur: Curriculum, offered: UnitFilter = everyUnit): Option[] {
   const seen = new Set<string>();
   const out: Option[] = [];
   for (const e of dir.entries) {
-    if (!e.unitId || !cur.units.has(e.unitId) || seen.has(e.affiliation)) continue;
+    if (seen.has(e.affiliation)) continue;
+    if (e.affiliation === OPEN_MAJOR) {
+      seen.add(e.affiliation);
+      out.push({ id: OPEN_MAJOR, label: openMajor.option(OPEN_MAJOR) });
+      continue;
+    }
+    if (!e.unitId || !cur.units.has(e.unitId) || !offered(e.unitId)) continue;
     seen.add(e.affiliation);
     const label = e.affiliation === '학과소개' ? `${e.college}` : e.affiliation;
     // 신입생은 새 이름만 알 수 있어 함께 보인다. 고르는 값(id)은 지금 이름 그대로다
@@ -198,14 +217,73 @@ export function affiliationOptions(dir: Directory, cur: Curriculum): Option[] {
   return out;
 }
 
-/** 그 소속의 트랙·학과(제1트랙 고르기) */
-export function unitsOfAffiliation(dir: Directory, cur: Curriculum, affiliation: string): Option[] {
-  return dir.entries
-    .filter((x) => x.unitId && x.affiliation === affiliation && cur.units.has(x.unitId))
-    .map((x) => {
-      const next = unitReform(dir, x);
-      return { id: x.unitId!, label: next ? ko.units.renamed(x.name, next.when, [next.to]) : x.name };
-    });
+const unitOption = (dir: Directory, e: DirectoryEntry): Option => {
+  const next = unitReform(dir, e);
+  return { id: e.unitId!, label: next ? ko.units.renamed(e.name, next.when, [next.to]) : e.name };
+};
+/** 그 소속의 트랙·학과(제1트랙 고르기). 상상력인재학부는 예술학부를 뺀 모든 트랙·학과 */
+export function unitsOfAffiliation(dir: Directory, cur: Curriculum, affiliation: string, offered: UnitFilter = everyUnit): Option[] {
+  const list = affiliation === OPEN_MAJOR ? openMajorEntries(dir, 'primary') : dir.entries.filter((x) => x.affiliation === affiliation);
+  return list.filter((x) => x.unitId && cur.units.has(x.unitId) && offered(x.unitId)).map((x) => unitOption(dir, x));
+}
+
+export interface OptionGroup {
+  label: string;
+  options: Option[];
+}
+/** 제2트랙 칸: 제1트랙과 같은 학부가 먼저(D-067), 그다음 나머지. 상상력인재학부는 학교가 정한 48개 안에서 */
+export function secondGroups(dir: Directory, cur: Curriculum, affiliation: string, primary: string, offered: UnitFilter = everyUnit): OptionGroup[] {
+  const school = affiliation === OPEN_MAJOR ? (dir.byUnit.get(primary)?.affiliation ?? null) : affiliation;
+  const open = affiliation === OPEN_MAJOR ? new Set(openMajorEntries(dir, 'secondary').map((e) => e.unitId)) : null;
+  const all = [...cur.units.values()].filter((u) => u.kind !== 'md' && u.id !== primary && offered(u.id) && (!open || open.has(u.id)));
+  const option = (u: { id: string; name: string }): Option => ({ id: u.id, label: u.name });
+  const near = all.filter((u) => school !== null && dir.byUnit.get(u.id)?.affiliation === school);
+  const rest = all.filter((u) => !near.includes(u));
+  return [
+    { label: openMajor.sameSchool, options: near.map(option) },
+    { label: near.length > 0 ? openMajor.otherSchool : openMajor.allSchool, options: rest.map(option) },
+  ].filter((g) => g.options.length > 0);
+}
+/** 상상력인재학부의 제1트랙 칸은 쉰 개 가까이 되어 학부마다 묶는다. 다른 소속은 묶지 않는다(null) */
+export function firstGroups(dir: Directory, affiliation: string, units: readonly Option[]): OptionGroup[] | null {
+  if (affiliation !== OPEN_MAJOR) return null;
+  const out: OptionGroup[] = [];
+  for (const u of units) {
+    const label = dir.byUnit.get(u.id)?.affiliation ?? '';
+    const g = out.find((x) => x.label === label);
+    if (g) g.options.push(u);
+    else out.push({ label, options: [u] });
+  }
+  return out;
+}
+
+/** 이만큼 넘게 모자라면 빈 칸이 아니라 과목표가 짧은 것이다(전공선택 한 과목은 자료 차이일 수 있다) */
+const SHORT_LIST_CREDITS = 3;
+/**
+ * 과목표의 전공 과목을 다 들어도 전공기초 · 전공필수 · 전공선택을 채울 수 없는 전공(계약학과처럼 학교 홈페이지에 과목 일부만 있는 곳). 로드맵에 빈칸이 많이 남으므로 고를 때 먼저 알린다.
+ * 없으면 null
+ */
+export function shortCourseList(cur: Curriculum, s: Student): string | null {
+  let bundle: Bundle;
+  try {
+    bundle = selectBundle(cur, s);
+  } catch {
+    return null;
+  }
+  for (const slot of bundle.slots) {
+    const listed = { 전공기초: 0, 전공필수: 0, 전공선택: 0 };
+    for (const c of slot.version.courses) {
+      const info = cur.catalog.get(c.code);
+      if (info && !info.retired) listed[c.category] += info.credits;
+    }
+    const basic = slot.min.전공기초 - listed.전공기초;
+    const required = slot.min.전공필수 - listed.전공필수;
+    // 기초 · 필수를 넘게 들은 학점은 전공선택으로 센다
+    const elective = slot.min.전공선택 - listed.전공선택 + Math.min(basic, 0) + Math.min(required, 0);
+    const missing = Math.max(basic, 0) + Math.max(required, 0) + Math.max(elective, 0);
+    if (missing > SHORT_LIST_CREDITS) return openMajor.shortList(slot.unit.name, missing);
+  }
+  return null;
 }
 
 /** 소속의 단과대학(창의융합대학 심화전공처럼 단과대학에 따라 학점이 다른 규칙에 쓴다). 모르면 null */

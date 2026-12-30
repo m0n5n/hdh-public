@@ -24,6 +24,7 @@ import { CATEGORY, TOTAL, liberalAreaClass } from '@/components/palette';
 import { Basis } from '@/features/demo/Basis';
 import { Certifications, OutsideActivities, PointPlan, Recommendations, Recruiting, Talent, useActivities } from '@/features/extracurricular/components/Programs';
 import { ko } from '@/content/ko';
+import { notYetEnrolled } from '@/features/home/enrolled';
 import { GapList } from './GapList';
 import { BoardLegend, BoardModeSwitch, BoardSource, TrackCard, useCreditsBoard } from './Board';
 import { DataTable, ListRow, PageGrid, PageHeader, SECTION_GAP, Section, Sheet, SummaryNumber, useSheetState } from '@/components/page';
@@ -740,11 +741,13 @@ export function TodoDetail() {
         </Card>
       )}
       {/* 학기 사이클 체크리스트(M-2): 홈 "이번 학기" 칸과 같은 체크 */}
-      <div className="mt-4">
-        <Section collapsible title={h.termTitle} guide="todo-check">
-          <CycleChecklist cycle={hub.cycle} />
-        </Section>
-      </div>
+      {!notYetEnrolled(student, hub.today) && (
+        <div className="mt-4">
+          <Section collapsible title={h.termTitle} guide="todo-check">
+            <CycleChecklist cycle={hub.cycle} />
+          </Section>
+        </div>
+      )}
       {moment && <MomentSheet view={moment.view} sheet={momentSheet} />}
       <Basis />
     </div>

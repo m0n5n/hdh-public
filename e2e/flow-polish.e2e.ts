@@ -88,11 +88,11 @@ test('신입생 시작: 트랙을 직접 고르면 빈 로드맵이 열리고, �
   await expect(form.locator('[data-year-note]')).toHaveText('2027학번 요건이 나오면 바뀔 수 있어요. 지금은 2024~2026학번 기준이에요');
   const finish = page.getByRole('button', { name: '빈 로드맵 열기' });
   await expect(finish).toBeDisabled();
-  await form.getByLabel('소속 학부·학과').selectOption('IT융합공학부');
+  await form.getByLabel('소속 학부·학과').selectOption('컴퓨터공학부');
   await expect(form.getByLabel('제1트랙')).toHaveValue('');
-  await form.getByLabel('제1트랙').selectOption({ label: '지능시스템트랙' });
+  await form.getByLabel('제1트랙').selectOption({ label: '빅데이터트랙' });
   await expect(finish).toBeDisabled();
-  await form.getByLabel('제2트랙').selectOption({ label: '사이버보안트랙' });
+  await form.getByLabel('제2트랙').selectOption({ label: '융합보안학과' });
   await form.getByRole('button', { name: '침해사고 대응 담당자' }).click();
   await finish.click();
   await expect(page).toHaveURL(/\/roadmap$/);
