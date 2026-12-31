@@ -137,7 +137,7 @@ test('서비스 소개(/about): 열리고, 위 메뉴·바닥에서 갈 수 있�
   await page.goto('/about');
   await ready(page);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Hansung Direction Helper');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('한성대 학생의 졸업 계획을 대신 계산합니다');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('한성대 학생의 졸업 계획을 대신 계산해요');
   expect(await page.locator('[data-about-timeline] li').count()).toBeGreaterThanOrEqual(6);
   await expect(page.locator('[data-about-team] li')).toHaveCount(3);
   await expect(page.locator('[data-about-flow] li')).toHaveCount(3);

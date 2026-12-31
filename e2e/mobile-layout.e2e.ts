@@ -189,3 +189,19 @@ test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 바닥까지
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(h).toBeLessThanOrEqual(844 * 5);
 });
+
+// D-089: 옆 칸에 밀려 한두 글자씩 세로로 꺾이는 표시가 없다(비교과 "로드맵에 있어요", 로드맵 "정규 학기만으로는 …")
+for (const path of ['activities', 'roadmap'])
+  test(`세로로 꺾인 글자가 없다 /#song/${path} (360)`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(`/#song/${path}`);
+    await ready(page);
+    const label = page.locator('main').getByText(path === 'activities' ? '로드맵에 있어요' : /정규 학기만으로는/).first();
+    await expect(label).toBeVisible();
+    const lines = await label.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => Math.round(r.top))).size;
+    });
+    expect(lines).toBeLessThanOrEqual(2);
+  });

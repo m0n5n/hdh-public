@@ -4,7 +4,7 @@ import { ko } from '../../content/ko';
 import raw from '../../data/changes/changes.json';
 
 /** 연표에 올릴 큰 변화(업데이트 노트의 ref). 노트에 없는 ref는 건너뛴다 */
-export const TIMELINE_REFS: readonly string[] = ['D-004~D-006', 'H-1', 'I-1', 'M-1', 'P-1 · D-016', 'T-1', 'V-3'];
+export const TIMELINE_REFS: readonly string[] = ['D-004~D-006', 'H-1', 'M-1', 'P-1 · D-016', 'V-3', 'AN-3', 'AN-5', 'D-078'];
 
 export interface TimelineItem {
   ref: string;

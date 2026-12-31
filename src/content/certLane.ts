@@ -1,7 +1,7 @@
 // 로드맵의 "내게 맞는 자격증"(결정 89)
 export const certLane = {
   title: '내게 맞는 자격증',
-  lead: '접수가 가까운 순이에요. 넣으면 시험 보는 학기에 들어가고, 접수 일주일 전부터 알림함에 나와요',
+  lead: '접수가 가까운 순이에요. 넣으면 접수 일주일 전부터 알려 줘요',
   goal: (job: string) => `${job}에 도움이 돼요`,
   unit: (names: readonly string[]) => `${names.join(', ')} 소개에 나와요`,
   search: '자격증 이름으로 찾기',

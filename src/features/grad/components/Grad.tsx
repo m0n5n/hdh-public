@@ -48,7 +48,8 @@ function Dept({ d }: { d: DeptCard }) {
               <>
                 <p className="text-caption tabular-nums text-muted">
                   {u.professors}
-                  {u.ranks ? ` (${u.ranks})` : ''} · {u.labSites}
+                  {u.ranks ? ` (${u.ranks})` : ''}
+                  {u.labSites ? ` · ${u.labSites}` : ''}
                 </p>
                 {u.fields.length > 0 && (
                   <div className="mt-1 flex flex-wrap gap-1">

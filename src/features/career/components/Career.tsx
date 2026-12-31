@@ -56,9 +56,11 @@ function ItemList({ title, sub, empty, items }: { title: string; sub: string; em
               <span className="block text-caption text-muted">{x.sub}</span>
             </span>
             {x.mark && (
-              <Mark tone="success" icon="check">
-                {x.mark}
-              </Mark>
+              <span className="flex-none whitespace-nowrap">
+                <Mark tone="success" icon="check">
+                  {x.mark}
+                </Mark>
+              </span>
             )}
           </li>
         ))}
@@ -226,9 +228,6 @@ export function GoalPackage({
           {links.total > 0 && (
             <Card>
               <SectionTitle as="h3">{g.prepTitle}</SectionTitle>
-              <p className="mb-2 text-caption tabular-nums text-muted">
-                {g.prep(links.total, links.done, links.planned, links.missing)}
-              </p>
               <ul data-goal-prep>
                 {links.items.map((x) => (
                   <li key={`${x.kind}:${x.key}`} className="flex min-h-[44px] items-center justify-between gap-2 border-b border-line-soft py-1 last:border-b-0">

@@ -6,6 +6,9 @@ import { freshCareerPlan } from '../src/features/explore/freshPlan';
 import { freshPairStudent } from '../src/features/explore/pairs';
 import { nextOf, threadSteps } from '../src/features/hub/thread';
 import { HOW_TO_STEPS } from '../src/features/howto/steps';
+import { buildInitialRoadmap } from '../src/features/demo/data';
+import { demoStudents } from '../src/lib/school';
+import { basisAssessment } from '../src/features/status/basis';
 import { creditSplit } from '../src/features/home/viewModel';
 import { buildNext } from '../src/features/roadmap/board';
 import { buildFinish, buildPuzzle, pickSlots } from '../src/features/roadmap/puzzle';
@@ -87,17 +90,25 @@ describe('완성과 할 일', () => {
 
 describe('들은 학점과 계획한 학점', () => {
   it('로드맵에 다 넣은 신입생: 들은 0, 계획 130, 남은 학점은 다 넣었다', () => {
-    expect(creditSplit({ earned: 0, required: 130 }, 130)).toMatchObject({ left: 130, earned: 0, planned: 130, text: '들은 학점 0 · 계획한 학점 130', note: '남은 학점은 로드맵에 다 넣었어요' });
+    expect(creditSplit({ earned: 0, required: 130, left: 130 }, 130)).toMatchObject({ left: 130, earned: 0, planned: 130, text: '들은 학점 0 · 계획한 학점 130', note: '남은 학점은 로드맵에 다 넣었어요' });
   });
   it('일부만 넣었으면 더 넣을 학점을 말하고, 넘게 계획해도 남은 학점까지만 센다', () => {
-    expect(creditSplit({ earned: 75, required: 130 }, 100)).toMatchObject({ left: 55, planned: 25, note: '로드맵에 30학점 더 넣으면 돼요' });
+    expect(creditSplit({ earned: 75, required: 130, left: 55 }, 100)).toMatchObject({ left: 55, planned: 25, note: '로드맵에 30학점 더 넣으면 돼요' });
     // 학점은 다 계획했어도 과목을 안 고른 빈칸이 있으면 "다 넣었어요"라고 하지 않는다
-    expect(creditSplit({ earned: 103, required: 130 }, 130, 3).note).toBe('로드맵 빈칸 3개에 과목만 고르면 돼요');
-    expect(creditSplit({ earned: 75, required: 130 }, 140)).toMatchObject({ planned: 55, note: '남은 학점은 로드맵에 다 넣었어요' });
+    expect(creditSplit({ earned: 103, required: 130, left: 27 }, 130, 3).note).toBe('로드맵 빈칸 3개에 과목만 고르면 돼요');
+    expect(creditSplit({ earned: 75, required: 130, left: 55 }, 140)).toMatchObject({ planned: 55, note: '남은 학점은 로드맵에 다 넣었어요' });
+  });
+  it('두 트랙을 다 채우느라 130학점을 넘겨 들어야 하면 졸업요건의 남은 학점을 말한다(#song: 101학점 듣고 51학점 남음)', () => {
+    const { song } = demoStudents();
+    // 화면과 같은 기준(이번 학기 수강 중 과목 포함)
+    const { report } = basisAssessment(song, buildInitialRoadmap('song', song), cur).assessment;
+    // 손으로 센 값: 제1트랙 39 − 21 = 18, 제2트랙 39 − 6 = 33 → 51. 총학점의 빈 만큼(130 − 101 = 29)이 아니다
+    expect([report.total.earned, report.remaining.credits]).toEqual([101, 51]);
+    expect(creditSplit({ ...report.total, left: report.remaining.credits }, 152)).toMatchObject({ left: 51, earned: 101, planned: 51, text: '들은 학점 101 · 계획한 학점 51', note: '남은 학점은 로드맵에 다 넣었어요' });
   });
   it('다 들었거나 계획을 모르면 덧붙이지 않는다', () => {
-    expect(creditSplit({ earned: 133, required: 130 }, 133)).toMatchObject({ left: 0, planned: 0, note: null });
-    expect(creditSplit({ earned: 10, required: 130 }, null).note).toBeNull();
+    expect(creditSplit({ earned: 133, required: 130, left: 0 }, 133)).toMatchObject({ left: 0, planned: 0, note: null });
+    expect(creditSplit({ earned: 10, required: 130, left: 120 }, null).note).toBeNull();
   });
 });
 

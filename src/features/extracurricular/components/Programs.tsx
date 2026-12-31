@@ -90,7 +90,7 @@ export function Recommendations({ vm }: { vm: ActivitiesViewModel }) {
                     {r.competenciesNote && <p className="sr-only">{r.competenciesNote}</p>}
                   </div>
                   {r.inRoadmap ? (
-                    <span className="min-w-0 pt-1">
+                    <span className="flex-none whitespace-nowrap pt-1">
                       <Tag tone="success">{x.inRoadmap}</Tag>
                     </span>
                   ) : (

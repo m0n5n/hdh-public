@@ -739,7 +739,7 @@ export const ko = {
       noGoalSub: '목표를 고르면 맞는 과목 · 비교과 · 자격증을 4년에 놓아 드려요',
       review: (summary: string) => `잘 짰을까요? ${summary}`,
       missing: (n: number) => `목표 준비 ${n}개가 로드맵에 없어요`,
-      missingNames: (names: string[], n: number) => `${names.join(', ')}${n > names.length ? ` 외 ${n - names.length}개` : ''}. 로드맵의 목표에서 "목표에 맞추기"로 한 번에 넣을 수 있어요`,
+      missingNames: (names: string[], n: number) => `${names.join(', ')}${n > names.length ? ` 외 ${n - names.length}개` : ''}. 로드맵의 "목표에 맞추기"로 한 번에 넣어요`,
     },
   },
   /** 짜는 보드(AM-2, D-045): 로드맵 첫 화면. 학년 × 학기에 과목이 모두 보이고 눌러서 · 끌어서 옮긴다 */
@@ -1013,7 +1013,7 @@ export const ko = {
   about: {
     title: '서비스 소개',
     name: 'Hansung Direction Helper',
-    tagline: '한성대 학생의 졸업 계획을 대신 계산합니다',
+    tagline: '한성대 학생의 졸업 계획을 대신 계산해요',
     lead: '트랙 두 개를 고르면 갈 수 있는 진로와 과목이 나와요.',
     day: (month: number, day: number) => `${month}월 ${day}일`,
     why: {
@@ -1178,7 +1178,7 @@ export const ko = {
     liberal: '선택필수교양 한 영역 더 듣기',
     liberalReasonHan: (need: number, done: number) => `교양 학점과 별개로 ${need}개 영역이 필요해요(지금 ${done}개)`,
     fill: '계절학기로 학점 채우는 방법 보기',
-    fillReason: '정규 학기만으로는 남은 전공 학점이 다 들어가지 않아요. 계절학기·K-MOOC를 넣은 졸업 시기를 로드맵에서 비교해요',
+    fillReason: '정규 학기만으로는 전공 학점이 모자라요. 계절학기·K-MOOC를 넣은 졸업 시기를 비교해요',
     minor: '융합보안학과 부전공 신청해 보기',
     minorReason: (credits: number) => (credits > 0 ? `일반선택으로 들은 과목 ${credits}학점이 전공으로 인정되는지가 관건이에요` : '더하면 졸업 시기가 어떻게 되는지 봐요'),
     track: '제2트랙 바꾸면 어떻게 될지 보기',
@@ -2071,7 +2071,7 @@ export const ko = {
     title: '조합별 커뮤니티',
     sub: (combo: string) => `${combo} 학생들의 게시판`,
     sampleTag: '가상 예시',
-    note: '체험판이라 예시 글은 가상이고, 쓴 글은 이 브라우저에만 남아요. 정식 서비스에서는 같은 조합 학생끼리만 이름과 학번 없이 보여요.',
+    note: '체험판이라 예시 글은 가상이고, 쓴 글은 이 브라우저에만 남아요.',
     write: '글쓰기',
     placeholder: '수업, 과제, 수강신청, 진로 고민을 나눠 보세요',
     post: '올리기',
@@ -2153,7 +2153,7 @@ export const ko = {
     },
     graduationCheckTitle: '졸업요건 계산 확인 필요',
     graduationCheck: (names: string[]) =>
-      `${names.join(', ')} 졸업요건이 일반 트랙과 같은지는 아직 확인하지 못했어요. 바꾸기 전에 ${names.join(', ')}에 물어봐요`,
+      `졸업요건이 일반 트랙과 같은지 아직 확인하지 못했어요. 바꾸기 전에 ${names.join(', ')}에 물어봐요`,
   },
   /** 상담 연결(H-1): 상담 준비 카드, 공유 링크·QR, 상담 길찾기, 상담 기록, 지도교수 화면 */
   consult: {
@@ -2176,7 +2176,6 @@ export const ko = {
     programLatest: (name: string, start: string, end: string) => `최근 운영: ${name}(${periodText(start, end)} 신청)`,
     programNoData: '이 주제의 상담 프로그램은 따로 없어요',
     programsBasis: (collected: string) => `스마트자기관리시스템 공개 목록(${monthDay(collected)} 모음) 기준`,
-    finderBasisShort: (checked: string) => `학교 원문 대조 ${monthDay(checked)}`,
     finderBasis: (checked: string) => `창구와 방법은 학교 원문(학사 안내, 학업이수가이드, 스마트자기관리시스템 매뉴얼)과 ${monthDay(checked)} 대조 · 사람 이름·연락처 없이 부서와 공식 페이지만`,
     periodsTitle: '가까운 신청 기간',
     period: (name: string, start: string, end: string, ongoing: boolean) => `${name} ${periodText(start, end)}${ongoing ? ' · 지금 신청 기간이에요' : ''}`,
@@ -3177,7 +3176,7 @@ export const ko = {
       near === 0
         ? '이어지는 대학원 학과를 못 찾았어요'
         : best
-          ? `내 전공과 이어지는 일반대학원 학과가 ${near}곳 있어요. 학석사연계는 ${best}`
+          ? `내 전공과 이어지는 일반대학원 학과가 ${near}곳 있어요. 학석사연계 ${best}`
           : `내 전공과 이어지는 일반대학원 학과가 ${near}곳 있어요`,
     leadDetail: '학과 연결은 HDH 추정 · 지원은 대학원 교학팀 확인',
     bestTrack: (name: string, overall: string, check = false) => (check ? `${eun(name)} ${overall}` : `${iga(name)} ${overall}`),
@@ -3188,7 +3187,7 @@ export const ko = {
     professors: (n: number) => `교수 ${n}명`,
     labSites: (n: number) => `연구실 사이트가 있는 교수 ${n}명`,
     facultyLink: (unit: string) => `${unit} 교수소개(학교 홈페이지)`,
-    noFaculty: '교수소개 자료를 이 단위와 맞추지 못했어요',
+    noFaculty: '교수소개 자료를 찾지 못했어요',
     otherNear: (names: string[]) => `함께 짝지은 학부 단위(HDH 미지원): ${names.join(', ')}`,
     noNear: '가까운 학부 단위 확인 필요',
     combinedTitle: '학석사연계과정 자격',
@@ -4180,7 +4179,7 @@ export const ko = {
     cancel: '그만두기',
     imported: '가져왔어요. 화면을 새로 그려요',
     clearTitle: '모두 지우기',
-    clearSub: '모두 지워요 · 되돌릴 수 없어요',
+    clearSub: '되돌릴 수 없어요',
     clearButton: '모두 지우기',
     clearConfirm1: '정말 지울까요? 내 정보·로드맵·비교함·상담 기록이 사라져요',
     clearConfirm2: '한 번 더 확인해요(내보내기로 받아 두면 다시 가져올 수 있어요)',

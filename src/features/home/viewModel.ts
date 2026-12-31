@@ -108,6 +108,7 @@ export function buildHomeHero(input: { report: Report; nav: Pick<CriticalPath, '
 
 /**
  * 간단히 보기 첫 카드(D-081): 들은 학점과 로드맵에 계획한 학점을 나눠 말한다. 로드맵은 "다 넣었어요", 홈은 "130학점 남음"이라 어긋나 보이던 것을 한 줄로 잇는다.
+ * total.left: 판정의 남은 학점(report.remaining.credits). 두 트랙을 다 채워야 해서 총학점의 빈 만큼(130 − 들은 학점)보다 클 수 있으므로 여기서 빼서 만들지 않는다
  * projected: 로드맵대로 다 마쳤을 때의 총학점(checkRoadmap). 모르면 null
  */
 export interface CreditSplit {
@@ -120,11 +121,10 @@ export interface CreditSplit {
   /** "남은 학점은 로드맵에 다 넣었어요". 다 들었거나 모르면 null */
   note: string | null;
 }
-export function creditSplit(total: Pick<HeroRing, 'earned' | 'required'>, projected: number | null, /** 과목을 아직 안 고른 빈칸 수(고를 과목이 있는 것만) */ pick = 0): CreditSplit {
-  const { required } = total;
+export function creditSplit(total: Pick<HeroRing, 'earned' | 'required'> & { left: number }, projected: number | null, /** 과목을 아직 안 고른 빈칸 수(고를 과목이 있는 것만) */ pick = 0): CreditSplit {
+  const { required, left } = total;
   const earned = Math.min(total.earned, required);
-  const left = required - earned;
-  const planned = projected === null ? 0 : Math.min(left, Math.max(0, projected - earned));
+  const planned = projected === null ? 0 : Math.min(left, Math.max(0, projected - total.earned));
   const s = simple.home;
   return { left, earned, planned, required, text: s.split(earned, planned), note: left === 0 || projected === null ? null : planned >= left ? (pick > 0 ? s.plannedPick(pick) : s.plannedAll) : s.plannedLeft(left - planned) };
 }
