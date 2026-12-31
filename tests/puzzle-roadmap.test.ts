@@ -3,15 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { blankRoadmap, buildInitialRoadmap, cur } from '../src/features/demo/data';
 import { STUDENTS, STUDENT_ORDER } from '../src/features/demo/state';
 import { freshPairStudent } from '../src/features/explore/pairs';
-import { buildNext, buildPick } from '../src/features/roadmap/board';
-import { buildFinish, buildPuzzle, nextPiece, pickSlots, roadmapComplete, type PuzzleView } from '../src/features/roadmap/puzzle';
+import { buildNext, buildPick, needBars } from '../src/features/roadmap/board';
+import { buildFinish, buildNeedLeft, buildPuzzle, nextPiece, pickSlots, roadmapComplete, termRoom, type PuzzleView } from '../src/features/roadmap/puzzle';
+import { buildRemaining } from '../src/features/roadmap/remaining';
 import { buildReviewView, reviewOf } from '../src/features/roadmap/review';
 import { buildTray, hasMissing } from '../src/features/roadmap/tray';
 import { jobById, wordHits } from '../src/lib/career';
 import { goalCourseCodes } from '../src/lib/career/goalCourses';
 import { addRest } from '../src/lib/change';
 import type { Student } from '../src/lib/curriculum/schema';
-import { autoPlanActivities, checkRoadmap, type Roadmap } from '../src/lib/roadmap';
+import { autoPlanActivities, checkRoadmap, placeRemaining, remainingMajors, type Roadmap } from '../src/lib/roadmap';
 
 const none = new Set<string>();
 const look = (student: Student, roadmap: Roadmap) => {
@@ -145,5 +146,31 @@ describe('칸을 채워도 졸업이 나빠지지 않는다', () => {
     const after = checkRoadmap(s, r, cur);
     expect(after.graduationTerm).toBe(8);
     expect(after.shortfall).toMatchObject({ credits: 0, units: [], liberal: 0, liberalAreas: 0 });
+  });
+});
+
+describe('더 넣을 학점과 맞춘 까닭(D-087)', () => {
+  const needsOf = (student: Student, roadmap: Roadmap) => {
+    const { check } = look(student, roadmap);
+    return buildNeedLeft(needBars(student, roadmap, cur, check, {}));
+  };
+  it('빈 로드맵의 1학년: 트랙마다 기초 3 · 필수 15 · 선택 21, 필수 과목을 넣으면 그 트랙의 필수만 준다', () => {
+    const s = freshPairStudent('track-biz-econ', 'track-econ-fin', 2026, () => undefined);
+    const r = blankRoadmap(s, buildInitialRoadmap('me', s));
+    const shorts = (x: Roadmap) => needsOf(s, x).filter((n) => n.items.length === 3).map((n) => n.items.map((i) => i.short));
+    expect(shorts(r)).toEqual([[3, 15, 21], [3, 15, 21]]);
+    const row = buildRemaining(s, r, cur, checkRoadmap(s, r, cur))[0].groups.find((g) => g.category === '전공필수')!.rows[0];
+    const one = placeRemaining(r, row, row.offered.includes(1) ? 1 : 2, cur);
+    expect(shorts(one)).toEqual([[3, 12, 21], [3, 15, 21]]);
+  });
+  it.each(STUDENT_ORDER)('%s: 전공의 모자란 학점은 졸업요건 점검의 값과 같다', (id) => {
+    const { s, r } = start(id, true);
+    const left = remainingMajors(s, r, cur, checkRoadmap(s, r, cur));
+    const needs = needsOf(s, r);
+    for (const u of left) for (const g of u.groups) expect(needs.find((n) => n.id === u.area)!.items.find((i) => i.id === g.category)?.short ?? 0).toBe(g.short);
+  });
+  it('맞춘 학기에 더 넣을 수 있는 학점은 그 학기의 한도에서 뺀 값이다', () => {
+    expect(termRoom({ terms: [{ term: 7, credits: 12, creditCap: 18 }] } as never, 7)).toBe('지금 12학점 · 6학점 더 넣을 수 있어요');
+    expect(termRoom({ terms: [{ term: 7, credits: 18, creditCap: 18 }] } as never, 7)).toBe('지금 18학점 · 이 학기 한도를 다 채웠어요');
   });
 });

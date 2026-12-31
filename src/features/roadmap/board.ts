@@ -9,7 +9,7 @@ import { classHoursOf } from '../../lib/curriculum/class-hours';
 import type { Curriculum } from '../../lib/curriculum/load';
 import { courseYearOf } from '../../lib/curriculum/course-year';
 import type { CategoryHue } from '../../lib/curriculum/hues';
-import { CATEGORIES, type Area, type Student } from '../../lib/curriculum/schema';
+import { CATEGORIES, type Area, type Category, type Student } from '../../lib/curriculum/schema';
 import { hasPassed, passedCodes } from '../../lib/engine/evaluate';
 import { termLabel } from '../../lib/engine/graduation';
 import type { Report } from '../../lib/engine';
@@ -48,6 +48,8 @@ export interface NeedBar {
   /** 막대 길이(%): 마침 · 정한 과목(마침 빼고) · 못 고른 칸 */
   parts: [number, number, number];
   aria: string;
+  /** 전공 자리의 이수구분마다: 필요한 학점과, 정한 과목을 다 들어도 모자란 학점. 교양 · 일반선택은 비움 */
+  kinds: { name: Category; required: number; short: number }[];
 }
 
 const isSlot = (i: PlanItem) => i.kind === 'credits' && !i.practicum;
@@ -70,8 +72,13 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
   // 이수구분마다 남은 학점: 아직 듣지 않은 학점(남은 과목 목록과 같은 값)과, 그 가운데 로드맵에 과목을 넣어 둔 만큼. 못 고른 칸은 넣은 것이 아니다
   const sureReport = checkRoadmap(student, withoutSlots(roadmap), cur).projected?.report;
   const leftOf = remainingMajors(student, roadmap, cur, check);
+  const byOf = (role: string, unitId: string) => sureReport?.slots.find((x) => x.role === role && x.unitId === unitId)?.byCategory ?? sureReport?.additions.find((x) => x.type === role && x.unitId === unitId)?.byCategory;
+  const kindsOf = (role: string, unitId: string): NeedBar['kinds'] => {
+    const by = byOf(role, unitId);
+    return by ? CATEGORIES.map((name) => ({ name, required: by[name].required, short: shortOf(by, name) })) : [];
+  };
   const splitOf = (role: string, unitId: string): string | null => {
-    const by = sureReport?.slots.find((x) => x.role === role && x.unitId === unitId)?.byCategory ?? sureReport?.additions.find((x) => x.type === role && x.unitId === unitId)?.byCategory;
+    const by = byOf(role, unitId);
     const left = leftOf.find((x) => x.area === role && x.unitId === unitId)?.left;
     if (!by || !left) return null;
     const parts = CATEGORIES.map((c) => ({ c, name: b.need.splitName[c], left: Math.max(left[c], shortOf(by, c)), short: shortOf(by, c) })).map((p) => ({ ...p, put: p.left - p.short }));
@@ -80,7 +87,7 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
     // 기초는 남았을 때만 적는다. 필수 · 선택은 0이어도 적어야 다 채운 것을 안다
     return b.need.split(parts.filter((p) => p.left > 0 || (p.c !== '전공기초' && by[p.c].required > 0)));
   };
-  const bar = (id: string, tone: BoardTone, name: string, total: number, sure: number, done: number, required: number, split: string | null = null): NeedBar => {
+  const bar = (id: string, tone: BoardTone, name: string, total: number, sure: number, done: number, required: number, split: string | null = null, kinds: NeedBar['kinds'] = []): NeedBar => {
     const open = Math.max(0, total - sure);
     const max = Math.max(required, total, 1);
     const pct = (n: number) => Math.round((n / max) * 1000) / 10;
@@ -101,12 +108,13 @@ export function needBars(student: Student, roadmap: Roadmap, cur: Curriculum, ch
       required,
       parts: [pct(mark), pct(sure - mark), pct(open)],
       aria: b.need.aria(name, text, note, mark),
+      kinds,
     };
   };
   const units = all.cards.map((c, i) => {
     const at = c.id.indexOf(':');
     const unitId = c.id.slice(at + 1);
-    return bar(c.id.slice(0, at), hues[unitId] ?? c.hue, c.unitName, c.shownEarned, fixed.cards[i]?.shownEarned ?? 0, now.cards.find((x) => x.id === c.id)?.shownEarned ?? 0, c.required, splitOf(c.id.slice(0, at), unitId));
+    return bar(c.id.slice(0, at), hues[unitId] ?? c.hue, c.unitName, c.shownEarned, fixed.cards[i]?.shownEarned ?? 0, now.cards.find((x) => x.id === c.id)?.shownEarned ?? 0, c.required, splitOf(c.id.slice(0, at), unitId), kindsOf(c.id.slice(0, at), unitId));
   });
   const tone = liberalTone(units.map((u) => (u.tone === 'free' ? null : u.tone)));
   const rest = (id: 'liberal' | 'free') => {

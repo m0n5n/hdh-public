@@ -216,3 +216,29 @@ test('줄인 메뉴에서도 전체 메뉴로 모든 기능에 가고, 닫으면
   await expect(menu).toHaveCount(0);
   await expect(open).toBeFocused();
 });
+
+test('더 넣을 전공 학점이 보이고, 직접 고른 과목이 보고 있는 학기와 옆 시간표에 들어간다(D-087)', async ({ page }) => {
+  await startBlank(page);
+  const need = page.locator('[data-need-left="primary"] [data-need-kind="전공필수"]');
+  await expect(need).toContainText('15');
+  await expect(page.locator('[data-puzzle-rule]')).toBeVisible();
+  await page.locator('[data-panel-tab="own"]').click();
+  const row = page.locator('[data-remaining-group="전공필수"] [data-remaining-course]:has(button)').first();
+  const code = await row.getAttribute('data-remaining-course');
+  await row.locator('button').click();
+  await expect(page.locator('[data-board-term="1"] [data-course-name]')).toHaveCount(1);
+  await expect(need).toContainText('12');
+  // 이어서 또 고를 수 있게 목록이 그대로 있고, 시간표에 그 과목이 그려진다
+  await expect(page.locator('[data-panel-tab="own"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-week-block="${code}"]`).first()).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  // 조각을 맞춘 뒤에도 까닭과 직접 고르기가 남아 있다
+  await page.locator('[data-panel-tab="recommend"]').click();
+  await page.locator('[data-tray-all]').click();
+  await expect(page.locator('[data-term-why]')).toContainText('추천 과목이 더 없어요');
+  await expect(page.locator('[data-term-why]')).toContainText(/지금 \d+학점/);
+  await expect(page.locator('[data-panel-tab="own"]')).toBeVisible();
+  await page.locator('[data-week-open]').click();
+  await page.waitForURL(/\/timetable\?term=1/);
+});

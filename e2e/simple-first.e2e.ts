@@ -29,7 +29,8 @@ test('1학년: 한 학기 상자 하나에서 시작하고, 채우면 다음 학
   await expect(left(page)).toContainText('130학점');
   await expect(page.locator('[data-way-tabs], [data-needs], [data-goal-lane]')).toHaveCount(0);
   // 학기를 고르는 퍼즐 조각(D-078)은 따로 센다
-  expect((await pressable(page)) - 8).toBeLessThanOrEqual(16);
+  // 추천 · 직접 고르기 탭이 생기고 "다른 과목 찾기"가 그 안으로 들어가 하나 늘었다(D-087, 팀 요청)
+  expect((await pressable(page)) - 8).toBeLessThanOrEqual(17);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
 
@@ -87,7 +88,8 @@ test('자동으로 채우면 4년 전체가 한 판에 보이고 고칠 학기 �
   await page.locator('[data-overview-term="3"]').click();
   await expect(page.locator('[data-board-term="3"]')).toBeVisible();
   await expect(page.locator('[data-board-term="3"]')).toBeInViewport();
-  expect(await pressable(page)).toBeLessThanOrEqual(26);
+  // 학기 옆 시간표의 "분반 바꾸기" 하나가 늘었다(D-087, 팀 요청)
+  expect(await pressable(page)).toBeLessThanOrEqual(27);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
   const menu = page.getByRole('button', { name: '더보기', exact: true });

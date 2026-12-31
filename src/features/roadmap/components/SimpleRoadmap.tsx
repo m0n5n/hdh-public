@@ -8,7 +8,7 @@ import { simple } from '@/content/simple';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import type { BoardCell, BoardTone, BoardYear, NextIssue } from '../board';
-import type { Finish, PuzzlePiece, PuzzleView } from '../puzzle';
+import type { Finish, NeedLeft, PuzzlePiece, PuzzleView } from '../puzzle';
 import type { TrayItem } from '../tray';
 import { TrayRow } from './CourseTray';
 import { toneOf } from './RoadmapBoard';
@@ -38,7 +38,7 @@ function outline(col: number, row: number, h: number, has: (col: number, row: nu
 const isDone = (p: PuzzlePiece) => p.state !== 'todo';
 
 /** 퍼즐 판: 학기 하나가 조각 하나. 맞춘 조각은 색이 차고, 보고 있는 학기는 테두리, 나머지는 빈 조각. 누르면 그 학기로 간다 */
-export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; /** 완성하면 null: 학기는 아래 4년 전체에서 고르고 퍼즐은 그림으로만 둔다(D-083) */ focus: number | null; /** 더 넣을 학점 */ left: number; onPick: (term: number) => void }) {
+export function PuzzleBoard({ view, focus, left, needs, onPick }: { /** 전공마다 더 넣을 학점(D-087) */ needs: readonly NeedLeft[]; view: PuzzleView; /** 완성하면 null: 학기는 아래 4년 전체에서 고르고 퍼즐은 그림으로만 둔다(D-083) */ focus: number | null; /** 더 넣을 학점 */ left: number; onPick: (term: number) => void }) {
   // 처음 그릴 때 이미 맞춰져 있던 조각은 움직이지 않는다
   const [before] = useState(() => new Set(view.pieces.filter(isDone).map((p) => p.term)));
   const cols = Math.ceil(view.pieces.length / 2);
@@ -49,16 +49,21 @@ export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; /
   // 볼록한 곳과 테두리가 가려지지 않게: 빈 조각 → 맞춘 조각 → 보고 있는 조각
   const order = (p: PuzzlePiece) => (p.term === focus ? 2 : isDone(p) ? 1 : 0);
   return (
-    <section aria-label={t.board} data-puzzle={`${view.done}/${view.total}`} className="mb-3 scroll-mt-20 rounded-card bg-card p-3 lg:flex lg:flex-row-reverse lg:items-center lg:justify-end lg:gap-8 lg:p-4">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 lg:mb-0 lg:block lg:flex-1">
+    <section aria-label={t.board} data-puzzle={`${view.done}/${view.total}`} className="mb-3 scroll-mt-20 rounded-card bg-card p-3 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:p-4">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 lg:col-start-2 lg:row-start-1 lg:mb-0 lg:self-end">
         <h2 role="status" data-puzzle-text className="text-section font-bold text-deep">
           {view.text}
         </h2>
         <p data-simple="left" className="text-caption font-semibold text-muted">
           {left > 0 ? t.left(left) : t.full}
         </p>
+        {focus !== null && (
+          <p data-puzzle-rule className="w-full text-caption text-muted">
+            {t.rule}
+          </p>
+        )}
       </div>
-      <div className="relative w-full flex-none lg:w-[420px]" style={{ aspectRatio: `${cols * W} / ${2 * h}` }}>
+      <div className="relative w-full lg:col-start-1 lg:row-span-2 lg:row-start-1" style={{ aspectRatio: `${cols * W} / ${2 * h}` }}>
         <svg aria-hidden viewBox={`0 0 ${cols * W} ${2 * h}`} className="absolute inset-0 h-full w-full overflow-visible">
           {[...at]
             .sort((a, b) => order(a.p) - order(b.p))
@@ -88,12 +93,61 @@ export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; /
           );
         })}
       </div>
+      <NeedsLeft needs={needs} />
     </section>
   );
 }
 
+/** 전공필수 · 전공선택을 얼마나 더 넣어야 하는지. 휴대폰은 전공마다 한 줄, 교양 · 일반선택은 PC에서만 */
+function NeedsLeft({ needs }: { needs: readonly NeedLeft[] }) {
+  // 다 넣었으면 위의 한 줄(계획에 다 넣었어요)로 충분하다
+  if (needs.every((x) => x.items.every((i) => i.done))) return null;
+  return (
+    <div data-needs-left className="mt-3 lg:col-start-2 lg:row-start-2 lg:mt-2 lg:self-start">
+      <h3 className="mb-1 text-caption font-bold text-ink">{t.needs.title}</h3>
+      <dl className="grid gap-x-6 gap-y-1 lg:grid-cols-2">
+        {needs.map((x) => (
+          <div key={x.id} data-need-left={x.id} className={`flex items-baseline justify-between gap-x-3 text-caption lg:border-t lg:border-line-soft lg:pt-1 ${x.id === 'liberal' || x.id === 'free' ? 'max-lg:hidden' : ''}`}>
+            <dt className="flex min-w-0 items-baseline gap-1.5 font-semibold text-ink">
+              <span aria-hidden className={`h-2 w-2 flex-none rounded-full ${toneOf(x.tone).solid}`} />
+              <span className="min-w-0 [word-break:keep-all]">{x.name}</span>
+            </dt>
+            <dd className="flex flex-none flex-wrap justify-end gap-x-2.5 lg:flex-col">
+              {x.items.map((i) => (
+                <span key={i.id} data-need-kind={i.id} className="flex justify-between gap-x-1 tabular-nums lg:gap-x-2">
+                  {i.name && (
+                    <span className="text-muted">
+                      <span className="max-lg:hidden">{i.prefix}</span>
+                      {i.name}
+                    </span>
+                  )}
+                  <b className={i.done ? 'text-success' : 'text-ink'}>{i.done && i.name ? <><span className="max-lg:hidden">{i.text}</span><span className="lg:hidden"><Icon name="check" size={16} className="inline" /><span className="sr-only">{i.text}</span></span></> : <>{i.short}<span className={i.name ? 'max-lg:hidden' : ''}>{i.unit}</span></>}</b>
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 // ---------- 한 학기 채우기 ----------
+/** 추천 과목 · 직접 고르기(D-087): 추천에 얽매이지 않고 원하는 과목을 넣는 길을 늘 옆에 둔다 */
+export function PanelTabs({ own, onPick }: { own: boolean; onPick: (own: boolean) => void }) {
+  return (
+    <div role="group" aria-label={t.tabs.label} className="mb-2 grid grid-cols-2 gap-1 rounded-box bg-band p-1">
+      {([false, true] as const).map((on) => (
+        <button key={String(on)} type="button" aria-pressed={own === on} data-panel-tab={on ? 'own' : 'recommend'} onClick={() => onPick(on)} className={`hdh-press min-h-[44px] rounded-box text-caption font-bold ${own === on ? 'bg-card text-deep' : 'text-muted'}`}>
+          {on ? t.tabs.own : t.tabs.recommend}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 interface FillProps {
+  tabs: ReactNode;
   term: string;
   termNo: number;
   heading: Ref<HTMLHeadingElement>;
@@ -108,7 +162,6 @@ interface FillProps {
   onGrab: (e: ReactPointerEvent<HTMLElement>, index: number) => void;
   onSlot: (cell: BoardCell) => void;
   onAll: () => void;
-  onOther: () => void;
   onFill: () => void;
   /** 처음 한 번 묻는 주간 · 야간 */
   ask: ReactNode;
@@ -116,10 +169,10 @@ interface FillProps {
   fold: ReactNode;
 }
 
-export function FillPanel({ term, termNo, heading, items, slots, tones, goal, onAdd, onGrab, onSlot, onAll, onOther, onFill, ask, fold }: FillProps) {
+export function FillPanel({ tabs, term, termNo, heading, items, slots, tones, goal, onAdd, onGrab, onSlot, onAll, onFill, ask, fold }: FillProps) {
   return (
     <section aria-label={build.tray.label} data-tray={termNo} className="mb-3 self-start rounded-card bg-card p-3 lg:mb-0">
-      {ask}
+      {tabs}
       <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 px-1 text-body font-bold text-deep outline-none">
         {items.length > 0 ? build.tray.title(term) : t.pickTitle(term)}
       </h2>
@@ -151,14 +204,13 @@ export function FillPanel({ term, termNo, heading, items, slots, tones, goal, on
           </li>
         ))}
       </ul>
+      {/* 과목이 먼저 보이게, 넣는 단추 바로 위에서 묻는다(D-087) */}
+      {ask && <div className="mt-3">{ask}</div>}
       <div className="mt-3 grid gap-2">
         <Button onClick={onAll}>
           <span data-tray-all>{build.tray.all(items.length + slots.length)}</span>
         </Button>
         <FillAll onFill={onFill} />
-        <button type="button" onClick={onOther} data-tray-other className={`${SMALL} text-blue`}>
-          {build.tray.other}
-        </button>
         {fold}
       </div>
     </section>
@@ -175,12 +227,17 @@ function FillAll({ onFill }: { onFill: () => void }) {
 }
 
 /** 이 학기는 남은 것이 없다: 큰 단추 "다음 학기 맞추기" 하나 */
-export function DonePanel({ piece, heading, onNext, onFill }: { piece: PuzzlePiece; heading: Ref<HTMLHeadingElement>; onNext: () => void; onFill: () => void }) {
+export function DonePanel({ tabs, room, piece, heading, onNext, onFill }: { tabs: ReactNode; /** "지금 12학점 · 6학점 더 넣을 수 있어요" */ room: string | null; piece: PuzzlePiece; heading: Ref<HTMLHeadingElement>; onNext: () => void; onFill: () => void }) {
   return (
-    <section data-term-done={piece.term} className="mb-3 self-start rounded-card bg-card p-4 text-center lg:mb-0">
-      <h2 ref={heading} tabIndex={-1} className="mb-3 scroll-mt-20 text-section font-bold text-deep outline-none">
+    <section data-term-done={piece.term} className="mb-3 self-start rounded-card bg-card p-3 text-center lg:mb-0">
+      {tabs}
+      <h2 ref={heading} tabIndex={-1} className="mt-3 scroll-mt-20 text-section font-bold text-deep outline-none">
         {piece.state === 'past' ? t.past(piece.label) : piece.state === 'running' ? t.running(piece.label) : piece.state === 'done' ? t.done(piece.label) : t.nothing(piece.label)}
       </h2>
+      <p data-term-why className="mb-3 text-caption text-muted">
+        {piece.state === 'done' && <span className="block">{t.doneWhy}</span>}
+        {(piece.state === 'done' || piece.state === 'todo') && room}
+      </p>
       <Button full onClick={onNext}>
         <span data-term-next>{t.next}</span>
       </Button>

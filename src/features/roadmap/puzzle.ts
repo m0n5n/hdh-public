@@ -5,7 +5,7 @@ import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { NORMAL_TERMS, termLabel } from '../../lib/engine';
 import { checkRoadmap, confirmSlots, fillSlot, inSession, type PlanItem, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
-import { buildNext, buildPick, type NextIssue, type NextView } from './board';
+import { buildNext, buildPick, type BoardTone, type NeedBar, type NextIssue, type NextView } from './board';
 import { buildReviewView, reviewOf } from './review';
 import { buildTray, hasMissing, type TrayView } from './tray';
 
@@ -71,6 +71,32 @@ export function buildPuzzle({ student, roadmap, cur, check, tray, pick = {} }: P
   });
   const done = pieces.filter((p) => p.state !== 'todo').length;
   return { pieces, done, total: pieces.length, next: pieces.find((p) => p.open)?.term ?? null, text: t.puzzle(pieces.length, done) };
+}
+
+export interface NeedLeft {
+  id: string;
+  tone: BoardTone;
+  name: string;
+  /** 전공은 이수구분마다, 교양 · 일반선택은 하나 */
+  items: { id: string; /** 휴대폰은 "필수", PC는 앞에 "전공"을 붙인다 */ prefix: string; name: string | null; short: number; unit: string; text: string; done: boolean }[];
+}
+
+/** 퍼즐 옆 "더 넣을 학점"(D-087): 전체 보기의 막대(needBars)와 같은 값에서 모자란 만큼만. 기초는 필요한 전공만 적는다 */
+export function buildNeedLeft(bars: readonly NeedBar[]): NeedLeft[] {
+  const item = (id: string, name: string | null, short: number) => ({ id, prefix: name ? t.needs.prefix : '', name, short, unit: t.needs.unit, text: short > 0 ? t.needs.credits(short) : t.needs.done, done: short <= 0 });
+  return bars.map((x) => ({
+    id: x.id,
+    tone: x.tone,
+    name: x.name,
+    items: x.kinds.length > 0 ? x.kinds.filter((k) => k.required > 0 || k.short > 0).map((k) => item(k.name, k.name.slice(t.needs.prefix.length), k.short)) : [item(x.id, null, Math.max(0, x.required - x.fixed))],
+  }));
+}
+
+/** 맞춘 학기에 더 넣을 수 있는 학점: "지금 12학점 · 6학점 더 넣을 수 있어요" */
+export function termRoom(check: Pick<RoadmapCheck, 'terms'>, term: number): string | null {
+  const x = check.terms.find((y) => y.term === term);
+  if (!x) return null;
+  return x.creditCap > x.credits ? t.room(x.credits, x.creditCap - x.credits) : t.noRoom(x.credits);
 }
 
 /** "다음 학기 맞추기"로 갈 학기: 보고 있는 학기 뒤에서 먼저 찾고, 없으면 앞에 남은 학기 */

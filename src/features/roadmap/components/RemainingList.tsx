@@ -12,7 +12,9 @@ import { toneOf } from './RoadmapBoard';
 const t = courseRows.remaining;
 const s = vacation.semester;
 
-export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo }: {
+export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo, startSemester = 0 }: {
+  /** 처음 고른 학기: 한 학기에 넣는 중이면 그 학기에 열리는 과목부터 */
+  startSemester?: 0 | 1 | 2;
   units: readonly RemainingUnitView[];
   /** 자리 → 색. 보드의 칸과 같은 색 */
   tones: Record<string, BoardTone>;
@@ -22,7 +24,7 @@ export function RemainingList({ units, tones, onAdd, onGrab, addLabel = t.addTo 
   addLabel?: string;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const [semester, setSemester] = useState<0 | 1 | 2>(0);
+  const [semester, setSemester] = useState<0 | 1 | 2>(startSemester);
   const unit = units.find((u) => u.id === picked) ?? units[0];
   if (!unit) return <p className="px-1 py-2 text-caption text-muted">{t.empty}</p>;
   const c = toneOf(tones[unit.area] ?? 'free');

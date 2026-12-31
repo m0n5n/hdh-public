@@ -60,7 +60,7 @@ import { buildRemaining, type RemainingRow } from '../remaining';
 import { buildReviewView, reviewOf } from '../review';
 import type { RoadId } from '../roads';
 import { buildTray, hasMissing, isBuilding, placeRest, trayChoices, trayTarget, withTerms, type TrayItem } from '../tray';
-import { buildFinish, buildPuzzle, nextPiece, pickSlots, type PickOptions } from '../puzzle';
+import { buildFinish, buildNeedLeft, buildPuzzle, nextPiece, pickSlots, termRoom, type PickOptions } from '../puzzle';
 import { problemText } from '../viewModel';
 import { BoardHead } from './BoardHead';
 import { BoardItemSheet } from './BoardSheet';
@@ -69,8 +69,8 @@ import type { CheckPanelActions } from './CheckPanel';
 import { BuildSteps, CourseTray } from './CourseTray';
 import { ShiftOnce, ShiftPick } from './CourseReviews';
 import { VacationHelp } from './VacationHelp';
-import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
-import { DonePanel, Overview, FillPanel, FinishCard, PuzzleBoard } from './SimpleRoadmap';
+import { Board, NeedBars, NextLine, Term, toneOf, type BoardActions } from './RoadmapBoard';
+import { DonePanel, Overview, FillPanel, FinishCard, PanelTabs, PuzzleBoard } from './SimpleRoadmap';
 import { markRoadDone, setSimpleView, useSimpleView } from '@/features/app/simpleView';
 import { GoalLane } from './GoalLane';
 import { ItemSheetBody } from './RoadmapItem';
@@ -91,6 +91,8 @@ const GoalPackage = dynamic(() => import('@/features/career/components/Career').
 const CertLane = dynamic(() => import('./CertLane').then((m) => m.CertLane), { ssr: false });
 // 간단히 보기의 골라 쓰기(D-078). 화면 아래라 로드맵을 그린 뒤에 받는다
 const ToolCards = dynamic(() => import('@/features/hub/components/ToolCards').then((m) => m.ToolCards), { ssr: false });
+// 학기 옆 시간표(D-087). 학교 시간표 자료가 커서 로드맵을 그린 뒤에 받는다
+const TermWeek = dynamic(() => import('@/features/timetable/components/TermWeek').then((m) => m.TermWeek), { ssr: false });
 /** 주간 · 야간을 한 번 물었는지(D-078) */
 const SHIFT_ASKED = 'hdh-once:shift-asked';
 
@@ -339,7 +341,7 @@ export function RoadmapEditor() {
     updateRoadmap(roadmap.id, (r) => placeRemaining(r, row, to, cur));
     setLanded((l) => ({ term: to, index, n: (l?.n ?? 0) + 1, at }));
     setTermPick(to);
-    showToast(courseRows.remaining.added(row.name, termLabel(to)));
+    showToast(simple && box && to !== box.term && !at ? simpleText.road.elsewhere(row.name, box.label, termLabel(to)) : courseRows.remaining.added(row.name, termLabel(to)));
     log('roadmap_tray', { how: at ? 'left-drag' : 'left-tap' });
   };
   /** 남은 과목을 끌 때 학기마다의 답: 옮기기와 같은 규칙에, 못 고른 같은 자리 칸이 있으면 그 칸에 놓을 수 있다 */
@@ -351,7 +353,9 @@ export function RoadmapEditor() {
     return choices.map((c) => (ok.has(c.term) ? { ...c, state: 'ok', swapIndex: null } : c.state === 'swap' ? { ...c, state: 'no', note: courseRows.remaining.full } : c));
   };
   const tapLeft = (row: RemainingRow) => {
-    const to = remainingTerms(context, row)[0]?.term;
+    const open = remainingTerms(context, row);
+    // 간단히 보기는 보고 있는 학기에 먼저 넣는다(D-087)
+    const to = (simple ? open.find((t) => t.term === box?.term) : undefined)?.term ?? open[0]?.term;
     if (to === undefined) return showToast(courseRows.remaining.noRoom(row.name));
     landRemaining(row, to, null);
   };
@@ -589,6 +593,8 @@ export function RoadmapEditor() {
     );
   };
 
+  const needsLeft = useMemo(() => buildNeedLeft(bars), [bars]);
+  const weekGoals = useMemo(() => [...goalCodes], [goalCodes]);
   const tones = Object.fromEntries(bars.map((x) => [x.id, x.tone]));
   const filling = !!puzzle && !complete && !finish?.issue;
   const showTray = puzzle ? filling && (trayNow?.items.length ?? 0) > 0 : !!tray && !!trayNow;
@@ -631,6 +637,11 @@ export function RoadmapEditor() {
       }}
     />
   );
+  const panelTabs = <PanelTabs own={leftOpen} onPick={setLeftOpen} />;
+  const weekTone = (code: string) => {
+    const index = roadmap.terms.find((t) => t.term === box?.term)?.items.findIndex((i) => i.kind === 'course' && i.code === code);
+    return toneOf(box?.cells.find((c) => c.index === index)?.tone ?? 'free');
+  };
   const claimNote = toClaim === 0 && claimed > 0 && (
         <p data-claim-note className="mb-2 flex flex-wrap items-center gap-x-3 rounded-card bg-card px-4 text-caption text-ink">
           <Icon name="info" size={16} className="flex-none text-blue" />
@@ -677,7 +688,7 @@ export function RoadmapEditor() {
         </p>
       )}
       {puzzle ? (
-        <PuzzleBoard key={`${studentId}:${roadmap.id}`} view={puzzle} focus={complete ? null : (box?.term ?? focus)} left={leftToPut} onPick={setTermPick} />
+        <PuzzleBoard key={`${studentId}:${roadmap.id}`} view={puzzle} focus={complete ? null : (box?.term ?? focus)} left={leftToPut} needs={needsLeft} onPick={setTermPick} />
       ) : (
         <NeedBars bars={liberal ? bars.map((x) => (x.id === 'liberal' ? withNote(x, liberal.areasLeft ? liberal.brief : `${x.note} · ${liberal.brief}`, liberal.areasLeft) : x)) : bars} picked={need} onPick={setNeed} />
       )}
@@ -715,6 +726,7 @@ export function RoadmapEditor() {
       <div className={filling || (puzzle && leftOpen) ? 'lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-3' : showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : complete ? 'mt-4' : undefined}>
         {filling && !leftOpen && piece?.open && (
           <FillPanel
+            tabs={panelTabs}
             term={piece.label}
             termNo={piece.term}
             heading={heading}
@@ -726,13 +738,12 @@ export function RoadmapEditor() {
             onGrab={(e, index) => pickUp(e, FROM_TRAY, index)}
             onSlot={(c) => openItem(c.term, c.index)}
             onAll={addTermSimple}
-            onOther={() => openTerm(piece.term)}
             onFill={fillRest}
             ask={askShift ? shift : null}
             fold={askShift ? null : shift}
           />
         )}
-        {filling && !leftOpen && piece && !piece.open && <DonePanel piece={piece} heading={heading} onNext={() => setTermPick(nextPiece(puzzle, piece.term))} onFill={fillRest} />}
+        {filling && !leftOpen && piece && !piece.open && <DonePanel tabs={panelTabs} room={termRoom(check, piece.term)} piece={piece} heading={heading} onNext={() => setTermPick(nextPiece(puzzle, piece.term))} onFill={fillRest} />}
         {!puzzle && tray && trayNow && !leftOpen && (
           <CourseTray
             view={tray}
@@ -751,6 +762,11 @@ export function RoadmapEditor() {
           <section aria-label={courseRows.remaining.open} className="mb-3 self-start rounded-card bg-card p-3 lg:sticky lg:top-20 lg:mb-0">
             {showTray && !simple ? (
               trayTabs
+            ) : filling && box ? (
+              <>
+                {panelTabs}
+                <h2 className="px-1 text-body font-bold text-deep">{simpleText.road.ownTitle(box.label)}</h2>
+              </>
             ) : (
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h2 className="text-body font-bold text-deep">{courseRows.remaining.open}</h2>
@@ -762,23 +778,39 @@ export function RoadmapEditor() {
               </div>
             )}
             <p className="mb-2 text-caption text-muted">
-              <span className="max-lg:hidden">{courseRows.remaining.hintDrag}</span>
-              <span className="lg:hidden">{courseRows.remaining.hint}</span>
+              {simple ? (
+                <span className="block px-1">{simpleText.road.ownHint}</span>
+              ) : (
+                <>
+                  <span className="max-lg:hidden">{courseRows.remaining.hintDrag}</span>
+                  <span className="lg:hidden">{courseRows.remaining.hint}</span>
+                </>
+              )}
             </p>
             <ShiftPick />
-            <RemainingList units={remaining} tones={tones} onAdd={tapLeft} onGrab={(e, row) => pickUp(e, FROM_LEFT, leftRows.indexOf(row))} />
+            {simple && box && (
+              <div className="mb-2">
+                <Button full size="sm" kind="secondary" icon="search" onClick={() => openTerm(box.term)}>
+                  <span data-own-other>{simpleText.road.ownOther}</span>
+                </Button>
+              </div>
+            )}
+            <RemainingList key={simple && box ? semesterOf(student, box.term) : 'all'} startSemester={simple && box ? semesterOf(student, box.term) : 0} units={remaining} tones={tones} onAdd={tapLeft} onGrab={(e, row) => pickUp(e, FROM_LEFT, leftRows.indexOf(row))} />
           </section>
         )}
         {puzzle && box ? (
-          <div ref={boxAt} tabIndex={-1} role="group" aria-label={box.label} data-simple-board data-roadmap-board className="min-w-0 scroll-mt-20 scroll-mb-24 outline-none">
-            <Term key={box.term} term={box} need={null} landed={landed} guide={false} alone wide={!filling && !leftOpen} actions={boardActions} />
-            {!(filling && piece?.open) && !box.past && (
+          <div ref={boxAt} tabIndex={-1} role="group" aria-label={box.label} data-simple-board data-roadmap-board className={`min-w-0 scroll-mt-20 scroll-mb-24 outline-none ${box.past ? '' : filling || leftOpen ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-3' : 'lg:grid lg:grid-cols-2 lg:gap-3'}`}>
+            <div className="min-w-0">
+            <Term key={box.term} term={box} need={null} landed={landed} guide={false} alone wide={box.past && !filling && !leftOpen} actions={boardActions} />
+            {!filling && !box.past && (
               <div className="mt-2">
                 <Button size="sm" kind="secondary" icon="plus" onClick={() => openTerm(box.term)}>
                   {simpleText.road.add}
                 </Button>
               </div>
             )}
+            </div>
+            {!box.past && <TermWeek student={student} studentId={studentId} roadmap={roadmap} term={box.term} label={box.label} check={check} path={path} goalCodes={weekGoals} toneOf={weekTone} onOpen={() => toTimetable(box.term)} />}
           </div>
         ) : (
           <Board key={`${studentId}:${roadmap.id}`} years={years} need={need} landed={landed} actions={boardActions} />
