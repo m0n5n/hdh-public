@@ -71,12 +71,13 @@ src/lib/entry/              성적표 붙여넣기 인식(이름·학번은 버�
 src/features/<화면>/viewModel.ts      계산 결과 → 화면에 보여 줄 값(테스트 있음)
 src/features/<화면>/components/       화면 그리기(자주 바뀐다)
 src/features/demo/screens.ts 화면 주소 표. 내린 화면은 RETIRED에 "내린 화면 → 대신 여는 곳"(AN-4). 화면 코드는 D-060에서 지웠고, 이 표는 옛 주소를 넘기는 데만 쓴다.
-src/features/landing/       처음 화면(D-080): 제목과 단추 둘(내 로드맵 짜기 · 진로·트랙 골라보기), PC에만 로드맵 그림(RoadmapArt). 체험 학생 · 소개 · 사용법은 바닥 한 줄. 기능 조각은 사용법, 숫자 띠와 자주 묻는 질문은 소개가 가져다 쓴다
+src/features/landing/       처음 화면(D-086): 첫 장면은 제목과 단추 둘(내 로드맵 짜기 · 진로·트랙 골라보기)과 로드맵 그림(RoadmapArt), 그 아래 구역은 Below.tsx(네 단계 · 4년 로드맵 예시 · 믿을 수 있는 이유 · 자주 묻는 질문 · 시작하기). 숫자 띠와 자주 묻는 질문은 소개와 함께 쓴다
 src/features/change/        트랙 바꾸면?: 결과 · 전후 두 선 그림(line.ts) · 확인할 것 세 줄 · 단추 둘
 src/features/hub/groups.ts  내비게이션 다섯 묶음(홈·계획·현황·활동·도움)과 화면 → 묶음 표(탭·상단 메뉴·경로 표시·묶음 허브)
 src/features/hub/thread.ts  한 줄로 잇기(D-082): 네 단계(내 정보 → 목표 → 로드맵 → 이번 학기)와 화면 끝 "다음" 하나. 간단히 보기에서만. 문구는 src/content/thread.ts
 src/features/entry/draft.ts 시작 질문의 답을 들고 있다가 트랙 조합에서 돌아오면 잇는다(메모리만, D-081)
 src/features/roadmap/       짜는 보드(AM-2, D-045): 막대 · 고칠 점 · 보드 · 시트의 값은 board.ts, 그리기는 components(RoadmapEditor → RoadmapBoard · BoardSheet · TermSheet)
+src/features/timetable/weekView.ts  로드맵 옆 시간표(D-087): 한 학기 과목을 시간표 짜 보기와 같은 계산으로 놓는다. 그리기는 components/TermWeek
 src/features/ask/           물어보기 화면(상담의 첫 화면). 대화는 메모리에만. 서버 길은 src/app/api/ask/route.ts 하나
 src/features/home/          홈 "오늘 할 일" 허브·알림함·학기 사이클 화면 값
 src/features/mydata/        내 데이터(/my-data)·개인정보(/privacy) 화면(M-6)

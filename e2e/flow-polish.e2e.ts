@@ -97,7 +97,8 @@ test('신입생 시작: 트랙을 직접 고르면 빈 로드맵이 열리고, �
   await go(page).click();
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  await expect(page.locator('[data-term-empty]')).toHaveCount(8);
+  // 필수 교양이 들어 있는 1학년 두 학기를 뺀 여섯 학기(D-088)
+  await expect(page.locator('[data-term-empty]')).toHaveCount(6);
   await expect(page.locator('[data-goal-open]')).toContainText('침해사고 대응 담당자');
   await page.locator('[data-tray-fill]').click();
   await expect(page.locator('[data-tray]')).toHaveCount(0);
@@ -112,7 +113,7 @@ test('신입생 시작: 트랙을 직접 고르면 빈 로드맵이 열리고, �
   await expect(boardCells(page).first()).toBeVisible();
 });
 
-test('첫 화면: 1440×900에서 바닥까지 3장 안(AN-4), 아래 구역은 들어오기 전에도 보인다(투명에서 시작하지 않음)', async ({ page }) => {
+test('첫 화면: 1440×900에서 바닥까지 네 장 반 안(D-086), 아래 구역은 들어오기 전에도 보인다(투명에서 시작하지 않음)', async ({ page }) => {
   test.skip(page.viewportSize()!.width < 1024, 'PC 기준');
   await page.goto('/');
   await ready(page);
@@ -123,7 +124,7 @@ test('첫 화면: 1440×900에서 바닥까지 3장 안(AN-4), 아래 구역은 
     await page.waitForTimeout(120);
   }
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(h).toBeLessThanOrEqual(900 * 3);
+  expect(h).toBeLessThanOrEqual(900 * 4.5);
 });
 
 test('로드맵: 내보내기 안에 이미지 저장 · 주소 공유(AL-2: 화면 아래 고정 버튼을 내보내기로 모음)', async ({ page, context }) => {

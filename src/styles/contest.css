@@ -22,11 +22,11 @@
   box-shadow: var(--contest-shadow);
 }
 
-/* D-080 첫 화면: 제목 · 단추 둘 · 그림(PC). 머리와 낮은 바닥(두 높이의 합)을 뺀 한 화면을 채우고 가운데에 놓는다 */
-.hdh-landing-stage { display: flex; align-items: center; min-height: calc(100svh - 9.7rem); }
-@media (min-width: 64rem) { .hdh-landing-stage { min-height: calc(100svh - 10.25rem); } }
+/* D-086 첫 화면의 첫 장면: 제목 · 단추 둘 · 그림. 다음 구역이 조금 보이게 한 화면보다 낮게 둔다 */
+.hdh-landing-stage { display: flex; align-items: center; padding-block: 2.5rem; }
+@media (min-width: 64rem) { .hdh-landing-stage { min-height: min(calc(100svh - 14rem), 44rem); } }
 .hdh-landing-art { padding: 1.25rem 1.5rem 0.75rem; box-shadow: var(--shadow-e2); }
-div:has(> main [data-landing]) > main { min-height: 0; padding-bottom: 0; }
+div:has(> main [data-landing]) > main { padding-bottom: 0; }
 
 /* AL-5: 첫 화면 길이는 1440×900에서 다섯 장 안. 구역 여백을 한 단계 줄인다 */
 @media (min-width: 64rem) { [data-landing] .hdh-scene:not(.hdh-scene-join) { padding-block: 2.5rem; } [data-landing] .hdh-scene.hdh-scene-join { padding-bottom: 2.5rem; } }

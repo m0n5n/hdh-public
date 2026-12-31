@@ -12,7 +12,7 @@ import { interestText } from '@/content/interest';
 import { singleMajor } from '@/content/singleMajor';
 import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
-import { blankRoadmap, cur, directory, todayIso } from '@/features/demo/data';
+import { cur, directory, startRoadmap, todayIso } from '@/features/demo/data';
 import { Basis } from '@/features/demo/Basis';
 import { awayDraft, bringPair } from '@/features/entry/draft';
 import { admissionYears, freshmanYear, yearRuleNote } from '@/features/entry/viewModel';
@@ -304,7 +304,7 @@ export function Pairs() {
     const full = await freshCareerPlan(fresh, goal, prefer, me?.goals.jobId);
     setMaking(false);
     if (!full) return showToast(t.failed);
-    saveMe({ student: fresh, enrolled: [], goals: { ...(me?.goals ?? { interests: [] }), ...(goal ? { jobId: undefined, jobText: goal } : {}) }, readCourses: 0 }, 'roadmap', { ...blankRoadmap(fresh, full), title: build.title }); // 빈 로드맵에서 하나씩 짠다(AO-1). 다 짠 계획은 로드맵의 "자동으로 채우기"가 같은 계산으로 만든다
+    saveMe({ student: fresh, enrolled: [], goals: { ...(me?.goals ?? { interests: [] }), ...(goal ? { jobId: undefined, jobText: goal } : {}) }, readCourses: 0 }, 'roadmap', { ...startRoadmap(fresh, full), title: build.title }); // 필수 교양만 넣어 둔 로드맵에서 하나씩 짠다(AO-1, D-088). 다 짠 계획은 로드맵의 "자동으로 채우기"가 같은 계산으로 만든다
     markGuideSeen(); // 방금 계획을 만든 학생에게 "처음이에요" 안내를 또 보이지 않는다
     showToast(build.started);
   };

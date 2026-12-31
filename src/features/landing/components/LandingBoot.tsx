@@ -8,7 +8,7 @@
 import { ko } from '@/content/ko';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
-import { LANDING_BUTTONS, LANDING_MAIN, LANDING_SECOND, LANDING_TITLE } from './shape';
+import { LANDING_BUTTONS, LANDING_LEAD, LANDING_MAIN, LANDING_SECOND, LANDING_TITLE } from './shape';
 import { PROMISE_FONT_SPLITS, promiseFontUrl } from '../fonts';
 
 const l = ko.landing;
@@ -27,6 +27,7 @@ export function LandingBoot() {
           <h1 id="landing-promise-boot" className={LANDING_TITLE}>
             {ko.contestDesign.title} <span className="text-blue">HDH</span>
           </h1>
+          <p className={LANDING_LEAD}>{l.promise}</p>
           <div className={LANDING_BUTTONS}>
             <Link href="/input" className={LANDING_MAIN}>
               {l.findPair}
@@ -37,6 +38,8 @@ export function LandingBoot() {
             </Link>
           </div>
         </div>
+        {/* 그림이 들어올 자리(Landing.tsx data-hero-art) */}
+        <div aria-hidden className="mx-auto aspect-[4/3] w-full max-w-[560px] lg:max-w-none" />
       </div>
     </section>
   );

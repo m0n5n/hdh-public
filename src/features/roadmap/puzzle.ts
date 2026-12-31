@@ -1,13 +1,14 @@
 // 퍼즐 로드맵(D-078, 결정 91): 학기 하나가 조각 하나. 저장된 로드맵만 보고 맞춘 조각과 완성을 정한다.
 // 새 계산은 없다. 넣을 과목은 tray.ts, 고를 과목은 board.ts buildPick, 졸업 판정과 고칠 점은 checkRoadmap · reviewRoadmap의 값이다.
 import { simple } from '../../content/simple';
+import { records } from '../../content/records';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { NORMAL_TERMS, termLabel } from '../../lib/engine';
 import { checkRoadmap, confirmSlots, fillSlot, inSession, type PlanItem, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
-import { buildNext, buildPick, type NextIssue, type NextView } from './board';
+import { buildNext, buildPick, type BoardTerm, type BoardTone, type NeedBar, type NextIssue, type NextView } from './board';
 import { buildReviewView, reviewOf } from './review';
-import { buildTray, hasMissing, type TrayView } from './tray';
+import { buildTray, hasMissing, type TrayItem, type TrayView } from './tray';
 
 const t = simple.road;
 
@@ -71,6 +72,58 @@ export function buildPuzzle({ student, roadmap, cur, check, tray, pick = {} }: P
   });
   const done = pieces.filter((p) => p.state !== 'todo').length;
   return { pieces, done, total: pieces.length, next: pieces.find((p) => p.open)?.term ?? null, text: t.puzzle(pieces.length, done) };
+}
+
+export interface GuideTerm {
+  term: number;
+  label: string;
+  /** "6개 중 2개 넣음" */
+  count: string;
+  /** 이미 로드맵에 있는 과목과 칸. pinned: 필수 교양이라 고를 것이 없다. 맨 위에 둔다 */
+  put: { index: number; name: string; pinned: boolean }[];
+  /** 아직 넣지 않은 추천: 선필교 → 전공 → 일반선택. note는 이름 아래 한 줄 */
+  items: { item: TrayItem; note: string | null }[];
+}
+
+/** 1학년에게 늘 펼쳐 두는 4년 추천(D-088): 넣은 과목 + 넣을 추천(tray). 다른 과목을 넣으면 남은 추천도 그에 맞게 바뀐다. 2학년부터와 다 짠 로드맵은 null */
+export function buildGuide(student: Pick<Student, 'completedTerms'>, terms: readonly BoardTerm[], tray: TrayView | null): GuideTerm[] | null {
+  if (student.completedTerms > 1 || !tray) return null;
+  return terms
+    .filter((x) => !x.past)
+    .map((x) => {
+      const order = (i: TrayItem) => (i.need === 'liberal' ? 0 : i.need === 'free' ? 2 : 1);
+      const items = [...(tray.terms.find((y) => y.term === x.term)?.items ?? [])]
+        .sort((a, b) => order(a) - order(b))
+        .map((item) => ({ item, note: item.kind ?? (item.slot ? (item.rest.item.kind === 'credits' && item.rest.item.liberalArea ? t.guide.area : t.guide.slot) : null) }));
+      const put = x.cells.map((c) => ({ index: c.index, name: c.name, pinned: c.tag === records.liberal.required })).sort((a, b) => Number(b.pinned) - Number(a.pinned));
+      return { term: x.term, label: x.label, count: t.guide.count(x.cells.length, x.cells.length + items.length), put, items };
+    });
+}
+
+export interface NeedLeft {
+  id: string;
+  tone: BoardTone;
+  name: string;
+  /** 전공은 이수구분마다, 교양 · 일반선택은 하나 */
+  items: { id: string; /** 휴대폰은 "필수", PC는 앞에 "전공"을 붙인다 */ prefix: string; name: string | null; short: number; unit: string; text: string; done: boolean }[];
+}
+
+/** 퍼즐 옆 "더 넣을 학점"(D-087): 전체 보기의 막대(needBars)와 같은 값에서 모자란 만큼만. 기초는 필요한 전공만 적는다 */
+export function buildNeedLeft(bars: readonly NeedBar[]): NeedLeft[] {
+  const item = (id: string, name: string | null, short: number) => ({ id, prefix: name ? t.needs.prefix : '', name, short, unit: t.needs.unit, text: short > 0 ? t.needs.credits(short) : t.needs.done, done: short <= 0 });
+  return bars.map((x) => ({
+    id: x.id,
+    tone: x.tone,
+    name: x.name,
+    items: x.kinds.length > 0 ? x.kinds.filter((k) => k.required > 0 || k.short > 0).map((k) => item(k.name, k.name.slice(t.needs.prefix.length), k.short)) : [item(x.id, null, Math.max(0, x.required - x.fixed))],
+  }));
+}
+
+/** 맞춘 학기에 더 넣을 수 있는 학점: "지금 12학점 · 6학점 더 넣을 수 있어요" */
+export function termRoom(check: Pick<RoadmapCheck, 'terms'>, term: number): string | null {
+  const x = check.terms.find((y) => y.term === term);
+  if (!x) return null;
+  return x.creditCap > x.credits ? t.room(x.credits, x.creditCap - x.credits) : t.noRoom(x.credits);
 }
 
 /** "다음 학기 맞추기"로 갈 학기: 보고 있는 학기 뒤에서 먼저 찾고, 없으면 앞에 남은 학기 */

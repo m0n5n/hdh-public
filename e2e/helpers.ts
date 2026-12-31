@@ -157,7 +157,9 @@ export async function startAndFill(page: Page) {
   await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
   await page.waitForURL(/\/roadmap/);
   await ready(page);
-  await expect(page.locator('[data-term-empty="1"]')).toBeVisible();
+  // 1학년 1학기에는 필수 교양이 미리 들어 있다(D-088)
+  await expect(page.locator('[data-board-term="1"] [data-course-name]').first()).toBeVisible();
+  await expect(page.locator('[data-board-term="1"]')).toContainText('교필');
   await page.locator('[data-tray-fill]').click();
   await expect(page.locator('[data-tray]')).toHaveCount(0);
 }

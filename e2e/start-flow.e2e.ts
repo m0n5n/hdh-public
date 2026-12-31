@@ -54,7 +54,9 @@ test('신입생: 다섯 가지만 답하면 빈 로드맵이 열린다', async (
   expect(await axe(page)).toEqual([]);
   await finishStart(page);
   await ready(page);
-  await expect(page.locator('[data-term-empty]').first()).toBeVisible();
+  // 1학년 1학기에는 필수 교양이 미리 들어 있다(D-088)
+  await expect(page.locator('[data-board-term="1"] [data-course-name]').first()).toBeVisible();
+  await expect(page.locator('[data-board-term="1"]')).toContainText('교필');
 });
 
 test('재학생: 질문마다 단추 하나, 성적표를 읽어 맞는지 묻고, 마지막에 한 줄씩 보여 준다', async ({ page }) => {

@@ -17,7 +17,8 @@ async function startBlank(page: Page) {
   await ready(page);
 }
 /** 화면(main) 안에서 보이는 누를 것 */
-const pressable = (page: Page) => page.locator('main').first().locator('a[href], button, input, select, summary').filter({ visible: true }).count();
+// 1학년의 4년 추천 과목(D-088)은 고를 과목이라 세지 않는다
+const pressable = (page: Page) => page.locator('main').first().locator('a[href], button:not([data-guide-add]), input, select, summary').filter({ visible: true }).count();
 const boxes = (page: Page) => page.locator('[data-board-term]');
 const left = (page: Page) => page.locator('main [data-simple="left"]');
 
@@ -25,16 +26,18 @@ test('1학년: 한 학기 상자 하나에서 시작하고, 채우면 다음 학
   await startBlank(page);
   await expect(boxes(page)).toHaveCount(1);
   await expect(page.locator('[data-piece]')).toHaveCount(8);
-  await expect(page.locator('[data-board-term="1"] [data-term-credits]')).toHaveText('0학점');
-  await expect(left(page)).toContainText('130학점');
+  await expect(page.locator('[data-board-term="1"] [data-term-credits]')).toHaveText('8학점');
+  // 필수 교양 13학점은 미리 들어 있다(D-088)
+  await expect(left(page)).toContainText('117학점');
   await expect(page.locator('[data-way-tabs], [data-needs], [data-goal-lane]')).toHaveCount(0);
   // 학기를 고르는 퍼즐 조각(D-078)은 따로 센다
-  expect((await pressable(page)) - 8).toBeLessThanOrEqual(16);
+  // 추천 · 직접 고르기 탭이 생기고 "다른 과목 찾기"가 그 안으로 들어가 하나 늘고, 필수 교양의 시간표에 "분반 바꾸기"가 처음부터 있다(D-087 · D-088, 팀 요청)
+  expect((await pressable(page)) - 8).toBeLessThanOrEqual(18);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
 
   await placeFirst(page);
-  await expect(left(page)).not.toContainText('130학점');
+  await expect(left(page)).not.toContainText('117학점');
   await page.locator('[data-tray-all]').click();
   // 1학년 1학기를 다 채웠으니 조각이 맞고, 큰 단추로 1학년 2학기 상자가 뜬다
   await expect(page.locator('[data-piece="1"]')).toHaveAttribute('data-state', 'done');
@@ -87,7 +90,8 @@ test('자동으로 채우면 4년 전체가 한 판에 보이고 고칠 학기 �
   await page.locator('[data-overview-term="3"]').click();
   await expect(page.locator('[data-board-term="3"]')).toBeVisible();
   await expect(page.locator('[data-board-term="3"]')).toBeInViewport();
-  expect(await pressable(page)).toBeLessThanOrEqual(26);
+  // 학기 옆 시간표의 "분반 바꾸기" 하나가 늘었다(D-087, 팀 요청)
+  expect(await pressable(page)).toBeLessThanOrEqual(27);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
   const menu = page.getByRole('button', { name: '더보기', exact: true });

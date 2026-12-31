@@ -35,9 +35,40 @@ export const simple = {
     pieceState: { past: '마친 학기', running: '듣는 중', done: '맞춘 조각', todo: '아직 빈 조각' },
     left: (credits: number) => `${credits}학점 더 넣으면 돼요`,
     full: '졸업에 필요한 학점을 계획에 다 넣었어요',
+    /** 조각을 맞춘 기준(D-087) */
+    rule: '추천 과목을 다 넣은 학기가 한 조각이에요',
+    /** 전공마다 더 넣을 학점(D-087). 숫자는 전체 보기의 막대와 같다 */
+    needs: { title: '더 넣을 학점', prefix: '전공', unit: '학점', credits: (n: number) => `${n}학점`, done: '다 넣었어요' },
+    /** 1학년: 아래에 늘 펼쳐 두는 4년 추천(D-088) */
+    guide: {
+      title: '4년 추천 로드맵',
+      hint: '필수 교양은 고정해 뒀어요. 선필교와 전공은 하나씩 눌러 넣어 보세요',
+      pinned: '필수 교양 · 고정',
+      area: '선필교 · 듣고 싶은 과목 고르기',
+      slot: '듣고 싶은 과목 고르기',
+      count: (put: number, all: number) => `${all}개 중 ${put}개 넣음`,
+      put: '넣음',
+    },
+    tabs: { label: '과목 넣는 방법', recommend: '추천 과목', own: '직접 고르기' },
+    ownTitle: (term: string) => `${term}에 직접 넣기`,
+    ownHint: '아직 듣지 않은 전공 과목이에요. 누르면 이 학기에, 자리가 없으면 가까운 다른 학기에 넣어요',
+    ownOther: '교양 · 다른 전공에서 찾기',
+    /** 직접 고른 과목을 보고 있는 학기에 넣을 수 없을 때 */
+    elsewhere: (name: string, term: string, to: string) => `${name}, ${term}에는 넣을 수 없어 ${to}에 넣었어요`,
+    room: (credits: number, left: number) => `지금 ${credits}학점 · ${left}학점 더 넣을 수 있어요`,
+    noRoom: (credits: number) => `지금 ${credits}학점 · 이 학기 한도를 다 채웠어요`,
+    /** 학기 옆 시간표(D-087) */
+    week: {
+      basis: (term: string) => `${term} 수업 시간으로 안 겹치게 놓아 봤어요`,
+      empty: '과목을 넣으면 여기에 시간표가 그려져요',
+      noTime: '시간 정보가 없어요',
+      clash: '겹치지 않는 자리가 없어요',
+      open: '분반 바꾸기',
+    },
     pickTitle: (term: string) => `${term} 과목 고르기`,
     pickHint: '칸을 누르면 고를 수 있는 과목이 나와요',
     done: (term: string) => `${term} 조각을 맞췄어요`,
+    doneWhy: '이 학기에 넣을 추천 과목이 더 없어요',
     past: (term: string) => `${term}는 이미 마쳤어요`,
     running: (term: string) => `${term}는 지금 듣고 있어요`,
     nothing: (term: string) => `${term}에 더 넣을 추천 과목이 없어요`,
