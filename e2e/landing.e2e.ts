@@ -1,72 +1,69 @@
-// 로그인 전 첫 화면(D-050): 약속 한 문장 + 큰 단추 하나 + 로드맵 그림, 카드 네 장, 믿을 수 있는 까닭 한 줄. 신뢰 숫자 · 자주 묻는 질문은 소개로 옮겼다. PC·휴대폰 두 크기에서 돈다(playwright.config.ts).
+// 로그인 전 첫 화면(D-080): 제목 + 단추 둘, PC에만 글 없는 로드맵 그림, 낮은 바닥. 신뢰 숫자 · 자주 묻는 질문은 소개에 있다. PC·휴대폰 두 크기에서 돈다
 import { test, expect } from '@playwright/test';
 import { axe, noHorizontalScroll, openFooterLink, prepare, ready } from './helpers';
 
 test.beforeEach(async ({ page }) => prepare(page));
 
-test('첫 화면: 스크롤 전에 약속 문장과 큰 단추 하나 · 체험 학생 링크가 다 보인다', async ({ page }) => {
+test('첫 화면(D-080): 본문에는 제목과 단추 둘뿐이고, 바닥까지 한 화면에 다 보인다', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   const hero = page.locator('[data-landing-hero]');
   await expect(hero.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(hero.getByRole('link', { name: '내 로드맵 짜기' })).toBeInViewport({ ratio: 1 });
-  // 큰 단추는 하나뿐이다(D-077)
+  // 누를 것은 둘뿐이고 큰 단추(채운 것)는 하나다(D-077)
+  await expect(page.locator('main a, main button')).toHaveText(['내 로드맵 짜기', '진로·트랙 골라보기']);
   await expect(hero.locator('.hdh-btn-primary')).toHaveCount(1);
-  await expect(hero.getByRole('link', { name: '체험 학생으로 둘러보기' })).toBeInViewport({ ratio: 1 });
+  for (const link of await hero.getByRole('link').all()) await expect(link).toBeInViewport({ ratio: 1 });
+  // 글은 제목과 단추 이름뿐
+  await expect(page.locator('main p')).toHaveCount(0);
+  // 머리에는 로고만
+  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(1);
+  await expect(page.locator('[data-utility-bar]')).toHaveCount(0);
+  // 그림은 PC에만
+  const art = page.locator('[data-hero-art]');
+  if (page.viewportSize()!.width >= 1024) await expect(art.getByRole('img', { name: /캠퍼스에서 시작한 길/ })).toBeVisible();
+  else await expect(art).toBeHidden();
+  // 체험 학생 · 소개 · 사용법과 참고용 안내는 바닥에
+  const footer = page.locator('[data-site-footer]');
+  await expect(footer.getByRole('link')).toHaveText(['체험 학생으로 둘러보기', '소개', '사용법']);
+  await expect(footer).toContainText('참고용');
+  await expect(footer).toBeInViewport({ ratio: 1 });
   // 시연 투어는 첫 화면 버튼이 아니라 시연 주소(/?tour=1)로만 연다(AK-1)
-  await expect(hero.getByRole('button', { name: '3분 둘러보기' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '3분 둘러보기' })).toHaveCount(0);
   await noHorizontalScroll(page);
 });
 
-test('첫 화면(D-050): 그림 카드 하나, 걸친 카드 네 장, 까닭 한 줄뿐. 고르기 칸 · 학기 띠 · 기능 카드 · 숫자 띠 · 자주 묻는 질문은 없다', async ({ page }) => {
-  await page.goto('/');
-  await ready(page);
-  const art = page.locator('[data-hero-art]');
-  await expect(art.getByRole('heading', { name: '학기별 진로 로드맵' })).toBeVisible();
-  await expect(art.getByRole('img', { name: /캠퍼스에서 시작한 길/ })).toBeVisible();
-  await expect(page.locator('main select')).toHaveCount(0);
-  await expect(page.locator('[data-landing-card]')).toHaveText([/^진로와 트랙/, /^맞춤 진로 로드맵/, /^트랙 바꾸면\?/, /^물어보기/]);
-  await expect(page.locator('[data-landing-proof]')).toHaveText(/학교 공개 자료 \d+종 기준/);
-  for (const gone of ['[data-pair-card]', '[data-scene]', '[data-strengths]', '[data-core]', '[data-trust]', '[data-faq]', '[data-more-toggle]', '#landing-final']) await expect(page.locator(gone), gone).toHaveCount(0);
-  // 카드가 그라데이션 아래에 걸쳐 있다
-  const hero = (await page.locator('[data-landing-hero]').boundingBox())!;
-  const cards = (await page.locator('[data-landing-cards]').boundingBox())!;
-  expect(cards.y).toBeLessThan(hero.y + hero.height);
-  expect(cards.y + cards.height).toBeGreaterThan(hero.y + hero.height);
-  // 걸친 카드가 그림 카드를 덮지 않는다
-  const artBox = (await art.boundingBox())!;
-  expect(cards.y).toBeGreaterThanOrEqual(artBox.y + artBox.height);
+test('첫 화면에서 뺀 것은 소개에 있다: 자주 묻는 질문 · 자료 이름', async ({ page }) => {
   await page.goto('/about');
   await ready(page);
   await expect(page.locator('[data-faq] li')).toHaveCount(5);
   await expect(page.locator('[data-trust-chips] li')).toHaveCount(4);
 });
 
-for (const [id, url] of [
-  ['pairs', /\/explore$/],
-  ['roadmap', /\/roadmap$/],
-  ['change', /\/change$/],
-  ['ask', /\/consult$/],
-] as const)
-  test(`첫 화면 카드 "${id}"를 누르면 그 기능이 바로 열린다`, async ({ page }) => {
-    await page.goto('/');
-    await ready(page);
-    await page.locator(`[data-landing-card="${id}"]`).click();
-    await expect(page).toHaveURL(url, { timeout: 20_000 });
-    // D-052: 남의 화면이라는 것을 들어간 자리에서 알린다
-    if (id === 'roadmap' || id === 'change') await expect(page.getByText('가상 학생 화면이에요')).toBeVisible();
+test('첫 화면에서 뺀 기능(로드맵 · 트랙 바꾸면? · 물어보기)은 주소로도, 로드맵 안에서도 열린다', async ({ page }) => {
+  for (const [path, name] of [['roadmap', '로드맵'], ['change', null], ['consult', '상담']] as const) {
+    await page.goto('about:blank');
+    await page.goto(`/#song/${path}`);
+    await expect(page).toHaveURL(new RegExp(`/${path}$`));
     await ready(page);
     await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible();
-    // 학생 값이 있어야 하는 화면은 가상의 체험 학생으로 연다
-    if (id === 'roadmap' || id === 'change') await expect(page.getByRole('banner').getByText(/송바름/).first()).toBeVisible();
-  });
+    if (!name) continue;
+    await page.getByRole('button', { name: '전체 메뉴 열기' }).click();
+    await expect(page.getByRole('dialog', { name: '전체 메뉴' }).locator('[data-menu-item]').filter({ hasText: name }).first()).toBeAttached();
+    await page.keyboard.press('Escape');
+  }
+  // 트랙 바꾸면?은 메뉴가 아니라 간단히 보기 로드맵의 부가 기능 카드에 있다(e2e/puzzle-roadmap.e2e.ts)
+});
 
-test('버튼 이동: 내 로드맵 짜기 → 처음 시작하기, 체험해 보기 → 체험 학생 고르기, 시연 주소 → 투어', async ({ page }) => {
+test('버튼 이동: 내 로드맵 짜기 → 처음 시작하기, 진로·트랙 골라보기 → 트랙 찾기, 체험 학생 → 고르기, 시연 주소 → 투어', async ({ page }) => {
   await page.goto('/');
   await ready(page);
   await page.locator('[data-landing-hero]').getByRole('link', { name: '내 로드맵 짜기' }).click();
   await expect(page).toHaveURL(/\/input$/);
+  await page.goto('/');
+  await ready(page);
+  await page.getByRole('link', { name: '진로·트랙 골라보기' }).click();
+  await expect(page).toHaveURL(/\/explore$/);
   await page.goto('/');
   await ready(page);
   await page.getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
@@ -111,6 +108,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
   const boot = page.locator('[data-boot-landing]');
   await expect(boot.getByRole('heading', { level: 1 })).toHaveText('나만의 진로·졸업 계획 HDH');
   await expect(boot.getByRole('link', { name: /내 로드맵 짜기/ })).toHaveAttribute('href', '/input');
+  await expect(boot.getByRole('link', { name: '진로·트랙 골라보기' })).toHaveAttribute('href', '/explore');
   await expect(page.locator('[data-boot-loading]')).toBeHidden();
 
   await page.evaluate(() => localStorage.setItem('hdh-demo-v1', JSON.stringify({ roadmaps: {}, events: [], session: { studentId: 'song', signedIn: true, role: 'student' } })));
@@ -127,7 +125,7 @@ test('서버 HTML의 약속 한 문장: 로그인 전이면 보이고, 학생으
 test('체험해 보기 → 체험 학생 고르기 → 빈 로드맵까지', async ({ page }) => {
   await page.goto('/');
   await ready(page);
-  await page.locator('[data-landing-hero]').getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
+  await page.getByRole('link', { name: '체험 학생으로 둘러보기' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator('main').getByRole('button', { name: /김상상/ }).first().click();
   await expect(page).toHaveURL(/\/roadmap$/);
@@ -159,19 +157,18 @@ test('움직임 줄이기: 스크롤하지 않아도 모든 장면의 내용이 
   // 스크롤 등장(hdh-reveal)이 숨긴 요소가 없다
   const hidden = await page.evaluate(() => [...document.querySelectorAll('.hdh-reveal')].filter((el) => getComputedStyle(el).opacity !== '1').length);
   expect(hidden).toBe(0);
-  await expect(page.locator('[data-hero-art]')).toBeVisible();
   // 그림의 표지판과 길이 처음부터 다 켜져 있다
   expect(await page.locator('[data-roadmap-art] .hdh-sign').evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity !== '1').length)).toBe(0);
-  await expect(page.locator('[data-landing-card]')).toHaveCount(4);
+  await expect(page.locator('[data-landing-hero] a')).toHaveCount(2);
   await noHorizontalScroll(page);
 });
 
-test('첫 화면 길이(D-050): 1440×900에서 바닥까지 한 장 반 안', async ({ page }, info) => {
+test('첫 화면 길이(D-080): 1440×900에서 바닥까지 한 장 안', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'PC 화면 크기만');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await ready(page);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900 * 1.5);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900);
 });
 
 test('옛 체험 주소(/?demo=1)는 체험 학생 고르기로 넘어간다', async ({ page }) => {

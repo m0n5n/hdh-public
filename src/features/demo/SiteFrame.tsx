@@ -305,11 +305,12 @@ function StudentChip() {
  * PC(1024px 이상)에서만 보인다(휴대폰은 ☰ 전체 메뉴와 바닥이 같은 일을 한다). 사이트맵은 머리 아래에 화면 폭으로 펼쳐져 모든 메뉴를 한 번에 보여 준다
  */
 export function UtilityBar() {
-  const { signedIn } = useApp();
+  const { screen, signedIn } = useApp();
   const link = useGoLink();
   const u = ko.site.utility;
   // AC-2: 로그인 뒤에는 이 띠를 두지 않는다(링크는 바닥과 전체 메뉴에 있다). 로그인 전 화면에서만 보인다
-  if (signedIn) return null;
+  // D-080: 첫 화면도 두지 않는다(소개 · 사용법은 바닥 한 줄)
+  if (signedIn || screen === 'home') return null;
   return (
     <div className="no-print relative hidden bg-night text-on-night lg:block" data-utility-bar>
       <div className="mx-auto flex h-10 max-w-[1264px] items-center justify-between gap-4 px-8 text-small">
@@ -364,6 +365,8 @@ export function SiteHeader() {
     return () => window.removeEventListener('hdh:menu-open', onOpen);
   }, []);
   const student_ = signedIn && role === 'student';
+  // D-080: 로그인 전 첫 화면의 머리에는 로고만
+  const landing = !signedIn && screen === 'home';
   const homeOf = role === 'admin' ? 'admin' : role === 'advisor' ? 'advisor' : 'home';
   const link = useGoLink();
   // D-022: 스크롤하면 반투명 흰 바탕 + 흐림(globals.css [data-site-header][data-scrolled])
@@ -395,7 +398,7 @@ export function SiteHeader() {
         </a>
         {student_ && <TopMenu />}
         {/* 로그인 전(D-022): 가운데 메뉴 몇 개. 휴대폰은 바닥의 같은 링크로 간다 */}
-        {!signedIn && (
+        {!signedIn && !landing && (
           <nav aria-label={ko.site.guestNav} className="mx-auto hidden md:block" data-guest-nav>
             <ul className="flex items-center gap-1">
               {GUEST_MENU.map((m) => (
@@ -439,7 +442,7 @@ export function SiteHeader() {
                 </button>
               )}
             </>
-          ) : (
+          ) : landing ? null : (
             <>
               <span className="hidden sm:inline-flex">
                 <Tag tone="warn">{ko.menu.demo}</Tag>
@@ -558,6 +561,28 @@ function FooterColumn({ title, night, children, wide = false }: { title: string;
         {children}
       </div>
     </div>
+  );
+}
+
+/** 로그인 전 첫 화면의 낮은 바닥(D-080): 작은 링크 한 줄 · 참고용 한 줄. 첫 화면의 단추는 둘뿐이라 체험 학생 · 소개 · 사용법은 여기로 연다 */
+export function LandingFooter() {
+  const link = useGoLink();
+  const items = [{ screen: 'login' as const, label: ko.contestDesign.demo }, ...GUEST_MENU.map((m) => ({ screen: m.screen, label: ko.site.guestMenu[m.key] }))];
+  return (
+    <footer className="no-print border-t border-line bg-card px-4 py-3 text-center text-small text-muted" data-site-footer data-footer-tone="landing">
+      <nav aria-label={ko.site.footerLabel}>
+        <ul className="flex flex-wrap justify-center gap-x-4">
+          {items.map((l) => (
+            <li key={l.screen}>
+              <a {...link(l.screen)} className="inline-flex min-h-[44px] items-center px-1 font-semibold underline-offset-4 hover:underline">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <p>{ko.site.footerNote}</p>
+    </footer>
   );
 }
 

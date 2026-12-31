@@ -922,7 +922,6 @@ export const ko = {
   /** 로그인 전 첫 화면(/, T-2): 약속 한 문장 → 대신 해 주는 것 5개(실제 화면 조각) → 더 있어요 → 어떻게 시작해요 */
   contestDesign: {
     title: '나만의 진로·졸업 계획',
-    intro: '하고 싶은 일을 고르고, 빈 로드맵에 과목을 하나씩 놓아 보세요.',
     demo: '체험 학생으로 둘러보기',
     timetable: '시간표 짜 보기',
     reflected: '반영한 로드맵 보기',
@@ -932,17 +931,10 @@ export const ko = {
     promise: '졸업까지 뭘 들어야 하는지, 대신 계산해 드려요',
     mine: '내 성적표로 시작',
     findPair: '내 로드맵 짜기',
-    /** 오른쪽 카드(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
-    art: { title: '학기별 진로 로드맵', line: '캠퍼스에서 졸업까지, 한 길로 이어져요', label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문으로 이어지는 그림' },
-    cardsLabel: '바로 해 보기',
-    /** 내 정보 없이 카드를 누르면 뜨는 알림 */
-    trial: '가상 학생 화면이에요',
-    cards: {
-      pairs: { title: '진로와 트랙', line: '하고 싶은 일에 맞는 트랙 두 개와 과목이 나와요.' },
-      roadmap: { title: '맞춤 진로 로드맵', line: '과목을 옮기는 순간 졸업이 되는지 다시 계산해요.' },
-      change: { title: '트랙 바꾸면?', line: '남은 학점과 졸업 시기를 신청 전에 봐요.' },
-      ask: { title: '물어보기', line: '학과 사무실에 전화하기 전에 물어봐요.' },
-    },
+    /** 둘째 단추(D-080) */
+    pairs: '진로·트랙 골라보기',
+    /** PC 오른쪽 그림(D-050): 캠퍼스에서 졸업 문까지 길이 이어지는 그림 */
+    art: { label: '캠퍼스에서 시작한 길이 학기 표지판 여덟 개와 트랙 변경 갈림길을 지나 졸업 문으로 이어지는 그림' },
     resume: '내 졸업 계획 보기',
     trustTitle: '믿을 수 있게',
     trustNote: '배포할 때 직접 센 숫자예요',
@@ -953,8 +945,6 @@ export const ko = {
     /** 두 톤 제목: 앞부분은 회색, 뒷부분은 진하게. 이어 붙이면 promise와 같은 문장 */
     /** 두 톤 제목(D-026): 핵심 낱말 하나(accent)만 주색, 나머지는 기본 글자색. accent는 strong 안에 있는 낱말이다 */
     promiseTone: { soft: '졸업까지 뭘 들어야 하는지,', strong: '대신 계산해 드려요', accent: '계산' },
-    /** 버튼 아래 믿음 한 줄: 빌드 때 센 실제 숫자만(테스트 수를 세지 못했으면 그 부분은 뺀다) */
-    proof: (tests: number | null, sources: number) => [tests !== null ? `자동 테스트 ${tests.toLocaleString()}개 통과` : null, `학교 공개 자료 ${sources.toLocaleString()}종 기준`].filter(Boolean).join(' · '),
     trustChips: { label: '계산에 쓰는 자료', items: ['한성대 공개 교육과정표', '학사 안내', '비교과 가이드북', '시간표 2016~2026 기준'] },
     stats: { sources: { label: '학교 공개 자료', unit: '종' }, rules: { label: '교육과정 규칙', unit: '개' }, tests: { label: '자동 테스트', unit: '개' }, students: { label: '체험 학생', unit: '명' } },
     trustName: '믿을 수 있는 이유',

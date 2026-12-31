@@ -9,11 +9,10 @@ import { LoadingState } from '@/components/ui';
 import { useApp } from '@/features/demo/appContext';
 import { Landing } from '@/features/landing/components/Landing';
 import { loadHomeHub } from '../loadHomeHub';
-import type { LandingStats } from '@/features/landing/stats';
 
 const HomeHub = dynamic(() => loadHomeHub().then((m) => m.HomeHub), { ssr: false, loading: () => <LoadingState title={ko.ui.loading} /> });
 
-export function HomePage({ stats }: { stats: LandingStats }) {
+export function HomePage() {
   const { signedIn, role } = useApp();
-  return signedIn && role === 'student' ? <HomeHub /> : <Landing stats={stats} />;
+  return signedIn && role === 'student' ? <HomeHub /> : <Landing />;
 }
