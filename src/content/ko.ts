@@ -1228,6 +1228,16 @@ export const ko = {
       liberalDone: '완료',
     },
     manualChecks: (items: string[]) => `직접 확인할 것: ${items.join(' · ')}`,
+    /** D-090: 숫자와 학번은 data/rules/international.json */
+    international: {
+      title: '외국인 유학생이라면',
+      topik: (level: number) => `한국어능력시험(TOPIK) ${level}급 이상을 따야 졸업해요`,
+      topikNote: (year: number) => `${year}학년도 이후 신입 · 편입 유학생 기준이에요. 위 계산에는 넣지 않았어요`,
+      topikLink: '졸업요건 원문',
+      deferral: '졸업유예는 신청할 수 없어요',
+      deferralLink: '졸업유예 원문',
+      checked: (date: string) => `${date} 학교 홈페이지 기준`,
+    },
   },
   /** 졸업요건 맨 위 "졸업까지 할 일"(AL-3). 숫자는 lib/roadmap/gaps.ts가 센 값 */
   gaps: {

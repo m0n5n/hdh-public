@@ -101,7 +101,7 @@ test('목표와 이어진 과목은 아이콘만이 아니라 글로도 알린�
   expect(await axe(page)).toEqual([]);
 });
 
-test('졸업 화면은 결론과 할 일 셋만 펼쳐 두고, 나머지는 접힌 칸 둘 안에 그대로 있다', async ({ page }) => {
+test('졸업 화면은 결론과 할 일 셋만 펼쳐 두고, 나머지는 접힌 칸 안에 그대로 있다', async ({ page }) => {
   await prepare(page, { simple: true });
   await page.goto('/#kim/requirements');
   await ready(page);
@@ -113,6 +113,11 @@ test('졸업 화면은 결론과 할 일 셋만 펼쳐 두고, 나머지는 접�
   expect(shown).toBeLessThanOrEqual(16);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);
+  // D-090: 유학생 안내는 접힌 한 줄, 펼치면 두 가지와 학교 원문
+  await page.locator('[data-req-fold="international"] button').click();
+  await expect(page.locator('[data-international="topik"]')).toContainText('한국어능력시험(TOPIK) 4급 이상');
+  await expect(page.locator('[data-international="deferral"]')).toContainText('졸업유예는 신청할 수 없어요');
+  await expect(page.locator('[data-international] a')).toHaveCount(2);
   await page.locator('[data-req-fold="areas"] button').first().click();
   await expect(page.locator('[data-req-grid]')).toBeVisible();
   await expect(page.locator('[data-requirements-basis]')).toBeVisible();

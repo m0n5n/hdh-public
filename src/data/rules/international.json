@@ -1,0 +1,10 @@
+{
+  "_note": "외국인 유학생에게만 있는 졸업 기준(D-090). 안내만 한다. HDH는 유학생인지 묻지 않고, 졸업 판정과 졸업 시기 계산에 넣지 않는다.",
+  "_source": "학교 홈페이지 학사 안내 원문(2026-11-27, data-sources/school/학사안내/학교홈페이지_학사안내_원문_2026-11-27.md). 졸업 및 학위 https://www.hansung.ac.kr/hansung/6234/subview.do, 졸업유예 https://www.hansung.ac.kr/hansung/6237/subview.do",
+  "_unverified": [
+    "\"순수외국인유학생\"에 누가 들어가는지(재외국민 · 복수국적 등), TOPIK 성적을 언제까지 내야 하는지는 이 원문에 없다(학교 확인 필요)"
+  ],
+  "checkedAt": "2026-11-27",
+  "topik": { "fromYear": 2012, "minLevel": 4, "url": "https://www.hansung.ac.kr/hansung/6234/subview.do" },
+  "deferral": { "allowed": false, "url": "https://www.hansung.ac.kr/hansung/6237/subview.do" }
+}

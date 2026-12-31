@@ -63,10 +63,11 @@ test('졸업요건(AO-2): 펼친 두 구역 · "왜?"는 하나만 · 맨 아래
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const folds = page.locator('[data-req-fold]');
-  await expect(folds).toHaveCount(3);
+  await expect(folds).toHaveCount(4);
   await expect(folds.nth(0)).toContainText('꼭 제때 들어야 하는 과목');
   await expect(folds.nth(1)).toContainText('재수강하면 평점이 얼마나 오르나');
   await expect(folds.nth(2)).toContainText('휴학하면 졸업이 언제로 밀리나');
+  await expect(folds.nth(3)).toContainText('외국인 유학생이라면');
   await expect(page.locator('[data-retake-summary], [data-leave-quick]')).toHaveCount(0);
   // 꼭 제때 들어야 하는 과목: 졸업 내비의 목록
   await folds.nth(0).locator('h2 button').click();
@@ -90,7 +91,7 @@ test('졸업요건(AO-2): 펼친 두 구역 · "왜?"는 하나만 · 맨 아래
 test('졸업요건(AO-2): C+ 이하 과목이 없으면 재수강 칸이 없다(#song)', async ({ page }) => {
   await page.goto('/#song/requirements');
   await ready(page);
-  await expect(page.locator('[data-req-fold]')).toHaveCount(2);
+  await expect(page.locator('[data-req-fold]')).toHaveCount(3);
   await expect(page.locator('[data-req-fold="retake"]')).toHaveCount(0);
 });
 

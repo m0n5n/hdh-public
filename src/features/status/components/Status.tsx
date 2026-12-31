@@ -56,6 +56,7 @@ import { TabLoading } from '@/features/hub/components/TabLoading';
 import { StackedTermBars } from '@/components/charts';
 import { buildTermCreditsChart, CREDIT_PARTS } from '../chartViewModel';
 import { buildTodoRows, type TodoRow } from '../todoViewModel';
+import { INTERNATIONAL_CHECKED_AT, internationalRows } from '../international';
 import { OpenFold } from './OpenFold';
 
 // 졸업요건 맨 아래 접힌 칸(AO-2)의 안. 펼칠 때 받는다
@@ -628,6 +629,28 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
       </div>
     </>
   );
+  // D-090: 유학생인지 묻지 않고 접힌 한 줄로 알린다(판정에는 넣지 않는다)
+  const international = (
+    <OpenFold fold="international" title={q.international.title}>
+      {() => (
+        <>
+          <ul className="space-y-3">
+            {internationalRows().map((row) => (
+              <li key={row.id} data-international={row.id}>
+                <p className="text-body font-semibold text-ink">{row.title}</p>
+                {row.note && <p className="text-caption text-muted">{row.note}</p>}
+                <a href={row.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1 text-caption font-bold text-ink underline-offset-4 hover:underline">
+                  {row.link}
+                  <Icon name="external" size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="text-caption text-muted">{q.international.checked(INTERNATIONAL_CHECKED_AT)}</p>
+        </>
+      )}
+    </OpenFold>
+  );
   return (
     <div>
       <PageTitle title={q.title} right={<Tag>{r.programName}</Tag>} />
@@ -654,7 +677,7 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
         <TermsLine ids={['major-basic', 'major-required', 'major-elective', 'free-elective', 'selective-liberal']} />
       </PageInfoPortal>
       {simple ? (
-        // 간단히 보기(D-084): 결론과 할 일 셋만 펼쳐 둔다. 나머지는 접힌 칸 둘 안에 그대로 있다
+        // 간단히 보기(D-084): 결론과 할 일 셋만 펼쳐 둔다. 나머지는 접힌 칸 둘 안에 그대로 있다. 유학생 안내(D-090)는 그 아래 한 줄
         <div key={studentId} className="space-y-2" data-req-simple>
           <OpenFold fold="areas" title={q.areasTitle} defaultOpen={detailOpen}>
             {() => (
@@ -667,11 +690,13 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
           <OpenFold fold="more" title={sq.more} defaultOpen={detailOpen}>
             {() => more}
           </OpenFold>
+          {international}
         </div>
       ) : (
         <>
           {areas}
           {more}
+          <div className="mt-4">{international}</div>
         </>
       )}
       <Basis>{ko.statusScreen.basisNote}</Basis>
