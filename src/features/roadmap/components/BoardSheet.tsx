@@ -43,11 +43,11 @@ function MoveChoices({ view, onMove, onExtra }: { view: MoveView; onMove: (c: Mo
 }
 
 /** 과목 고르기: 검색 한 줄과 바로 보이는 목록 */
-export function PickList({ view, onPick }: { view: PickView; onPick: (c: PickChoice) => void }) {
+export function PickList({ view, onPick, startArea = null }: { /** 처음 고른 선필교 영역(D-088): 누른 칸의 영역. 그 영역에 고를 과목이 없으면 전체 */ startArea?: string | null; view: PickView; onPick: (c: PickChoice) => void }) {
   const [text, setText] = useState('');
   const [filters, setFilters] = useState<StyleFilter[]>([]);
   const [sort, setSort] = useState<StyleSort>('default');
-  const [area, setArea] = useState('');
+  const [area, setArea] = useState(() => (startArea && view.choices.some((c) => c.liberalArea === startArea) ? startArea : ''));
   const areas = [...new Set(view.choices.flatMap((c) => (c.liberalArea ? [c.liberalArea] : [])))];
   const shown = matchName(filterByStyle(area ? view.choices.filter((c) => c.liberalArea === area) : view.choices, courseStyles, filters, sort).items, text);
   if (view.choices.length === 0) return <p className="text-body text-ink">{b.pick.none}</p>;
@@ -97,6 +97,7 @@ export function BoardItemSheet({
   onPick,
   onRemove,
   startPick,
+  startArea,
   children,
 }: {
   /** 못 고른 칸이면 고르기부터 */
@@ -110,6 +111,7 @@ export function BoardItemSheet({
   onPick: (c: PickChoice) => void;
   onRemove: (() => void) | null;
   startPick?: boolean;
+  startArea?: string | null;
   /** 상태 · 스타일 · 확인할 점 */
   children: ReactNode;
 }) {
@@ -117,7 +119,7 @@ export function BoardItemSheet({
   return (
     <div className="space-y-3 p-4" data-item-sheet>
       {picking && pick ? (
-        <PickList view={pick} onPick={onPick} />
+        <PickList view={pick} onPick={onPick} startArea={startArea} />
       ) : (
         <>
           {facts && <p className="text-caption text-muted">{facts}</p>}

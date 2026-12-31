@@ -3486,7 +3486,7 @@ export const ko = {
       title: '어떤 학생인가요?',
       lead: '고르면 바로 로드맵을 짜 볼 수 있어요. 2027년 1월 기준이에요',
       types: {
-        freshman: { name: '1학년', line: '빈 로드맵에서 처음부터 짜요' },
+        freshman: { name: '1학년', line: '필수 교양만 넣어 둔 로드맵에서 짜요' },
         current: { name: '3학년', line: '1 · 2학년은 채워져 있어요. 남은 학기를 짜요' },
         returning: { name: '복학생', line: '휴학 뒤 돌아왔어요. 남은 학기를 짜요' },
       },

@@ -97,7 +97,8 @@ test('신입생 시작: 트랙을 직접 고르면 빈 로드맵이 열리고, �
   await go(page).click();
   await expect(page).toHaveURL(/\/roadmap$/);
   await ready(page);
-  await expect(page.locator('[data-term-empty]')).toHaveCount(8);
+  // 필수 교양이 들어 있는 1학년 두 학기를 뺀 여섯 학기(D-088)
+  await expect(page.locator('[data-term-empty]')).toHaveCount(6);
   await expect(page.locator('[data-goal-open]')).toContainText('침해사고 대응 담당자');
   await page.locator('[data-tray-fill]').click();
   await expect(page.locator('[data-tray]')).toHaveCount(0);

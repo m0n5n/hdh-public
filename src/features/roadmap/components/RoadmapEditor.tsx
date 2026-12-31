@@ -545,6 +545,7 @@ export function RoadmapEditor() {
         facts={courseFacts(item, place, cur)}
         move={past ? null : buildMove(context, term, index)}
         pick={pick}
+        startArea={simple && item.kind === 'credits' ? (item.liberalArea ?? null) : null}
         onMove={(c: MoveChoice) => itemSheet.closeThen(() => moveTo(term, index, c.term, c.swapIndex, null))}
         onExtra={(to) => itemSheet.closeThen(() => moveTo(term, index, to, null, null))}
         onPick={(c: PickChoice) => {

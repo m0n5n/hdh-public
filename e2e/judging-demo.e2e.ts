@@ -59,12 +59,16 @@ test('심사 시연 순서: docs/scenarios.md 표의 값이 순서대로 화면�
       await expect(main.locator('[data-ask-answer="none"] [data-ask-draft]')).toBeVisible();
     }
     if (r.order === 3) {
-      // 1학년 1학기 상자 하나만 있고, 첫 과목을 놓으면 더 넣을 학점이 준다
-      await expect(main.locator('[data-term-empty]')).toHaveCount(1);
+      // 필수 교양 세 과목이 든 1학년 1학기 상자 하나만 있고, 첫 과목을 놓으면 더 넣을 학점이 준다(D-088)
+      const placed = main.locator('[data-board-term] [data-course-name]');
+      await expect(placed).toHaveCount(3);
       const left = main.locator('[data-simple="left"]');
       const before = await left.innerText();
+      // 첫 칸은 선필교(인문학): 놓으면 그 영역의 과목을 고른다
       await placeFirst(page);
-      await expect(main.locator('[data-term-empty]')).toHaveCount(0);
+      await expect(page.getByRole('dialog').getByRole('button', { name: '인문학', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('dialog').locator('[data-pick-course]').first().click();
+      await expect(placed).toHaveCount(4);
       await expect.poll(() => left.innerText()).not.toEqual(before);
     }
     // 화면에 보이는 글(innerText, 칸 사이 띄어쓰기 포함)로 본다
