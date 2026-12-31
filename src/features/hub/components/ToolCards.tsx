@@ -12,7 +12,7 @@ import { HUB_GROUPS, groupFeatures } from '../groups';
 
 const t = simple.tools;
 
-export function ToolCards({ ready }: { /** 로드맵을 완성했는지 */ ready: boolean }) {
+export function ToolCards({ ready, lead = false }: { /** 로드맵을 완성했는지 */ ready: boolean; /** 첫 카드(시간표)를 "다음 할 일"로 크게, 나머지는 작게(D-082) */ lead?: boolean }) {
   const { go, isDept } = useApp();
   const [shown, setShown] = useState(false);
   const [all, setAll] = useState(false);
@@ -29,7 +29,7 @@ export function ToolCards({ ready }: { /** 로드맵을 완성했는지 */ ready
   return (
     <section aria-label={ready ? t.title : t.later} data-tools={ready ? 'ready' : 'later'} className="mt-4">
       {ready ? (
-        <h2 className="mb-3 text-section font-bold text-deep">{t.title}</h2>
+        <h2 className="mb-3 text-section font-bold text-deep">{lead ? t.next : t.title}</h2>
       ) : (
         <button type="button" aria-expanded={shown} aria-controls={id} onClick={() => setShown((x) => !x)} data-tools-open className="hdh-press flex min-h-[48px] w-full items-center gap-2 rounded-card bg-card px-4 text-left text-body font-bold text-muted">
           <span className="flex-1">{t.later}</span>
@@ -39,8 +39,25 @@ export function ToolCards({ ready }: { /** 로드맵을 완성했는지 */ ready
       <div id={id} hidden={!open} className={ready ? undefined : 'mt-3'}>
         {open && (
           <>
-            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {cards.map((c) => (
+            <ul className={`grid gap-3 ${lead ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4'}`}>
+              {cards.map((c, i) => lead ? (
+                <li key={c.to} className={i === 0 ? 'col-span-3' : undefined}>
+                  {i === 0 ? (
+                    <button type="button" onClick={() => go(c.to)} data-tool={c.to} data-tool-lead className="hdh-press hdh-btn-primary flex min-h-[72px] w-full items-center gap-3 rounded-card px-4 py-3 text-left text-on-blue">
+                      <Icon name={c.icon} size={24} className="flex-none" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-section font-bold">{c.name}</span>
+                        <span className="block text-caption">{c.desc}</span>
+                      </span>
+                      <Icon name="chevron-right" size={24} className="flex-none" />
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => go(c.to)} data-tool={c.to} className="hdh-press flex h-full min-h-[52px] w-full items-center justify-center rounded-card bg-card px-2 py-2 text-center text-caption font-bold text-deep hover:bg-tint">
+                      {c.name}
+                    </button>
+                  )}
+                </li>
+              ) : (
                 <li key={c.to}>
                   <button type="button" onClick={() => go(c.to)} data-tool={c.to} className="hdh-press flex h-full min-h-[120px] w-full flex-col items-start gap-1 rounded-card bg-card p-4 text-left hover:bg-tint">
                     <Icon name={c.icon} size={24} className="mb-1 flex-none text-blue" />

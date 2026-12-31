@@ -70,7 +70,7 @@ import { BuildSteps, CourseTray } from './CourseTray';
 import { ShiftOnce, ShiftPick } from './CourseReviews';
 import { VacationHelp } from './VacationHelp';
 import { Board, NeedBars, NextLine, Term, type BoardActions } from './RoadmapBoard';
-import { DonePanel, FillPanel, FinishCard, PuzzleBoard } from './SimpleRoadmap';
+import { DonePanel, Overview, FillPanel, FinishCard, PuzzleBoard } from './SimpleRoadmap';
 import { markRoadDone, setSimpleView, useSimpleView } from '@/features/app/simpleView';
 import { GoalLane } from './GoalLane';
 import { ItemSheetBody } from './RoadmapItem';
@@ -677,7 +677,7 @@ export function RoadmapEditor() {
         </p>
       )}
       {puzzle ? (
-        <PuzzleBoard key={`${studentId}:${roadmap.id}`} view={puzzle} focus={box?.term ?? focus} left={leftToPut} onPick={setTermPick} />
+        <PuzzleBoard key={`${studentId}:${roadmap.id}`} view={puzzle} focus={complete ? null : (box?.term ?? focus)} left={leftToPut} onPick={setTermPick} />
       ) : (
         <NeedBars bars={liberal ? bars.map((x) => (x.id === 'liberal' ? withNote(x, liberal.areasLeft ? liberal.brief : `${x.note} · ${liberal.brief}`, liberal.areasLeft) : x)) : bars} picked={need} onPick={setNeed} />
       )}
@@ -710,7 +710,8 @@ export function RoadmapEditor() {
       {liberal?.short && !building && !puzzle && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
       {!simple && leftToggle('mb-2 lg:hidden')}
       {puzzle && finish && !filling && <FinishCard finish={finish} date={degree} heading={heading} onRun={runNext} onConfirm={() => go('consult-card')} />}
-      {complete && <ToolCards ready />}
+      {complete && <ToolCards ready lead />}
+      {complete && !leftOpen && <Overview years={years} focus={box?.term ?? focus} onPick={setTermPick} />}
       <div className={filling || (puzzle && leftOpen) ? 'lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-3' : showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : complete ? 'mt-4' : undefined}>
         {filling && !leftOpen && piece?.open && (
           <FillPanel
@@ -720,6 +721,7 @@ export function RoadmapEditor() {
             items={trayNow?.items ?? []}
             slots={slots}
             tones={tones}
+            goal={goal.kind === 'job' ? goal.job.name : null}
             onAdd={tapTray}
             onGrab={(e, index) => pickUp(e, FROM_TRAY, index)}
             onSlot={(c) => openItem(c.term, c.index)}

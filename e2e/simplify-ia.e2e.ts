@@ -15,10 +15,10 @@ async function asSong(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => location.hash === '');
 }
 
-test('위 메뉴의 탭: 로드맵 넷 · 졸업요건 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
+test('위 메뉴의 탭: 로드맵 셋 · 졸업요건 · 비교과 없음 · 상담 둘(AN-4)', async ({ page }) => {
   await asSong(page);
   for (const [path, tabs] of [
-    ['/roadmap', ['내 로드맵', '트랙 조합', '트랙 바꾸면?', '선배 로드맵']],
+    ['/roadmap', ['내 로드맵', '트랙', '선배 로드맵']],
     ['/status?tab=requirements', []],
     ['/navigate', ['졸업요건', '졸업 내비', '재수강']],
     ['/activities', []],
@@ -74,19 +74,19 @@ test('내린 화면(AN-4)의 옛 주소는 대신 여는 곳으로, 어디에도
   }
 });
 
-test('사용법 한 장: 3단계 · 그림 3장 · 추가 기능 2개. 가이드 · 기능 한눈에는 여기로 넘어온다', async ({ page }) => {
+test('사용법 한 장: 4단계 · 그림 4장 · 추가 기능 2개. 가이드 · 기능 한눈에는 여기로 넘어온다', async ({ page }) => {
   for (const from of ['/guide', '/help/features']) {
     await page.goto(from);
     await expect(page, from).toHaveURL(/\/how-to-use$/);
   }
   await ready(page);
-  await expect(page.locator('[data-how-to-step]')).toHaveCount(3);
+  await expect(page.locator('[data-how-to-step]')).toHaveCount(4);
   for (const img of await page.locator('[data-how-to-step] img').all()) expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   await expect(page.locator('[data-how-to-extras] li')).toHaveCount(2);
-  // 세 단계와 추가 기능 두 줄이 전부다: 기능 소개(화면 조각) · 기능 목록은 없다(지도교수 의견, 2026-12-29)
+  // 네 단계와 추가 기능 두 줄이 전부다: 기능 소개(화면 조각) · 기능 목록은 없다(지도교수 의견, 2026-12-29)
   for (const gone of ['[data-core]', '[data-fragment-slot]', '[data-more-group]', '[data-more-toggle]', '[data-guide-link]']) await expect(page.locator('main').locator(gone), gone).toHaveCount(0);
-  await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['목표 고르기', '내 상태 넣기', '로드맵에 과목 넣기', '추가 기능']);
-  await expect(page.locator('main').getByRole('link')).toHaveCount(5);
+  await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(['내 정보 넣기', '목표 고르기', '로드맵 맞추기', '이번 학기 할 일', '추가 기능']);
+  await expect(page.locator('main').getByRole('link')).toHaveCount(6);
   await noHorizontalScroll(page);
   expect(await axe(page)).toEqual([]);
 });

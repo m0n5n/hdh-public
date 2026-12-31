@@ -55,7 +55,7 @@ import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { markGuideSeen } from '@/features/home/guide';
 import { nextQuestion, progressOf, schoolName, schoolOptions, summaryRows, transcriptDiffers, type Question, type StartFacts } from '../startFlow';
-import { awayDraft, keepDraft, leaveForTracks, readDraft, takeReturn, type Basic } from '../draft';
+import { awayDraft, foundJob, keepDraft, leaveForTracks, readDraft, takeReturn, type Basic } from '../draft';
 import { JobPicker } from './JobPicker';
 import { ReadDetails, UnknownCourses } from './ReadDetails';
 import { BigButton, FindField, Pick, PickList, QuestionFrame, SmallLink } from './StartParts';
@@ -166,7 +166,7 @@ export function Onboarding() {
       asksSecond: isDeptUnit(b.major.slots.primary) || rolesOf(y, b.major.program).includes('secondary'),
       second: secondOk(b, y),
       // 트랙을 바꿔 목록에 없어진 진로는 다시 묻는다
-      job: b.job === '' || b.job === 'own' || (b.job !== null && !!pickedJob(jobsOf(b, y), b.job)),
+      job: b.job === '' || b.job === 'own' || (b.job !== null && (!!foundJob(b) || !!pickedJob(jobsOf(b, y), b.job))),
       // 받은 성적이 없다는 답은 올해 입학한 학생만 쓸 수 있다(지난 학번은 졸업 시기가 지난 날짜로 나온다)
       paste: parse !== null || (noGrades && y >= thisYear),
       parsed: parse !== null,
@@ -201,7 +201,7 @@ export function Onboarding() {
   const slotIds = slotIdsOf(basic, year);
   const jobs = jobsOf(basic, year);
   // 트랙을 바꿔 목록에 없어진 진로는 고르지 않은 것으로 본다
-  const job = pickedJob(jobs, picked ?? '');
+  const job = pickedJob(jobs, picked ?? '') ?? foundJob(basic);
   const jobId = picked === 'own' ? 'own' : (job?.id ?? '');
   const jobName = jobId === 'own' ? jobText.trim() || null : (job?.name ?? null);
   const profile: Profile = {

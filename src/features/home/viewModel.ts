@@ -120,13 +120,13 @@ export interface CreditSplit {
   /** "남은 학점은 로드맵에 다 넣었어요". 다 들었거나 모르면 null */
   note: string | null;
 }
-export function creditSplit(total: Pick<HeroRing, 'earned' | 'required'>, projected: number | null): CreditSplit {
+export function creditSplit(total: Pick<HeroRing, 'earned' | 'required'>, projected: number | null, /** 과목을 아직 안 고른 빈칸 수(고를 과목이 있는 것만) */ pick = 0): CreditSplit {
   const { required } = total;
   const earned = Math.min(total.earned, required);
   const left = required - earned;
   const planned = projected === null ? 0 : Math.min(left, Math.max(0, projected - earned));
   const s = simple.home;
-  return { left, earned, planned, required, text: s.split(earned, planned), note: left === 0 || projected === null ? null : planned >= left ? s.plannedAll : s.plannedLeft(left - planned) };
+  return { left, earned, planned, required, text: s.split(earned, planned), note: left === 0 || projected === null ? null : planned >= left ? (pick > 0 ? s.plannedPick(pick) : s.plannedAll) : s.plannedLeft(left - planned) };
 }
 
 // ---------- 지금 할 일(가장 급한 3개) ----------

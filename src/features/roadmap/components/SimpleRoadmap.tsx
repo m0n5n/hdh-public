@@ -7,7 +7,7 @@ import { build } from '@/content/build';
 import { simple } from '@/content/simple';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
-import type { BoardCell, BoardTone, NextIssue } from '../board';
+import type { BoardCell, BoardTone, BoardYear, NextIssue } from '../board';
 import type { Finish, PuzzlePiece, PuzzleView } from '../puzzle';
 import type { TrayItem } from '../tray';
 import { TrayRow } from './CourseTray';
@@ -38,7 +38,7 @@ function outline(col: number, row: number, h: number, has: (col: number, row: nu
 const isDone = (p: PuzzlePiece) => p.state !== 'todo';
 
 /** 퍼즐 판: 학기 하나가 조각 하나. 맞춘 조각은 색이 차고, 보고 있는 학기는 테두리, 나머지는 빈 조각. 누르면 그 학기로 간다 */
-export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; focus: number; /** 더 넣을 학점 */ left: number; onPick: (term: number) => void }) {
+export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; /** 완성하면 null: 학기는 아래 4년 전체에서 고르고 퍼즐은 그림으로만 둔다(D-083) */ focus: number | null; /** 더 넣을 학점 */ left: number; onPick: (term: number) => void }) {
   // 처음 그릴 때 이미 맞춰져 있던 조각은 움직이지 않는다
   const [before] = useState(() => new Set(view.pieces.filter(isDone).map((p) => p.term)));
   const cols = Math.ceil(view.pieces.length / 2);
@@ -68,24 +68,25 @@ export function PuzzleBoard({ view, focus, left, onPick }: { view: PuzzleView; f
               return <path key={`${p.term}-${done}`} d={outline(col, row, h, has)} strokeWidth={on ? 3 : 1.5} vectorEffect="non-scaling-stroke" strokeDasharray={done || on ? undefined : '4 4'} className={`${done ? 'fill-blue' : on ? 'fill-tint' : 'fill-card'} ${on ? (done ? 'stroke-deep' : 'stroke-blue') : done ? 'stroke-card' : 'stroke-field'} ${done && !before.has(p.term) ? 'hdh-piece' : ''}`} />;
             })}
         </svg>
-        {at.map(({ p, col, row }) => (
-          <button
-            key={p.term}
-            type="button"
-            data-piece={p.term}
-            data-state={p.state}
-            aria-label={p.aria}
-            aria-current={p.term === focus ? 'step' : undefined}
-            onClick={() => onPick(p.term)}
-            className="absolute flex min-h-[44px] items-center justify-center rounded-box"
-            style={{ left: `${(col / cols) * 100}%`, top: `${row * 50}%`, width: `${100 / cols}%`, height: '50%' }}
-          >
+        {at.map(({ p, col, row }) => {
+          const place = { left: `${(col / cols) * 100}%`, top: `${row * 50}%`, width: `${100 / cols}%`, height: '50%' };
+          const look = 'absolute flex min-h-[44px] items-center justify-center rounded-box';
+          const face = (
             <span className={`inline-flex items-center gap-0.5 px-1 text-caption font-bold tabular-nums ${isDone(p) ? 'bg-blue text-on-blue' : p.term === focus ? 'bg-tint text-deep' : 'bg-card text-muted'}`}>
               {isDone(p) && <Icon name="check" size={16} />}
               {p.short}
             </span>
-          </button>
-        ))}
+          );
+          return focus === null ? (
+            <span key={p.term} data-piece={p.term} data-state={p.state} aria-hidden className={look} style={place}>
+              {face}
+            </span>
+          ) : (
+            <button key={p.term} type="button" data-piece={p.term} data-state={p.state} aria-label={p.aria} aria-current={p.term === focus ? 'step' : undefined} onClick={() => onPick(p.term)} className={look} style={place}>
+              {face}
+            </button>
+          );
+        })}
       </div>
     </section>
   );
@@ -101,6 +102,8 @@ interface FillProps {
   /** 로드맵에 있지만 과목을 고르지 않은 칸 */
   slots: readonly BoardCell[];
   tones: Record<string, BoardTone>;
+  /** 목표 진로의 이름. 이어진 과목에 글로 적는다 */
+  goal: string | null;
   onAdd: (item: TrayItem) => void;
   onGrab: (e: ReactPointerEvent<HTMLElement>, index: number) => void;
   onSlot: (cell: BoardCell) => void;
@@ -113,7 +116,7 @@ interface FillProps {
   fold: ReactNode;
 }
 
-export function FillPanel({ term, termNo, heading, items, slots, tones, onAdd, onGrab, onSlot, onAll, onOther, onFill, ask, fold }: FillProps) {
+export function FillPanel({ term, termNo, heading, items, slots, tones, goal, onAdd, onGrab, onSlot, onAll, onOther, onFill, ask, fold }: FillProps) {
   return (
     <section aria-label={build.tray.label} data-tray={termNo} className="mb-3 self-start rounded-card bg-card p-3 lg:mb-0">
       {ask}
@@ -133,7 +136,7 @@ export function FillPanel({ term, termNo, heading, items, slots, tones, onAdd, o
       <ul className="space-y-1">
         {items.map((x, i) => (
           <li key={x.key}>
-            <TrayRow item={x} tone={tones[x.need] ?? 'free'} addTo={build.tray.addTo(term)} onAdd={() => onAdd(x)} onGrab={(e) => onGrab(e, i)} />
+            <TrayRow item={x} goal={goal} tone={tones[x.need] ?? 'free'} addTo={build.tray.addTo(term)} onAdd={() => onAdd(x)} onGrab={(e) => onGrab(e, i)} />
           </li>
         ))}
         {slots.map((c) => (
@@ -184,6 +187,42 @@ export function DonePanel({ piece, heading, onNext, onFill }: { piece: PuzzlePie
       <div className="mt-2">
         <FillAll onFill={onFill} />
       </div>
+    </section>
+  );
+}
+
+/** 완성한 뒤의 4년 전체(D-083): 학년이 한 줄, 학기가 한 칸. 누르면 그 학기 상자가 아래에 열린다. 목표와 이어진 과목은 굵은 파란 글자 + 과녁 */
+export function Overview({ years, focus, onPick }: { years: readonly BoardYear[]; focus: number; onPick: (term: number) => void }) {
+  return (
+    <section aria-labelledby="road-overview" data-overview className="mb-3 mt-4">
+      <h2 id="road-overview" className="text-section font-bold text-deep">
+        {t.overview}
+      </h2>
+      <p className="mb-3 text-caption text-muted">{t.overviewHint}</p>
+      <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {years.flatMap((y) =>
+          y.terms.map((x) => (
+            <li key={x.term}>
+              <button type="button" data-overview-term={x.term} aria-pressed={x.term === focus} onClick={() => onPick(x.term)} className={`hdh-press flex h-full w-full flex-col rounded-card border-2 bg-card p-3 text-left hover:bg-tint ${x.term === focus ? 'border-blue' : 'border-transparent'}`}>
+                <span className="block w-full">
+                  <span className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
+                    <span className="text-body font-bold text-deep">{x.label}</span>
+                    <span className="text-caption tabular-nums text-muted">{x.credits}</span>
+                  </span>
+                  {x.cells.length === 0 && <span className="block text-caption text-muted">{t.empty}</span>}
+                  {x.cells.map((c) => (
+                    <span key={`${c.index}:${c.name}`} className={`block py-0.5 text-caption [overflow-wrap:anywhere] [word-break:keep-all] ${c.goal ? 'font-bold text-blue' : 'text-ink'}`}>
+                      {c.name}
+                      {c.goal && <span data-overview-goal> · {t.goalShort}</span>}
+                    </span>
+                  ))}
+                </span>
+                <span className="sr-only">{t.openTerm}</span>
+              </button>
+            </li>
+          )),
+        )}
+      </ul>
     </section>
   );
 }

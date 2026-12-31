@@ -8,6 +8,8 @@ export const simple = {
     /** 들은 학점과 계획한 학점을 나눠 말한다(D-081): 로드맵의 "다 넣었어요"와 어긋나 보이지 않게 */
     split: (earned: number, planned: number) => `들은 학점 ${earned} · 계획한 학점 ${planned}`,
     plannedAll: '남은 학점은 로드맵에 다 넣었어요',
+    /** 학점은 다 계획했지만 과목을 안 고른 빈칸이 있을 때 */
+    plannedPick: (n: number) => `로드맵 빈칸 ${n}개에 과목만 고르면 돼요`,
     plannedLeft: (n: number) => `로드맵에 ${n}학점 더 넣으면 돼요`,
     leftGo: '졸업요건 보기',
     now: '지금 할 일',
@@ -16,6 +18,13 @@ export const simple = {
     nextNone: '아직 넣은 과목이 없어요',
     nextGo: '로드맵 보기',
     more: '자세히 보기',
+  },
+  /** 졸업요건(D-084): 결론과 할 일만 펼친다 */
+  requirements: {
+    label: '졸업까지 남은 학점',
+    left: (n: number) => `졸업까지 ${n}학점 남았어요`,
+    done: '졸업 학점을 다 채웠어요',
+    more: '제때 들을 과목 · 휴학 · 자세한 표',
   },
   /** 퍼즐 로드맵(D-078): 학기 하나가 조각 하나 */
   road: {
@@ -45,12 +54,21 @@ export const simple = {
     drop: '왼쪽 과목을 끌어 놓거나 눌러서 넣으세요',
     dropPhone: '위 과목을 누르면 여기에 들어가요',
     add: '과목 찾아 넣기',
+    /** 목표와 이어진 과목(D-083): 아이콘만으로는 뜻을 몰라 글로 적는다 */
+    goalCourse: (goal: string) => `${goal} 목표 과목`,
+    goalShort: '목표',
     all: '전체 학기 보기',
+    /** 완성한 뒤 여덟 학기를 한 판에(D-083) */
+    overview: '내 4년 로드맵',
+    overviewHint: '학기를 누르면 아래에서 과목을 바꿀 수 있어요',
+    empty: '과목 없음',
+    openTerm: '과목 바꾸기',
     back: '간단히 보기',
   },
   /** 완성 뒤 골라 쓰는 기능 */
   tools: {
     title: '이제 이런 것도 해 볼 수 있어요',
+    next: '다음 할 일',
     later: '나중에 쓸 기능',
     timetable: { name: '시간표 짜기', desc: '다음 학기 과목으로 시작해요' },
     activities: { name: '비교과와 자격증', desc: '나에게 맞는 것을 골라요' },

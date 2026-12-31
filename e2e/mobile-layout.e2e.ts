@@ -137,7 +137,7 @@ test('휴대폰 흐름: 체험 시작 → 홈 → 이번에 할 일 → 로드�
   expect(moved, '4학년에 옮길 수 있는 과목이 하나는 있다').toBe(true);
   await noHorizontalScroll(page);
   // 졸업요건: 요건마다 한 줄 + 막대
-  await openTop(page, '졸업요건');
+  await openTop(page, '졸업');
   await ready(page);
   await expect(page.locator('[data-small-reqs] [data-mobile-bar]').first()).toBeVisible();
   // 상담 카드 공유

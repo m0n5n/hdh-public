@@ -1,9 +1,11 @@
 // D-081 하나로 이어지는 길: 시작 질문과 트랙 찾기, 로드맵의 완성과 홈의 할 일, 들은 학점과 계획한 학점이 서로 어긋나지 않는지.
 import { afterEach, describe, expect, it } from 'vitest';
 import { blankRoadmap, cur, directory, slotCounts, todosFor } from '../src/features/demo/data';
-import { awayDraft, bringPair, keepDraft, leaveForTracks, readDraft, takeReturn, type Basic } from '../src/features/entry/draft';
+import { awayDraft, bringPair, foundJob, keepDraft, leaveForTracks, readDraft, takeReturn, type Basic } from '../src/features/entry/draft';
 import { freshCareerPlan } from '../src/features/explore/freshPlan';
 import { freshPairStudent } from '../src/features/explore/pairs';
+import { nextOf, threadSteps } from '../src/features/hub/thread';
+import { HOW_TO_STEPS } from '../src/features/howto/steps';
 import { creditSplit } from '../src/features/home/viewModel';
 import { buildNext } from '../src/features/roadmap/board';
 import { buildFinish, buildPuzzle, pickSlots } from '../src/features/roadmap/puzzle';
@@ -34,6 +36,12 @@ describe('시작 질문 → 트랙 찾기 → 시작 질문', () => {
     leaveForTracks();
     bringPair(cur, 'dept-convergence-security', null, null);
     expect(readDraft()).toMatchObject({ job: null, major: { program: 'deep', slots: { primary: 'dept-convergence-security', secondary: '' } } });
+  });
+  it('추천 조합의 분야 이름도 고른 진로로 남고(다시 묻지 않는다), 다른 답으로 바꾸면 그 답을 쓴다', () => {
+    const b: Basic = { ...asked, job: bookGoalId('빅데이터, 인공지능'), jobText: '빅데이터, 인공지능' };
+    expect(foundJob(b)).toEqual({ id: bookGoalId('빅데이터, 인공지능'), name: '빅데이터, 인공지능' });
+    expect(foundJob({ ...b, job: '' })).toBeNull();
+    expect(foundJob(asked)).toBeNull();
   });
   it('답하던 것이 없으면 돌아갈 곳도 없다', () => {
     leaveForTracks();
@@ -83,10 +91,30 @@ describe('들은 학점과 계획한 학점', () => {
   });
   it('일부만 넣었으면 더 넣을 학점을 말하고, 넘게 계획해도 남은 학점까지만 센다', () => {
     expect(creditSplit({ earned: 75, required: 130 }, 100)).toMatchObject({ left: 55, planned: 25, note: '로드맵에 30학점 더 넣으면 돼요' });
+    // 학점은 다 계획했어도 과목을 안 고른 빈칸이 있으면 "다 넣었어요"라고 하지 않는다
+    expect(creditSplit({ earned: 103, required: 130 }, 130, 3).note).toBe('로드맵 빈칸 3개에 과목만 고르면 돼요');
     expect(creditSplit({ earned: 75, required: 130 }, 140)).toMatchObject({ planned: 55, note: '남은 학점은 로드맵에 다 넣었어요' });
   });
   it('다 들었거나 계획을 모르면 덧붙이지 않는다', () => {
     expect(creditSplit({ earned: 133, required: 130 }, 133)).toMatchObject({ left: 0, planned: 0, note: null });
     expect(creditSplit({ earned: 10, required: 130 }, null).note).toBeNull();
+  });
+});
+
+describe('네 단계와 화면 끝의 다음', () => {
+  const states = (x: Parameters<typeof threadSteps>[0]) => threadSteps(x).map((s) => s.state);
+  it('사용법과 같은 네 단계이고, 지금 단계는 늘 하나다', () => {
+    expect(threadSteps({ goal: true, complete: false })).toHaveLength(HOW_TO_STEPS.length);
+    expect(states({ goal: true, complete: false })).toEqual(['done', 'done', 'now', 'todo']);
+    expect(states({ goal: false, complete: false })).toEqual(['done', 'todo', 'now', 'todo']);
+    expect(states({ goal: true, complete: true })).toEqual(['done', 'done', 'done', 'now']);
+  });
+  it('완성 전에는 어디서든 로드맵으로, 완성한 뒤에는 시간표 → 비교과 → 상담 → 홈으로 이어진다', () => {
+    for (const x of ['timetable', 'activities', 'consult', 'consult-card', 'requirements'] as const) expect(nextOf(x, false)).toBe('roadmap');
+    const path = ['timetable' as Parameters<typeof nextOf>[0]];
+    for (let to = nextOf(path[0], true); to; to = nextOf(to, true)) path.push(to);
+    expect(path).toEqual(['timetable', 'activities', 'consult-card', 'home']);
+    expect(nextOf('home', true)).toBeNull();
+    expect(nextOf('roadmap', false)).toBeNull();
   });
 });

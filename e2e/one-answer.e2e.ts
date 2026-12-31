@@ -69,14 +69,14 @@ for (const who of ['song', 'kim'] as const) {
     }
     await noHorizontalScroll(page);
     // 전공필수 뭐 남았어요? 1번
-    await openTop(page, '졸업요건');
+    await openTop(page, '졸업');
     await expect(page.locator('main')).toContainText(/전공필수/);
     // 비교과 몇 점 남았어요? 1번
     await openTop(page, '비교과');
     await expect(page.locator('main')).toContainText(/800점을 다 채웠어요|남은 비교과/);
     // 트랙 바꾸면 어떻게 돼요? 2번
     await openTop(page, '로드맵');
-    await openTab(page, '트랙 바꾸면?');
+    await openTab(page, '트랙');
     await expect(page.locator('[data-impact="graduation"]')).toContainText(/\d{4}년 \d{1,2}월/);
   });
 }

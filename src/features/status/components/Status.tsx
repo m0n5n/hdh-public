@@ -7,7 +7,7 @@ import { useInViewOnce } from '@/components/motion';
 import { barRatio, buildStatusViewModel, statusSummary, statusTable, type StatusTableRow } from '@/features/status/viewModel';
 import { termLabel } from '@/lib/engine';
 import { checkRoadmap } from '@/lib/roadmap';
-import { categoryDifferences, courseName, cur, eun, ieyo, thisSemester, todosFor } from '@/features/demo/data';
+import { categoryDifferences, courseName, cur, eun, ieyo, slotCounts, thisSemester, todosFor } from '@/features/demo/data';
 import { basisAssessment, requiredChips, type BasisMode } from '@/features/status/basis';
 import { KmoocGuide } from '@/features/creditSources/components/KmoocGuide';
 import { kmoocItems, quickKmoocResult, withoutCustom } from '@/features/creditSources/quickKmooc';
@@ -24,6 +24,9 @@ import { CATEGORY, TOTAL, liberalAreaClass } from '@/components/palette';
 import { Basis } from '@/features/demo/Basis';
 import { Certifications, OutsideActivities, PointPlan, Recommendations, Recruiting, Talent, useActivities } from '@/features/extracurricular/components/Programs';
 import { ko } from '@/content/ko';
+import { simple as simpleText } from '@/content/simple';
+import { useSimpleView } from '@/features/app/simpleView';
+import { creditSplit } from '@/features/home/viewModel';
 import { notYetEnrolled } from '@/features/home/enrolled';
 import { GapList } from './GapList';
 import { BoardLegend, BoardModeSwitch, BoardSource, TrackCard, useCreditsBoard } from './Board';
@@ -326,8 +329,12 @@ function MobileBar({ ratio }: { ratio: number }) {
  */
 export function Requirements({ children, detailOpen = false }: { children?: ReactNode; detailOpen?: boolean } = {}) {
   const { student, studentId, representative, go, updateRoadmap, showToast } = useApp();
-  const { graduation, nav, recruitsOpen } = useHub();
+  const { graduation, nav, recruitsOpen, hero } = useHub();
+  const simple = useSimpleView();
   const q = ko.requirementsScreen;
+  const sq = simpleText.requirements;
+  const planned = useMemo(() => checkRoadmap(student, representative, cur).projected?.report.total.earned ?? null, [student, representative]);
+  const credits = creditSplit(hero.total, planned, slotCounts(student, representative).pick);
   const rb = ko.requirementsBasis;
   const k = ko.quickKmooc;
   // 기준(Y-1): 기본은 "이번 학기 포함". 계산은 기준 학기(K-5)와 로드맵 점검 그대로(../basis.ts)
@@ -368,9 +375,8 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
       </ul>
     </section>
   );
-  return (
-    <div>
-      <PageTitle title={q.title} right={<Tag>{r.programName}</Tag>} />
+  const basisTools = (
+    <>
       {/* 기준 고르기와 K-MOOC 빠른 입력(Y-1) */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3" data-requirements-basis={basis.mode} data-guide="req-basis">
         <div>
@@ -400,19 +406,10 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
           </Button>
         </div>
       </div>
-      <GapList report={r} attending={!!basis.basis.current} nav={nav.path} recruits={recruitsOpen} />
-      {added && (
-        <p className="mb-4 flex items-start gap-2 rounded-card bg-tint px-4 py-3 text-body font-semibold text-deep" role="status" data-kmooc-added>
-          <Icon name="check" size={20} className="mt-0.5 flex-none text-success" />
-          {added}
-        </p>
-      )}
-      {/* 방금 넣은 강좌는 바로 지울 수 있게 접힘 밖에 둔다 */}
-      {added !== null && kmoocList}
-      <KmoocSheet sheet={sheet} onAdded={setAdded} />
-      <PageInfoPortal>
-        <TermsLine ids={['major-basic', 'major-required', 'major-elective', 'free-elective', 'selective-liberal']} />
-      </PageInfoPortal>
+    </>
+  );
+  const areas = (
+    <>
       {vm.bothRequired && (
         <p className="mb-2 text-caption font-bold text-ink" data-both-required>
           {vm.bothRequired}
@@ -517,6 +514,10 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
           </Stat>
         )}
       </div>
+    </>
+  );
+  const more = (
+    <>
       {/* AO-2: 졸업 내비 · 재수강 · 휴학하면?의 답을 이 화면에서 찾는다. 계산은 그 화면과 같다. 학생을 바꾸면 펼침 · 고른 값을 처음으로(key) */}
       <div key={studentId} className="mt-8 space-y-4" data-req-folds>
         <OpenFold fold="critical" title={q.fold.critical}>
@@ -625,6 +626,54 @@ export function Requirements({ children, detailOpen = false }: { children?: Reac
       {children && <div className="mt-8">{children}</div>}
       </Section>
       </div>
+    </>
+  );
+  return (
+    <div>
+      <PageTitle title={q.title} right={<Tag>{r.programName}</Tag>} />
+      {!simple && basisTools}
+      {simple && (
+        <section aria-label={sq.label} data-req-answer className="mb-4 rounded-card bg-card p-4 lg:p-6">
+          <p className="font-display text-title text-deep">{credits.left > 0 ? sq.left(credits.left) : sq.done}</p>
+          <p className="text-caption text-muted">{credits.text}</p>
+          {credits.note && <p className="text-caption font-bold text-ink">{credits.note}</p>}
+          <p className="mt-1 text-body font-semibold text-ink">{vm.when}</p>
+        </section>
+      )}
+      <GapList report={r} attending={!!basis.basis.current} nav={nav.path} recruits={recruitsOpen} />
+      {added && (
+        <p className="mb-4 flex items-start gap-2 rounded-card bg-tint px-4 py-3 text-body font-semibold text-deep" role="status" data-kmooc-added>
+          <Icon name="check" size={20} className="mt-0.5 flex-none text-success" />
+          {added}
+        </p>
+      )}
+      {/* 방금 넣은 강좌는 바로 지울 수 있게 접힘 밖에 둔다 */}
+      {added !== null && kmoocList}
+      <KmoocSheet sheet={sheet} onAdded={setAdded} />
+      <PageInfoPortal>
+        <TermsLine ids={['major-basic', 'major-required', 'major-elective', 'free-elective', 'selective-liberal']} />
+      </PageInfoPortal>
+      {simple ? (
+        // 간단히 보기(D-084): 결론과 할 일 셋만 펼쳐 둔다. 나머지는 접힌 칸 둘 안에 그대로 있다
+        <div key={studentId} className="space-y-2" data-req-simple>
+          <OpenFold fold="areas" title={q.areasTitle} defaultOpen={detailOpen}>
+            {() => (
+              <>
+                {basisTools}
+                {areas}
+              </>
+            )}
+          </OpenFold>
+          <OpenFold fold="more" title={sq.more} defaultOpen={detailOpen}>
+            {() => more}
+          </OpenFold>
+        </div>
+      ) : (
+        <>
+          {areas}
+          {more}
+        </>
+      )}
       <Basis>{ko.statusScreen.basisNote}</Basis>
     </div>
   );

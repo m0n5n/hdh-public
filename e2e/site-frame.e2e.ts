@@ -29,7 +29,7 @@ test('모든 화면에 머리(banner)·바닥(contentinfo)·본문 바로 가기
         })
         .map((n) => Array.from(n.querySelectorAll('a')).map((a) => a.textContent?.trim())),
     );
-    expect(bottom, `${p}: 아래 고정 막대`).toEqual(mobile ? [['홈', '로드맵', '졸업요건', '비교과', '상담']] : []);
+    expect(bottom, `${p}: 아래 고정 막대`).toEqual(mobile ? [['홈', '로드맵', '졸업', '비교과', '상담']] : []);
     // 경로(홈 › 묶음 › 화면)는 없다. 길은 위 메뉴와 탭 두 겹뿐
     await expect(page.getByRole('navigation', { name: '지금 위치' }), p).toHaveCount(0);
     // 탭 한 줄은 많아야 하나, 늘 보이는 탭은 4개까지(AO-2) + 더 보기
@@ -73,12 +73,12 @@ test.describe('PC 위 메뉴', () => {
     await ready(page);
     await page.waitForFunction(() => location.pathname === '/' && location.hash === '');
     const nav = page.getByRole('navigation', { name: '주요 메뉴', exact: true });
-    await expect(nav.getByRole('link')).toHaveText(['홈', '로드맵', '졸업요건', '비교과', '상담']);
+    await expect(nav.getByRole('link')).toHaveText(['홈', '로드맵', '졸업', '비교과', '상담']);
     await expect(nav.getByRole('button')).toHaveCount(0);
     await expect(nav.getByRole('link', { name: '홈', exact: true })).toHaveAttribute('aria-current', /page|true/);
-    await nav.getByRole('link', { name: '졸업요건', exact: true }).click();
+    await nav.getByRole('link', { name: '졸업', exact: true }).click();
     await expect(page).toHaveURL(/\/status\?tab=requirements$/);
-    await expect(nav.getByRole('link', { name: '졸업요건', exact: true })).toHaveAttribute('aria-current', /page|true/);
+    await expect(nav.getByRole('link', { name: '졸업', exact: true })).toHaveAttribute('aria-current', /page|true/);
     // 그 아래 화면(트랙 바꾸면?)에서도 로드맵에 밑줄
     await page.goto('/#kim/change');
     await ready(page);
@@ -132,7 +132,7 @@ test.describe('☰ 전체 메뉴', () => {
     expect(n).toBeGreaterThan(10);
     for (let i = 0; i < n; i++) expect((await items.nth(i).locator('span').count()), `줄 ${i}`).toBeGreaterThanOrEqual(2);
     // 지금 화면(이수 현황)이 속한 위 메뉴(졸업요건) 강조
-    await expect(dialog.locator('[data-menu-top] [data-menu-item][aria-current]')).toContainText('졸업요건');
+    await expect(dialog.locator('[data-menu-top] [data-menu-item][aria-current]')).toContainText('졸업');
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(open).toBeFocused();
@@ -159,7 +159,7 @@ test.describe('☰ 전체 메뉴', () => {
     await ready(page);
     await expect(page.getByRole('navigation', { name: '주요 메뉴', exact: true })).toBeHidden();
     const tabs = page.getByRole('navigation', { name: '주요 메뉴(아래)' });
-    await expect(tabs.getByRole('link', { name: '졸업요건', exact: true })).toHaveAttribute('aria-current', /page|true/);
+    await expect(tabs.getByRole('link', { name: '졸업', exact: true })).toHaveAttribute('aria-current', /page|true/);
     await tabs.getByRole('link', { name: '비교과', exact: true }).click();
     await expect(page).toHaveURL(/\/activities$/);
     // 맨 아래까지 내리면 바닥의 마지막 줄이 탭 위에 보인다

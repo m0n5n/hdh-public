@@ -92,14 +92,15 @@ const t = (to: Destination, label: string): WayTab => ({ to, label });
 
 /**
  * 위 메뉴 한 곳의 화면 안 탭 한 줄(AN-4: 카드만 있던 "비교하기 · 만약에" 첫 화면을 없애고 그 안의 기능을 바로 탭으로).
- * AO-2: 로드맵은 탭 넷을 모두 보인다. 탭이 하나뿐인 곳(비교과)은 줄을 그리지 않는다.
+ * D-085: 트랙 조합과 트랙 바꾸면?은 "트랙" 탭 하나(아래 trackSwitch로 오간다). 탭이 하나뿐인 곳(비교과)은 줄을 그리지 않는다.
+ * settled: 이미 들은 과목이 있는 학생은 "트랙"이 바꾸면 어떻게 되는지부터 연다(처음 고르는 학생은 조합부터).
  * isDept: 학과 소속이면 트랙 조합 대신 전공 설계
  */
-export function sectionTabs(top: TopId, isDept = false): WayTabs | null {
+export function sectionTabs(top: TopId, isDept = false, settled = false): WayTabs | null {
   const w = ko.way.tabs;
   switch (top) {
     case 'roadmap':
-      return { main: [t('roadmap', w.roadmap), isDept ? t('design', w.design) : t('explore', w.explore), t('change', isDept ? w.changeDept : w.change), t('shared', w.shared)], more: [] };
+      return { main: [t('roadmap', w.roadmap), t(settled ? 'change' : isDept ? 'design' : 'explore', isDept ? w.majors : w.tracks), t('shared', w.shared)], more: [] };
     case 'grad':
       return { main: [t('requirements', w.requirements), t('navigate', w.navigate), t('retake', w.retake)], more: [t('timemachine', w.timemachine)] };
     case 'consult':
@@ -110,13 +111,20 @@ export function sectionTabs(top: TopId, isDept = false): WayTabs | null {
   }
 }
 
+/** "트랙" 탭 안의 두 화면(D-085): 조합 고르기 ↔ 바꾸면 어떻게 되나. 그 밖의 화면은 null */
+export function trackSwitch(screen: ScreenId, isDept = false): WayTab[] | null {
+  if (screen !== 'explore' && screen !== 'design' && screen !== 'change') return null;
+  const w = ko.way.tabs;
+  return [isDept ? t('design', w.design) : t('explore', w.explore), t('change', isDept ? w.changeDept : w.change)];
+}
+
 /** 지금 화면의 탭 한 줄. 홈 묶음에서는 할 일 화면만 탭(할 일 · 학사일정)이 있다 */
-export function tabsOf(screen: ScreenId, isDept = false): WayTabs | null {
+export function tabsOf(screen: ScreenId, isDept = false, settled = false): WayTabs | null {
   if (screen === 'todo') return { main: [t('todo', ko.tabs.todo), t('calendar', ko.tabs.calendar)], more: [] };
   // 졸업요건 첫 화면은 탭을 두지 않는다. 졸업 내비 · 재수강 · 휴학은 맨 아래 접힌 칸에서 가고(AO-2), 간 화면에서는 탭으로 돌아온다
   if (screen === 'status' || screen === 'check') return null;
   const top = SCREEN_TOP[screen];
-  return top ? sectionTabs(top, isDept) : null;
+  return top ? sectionTabs(top, isDept, settled) : null;
 }
 
 /**
@@ -149,13 +157,13 @@ const TAB_OWNER: Partial<Record<Destination, Destination>> = {
  * docs/measure/ia-before-after.md 표와 e2e(e2e/simplify-ia.e2e.ts)가 이 표를 쓴다
  */
 export const OLD_TAB_MOVES: readonly { from: string; to: string; tab: Destination | null }[] = [
-  { from: '/status', to: '졸업요건 › 이수 현황 펼침', tab: 'requirements' },
-  { from: '/navigate', to: '졸업요건 › 졸업 내비', tab: 'navigate' },
-  { from: '/navigate?tab=timemachine', to: '졸업요건 › 더 보기 › 휴학하면?', tab: 'timemachine' },
+  { from: '/status', to: '졸업 › 이수 현황 펼침', tab: 'requirements' },
+  { from: '/navigate', to: '졸업 › 졸업 내비', tab: 'navigate' },
+  { from: '/navigate?tab=timemachine', to: '졸업 › 더 보기 › 휴학하면?', tab: 'timemachine' },
   { from: '/roadmap?tab=shared', to: '로드맵 › 더 보기 › 선배 로드맵', tab: 'shared' },
   { from: '/roadmap?tab=roadmaps', to: '로드맵 › 이름 고르기 › 전체 관리', tab: 'roadmap' },
-  { from: '/change', to: '로드맵 › 트랙 바꾸면?', tab: 'change' },
-  { from: '/explore', to: '로드맵 › 트랙 조합', tab: 'explore' },
+  { from: '/change', to: '로드맵 › 트랙 › 트랙 바꾸면?', tab: 'change' },
+  { from: '/explore', to: '로드맵 › 트랙 › 트랙 조합', tab: 'change' },
   { from: '/career', to: '로드맵 › 내 로드맵의 목표 줄', tab: 'roadmap' },
   { from: '/portfolio', to: '로드맵 › 내보내기 › 포트폴리오 PDF', tab: 'roadmap' },
   { from: '/consult?tab=questions', to: '상담 › 물어보기', tab: 'consult' },

@@ -14,6 +14,8 @@ export interface Basic {
   secondSeen: boolean;
   /** 고른 직무 id, 'own'(직접 쓰기), ''(아직 몰라요). null이면 아직 답하지 않았다 */
   job: string | null;
+  /** 트랙 조합에서 고른 진로의 이름. 추천 조합의 분야 이름처럼 그 전공의 진로 목록에 없을 수 있다 */
+  jobText?: string;
 }
 
 let draft: Basic | null = null;
@@ -36,12 +38,14 @@ export function withPair(cur: Curriculum, basic: Basic, a: string, b: string | n
   const first = pickPrimary(cur, basic.major, a);
   const dept = cur.units.get(a)?.kind === 'department';
   const major = dept ? pickSecond(first, b ?? '') : { ...first, slots: { ...first.slots, secondary: b ?? '' } };
-  return { ...basic, secondSeen: true, major, job: career ? bookGoalId(career) : basic.job };
+  return { ...basic, secondSeen: true, major, ...(career ? { job: bookGoalId(career), jobText: career } : {}) };
 }
 /** 고른 조합을 들고 시작 질문으로 돌아간다 */
 export function bringPair(cur: Curriculum, a: string, b: string | null, career: string | null) {
   if (draft) draft = withPair(cur, draft, a, b, career);
 }
+/** 트랙 조합에서 고른 진로가 지금 답인지. 진로 목록에 없어도 책자의 이름이라 로드맵의 목표가 된다 */
+export const foundJob = (basic: Basic): { id: string; name: string } | null => (basic.jobText && basic.job === bookGoalId(basic.jobText) ? { id: basic.job, name: basic.jobText } : null);
 /** 돌아온 뒤 한 번: 남은 질문부터 연다 */
 export function takeReturn(): boolean {
   const was = away;

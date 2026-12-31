@@ -36,7 +36,8 @@ export function FirstGuide() {
         </button>
       </div>
       <ol className="mt-2 grid gap-2 md:grid-cols-3">
-        {HOW_TO_STEPS.map((s, i) => (
+        {/* 네 번째 "이번 학기 할 일"은 이 홈 화면이라 뺀다 */}
+        {HOW_TO_STEPS.filter((s) => s.to !== 'home').map((s, i) => (
           <li key={s.id}>
             <a
               href={pathOf(s.to)}

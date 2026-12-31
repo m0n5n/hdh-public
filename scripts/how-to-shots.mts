@@ -1,5 +1,5 @@
-// 사용법(/how-to-use, AK-1) 단계 그림 세 장을 실제 앱 화면에서 찍는다: npm run build 뒤 node --experimental-strip-types scripts/how-to-shots.mts
-// 체험 가상 학생(#song, 성적·이름은 지어낸 값)으로 연다. 실제 학생 정보는 없다. 결과: public/how-to-use/step-1~3.jpg(720×450)
+// 사용법(/how-to-use, AK-1) 단계 그림 네 장을 실제 앱 화면에서 찍는다: npm run build 뒤 node --experimental-strip-types scripts/how-to-shots.mts
+// 체험 가상 학생(#song, 성적·이름은 지어낸 값)으로 연다. 실제 학생 정보는 없다. 결과: public/how-to-use/step-1~4.jpg(720×450)
 // 선택: --base http://localhost:3310(이미 떠 있는 서버) --student song
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
@@ -14,10 +14,11 @@ const base = take('base', `http://localhost:${port}`);
 const student = take('student', 'song');
 
 const SHOTS = [
-  { file: 'step-1.jpg', path: `/#${student}/career`, width: 1280 },
   // 한 화면에 질문 하나(D-077)라 좁게 찍어야 글자가 보인다
-  { file: 'step-2.jpg', path: '/input', width: 720 },
+  { file: 'step-1.jpg', path: '/input', width: 720 },
+  { file: 'step-2.jpg', path: '/explore', width: 960 },
   { file: 'step-3.jpg', path: `/#${student}/roadmap`, width: 1280 },
+  { file: 'step-4.jpg', path: `/#${student}/home`, width: 1280 },
 ];
 
 async function waitUp(url: string) {

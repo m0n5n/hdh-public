@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { ko } from '../src/content/ko';
 import { DESTINATIONS, MERGED, SCREEN_IDS, screenOfDestination, type Destination } from '../src/features/demo/screens';
 import { groupFeatures } from '../src/features/hub/groups';
-import { OLD_TAB_MOVES, SCREEN_TOP, TOP, TOP_IDS, activeTabOf, isDeep, moreGroups, sectionTabs, tabsOf, topItems, topName, whereOf } from '../src/features/hub/wayfinding';
+import { OLD_TAB_MOVES, SCREEN_TOP, TOP, TOP_IDS, activeTabOf, isDeep, moreGroups, sectionTabs, tabsOf, topItems, topName, trackSwitch, whereOf } from '../src/features/hub/wayfinding';
 import { nowRows, type CycleRow, type HomeTodo, type SoonRow } from '../src/features/home/viewModel';
 import { screenDocs } from '../src/features/search/viewModel';
 import { buildSearchIndex, searchDocs } from '../src/lib/search';
 
 describe('위 메뉴 다섯', () => {
-  it('홈 · 로드맵 · 졸업요건 · 비교과 · 상담, 누르면 바로 가는 곳이 있다', () => {
-    expect(TOP_IDS.map(topName)).toEqual(['홈', '로드맵', '졸업요건', '비교과', '상담']);
+  it('홈 · 로드맵 · 졸업 · 비교과 · 상담, 누르면 바로 가는 곳이 있다', () => {
+    expect(TOP_IDS.map(topName)).toEqual(['홈', '로드맵', '졸업', '비교과', '상담']);
     for (const id of TOP_IDS) expect(DESTINATIONS).toContain(TOP[id].to);
     expect(topItems().map((x) => x.name)).toEqual(TOP_IDS.map(topName));
     for (const x of topItems()) expect(x.desc.length).toBeGreaterThan(0);
@@ -51,11 +51,20 @@ describe('화면 안 탭 한 줄', () => {
     });
   }
 
-  it('AN-4: 카드만 있던 첫 화면(비교하기 · 만약에) 대신 실제 화면이 바로 탭이다. 로드맵은 넷을 다 보인다(AO-2)', () => {
+  it('AN-4: 카드만 있던 첫 화면(비교하기 · 만약에) 대신 실제 화면이 바로 탭이다. 로드맵은 셋(D-085)', () => {
     const labels = TOP_IDS.flatMap((id) => sectionTabs(id, false)?.main.map((t) => t.label) ?? []);
-    expect(labels).toEqual(['내 로드맵', '트랙 조합', '트랙 바꾸면?', '선배 로드맵', '졸업요건', '졸업 내비', '재수강', '물어보기', '상담 카드']);
+    expect(labels).toEqual(['내 로드맵', '트랙', '선배 로드맵', '졸업요건', '졸업 내비', '재수강', '물어보기', '상담 카드']);
     expect(TOP_IDS.flatMap((id) => sectionTabs(id, false)?.more.map((t) => t.label) ?? [])).toEqual(['휴학하면?']);
-    expect(sectionTabs('roadmap', true)?.main.map((t) => t.label)).toEqual(['내 로드맵', '전공 설계', '전공 바꾸면?', '선배 로드맵']);
+    expect(sectionTabs('roadmap', true)?.main.map((t) => t.label)).toEqual(['내 로드맵', '전공', '선배 로드맵']);
+  });
+
+  it('트랙 조합과 트랙 바꾸면?은 "트랙" 탭 하나(D-085): 처음 고르는 학생은 조합부터, 들은 과목이 있으면 바꾸기부터. 안에서 두 화면을 오간다', () => {
+    expect(sectionTabs('roadmap')!.main[1].to).toBe('explore');
+    expect(sectionTabs('roadmap', true)!.main[1].to).toBe('design');
+    expect(sectionTabs('roadmap', false, true)!.main[1].to).toBe('change');
+    for (const s of ['explore', 'change'] as const) expect(trackSwitch(s)!.map((t) => t.label)).toEqual(['트랙 조합', '트랙 바꾸면?']);
+    expect(trackSwitch('design', true)!.map((t) => t.to)).toEqual(['design', 'change']);
+    expect(trackSwitch('roadmap')).toBeNull();
   });
 
   it('옛 탭 주소는 새 자리의 탭이 켜진다(리다이렉트 표)', () => {
@@ -103,7 +112,7 @@ describe('전체 메뉴와 길', () => {
     expect(whereOf('roadmaps', false)).toBe('로드맵 > 내 로드맵');
     expect(whereOf('portfolio', false)).toBe('로드맵 > 내보내기');
     expect(whereOf('community', false)).toBe('상담 > 물어보기');
-    expect(whereOf('timemachine', false)).toBe('졸업요건 > 더 보기');
+    expect(whereOf('timemachine', false)).toBe('졸업 > 더 보기');
     expect(whereOf('glossary', false)).toBe('전체 메뉴 > 도움·자료');
   });
 

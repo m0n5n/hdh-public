@@ -22,8 +22,15 @@ import { store } from '@/components/storage';
 import { usePathname } from 'next/navigation';
 import { BOOT_SCRIPT, LandingBoot } from '@/features/landing/components/LandingBoot';
 import { loadHomeHub } from '@/features/home/loadHomeHub';
+import { useSimpleView } from '@/features/app/simpleView';
+import { hasThread } from '@/features/hub/thread';
+import type { Destination } from './screens';
 import { featureOfScreen } from '@/features/guide/features';
 import { GuideLink } from '@/features/guide/components/GuideLink';
+
+// 하나로 이어지는 길(D-082): 간단히 보기의 단계 줄과 화면 끝 "다음"
+const ThreadBar = dynamic(() => import('@/features/hub/components/Thread').then((m) => m.ThreadBar), { ssr: false });
+const NextStep = dynamic(() => import('@/features/hub/components/Thread').then((m) => m.NextStep), { ssr: false });
 
 // 서비스 워커 · 새 버전 띠 · 오프라인 배너는 화면이 뜬 뒤에 받는다(처음 받는 JS 예산, scripts/perf-budget.mts). 평소에는 아무것도 그리지 않아 화면이 밀리지 않는다
 const AppStatus = dynamic(() => import('@/features/app/AppStatus').then((m) => m.AppStatus), { ssr: false });
@@ -40,6 +47,7 @@ function Frame({ children }: { children: ReactNode }) {
   // 글자 단계(D-024): 로그인 뒤 화면은 촘촘한 단계(tokens.css [data-density='compact']). 로그인 전 화면과 서비스 소개·사용 가이드는 웹사이트 단계 그대로
   // 처음 시작하기(D-077): 한 화면에 질문 하나만 보이게 위 메뉴 · 아래 탭 · 바닥 · 의견 단추를 그리지 않는다. 뒤로 가기는 질문 화면이 갖는다
   const starting = screen === 'input';
+  const onThread = useSimpleView() && student_ && hasThread(screen);
   const compact = signedIn && !starting && screen !== 'about' && screen !== 'guide';
   return (
     <div className={`flex min-h-screen flex-col ${student_ && !starting ? 'max-lg:pb-[calc(56px+env(safe-area-inset-bottom))]' : ''}`} data-density={compact ? 'compact' : undefined} data-app-canvas={compact ? '' : undefined} data-bottom-tabs-on={student_ && !starting ? '' : undefined}>
@@ -51,7 +59,7 @@ function Frame({ children }: { children: ReactNode }) {
       {!starting && <SiteHeader />}
       {/* 본문 높이는 적어도 화면 하나(W-3): 내용을 불러오는 동안 큰 바닥이 첫 화면에 올라왔다가 밀려나며 화면이 밀리지 않게(CLS) */}
       {/* 본문: 가운데 정렬 최대 폭 1200(좌우 여백 PC 32 · 휴대폰 16). 화면이 바뀌면 내용이 아래에서 8px 올라오며 나타난다 */}
-      <main id="main" tabIndex={-1} key={screen} className={`mx-auto min-h-[100svh] w-full max-w-[1264px] flex-1 px-4 outline-none lg:px-8 ${starting ? '' : 'hdh-page pb-12 pt-6 lg:pb-16 lg:pt-8'}`}>
+      <main id="main" tabIndex={-1} key={screen} className={`mx-auto min-h-[100svh] w-full max-w-[1264px] flex-1 px-4 outline-none lg:px-8 ${starting ? '' : `hdh-page pb-12 lg:pb-16 ${onThread ? 'pt-3' : 'pt-6 lg:pt-8'}`}`}>
         <div>
           <div className="min-w-0">
             <SubNavContext.Provider value={student_ ? <WayTabsRow /> : null}>
@@ -75,9 +83,15 @@ function Frame({ children }: { children: ReactNode }) {
                   </>
                 }
               >
+                {onThread && (
+                  <div className="no-print mb-1 h-6">
+                    <ThreadBar />
+                  </div>
+                )}
                 {children}
               </PageInfoHost>
             </SubNavContext.Provider>
+            {onThread && <NextStep here={(tab || screen) as Destination} />}
             {!starting && <Helpful />}
           </div>
         </div>
