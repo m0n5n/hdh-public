@@ -22,8 +22,8 @@ describe('더보기(AO-2): 다섯 개만', () => {
   });
 
   it('뺀 화면은 로드맵 탭에 있다: 트랙 조합(학과는 전공 설계) · 트랙 바꾸면? · 선배 로드맵', () => {
-    expect(sectionTabs('roadmap')?.main.map((t) => t.to)).toEqual(['roadmap', 'explore', 'change', 'shared']);
-    expect(sectionTabs('roadmap', true)?.main.map((t) => t.to)).toEqual(['roadmap', 'design', 'change', 'shared']);
+    expect(sectionTabs('roadmap')?.main.map((t) => t.to)).toEqual(['roadmap', 'explore', 'shared']);
+    expect(sectionTabs('roadmap', true)?.main.map((t) => t.to)).toEqual(['roadmap', 'design', 'shared']);
   });
 });
 

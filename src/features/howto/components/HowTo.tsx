@@ -1,6 +1,6 @@
 'use client';
 
-// 사용법 한 페이지(/how-to-use, AK-1): Step 1 목표 고르기 → Step 2 내 상태 넣기 → Step 3 로드맵에 과목 넣기 + 추가 기능 둘.
+// 사용법 한 페이지(/how-to-use, AK-1): 내 정보 → 목표 → 로드맵 → 이번 학기 네 단계 + 추가 기능 둘.
 // 사용 가이드 9장 · 기능 한눈에 · 첫 방문 시트를 이 한 장으로 합쳤다(옛 주소 /guide · /help/features는 next.config.ts가 여기로 넘긴다).
 // 처음 온 사람이 할 일만 남긴다: 기능 소개와 기능 목록은 두지 않는다(지도교수 의견, 2026-12-29).
 // 그림은 실제 앱 화면(체험 가상 학생). 처음 방문자도 보는 화면이라 학생 값을 읽지 않는다(LiteProvider)
@@ -28,7 +28,7 @@ export function HowTo() {
       <p className="mb-8 text-lead font-semibold text-ink" data-main-content>
         {t.lead}
       </p>
-      <ol className="grid gap-6 lg:grid-cols-3" data-how-to-steps>
+      <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-how-to-steps>
         {HOW_TO_STEPS.map((s, i) => (
           <li key={s.id} className="flex flex-col rounded-card bg-band p-4 lg:p-5" data-how-to-step={s.id}>
             <p className="text-caption font-bold tabular-nums text-blue">{t.stepNo(i + 1)}</p>

@@ -5,6 +5,7 @@
 import { useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ko } from '@/content/ko';
 import { build } from '@/content/build';
+import { simple } from '@/content/simple';
 import { careerGoal } from '@/content/careerGoal';
 import { Icon } from '@/components/icons';
 import { CATEGORY, type HueClasses } from '@/components/palette';
@@ -106,30 +107,34 @@ export interface BoardActions {
   onFillTerm?: { terms: ReadonlySet<number>; run: (term: number) => void };
 }
 
-function Cell({ cell, need, guide, actions }: { cell: BoardCell; need: string | null; guide: boolean; actions: BoardActions }) {
+function Cell({ cell, need, guide, actions, text = false }: { /** 목표 표시를 글로도(간단히 보기의 넓은 상자) */ text?: boolean; cell: BoardCell; need: string | null; guide: boolean; actions: BoardActions }) {
   const c = toneOf(cell.tone);
   const quiet = cell.state === 'done' || cell.state === 'missed' || cell.state === 'enrolled' || cell.state === 'dropped';
   const look = cell.slot ? `border border-dashed ${c.border} bg-card font-semibold ${c.text}` : quiet ? 'border border-transparent text-muted' : `border border-transparent ${c.bg} text-ink`;
   const face = `flex min-h-[26px] w-full items-center gap-2 rounded-chip px-2 py-[2px] text-left text-body leading-snug lg:text-caption lg:leading-snug max-lg:min-h-[44px] ${look} ${need && need !== cell.need ? 'opacity-30' : ''}`;
+  /** 보이는 글자의 순서 = 화면 낭독기 이름의 순서(이름 · 이수구분 · 목표) */
+  const shown = cell.tag ? `${cell.name} ${cell.tag}` : cell.name;
+  const tag = cell.tag && <span className={`flex-none text-caption ${cell.state === 'missed' ? 'font-bold text-warn' : cell.strong ? `font-bold ${c.text}` : 'text-muted'}`}>{cell.tag}</span>;
   const body = (
     <>
       <span data-course-name className={`min-w-0 flex-1 [word-break:keep-all] [overflow-wrap:anywhere] ${cell.state === 'dropped' ? 'line-through' : ''}`}>
         {cell.name}
       </span>{' '}
+      {text && tag}{' '}
       {cell.goal && (
-        <span data-goal-mark className="flex-none text-blue">
+        <span data-goal-mark className={`flex-none text-blue ${text ? 'inline-flex items-center gap-0.5' : ''}`}>
           <Icon name="target" size={16} />
-          <span className="sr-only">{careerGoal.mark}</span>
+          {text ? <span className="text-caption font-bold">{simple.road.goalShort}</span> : <span className="sr-only">{careerGoal.mark}</span>}
         </span>
       )}
-      {cell.tag && <span className={`flex-none text-caption ${cell.state === 'missed' ? 'font-bold text-warn' : cell.strong ? `font-bold ${c.text}` : 'text-muted'}`}>{cell.tag}</span>}
+      {!text && tag}
     </>
   );
   const key = { [PICK_ATTR]: `${cell.term}:${cell.index}` };
   if (cell.fix) return <button type="button" data-record-cell aria-haspopup="dialog" aria-label={cell.fix} onClick={() => actions.onMenu(cell.term)} className={`hdh-press ${face}`} data-state={cell.state}>{body}</button>;
   if (!cell.open) return <div className={face} data-state={cell.state}>{body}</div>;
   return (
-    <button type="button" {...key} data-guide={guide ? 'roadmap-cell' : undefined} data-state={cell.state} data-slot={cell.slot ? '' : undefined} data-need-area={cell.need} aria-haspopup="dialog" aria-label={cell.goal ? `${cell.aria} · ${careerGoal.mark}` : cell.aria} onClick={() => actions.onOpen(cell.term, cell.index)} onPointerDown={(e) => actions.onGrab(e, cell.term, cell.index)} className={`${face} hdh-press select-none lg:cursor-grab`}>
+    <button type="button" {...key} data-guide={guide ? 'roadmap-cell' : undefined} data-state={cell.state} data-slot={cell.slot ? '' : undefined} data-need-area={cell.need} aria-haspopup="dialog" aria-label={!cell.goal ? cell.aria : text ? cell.aria.replace(shown, `${shown} ${simple.road.goalShort}`) : `${cell.aria} · ${careerGoal.mark}`} onClick={() => actions.onOpen(cell.term, cell.index)} onPointerDown={(e) => actions.onGrab(e, cell.term, cell.index)} className={`${face} hdh-press select-none lg:cursor-grab`}>
       {body}
     </button>
   );
@@ -170,7 +175,7 @@ export function Term({ term, need, landed, guide, actions, alone = false, wide =
       </div>
       <div className={`grid gap-[3px] max-lg:gap-[2px] ${wide && term.cells.length > 0 ? 'lg:grid-cols-2 lg:gap-2' : ''}`}>
         {term.cells.map((c, i) => (
-          <Cell key={`${c.index}:${c.name}`} cell={c} need={need} guide={guide && i === 0} actions={actions} />
+          <Cell key={`${c.index}:${c.name}`} text={alone} cell={c} need={need} guide={guide && i === 0} actions={actions} />
         ))}
         {term.cells.length === 0 &&
           (actions.emptyHint ? (

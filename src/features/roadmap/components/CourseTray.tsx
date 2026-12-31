@@ -3,6 +3,7 @@
 // 넣을 과목(AO-1): 빈 로드맵을 학기마다 채우는 목록. PC는 학기 칸으로 끌어 놓거나 누르고, 휴대폰은 누르면 들어간다. 값은 ../tray.ts가 만든다.
 import { type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { build } from '@/content/build';
+import { simple } from '@/content/simple';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import type { BoardTone } from '../board';
@@ -13,7 +14,7 @@ import { toneOf } from './RoadmapBoard';
 const t = build.tray;
 
 /** 추천 과목 한 줄: 누르면 넣고, PC에서는 끌어 놓는다 */
-export function TrayRow({ item: x, tone, addTo, onAdd, onGrab }: { item: TrayItem; tone: BoardTone; /** "1학년 1학기에 넣기" */ addTo: string; onAdd: () => void; onGrab: (e: ReactPointerEvent<HTMLElement>) => void }) {
+export function TrayRow({ item: x, goal = null, tone, addTo, onAdd, onGrab }: { item: TrayItem; /** 목표 진로의 이름. 있으면 이어진 과목에 글로 적는다(D-083) */ goal?: string | null; tone: BoardTone; /** "1학년 1학기에 넣기" */ addTo: string; onAdd: () => void; onGrab: (e: ReactPointerEvent<HTMLElement>) => void }) {
   return (
     <button
       type="button"
@@ -28,13 +29,14 @@ export function TrayRow({ item: x, tone, addTo, onAdd, onGrab }: { item: TrayIte
           {x.goal && (
             <>
               <Icon name="target" size={16} className="flex-none text-blue" />
-              <span className="sr-only">{t.goal}</span>
+              {!goal && <span className="sr-only">{t.goal}</span>}
             </>
           )}
         </span>
         <span className="block text-caption text-muted">
           {x.kind && <b className={x.required ? toneOf(tone).text : 'font-semibold'}>{x.kind} · </b>}
           {x.line}
+          {x.goal && goal && <b data-goal-text className="block text-blue">{simple.road.goalCourse(goal)}</b>}
           {x.teacher && <span data-teacher className="block">{x.teacher}</span>}
         </span>
       </span>

@@ -2,7 +2,7 @@
 
 // 처음 시작하기(/input, D-077): 은행 앱처럼 한 화면에 질문 하나. 순서와 보일 값은 ../startFlow.ts, 틀과 고르기 부품은 ./StartParts.tsx.
 // 성적표 인식은 브라우저 안에서만 한다(lib/entry). 붙여 넣은 글과 이름·학번은 저장하지 않는다.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/build-student';
 import { OPEN_MAJOR } from '@/lib/curriculum/directory';
 import { inferGaps, holdOpenTerm, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
@@ -54,7 +54,8 @@ import { records } from '@/content/records';
 import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { markGuideSeen } from '@/features/home/guide';
-import { nextQuestion, progressOf, schoolName, schoolOptions, summaryRows, transcriptDiffers, type StartFacts } from '../startFlow';
+import { nextQuestion, progressOf, schoolName, schoolOptions, summaryRows, transcriptDiffers, type Question, type StartFacts } from '../startFlow';
+import { awayDraft, foundJob, keepDraft, leaveForTracks, readDraft, takeReturn, type Basic } from '../draft';
 import { JobPicker } from './JobPicker';
 import { ReadDetails, UnknownCourses } from './ReadDetails';
 import { BigButton, FindField, Pick, PickList, QuestionFrame, SmallLink } from './StartParts';
@@ -69,24 +70,7 @@ const NO_MAJORS: MajorPick = { program: 'convergence-1', slots: { primary: '', s
 const JOBS = loadJobs();
 const CAREERS = loadTrackCareers();
 
-/** 기본 정보와 진로. 성적표에서 온 값은 여기에 두지 않는다 */
-interface Basic {
-  freshman: boolean | null;
-  year: number | null;
-  school: string;
-  major: MajorPick;
-  /** 학과 학생이 "학과 하나로 졸업"을 확인했다 */
-  secondSeen: boolean;
-  /** 고른 직무 id, 'own'(직접 쓰기), ''(아직 몰라요). null이면 아직 답하지 않았다 */
-  job: string | null;
-}
 const FIRST: Basic = { freshman: null, year: null, school: '', major: NO_MAJORS, secondSeen: false, job: null };
-/** 트랙 찾기에 갔다가 돌아왔을 때 이어서 답하게 이번 방문 동안만 기억한다(저장하지 않는다) */
-let draft: Basic | null = null;
-const keepDraft = (b: Basic | null) => {
-  draft = b;
-};
-
 /** 사용 가이드 장면(src/data/guide/scenes/transcript.json)은 성적표 바로 앞 질문부터 보여 준다 */
 function sceneBasic(): Basic {
   const school = '사회과학부';
@@ -117,7 +101,7 @@ export function Onboarding() {
   const nav = useNav();
   const thisYear = Number(todayIso().slice(0, 4));
   const nowTerm = thisSemester();
-  const [basic, setBasicState] = useState<Basic>(() => (inScene ? sceneBasic() : (draft ?? (me ? savedBasic(me) : FIRST))));
+  const [basic, setBasicState] = useState<Basic>(() => (inScene ? sceneBasic() : (readDraft() ?? (me ? savedBasic(me) : FIRST))));
   const setBasic = (b: Basic) => {
     setBasicState(b);
     if (!inScene) keepDraft(b);
@@ -182,7 +166,7 @@ export function Onboarding() {
       asksSecond: isDeptUnit(b.major.slots.primary) || rolesOf(y, b.major.program).includes('secondary'),
       second: secondOk(b, y),
       // 트랙을 바꿔 목록에 없어진 진로는 다시 묻는다
-      job: b.job === '' || b.job === 'own' || (b.job !== null && !!pickedJob(jobsOf(b, y), b.job)),
+      job: b.job === '' || b.job === 'own' || (b.job !== null && (!!foundJob(b) || !!pickedJob(jobsOf(b, y), b.job))),
       // 받은 성적이 없다는 답은 올해 입학한 학생만 쓸 수 있다(지난 학번은 졸업 시기가 지난 날짜로 나온다)
       paste: parse !== null || (noGrades && y >= thisYear),
       parsed: parse !== null,
@@ -195,7 +179,12 @@ export function Onboarding() {
     };
   };
   const facts = factsOf(basic);
-  const { at, open: openQuestion, back } = useStartSteps(facts, { inScene, first: inScene ? 'job' : 'who' });
+  // 트랙을 고르고 돌아왔으면 답한 질문은 건너뛰고 남은 질문부터
+  const [first] = useState<Question>(() => (inScene ? 'job' : awayDraft() ? nextQuestion(facts) : 'who'));
+  useEffect(() => {
+    if (!inScene) takeReturn();
+  }, [inScene]);
+  const { at, open: openQuestion, back } = useStartSteps(facts, { inScene, first });
 
   const advance = (b: Basic = basic, over: Partial<StartFacts> = {}, replace = false) => {
     setError(null);
@@ -212,7 +201,7 @@ export function Onboarding() {
   const slotIds = slotIdsOf(basic, year);
   const jobs = jobsOf(basic, year);
   // 트랙을 바꿔 목록에 없어진 진로는 고르지 않은 것으로 본다
-  const job = pickedJob(jobs, picked ?? '');
+  const job = pickedJob(jobs, picked ?? '') ?? foundJob(basic);
   const jobId = picked === 'own' ? 'own' : (job?.id ?? '');
   const jobName = jobId === 'own' ? jobText.trim() || null : (job?.name ?? null);
   const profile: Profile = {
@@ -313,7 +302,10 @@ export function Onboarding() {
 
   const short = at === 'school' || at === 'first' || at === 'second' || at === 'done' ? shortNote(basic, year) : null;
   const unsure = (
-    <SmallLink name="unsure" onClick={() => go('explore')}>
+    <SmallLink name="unsure" onClick={() => {
+        if (!inScene) leaveForTracks();
+        go('explore');
+      }}>
       {start.unsure}
     </SmallLink>
   );

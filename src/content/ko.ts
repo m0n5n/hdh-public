@@ -138,13 +138,14 @@ export const ko = {
   /** 사용법 한 페이지(AK-1, /how-to-use)와 홈 "처음이에요 안내" 한 장 */
   howTo: {
     title: '사용법',
-    desc: '목표 고르기 → 내 상태 넣기 → 로드맵에 과목 넣기',
-    lead: '세 단계로 진로 로드맵을 만들어요',
+    desc: '내 정보 넣기 → 목표 고르기 → 로드맵 맞추기 → 이번 학기 할 일',
+    lead: '이 순서로 진로 로드맵을 만들어요',
     stepNo: (n: number) => `Step ${n}`,
     steps: {
-      goal: { title: '목표 고르기', line1: '되고 싶은 직무를 골라요', line2: '직무에 맞는 과목·자격증·비교과를 골라 둬요', go: '목표 고르기', alt: '로드맵의 목표 화면: 직무를 고르는 목록' },
-      state: { title: '내 상태 넣기', line1: '성적표를 붙여 넣거나 학년·학부만 골라요', line2: '이름·학번은 버리고, 성적은 이 브라우저에만 둬요', go: '내 상태 넣기', alt: '성적표 붙여넣기 화면' },
-      roadmap: { title: '로드맵에 과목 넣기', line1: '학기 칸에 과목을 넣고 시간표를 짜 봐요', line2: '넣을 때마다 홈 맨 위 졸업 시기가 다시 계산돼요', go: '로드맵 열기', alt: '학기별 로드맵 화면' },
+      state: { title: '내 정보 넣기', line1: '신입생은 소속만, 재학생은 성적표까지 넣어요', line2: '이름·학번은 버리고, 성적은 이 브라우저에만 둬요', go: '내 정보 넣기', alt: '처음 시작하기 화면: 한 번에 질문 하나' },
+      goal: { title: '목표 고르기', line1: '하고 싶은 일로 트랙과 진로를 찾아요', line2: '아직 몰라도 돼요. 로드맵에서 언제든 정해요', go: '트랙·진로 찾기', alt: '트랙 조합 화면: 하고 싶은 일로 트랙 찾기' },
+      roadmap: { title: '로드맵 맞추기', line1: '학기마다 과목을 골라 조각을 맞춰요', line2: '다 맞추면 4년 계획과 졸업 시기가 한 화면에 나와요', go: '로드맵 열기', alt: '퍼즐 로드맵 화면' },
+      todo: { title: '이번 학기 할 일', line1: '시간표, 비교과, 상담 준비를 차례로 해요', line2: '화면 끝의 "다음"을 누르면 이어져요', go: '할 일 보기', alt: '홈 화면: 남은 학점과 지금 할 일' },
     },
     extrasTitle: '추가 기능',
     extras: {
@@ -158,7 +159,7 @@ export const ko = {
   },
   /** 길 안내는 두 겹(AC-2): 위 메뉴 다섯 · 화면 안 탭 한 줄 · 전체 메뉴의 "더 보기" 묶음 셋 */
   way: {
-    top: { home: '홈', roadmap: '로드맵', grad: '졸업요건', activities: '비교과', consult: '상담' },
+    top: { home: '홈', roadmap: '로드맵', grad: '졸업', activities: '비교과', consult: '상담' },
     homeDesc: '내 목표와 졸업 시기, 지금 할 일',
     /** 할 일과 학사일정은 한 화면의 두 탭이라 메뉴에는 한 줄로 */
     agenda: { name: '할 일 · 학사일정', desc: '지금 할 일, 신청 기간과 마감' },
@@ -167,6 +168,9 @@ export const ko = {
     moreOf: (current: string) => `더 보기: ${current}`,
     tabs: {
       roadmap: '내 로드맵',
+      /** 트랙 조합과 트랙 바꾸면?을 한 탭으로(D-085). 두 화면은 탭 아래 한 줄에서 오간다 */
+      tracks: '트랙',
+      majors: '전공',
       change: '트랙 바꾸면?',
       changeDept: '전공 바꾸면?',
       shared: '선배 로드맵',
@@ -413,7 +417,7 @@ export const ko = {
     build: '로드맵 짜기',
     pick: (n: number) => `과목 ${n}칸 고르기`,
     /** 큰 단추는 옆 문장과 같은 일을 한다(D-058): 할 일의 id, 없으면 가는 화면으로 고른다 */
-    act: { kmooc: 'K-MOOC 칸 보기', change: '신청 조건 보기', timetable: '시간표 짜기', todo: '과목 고르기', activities: '비교과 고르기', roadmaps: '로드맵 비교하기', requirements: '졸업요건 보기', shared: '선배 로드맵 보기', explore: '트랙 고르기', navigate: '졸업 내비 보기' } as Record<string, string>,
+    act: { kmooc: 'K-MOOC 칸 보기', change: '신청 조건 보기', timetable: '시간표 짜기', todo: '과목 고르기', activities: '비교과 고르기', roadmaps: '로드맵 비교하기', requirements: '졸업요건 보기', shared: '선배 로드맵 보기', explore: '트랙 고르기', navigate: '졸업 내비 보기', 'consult-card': '상담 준비하기' } as Record<string, string>,
     actDefault: '바로 가기',
     nextTitle: '다음 학기 과목',
     whyShort: '왜?',
@@ -1186,6 +1190,9 @@ export const ko = {
     placeTitle: (n: number) => `다음 학기 전공필수 ${n}과목 시간표에 놓기`,
     placeReason: (names: string[]) => `로드맵에 넣어 둔 과목이에요: ${names.join(', ')}`,
     slotsTitle: (n: number) => `로드맵에 빈칸 ${n}개가 남았어요`,
+    /** 과목표에 고를 과목이 없는 칸(D-081) */
+    confirmTitle: (n: number) => `학과에 확인할 칸 ${n}개가 있어요`,
+    confirmReason: '과목표에 고를 전공기초 · 전공필수가 모자라요. 학과에 물어보고 넣어요',
     slotsReason: '교양과 일반선택은 직접 골라요. 칸을 누르면 그 학기에 열리는 과목만 나와요',
     todoReason: (gaps: { slotLabel: string; credits: number }[], names: string[]) =>
       `${gaps.map((g) => `${g.slotLabel} ${g.credits}학점`).join(', ')} 남음 · ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' 등' : ''}이 열려요`,
@@ -1715,6 +1722,8 @@ export const ko = {
     leadTag: '비교과',
     /** D-016 P-5: 비교과 화면 맨 위 숫자 하나 */
     remainingLabel: '남은 비교과',
+    plannedAll: '로드맵에 넣은 비교과를 마치면 다 채워져요',
+    plannedPart: (planned: number, short: number) => `로드맵에 ${planned}점을 넣었고 ${short}점이 더 필요해요`,
     pointUnit: '점',
     talent: {
       title: '한성인재인증',

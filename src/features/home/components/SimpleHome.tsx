@@ -8,7 +8,7 @@ import { simple } from '@/content/simple';
 import { Icon } from '@/components/icons';
 import type { PlanSummary } from '@/features/summary/viewModel';
 import type { Destination } from '@/features/demo/appContext';
-import type { HomeHero, HomeTodo } from '../viewModel';
+import type { CreditSplit, HomeTodo } from '../viewModel';
 
 const t = simple.home;
 const LINK = 'hdh-press mt-auto inline-flex min-h-[44px] items-center gap-1 self-start text-body font-bold text-blue';
@@ -24,9 +24,10 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
   );
 }
 
-export function SimpleHome({ plan, hero, building, top, action, go, onFull }: {
+export function SimpleHome({ plan, credits, building, top, action, go, onFull }: {
   plan: PlanSummary;
-  hero: HomeHero;
+  /** 들은 학점과 계획한 학점 */
+  credits: CreditSplit;
   /** 빈 로드맵에서 짜는 중 */
   building: boolean;
   top: HomeTodo | undefined;
@@ -35,8 +36,8 @@ export function SimpleHome({ plan, hero, building, top, action, go, onFull }: {
   go: (to: Destination) => void;
   onFull: () => void;
 }) {
-  const { earned, required, percent } = hero.total;
-  const left = Math.max(0, required - earned);
+  const { left, earned, planned, required } = credits;
+  const width = (n: number) => `${Math.round((n / required) * 100)}%`;
   const next = plan.terms[0];
   return (
     <div data-simple-home>
@@ -44,10 +45,12 @@ export function SimpleHome({ plan, hero, building, top, action, go, onFull }: {
       <div className="grid gap-4 lg:grid-cols-3">
         <Part id="left" title={t.left}>
           <p className="font-display text-title text-deep">{left > 0 ? t.credits(left) : t.done}</p>
-          <span aria-hidden className="my-2 block h-2 overflow-hidden rounded-full bg-band">
-            <span className="block h-full bg-blue" style={{ width: `${percent}%` }} />
+          <span aria-hidden className="my-2 flex h-2 overflow-hidden rounded-full bg-band">
+            <span className="block h-full bg-blue" style={{ width: width(earned) }} />
+            <span className="hdh-hatch block h-full bg-blue-soft" style={{ width: width(planned) }} />
           </span>
-          <p className="text-caption text-muted">{t.of(earned, required)}</p>
+          <p className="text-caption text-muted">{credits.text}</p>
+          {credits.note && <p className="text-caption font-bold text-ink" data-credit-note>{credits.note}</p>}
           {!building && <p className="mt-1 text-body font-semibold text-ink">{plan.when.text}</p>}
           <button type="button" onClick={() => go('requirements')} className={LINK}>
             {t.leftGo}

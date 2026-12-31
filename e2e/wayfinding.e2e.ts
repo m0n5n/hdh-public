@@ -34,7 +34,7 @@ test('과제 1 · 졸업까지 남은 학점 보기: 1번(홈에서는 0번, 결
   // 홈 결론 카드가 남은 학점을 이미 말한다
   await expect(page.locator('[data-plan-summary]')).toContainText(/학점/);
   const c = counter(page);
-  await c.top('졸업요건');
+  await c.top('졸업');
   await expect(page).toHaveURL(/\/status\?tab=requirements$/);
   await expect(page.locator('main')).toContainText(/\d+\s*\/\s*130/);
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
@@ -58,11 +58,11 @@ test('과제 2 · 다음 학기 과목 넣기: 3번(로드맵 → 학기 ⋯ →
   expect(c.count()).toBeLessThanOrEqual(LIMIT);
 });
 
-test('과제 3 · 트랙 바꾸면 졸업 시기 보기: 2번(로드맵 → 트랙 바꾸면?, AN-4에서 카드 화면 하나를 뺐다)', async ({ page }) => {
+test('과제 3 · 트랙 바꾸면 졸업 시기 보기: 2번(로드맵 → 트랙. 들은 과목이 있으면 바꾸기부터 열린다, D-085)', async ({ page }) => {
   await home(page);
   const c = counter(page);
   await c.top('로드맵');
-  await c.tab('트랙 바꾸면?');
+  await c.tab('트랙');
   await expect(page).toHaveURL(/\/change$/);
   await ready(page);
   await expect(page.locator('main')).toContainText(/\d{4}년 \d{1,2}월/);
@@ -103,7 +103,7 @@ test('못 찾을 때: 검색 결과에 위치가 보이고, 옛 이름으로도 
   const box = sheet.getByRole('searchbox').or(sheet.getByRole('combobox')).or(sheet.getByRole('textbox')).first();
   await box.fill('휴학');
   await expect(sheet).toContainText('휴학 타임머신');
-  await expect(sheet).toContainText('졸업요건 > 더 보기');
+  await expect(sheet).toContainText('졸업 > 더 보기');
   await box.fill('학점');
   await expect(sheet).toContainText('이수 현황');
   await box.fill('zzqqxx');

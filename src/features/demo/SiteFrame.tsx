@@ -14,10 +14,11 @@ import { ko } from '@/content/ko';
 import dynamic from 'next/dynamic';
 import { SearchButton } from '@/features/search/components/Search';
 import { FOOTER_COLUMNS, GUEST_MENU, RELATED_SITES, UTILITY_LINKS } from '@/features/hub/siteMenu';
-import { TOP, TOP_IDS, activeTabOf, moreGroups, tabsOf, topItems, topName, topOf, type WayTab } from '@/features/hub/wayfinding';
+import { TOP, TOP_IDS, activeTabOf, moreGroups, tabsOf, topItems, topName, topOf, trackSwitch, type WayTab } from '@/features/hub/wayfinding';
 import { openSearch } from '@/features/search/components/Search';
 import { useFewMenus } from '@/features/app/simpleView';
 import { useSiteBasis } from './siteBasis';
+import { screenOfDestination } from './screens';
 import { pathOf, useApp, type Destination, type ScreenId } from './appContext';
 
 /** 화면 이동 링크: 주소(href)는 그대로 두어 새 탭 열기·주소 복사가 되고, 보통 누르기는 체험 상태를 지키며 옮긴다 */
@@ -479,8 +480,11 @@ function RoleLink({ screen, label, on }: { screen: ScreenId; label: string; on: 
  * 예전의 묶음 하위 메뉴(왼쪽 세로 목록 · 제목 아래 한 줄)와 합친 화면의 탭 줄(V-2)을 이 한 줄로 합쳤다.
  * 탭은 주소로 바뀐다(새 탭 열기 · 주소 복사 · 뒤로 가기 그대로). "더 보기" 안의 화면에 있으면 단추에 그 이름이 보인다
  */
+/** "트랙" 탭이 여는 곳들: 어느 쪽 화면에 있어도 그 탭이 켜진다 */
+const TRACK_TABS: ReadonlySet<Destination> = new Set<Destination>(['explore', 'design', 'change']);
+
 export function WayTabsRow() {
-  const { screen, tab, signedIn, role, isDept } = useApp();
+  const { student, screen, tab, signedIn, role, isDept } = useApp();
   const link = useGoLink();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -505,15 +509,17 @@ export function WayTabsRow() {
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
-  const tabs = signedIn && role === 'student' ? tabsOf(screen, isDept) : null;
+  const tabs = signedIn && role === 'student' ? tabsOf(screen, isDept, student.records.length > 0) : null;
   if (!tabs) return null;
   // AK-1: 카드 화면 안의 기능 · 옛 탭 주소에서는 새 자리의 탭이 켜진다(wayfinding.ts activeTabOf)
   const active = activeTabOf(screen, tab);
-  const isOn = (x: WayTab) => x.to === active;
+  const tracks = trackSwitch(screen, isDept);
+  const isOn = (x: WayTab) => (tracks && TRACK_TABS.has(x.to)) || x.to === active;
   const inMore = tabs.more.find(isOn);
   const face = (on: boolean) => `hdh-pill flex min-h-[44px] items-center whitespace-nowrap px-2.5 text-caption sm:px-4 lg:px-5 ${on ? 'bg-deep font-bold text-on-blue' : 'bg-band font-semibold text-ink hover:bg-tint'}`;
   return (
-    <nav aria-label={ko.tabs.label} className="no-print relative mt-3 flex items-start gap-1.5 sm:gap-2" data-screen-tabs data-way-tabs>
+    <nav aria-label={ko.tabs.label} className="no-print mt-3" data-screen-tabs data-way-tabs>
+      <div className="relative flex items-start gap-1.5 sm:gap-2">
       <ul className="flex min-w-0 gap-1.5 overflow-x-auto [scrollbar-width:none] sm:gap-2">
         {tabs.main.map((x) => (
           <li key={x.to} className="flex-none">
@@ -539,6 +545,22 @@ export function WayTabsRow() {
             ))}
           </ul>
         </div>
+      )}
+      </div>
+      {/* 트랙(D-085): 탭 하나 안의 두 화면을 오간다 */}
+      {tracks && (
+        <ul className="mt-1 flex gap-4" data-track-switch>
+          {tracks.map((x) => {
+            const on = screenOfDestination(x.to) === screen;
+            return (
+              <li key={x.to}>
+                <a {...link(x.to)} aria-current={on ? 'true' : undefined} data-track-to={x.to} className={`hdh-press inline-flex min-h-[44px] items-center border-b-2 px-1 text-caption font-bold ${on ? 'border-blue text-deep' : 'border-transparent text-muted'}`}>
+                  {x.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </nav>
   );

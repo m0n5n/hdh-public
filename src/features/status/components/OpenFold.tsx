@@ -6,9 +6,9 @@ import { useId, useState, type ReactNode } from 'react';
 import { Collapse } from '@/components/ui';
 import { Icon } from '@/components/icons';
 
-export function OpenFold({ title, fold, children }: { title: string; /** e2e가 찾는 이름(data-req-fold) */ fold: string; children: () => ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const [seen, setSeen] = useState(false);
+export function OpenFold({ title, fold, defaultOpen = false, children }: { /** 옛 주소로 들어와 펼친 채로 열 때 */ defaultOpen?: boolean; title: string; /** e2e가 찾는 이름(data-req-fold) */ fold: string; children: () => ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [seen, setSeen] = useState(defaultOpen);
   const id = useId();
   return (
     <section data-section data-fold="" data-req-fold={fold}>

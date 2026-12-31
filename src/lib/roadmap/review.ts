@@ -29,6 +29,11 @@ export function openSlots(current: number, roadmap: Pick<Roadmap, 'terms'>): { t
   return roadmap.terms.filter((t) => t.term >= (enrolled ? current + 1 : current)).flatMap((t) => t.items.flatMap((i) => (i.kind === 'credits' && !i.practicum ? [{ term: t.term, credits: i.credits }] : [])));
 }
 
+/** 고르지 않은 칸 가운데 과목표에 고를 전공기초 · 전공필수가 없는 칸. 학생이 채울 수 없고 학과에 확인해야 한다 */
+export function confirmSlots(check: Pick<RoadmapCheck, 'problems'>): { term: number; credits: number }[] {
+  return check.problems.flatMap((p) => (p.kind === 'required-confirm' ? [{ term: p.term, credits: p.credits }] : []));
+}
+
 /** 고치는 동작(화면이 실행한다. 모두 되돌리기 가능한 로드맵 편집이거나 다른 구역 열기) */
 export type ReviewAction =
   /** 자동 배치 제안을 펼친다(남은 학기를 규칙에 맞게 다시 채운 안) */

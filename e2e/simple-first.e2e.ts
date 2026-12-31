@@ -76,12 +76,17 @@ test('나중 학기를 먼저 만들 수 있고, 덜 채우고도 다음 학기�
   await expect(page.locator('[data-board-term="6"]')).toBeVisible();
 });
 
-test('자동으로 채운 뒤에도 한 학기만 보이고, 전체 학기 보기와 ⋯에서 나머지를 연다', async ({ page }) => {
+test('자동으로 채우면 4년 전체가 한 판에 보이고 고칠 학기 상자는 하나, 전체 학기 보기와 ⋯에서 나머지를 연다', async ({ page }) => {
   await startBlank(page);
   await page.locator('[data-tray-fill]').click();
   await expect(page.locator('[data-roadmap-conclusion]')).toContainText('졸업이에요');
   await expect(boxes(page)).toHaveCount(1);
   await expect(page.locator('[data-puzzle]')).toHaveAttribute('data-puzzle', '8/8');
+  // 완성한 뒤(D-083): 여덟 학기가 과목 이름과 함께 보이고, 누르면 그 학기 상자가 열린다
+  await expect(page.locator('[data-overview-term]')).toHaveCount(8);
+  await page.locator('[data-overview-term="3"]').click();
+  await expect(page.locator('[data-board-term="3"]')).toBeVisible();
+  await expect(page.locator('[data-board-term="3"]')).toBeInViewport();
   expect(await pressable(page)).toBeLessThanOrEqual(26);
   expect(await axe(page)).toEqual([]);
   await noHorizontalScroll(page);

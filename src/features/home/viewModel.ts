@@ -2,6 +2,7 @@
 // 숫자는 각 기능의 계산 결과(엔진 report, 졸업 내비 criticalPath, 학사일정, 알림 모으기 lib/inbox)를 그대로 쓰고,
 // 여기서는 문장과 연결 화면만 붙인다. 컴포넌트는 이 값만 그린다(tests/home-hub.test.ts).
 import { ko, untilText } from '../../content/ko';
+import { simple } from '../../content/simple';
 import { vacation } from '../../content/vacation';
 import type { CalendarAlert, ChecklistEntry, CycleNow } from '../../lib/calendar';
 import type { Report } from '../../lib/engine';
@@ -103,6 +104,29 @@ export function buildHomeHero(input: { report: Report; nav: Pick<CriticalPath, '
     ringLabel: h.ringSummary(rings.map((r) => `${r.label} ${r.sub}`)),
     line,
   };
+}
+
+/**
+ * 간단히 보기 첫 카드(D-081): 들은 학점과 로드맵에 계획한 학점을 나눠 말한다. 로드맵은 "다 넣었어요", 홈은 "130학점 남음"이라 어긋나 보이던 것을 한 줄로 잇는다.
+ * projected: 로드맵대로 다 마쳤을 때의 총학점(checkRoadmap). 모르면 null
+ */
+export interface CreditSplit {
+  left: number;
+  earned: number;
+  planned: number;
+  required: number;
+  /** "들은 학점 45 · 계획한 학점 85" */
+  text: string;
+  /** "남은 학점은 로드맵에 다 넣었어요". 다 들었거나 모르면 null */
+  note: string | null;
+}
+export function creditSplit(total: Pick<HeroRing, 'earned' | 'required'>, projected: number | null, /** 과목을 아직 안 고른 빈칸 수(고를 과목이 있는 것만) */ pick = 0): CreditSplit {
+  const { required } = total;
+  const earned = Math.min(total.earned, required);
+  const left = required - earned;
+  const planned = projected === null ? 0 : Math.min(left, Math.max(0, projected - earned));
+  const s = simple.home;
+  return { left, earned, planned, required, text: s.split(earned, planned), note: left === 0 || projected === null ? null : planned >= left ? (pick > 0 ? s.plannedPick(pick) : s.plannedAll) : s.plannedLeft(left - planned) };
 }
 
 // ---------- 지금 할 일(가장 급한 3개) ----------

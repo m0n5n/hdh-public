@@ -82,7 +82,7 @@ export async function openFooterLink(page: Page, item: string) {
 }
 
 /** 위 메뉴 다섯(AC-2)으로 간다: PC(1024px 이상)는 머리의 한 줄, 휴대폰은 아래 고정 탭 */
-export async function openTop(page: Page, name: '홈' | '로드맵' | '졸업요건' | '비교과' | '상담') {
+export async function openTop(page: Page, name: '홈' | '로드맵' | '졸업' | '비교과' | '상담') {
   const width = page.viewportSize()?.width ?? 1440;
   const nav = page.getByRole('navigation', { name: width >= 1024 ? '주요 메뉴' : '주요 메뉴(아래)', exact: true });
   await nav.getByRole('link', { name, exact: true }).click();

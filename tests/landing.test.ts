@@ -107,10 +107,10 @@ describe('도움 › 기능 한눈에(이럴 때 써요)', () => {
   });
 });
 
-describe('처음이에요 안내(AK-1: 홈 위 한 장 = 사용법 3단계)', () => {
-  it('세 단계: 목표 고르기 → 내 상태 넣기 → 로드맵에 과목 넣기', () => {
-    expect(HOW_TO_STEPS.map((s) => ko.howTo.steps[s.id].title)).toEqual(['목표 고르기', '내 상태 넣기', '로드맵에 과목 넣기']);
-    expect(HOW_TO_STEPS.map((s) => s.to)).toEqual(['career', 'input', 'roadmap']);
+describe('처음이에요 안내(AK-1: 홈 위 한 장 = 사용법의 앞 세 단계)', () => {
+  it('화면 위 단계 줄과 같은 순서: 내 정보 → 목표 → 로드맵 → 이번 학기(D-082)', () => {
+    expect(HOW_TO_STEPS.map((s) => ko.howTo.steps[s.id].title)).toEqual(['내 정보 넣기', '목표 고르기', '로드맵 맞추기', '이번 학기 할 일']);
+    expect(HOW_TO_STEPS.map((s) => s.to)).toEqual(['input', 'explore', 'roadmap', 'home']);
   });
 });
 

@@ -5,7 +5,7 @@ import { BundleError, matchInVersion, selectBundle } from '@/lib/curriculum/load
 import { clientSchoolData, DEMO_ENROLLMENTS } from '@/lib/school';
 import type { Area, Category, Student } from '@/lib/curriculum/schema';
 import { applyChange, assess, hasPassed, passedCodes as enginePassed, type Assessment, type Change } from '@/lib/engine';
-import { calendarOf, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, seasonalWishes, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap, type SeasonalWish } from '@/lib/roadmap';
+import { calendarOf, checkRoadmap, confirmSlots, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, seasonalWishes, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap, type SeasonalWish } from '@/lib/roadmap';
 import { seasonalWishTime } from '@/lib/calendar/seasonal';
 import { currentSemester, loadCalendar, nextPeriod, schoolDate, sessionTermOf } from '@/lib/calendar';
 import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
@@ -437,9 +437,19 @@ export function withWishTodo(list: Todo[], s: Student, today: string, roadmap: P
   return [...list.slice(0, 1), { id: 'seasonal-wish', title: w.todo(wishes.slice(0, 2).map((x) => courseName(x.code)).join(', ')), reason: w.todoReason, to: 'requirements' }, ...list.slice(1)];
 }
 
-/** 로드맵의 빈칸 채우기(D-058): 고칠 점의 칸 수와 같은 함수로 센다. 마감이 있는 할 일 바로 다음에 둔다 */
-export function withSlotsTodo(list: Todo[], s: Student, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
-  const n = roadmap ? openSlots(s.completedTerms + 1, roadmap).length : 0;
+/** 고르지 않은 칸을 둘로(D-081): 학생이 과목을 고를 칸(pick)과, 과목표에 고를 과목이 없어 학과에 확인할 칸(confirm). 로드맵의 완성 카드와 같은 함수로 센다 */
+export function slotCounts(s: Student, roadmap: Pick<Roadmap, 'terms'>): { pick: number; confirm: number } {
+  const open = openSlots(s.completedTerms + 1, roadmap).length;
+  if (open === 0) return { pick: 0, confirm: 0 };
+  const full = { program: s.program, slots: s.slots, additions: s.additions, id: 'now', title: '', representative: true, ...roadmap } as Roadmap;
+  const confirm = Math.min(open, confirmSlots(checkRoadmap(s, full, cur)).length);
+  return { pick: open - confirm, confirm };
+}
+
+/** 로드맵의 빈칸 채우기(D-058): 마감이 있는 할 일 바로 다음에 둔다. 고를 과목이 없는 칸은 "고르기"라고 하지 않고 학과에 확인하기로, 맨 뒤에 둔다(D-081) */
+export function withSlotsTodo(todos: Todo[], s: Student, roadmap: Pick<Roadmap, 'terms'> | null): Todo[] {
+  const { pick: n, confirm } = roadmap ? slotCounts(s, roadmap) : { pick: 0, confirm: 0 };
+  const list: Todo[] = confirm > 0 ? [...todos, { id: 'confirm-slots', title: ko.todoScreen.confirmTitle(confirm), reason: ko.todoScreen.confirmReason, to: 'consult-card' }] : todos;
   if (n === 0) return list;
   const at = list.findIndex((t) => !t.due);
   const slots: Todo = { id: 'slots', title: ko.todoScreen.slotsTitle(n), reason: ko.todoScreen.slotsReason, to: 'roadmap' };
