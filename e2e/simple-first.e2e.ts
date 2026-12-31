@@ -131,8 +131,15 @@ for (const id of ['lee', 'kim', 'song', 'oh'])
     // 자세히 보기로 바꿔도 남은 학점은 같다
     const n = await left(page).innerText();
     await page.locator('[data-view-full]').click();
-    const [, earned, required] = (await page.locator('.contest-ring').innerText()).match(/(\d+)\s*\/\s*(\d+)/)!;
-    if (Number(required) > Number(earned)) expect(n).toContain(`${Number(required) - Number(earned)}학점`);
+    // 두 트랙을 다 채우면 130학점을 넘기도 하므로(song) 130 − 들은 학점이 아니라 졸업요건 화면의 남은 학점과 견준다(D-089)
+    await expect(page.locator('.contest-ring')).toBeVisible();
+    await page.goto(`/#${id}/requirements`);
+    await ready(page);
+    const total = page.locator('main').getByText(/^남은 \d+학점/).first();
+    await expect(total).toBeVisible();
+    expect(n).toContain(`\n${(await total.innerText()).match(/\d+/)![0]}학점`);
+    await page.goto(`/#${id}`);
+    await ready(page);
     await page.locator('[data-view-simple]').click();
     await expect(page.locator('[data-simple-home]')).toBeVisible();
     await page.goto('/roadmap');

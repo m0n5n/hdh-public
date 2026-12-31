@@ -189,7 +189,6 @@ export function ConsultFinder() {
       </a>
       <p className="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted">
         <SourceBadge kind="school" date={consultData.checkedAt} href={datasetHref('consult')} />
-        <span className="min-w-0">{c.finderBasisShort(consultData.checkedAt)}</span>
         <PageInfoPortal><p>{c.finderBasis(consultData.checkedAt)}</p></PageInfoPortal>
       </p>
     </div>

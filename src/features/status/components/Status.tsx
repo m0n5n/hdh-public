@@ -329,12 +329,12 @@ function MobileBar({ ratio }: { ratio: number }) {
  */
 export function Requirements({ children, detailOpen = false }: { children?: ReactNode; detailOpen?: boolean } = {}) {
   const { student, studentId, representative, go, updateRoadmap, showToast } = useApp();
-  const { graduation, nav, recruitsOpen, hero } = useHub();
+  const { graduation, nav, recruitsOpen, hero, report: hubReport } = useHub();
   const simple = useSimpleView();
   const q = ko.requirementsScreen;
   const sq = simpleText.requirements;
   const planned = useMemo(() => checkRoadmap(student, representative, cur).projected?.report.total.earned ?? null, [student, representative]);
-  const credits = creditSplit(hero.total, planned, slotCounts(student, representative).pick);
+  const credits = creditSplit({ ...hero.total, left: hubReport.remaining.credits }, planned, slotCounts(student, representative).pick);
   const rb = ko.requirementsBasis;
   const k = ko.quickKmooc;
   // 기준(Y-1): 기본은 "이번 학기 포함". 계산은 기준 학기(K-5)와 로드맵 점검 그대로(../basis.ts)

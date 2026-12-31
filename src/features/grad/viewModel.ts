@@ -115,7 +115,7 @@ export function deptCard(d: GradDepartment, cur: Curriculum, mine: ReadonlySet<s
       professors: f ? g.professors(f.professors) : null,
       ranks: f ? f.ranks.map((r) => `${r.rank} ${r.count}`).join(', ') : null,
       fields: f?.fields ?? [],
-      labSites: f ? g.labSites(f.withLabSite) : null,
+      labSites: f && f.withLabSite > 0 ? g.labSites(f.withLabSite) : null,
       facultyPage: f?.facultyPage ?? null,
       facultyLinkText: g.facultyLink(name),
     };

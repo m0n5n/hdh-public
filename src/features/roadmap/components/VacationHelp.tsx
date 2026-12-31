@@ -42,7 +42,7 @@ export function VacationHelp({ roadmap, onTerm }: { roadmap: Roadmap; onTerm: (t
     <section aria-label={t.title} data-vacation-help className="mb-2 rounded-card bg-tint px-4 py-1">
       <div className="flex flex-wrap items-center gap-x-3">
         <Icon name="calendar" size={20} className="flex-none text-blue" />
-        <p className="min-w-0 flex-1 py-2 text-body font-semibold text-deep">{t.lead(plan.gap)}</p>
+        <p className="min-w-[12rem] flex-1 py-2 text-body font-semibold text-deep">{t.lead(plan.gap)}</p>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((x) => !x)} className="hdh-press inline-flex min-h-[44px] items-center gap-1 text-left text-caption font-bold text-blue">
           {open ? t.close : t.help}
           <Icon name="chevron-down" size={16} className="hdh-chevron flex-none" />

@@ -434,7 +434,7 @@ export function HomeHub() {
   const simple = useSimpleView();
   const check = useMemo(() => checkRoadmap(student, representative, cur), [student, representative]);
   const building = useMemo(() => isBuilding(student, representative, check), [student, representative, check]);
-  const credits = creditSplit(hub.hero.total, check.projected?.report.total.earned ?? null, slotCounts(student, representative).pick);
+  const credits = creditSplit({ ...hub.hero.total, left: hub.report.remaining.credits }, check.projected?.report.total.earned ?? null, slotCounts(student, representative).pick);
   const plan = usePlanSummary(hub.allTodos);
   const sheet = useSheetState();
   const [openTodo, setOpenTodo] = useState<HomeTodo | null>(null);
