@@ -53,6 +53,7 @@ src/lib/notices/            공지 읽기, 마감 해석(오늘 날짜는 인자
 src/lib/calendar/           학사일정 읽기, 학생에게 해당하는 일정 고르기(오늘 날짜·학기 정보는 인자), 캘린더 파일(.ics) 만들기, 학기 사이클 시기와 체크리스트(cycle.ts, src/data/cycle)
 src/lib/inbox/              알림함 모으기(곧 마감·상담 할 일·새 공지·비교과 모집·졸업 내비 경고·학기 시기)와 읽음 상태. 각 기능이 계산한 값만 받는다
 src/lib/qa/                 학교 원문 검색 색인(src/data/qa, scripts/qa-index.mts가 만든다)에서 문단 찾기(두 글자 단위, 동의어 표). 답을 지어내지 않는다
+src/lib/i18n/               화면 글자 번역(D-091): 한국어 문구 → 낱말표(src/content/lang/en.json · vi.json). 숫자는 그대로, 표에 없으면 한국어. 켜는 곳은 features/app/LanguageSelect(결정 98)
 src/lib/ask/                물어보기(AN-5): 질문 종류 가르기(kind.ts), 원문 줄 찾기(find.ts · words.ts), 개인정보 가리기와 AI 답 검사(guard.ts), AI 연결(llm.ts, 서버만). lib/qa만 가져온다(docs/ask.md)
 src/lib/change/             트랙 변경·전부(과)·전공 더하기 확인(조건, 학점 처리, 졸업 시기)
 src/lib/consult/            상담 연결(H-1): 위험 신호, 상담 준비 카드, 읽기 전용 공유 링크, 상담 기록 → 할 일
