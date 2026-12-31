@@ -413,7 +413,7 @@ export const ko = {
     build: '로드맵 짜기',
     pick: (n: number) => `과목 ${n}칸 고르기`,
     /** 큰 단추는 옆 문장과 같은 일을 한다(D-058): 할 일의 id, 없으면 가는 화면으로 고른다 */
-    act: { kmooc: 'K-MOOC 칸 보기', change: '신청 조건 보기', timetable: '시간표 짜기', todo: '과목 고르기', activities: '비교과 고르기', roadmaps: '로드맵 비교하기', requirements: '졸업요건 보기', shared: '선배 로드맵 보기', explore: '트랙 고르기', navigate: '졸업 내비 보기' } as Record<string, string>,
+    act: { kmooc: 'K-MOOC 칸 보기', change: '신청 조건 보기', timetable: '시간표 짜기', todo: '과목 고르기', activities: '비교과 고르기', roadmaps: '로드맵 비교하기', requirements: '졸업요건 보기', shared: '선배 로드맵 보기', explore: '트랙 고르기', navigate: '졸업 내비 보기', 'consult-card': '상담 준비하기' } as Record<string, string>,
     actDefault: '바로 가기',
     nextTitle: '다음 학기 과목',
     whyShort: '왜?',
@@ -1186,6 +1186,9 @@ export const ko = {
     placeTitle: (n: number) => `다음 학기 전공필수 ${n}과목 시간표에 놓기`,
     placeReason: (names: string[]) => `로드맵에 넣어 둔 과목이에요: ${names.join(', ')}`,
     slotsTitle: (n: number) => `로드맵에 빈칸 ${n}개가 남았어요`,
+    /** 과목표에 고를 과목이 없는 칸(D-081) */
+    confirmTitle: (n: number) => `학과에 확인할 칸 ${n}개가 있어요`,
+    confirmReason: '과목표에 고를 전공기초 · 전공필수가 모자라요. 학과에 물어보고 넣어요',
     slotsReason: '교양과 일반선택은 직접 골라요. 칸을 누르면 그 학기에 열리는 과목만 나와요',
     todoReason: (gaps: { slotLabel: string; credits: number }[], names: string[]) =>
       `${gaps.map((g) => `${g.slotLabel} ${g.credits}학점`).join(', ')} 남음 · ${names.slice(0, 3).join(', ')}${names.length > 3 ? ' 등' : ''}이 열려요`,
@@ -1715,6 +1718,8 @@ export const ko = {
     leadTag: '비교과',
     /** D-016 P-5: 비교과 화면 맨 위 숫자 하나 */
     remainingLabel: '남은 비교과',
+    plannedAll: '로드맵에 넣은 비교과를 마치면 다 채워져요',
+    plannedPart: (planned: number, short: number) => `로드맵에 ${planned}점을 넣었고 ${short}점이 더 필요해요`,
     pointUnit: '점',
     talent: {
       title: '한성인재인증',

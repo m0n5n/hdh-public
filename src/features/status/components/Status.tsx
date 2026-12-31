@@ -652,7 +652,10 @@ export function Activities() {
               {vm.doneLine}
             </p>
           ) : (
-            <SummaryNumber label={x.remainingLabel} value={vm.remaining} unit={x.pointUnit} />
+            <>
+              <SummaryNumber label={x.remainingLabel} value={vm.remaining} unit={x.pointUnit} />
+              {vm.plannedLine && <p className="mt-1 text-caption font-bold text-ink" data-points-planned>{vm.plannedLine}</p>}
+            </>
           )}
           {vm.pendingCarry && <p className="mt-1 text-caption text-muted">{vm.pendingCarry}</p>}
         </section>

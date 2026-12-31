@@ -4,7 +4,7 @@ import { simple } from '../../content/simple';
 import type { Curriculum } from '../../lib/curriculum/load';
 import type { Student } from '../../lib/curriculum/schema';
 import { NORMAL_TERMS, termLabel } from '../../lib/engine';
-import { checkRoadmap, fillSlot, inSession, type PlanItem, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
+import { checkRoadmap, confirmSlots, fillSlot, inSession, type PlanItem, type Roadmap, type RoadmapCheck, type RoadmapReview } from '../../lib/roadmap';
 import { buildNext, buildPick, type NextIssue, type NextView } from './board';
 import { buildReviewView, reviewOf } from './review';
 import { buildTray, hasMissing, type TrayView } from './tray';
@@ -130,6 +130,8 @@ export interface Finish {
   complete: boolean;
   /** 조각은 다 맞췄는데 아직 고칠 점 하나 */
   issue: NextIssue | null;
+  /** 과목표에 고를 과목이 없어 학과에 확인할 칸 수. 완성을 막지 않는다 */
+  confirm: number;
   /** 완성을 막지 않는 확인할 것(학과에 확인할 과목, 살펴볼 점) */
   note: string | null;
 }
@@ -139,14 +141,21 @@ const NOT_ROADMAP = new Set(['goal', 'deadline']);
 
 export function buildFinish({ puzzle, check, review, next }: { puzzle: PuzzleView; check: RoadmapCheck; review: RoadmapReview; next: NextView }): Finish {
   const issues = next.issues.filter((i) => !NOT_ROADMAP.has(i.id));
-  if (puzzle.done < puzzle.total) return { complete: false, issue: null, note: null };
+  const confirm = confirmSlots(check);
+  if (puzzle.done < puzzle.total) return { complete: false, issue: null, confirm: 0, note: null };
   const must = new Set<string>(review.items.filter((i) => i.status === 'fix').map((i) => i.id));
   const total = check.projected?.report.total;
   const complete = check.complete && !!total && total.earned >= total.required && must.size === 0;
-  if (complete) return { complete, issue: null, note: issues[0]?.text ?? null };
+  if (complete) {
+    // 학생이 채울 수 없는 칸은 "고르지 않은 칸"이라고 하지 않는다
+    const open = review.items.find((i) => i.id === 'open');
+    const onlyConfirm = open?.id === 'open' && open.slots <= confirm.length;
+    const note = confirm.length > 0 ? t.confirm(confirm.length, confirm.reduce((n, x) => n + x.credits, 0)) : null;
+    return { complete, issue: null, confirm: confirm.length, note: note ?? issues.find((i) => !(onlyConfirm && i.id === 'open'))?.text ?? null };
+  }
   const fixes = issues.filter((i) => must.has(i.id) || i.id.startsWith('problem-') || i.id === 'graduation');
   // 바로 고칠 수 있는 것부터
-  return { complete, issue: fixes.find((i) => i.action) ?? fixes[0] ?? issues[0] ?? null, note: null };
+  return { complete, issue: fixes.find((i) => i.action) ?? fixes[0] ?? issues[0] ?? null, confirm: 0, note: null };
 }
 
 /** 로드맵 화면 밖(홈)에서 완성했는지. 로드맵 화면과 같은 함수로 센다 */

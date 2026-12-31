@@ -31,6 +31,8 @@ export interface ActivitiesViewModel {
   weakNote: string | null;
   /** 졸업 기준을 다 채웠으면 한 줄("800점을 다 채웠어요 · 815점"), 아니면 null(AL-5) */
   doneLine: string | null;
+  /** 아직 모자라지만 로드맵에 넣은 비교과가 있으면 한 줄(D-081): "로드맵에 넣은 비교과로 다 채워져요" */
+  plannedLine: string | null;
   /** 추천 구역 제목: 다 채운 학생에게 희망 직무와 맞는 활동만 보일 때는 "목표 직무에 도움 되는 활동" */
   recommendTitle: string;
   recommendations: {
@@ -425,6 +427,7 @@ export function buildActivitiesViewModel(
     competencyMax: Math.max(1, ...competencies.map((c) => c.points)),
     weakNote: weak.length > 0 ? x.weakNote(weak) : null,
     doneLine: done ? x.doneLine(target, earned) : null,
+    plannedLine: done || planned <= 0 ? null : shortfall > 0 ? x.plannedPart(planned, shortfall) : x.plannedAll,
     recommendTitle: forJob.length > 0 ? x.recommendJobTitle : x.recommendTitle,
     recommendations,
     plan: {

@@ -14,6 +14,7 @@ import { ko } from '@/content/ko';
 import { useApp } from '@/features/demo/appContext';
 import { blankRoadmap, cur, directory, todayIso } from '@/features/demo/data';
 import { Basis } from '@/features/demo/Basis';
+import { awayDraft, bringPair } from '@/features/entry/draft';
 import { admissionYears, freshmanYear, yearRuleNote } from '@/features/entry/viewModel';
 import {
   buildCareerSearch,
@@ -36,6 +37,7 @@ import {
   type SearchRow,
 } from '@/features/explore/pairs';
 import { build } from '@/content/build';
+import { start } from '@/content/start';
 import { simple as simpleText } from '@/content/simple';
 import { useSimpleView } from '@/features/app/simpleView';
 import { freshCareerPlan } from '@/features/explore/freshPlan';
@@ -197,15 +199,18 @@ export function Pairs() {
   const person = signedIn && role === 'student' ? student : null;
   const counted = person && countsByRecord(person, cur) ? person : null;
   const dept = person && !counted && isDept ? person : null;
+  // 시작 질문에서 트랙을 찾으러 온 학생(D-081): 답한 입학연도 · 소속을 지키고, 고르면 남은 질문으로 돌려보낸다
+  const [asked] = useState(() => (inScene ? null : awayDraft()));
+  const resume = counted && !isFresh(counted) ? null : asked;
   // 상상력인재학부(자유전공) 신입생은 조합을 바꿔도 소속이 그대로다. 제2전공은 예술학부까지 고른다
-  const open = !!person && person.affiliation === OPEN_MAJOR && isFresh(person);
+  const open = resume ? resume.school === OPEN_MAJOR : !!person && person.affiliation === OPEN_MAJOR && isFresh(person);
   const place = useMemo<PlaceOf>(() => (open ? (id) => ({ college: placeOf(id)?.college ?? null, affiliation: OPEN_MAJOR }) : placeOf), [open]);
   const units = useMemo(() => withOwnTracks(open ? [...UNITS, ...FIRST_MAJORS] : UNITS, counted, cur, placeOf), [counted, open]);
   const firsts = useMemo(() => {
     const own = counted ? units.filter((u) => u.id === counted.slots.primary) : [];
-    const list = firstTracks(open ? units : [...units, ...FIRST_MAJORS], (counted ?? dept)?.affiliation ?? null, placeOf);
+    const list = firstTracks(open ? units : [...units, ...FIRST_MAJORS], (resume?.school || (counted ?? dept)?.affiliation) ?? null, placeOf);
     return [...own.filter((o) => !list.includes(o)), ...list];
-  }, [units, counted, dept, open]);
+  }, [units, counted, dept, open, resume]);
 
   const [picked, setPicked] = useState<{ a: string | null; b: string | null }>(() => (inScene ? { a: null, b: null } : { a: query.get('a'), b: query.get('b') }));
   // 제2트랙을 직접 골랐는지. 고르지 않았으면 제1트랙을 바꿀 때 짝도 같은 학부로 따라 바뀐다(D-067)
@@ -224,7 +229,7 @@ export function Pairs() {
     setTextOnly('');
     setInterests(interests.includes(id) ? interests.filter((x) => x !== id) : [...interests, id]);
   };
-  const [year, setYear] = useState(() => freshmanYear(todayIso()));
+  const [year, setYear] = useState(() => asked?.year ?? freshmanYear(todayIso()));
   const [direct, setDirect] = useState(false);
 
   const has = (list: readonly PairUnit[], id: string | null | undefined) => list.find((u) => u.id === id);
@@ -304,7 +309,13 @@ export function Pairs() {
     showToast(build.started);
   };
 
-  const yearNote = counted ? null : yearRuleNote(cur, year);
+  /** 답하던 시작 질문으로: 고른 두 전공과 진로만 얹는다 */
+  const bringBack = () => {
+    bringPair(cur, a.id, b?.id ?? null, chosen);
+    go('input');
+  };
+
+  const yearNote = counted || resume ? null : yearRuleNote(cur, year);
   // 처음 온 사람(AO-1): 일을 고르기 전에는 찾는 칸만, 고르면 조합과 시작 단추가 맨 위에
   const early = isExample && !career && !direct;
   // 간단히 보기(AO-5): 처음 짜는 학생이 조합을 고르면 고른 조합과 시작 단추만. 진로 전체 · 4년 과목 · 함께 들을 트랙은 눌러야 나온다
@@ -314,7 +325,11 @@ export function Pairs() {
   const showPicks = !brief || direct || (!career && showStart === 0);
   const maker = (
       <div className="flex flex-wrap items-end gap-3" data-pair-make>
-        {savedMine ? (
+        {resume ? (
+          <Button onClick={bringBack}>
+            <span data-pair-back>{start.withPair}</span>
+          </Button>
+        ) : savedMine ? (
           <>
             <p className="w-full text-caption text-muted">{t.saved}</p>
             <Button onClick={() => signIn('me', 'explore')}>{t.savedGo}</Button>

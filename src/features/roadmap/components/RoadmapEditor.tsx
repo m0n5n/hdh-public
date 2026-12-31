@@ -709,7 +709,7 @@ export function RoadmapEditor() {
       {/* 선택필수교양(D-068): 계획대로 해도 모자라면 보드 위, 아니면 보드 아래(여덟 학기가 한 화면에 들어가게). 간단히 보기는 덜 채웠을 때만 */}
       {liberal?.short && !building && !puzzle && <LiberalLine view={liberal} onPick={() => go('requirements')} />}
       {!simple && leftToggle('mb-2 lg:hidden')}
-      {puzzle && finish && !filling && <FinishCard finish={finish} date={degree} heading={heading} onRun={runNext} />}
+      {puzzle && finish && !filling && <FinishCard finish={finish} date={degree} heading={heading} onRun={runNext} onConfirm={() => go('consult-card')} />}
       {complete && <ToolCards ready />}
       <div className={filling || (puzzle && leftOpen) ? 'lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-3' : showTray || leftOpen ? 'lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-3' : complete ? 'mt-4' : undefined}>
         {filling && !leftOpen && piece?.open && (

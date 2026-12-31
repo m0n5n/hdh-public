@@ -14,7 +14,7 @@ import { useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode
 import { build } from '@/content/build';
 import { ko } from '@/content/ko';
 import { pathOf, useApp } from '@/features/demo/appContext';
-import { cur } from '@/features/demo/data';
+import { cur, slotCounts } from '@/features/demo/data';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { FirstGuide } from './FirstGuide';
@@ -24,7 +24,7 @@ import { WelcomeNotice } from '@/features/entry/components/WelcomeNotice';
 import { Basis } from '@/features/demo/Basis';
 import { Chip } from '@/components/ui';
 import { plannedRequest } from '@/lib/change';
-import { checkRoadmap, openSlots } from '@/lib/roadmap';
+import { checkRoadmap } from '@/lib/roadmap';
 import { useAsk, usePrepare } from '@/features/consult/useConsult';
 import { InfoButton, Sheet, useSheetState } from '@/components/page';
 import { Stars, useFirstTime } from '@/components/celebrate';
@@ -33,7 +33,7 @@ import { Reveal } from '@/components/site';
 import { Drum } from '@/components/motion';
 import { tokenNumber } from '@/components/depth';
 import { haptic } from '@/components/haptics';
-import { RECRUIT_ROW, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
+import { RECRUIT_ROW, creditSplit, nowRows, swipeable, planShift, planShiftText, type NowRecruit, type NowRow, type PlanShift } from '../viewModel';
 import { hubActions } from '../store';
 import { useHub } from '../useHub';
 import type { CycleView, HomeHero, HomeTodo, SoonRow } from '../viewModel';
@@ -268,7 +268,7 @@ const actionOf = (top: HomeTodo | undefined, slotsLeft: number): string =>
 function PlanBand({ plan, hero, top, onOpen, moment, brief }: { brief: GoalBrief; /** 맨 위 할 일과 같은 시기별 안내(트랙변경 신청): 아래 카드 대신 여기에 한 줄(AL-5) */ moment: MomentCardView | null; plan: PlanSummary; hero: HomeHero; /** ③의 할 일(누르면 설명 시트) */ top: HomeTodo | undefined; onOpen: (t: HomeTodo) => void }) {
   const { go, studentId, student, representative } = useApp();
   // AM-3: 로드맵의 고칠 점과 같은 함수로 센 못 고른 칸
-  const slotsLeft = openSlots(student.completedTerms + 1, representative).length;
+  const slotsLeft = slotCounts(student, representative).pick;
   const why = useExplain();
   const [open, setOpen] = useState(false);
   const whyId = useId();
@@ -432,7 +432,9 @@ export function HomeHub() {
   const hub = useHub();
   const { go, student, representative } = useApp();
   const simple = useSimpleView();
-  const building = useMemo(() => isBuilding(student, representative, checkRoadmap(student, representative, cur)), [student, representative]);
+  const check = useMemo(() => checkRoadmap(student, representative, cur), [student, representative]);
+  const building = useMemo(() => isBuilding(student, representative, check), [student, representative, check]);
+  const credits = creditSplit(hub.hero.total, check.projected?.report.total.earned ?? null);
   const plan = usePlanSummary(hub.allTodos);
   const sheet = useSheetState();
   const [openTodo, setOpenTodo] = useState<HomeTodo | null>(null);
@@ -459,7 +461,7 @@ export function HomeHub() {
     return (
       <div className="space-y-4">
         <WelcomeNotice />
-        <SimpleHome plan={plan} hero={hub.hero} building={building} top={top} action={actionOf(top, openSlots(student.completedTerms + 1, representative).length)} go={go} onFull={() => setSimpleView(false)} />
+        <SimpleHome plan={plan} credits={credits} building={building} top={top} action={actionOf(top, slotCounts(student, representative).pick)} go={go} onFull={() => setSimpleView(false)} />
         <HomeTools />
         <Basis>{ko.cycle.basis}</Basis>
       </div>

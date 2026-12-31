@@ -189,15 +189,21 @@ export function DonePanel({ piece, heading, onNext, onFill }: { piece: PuzzlePie
 }
 
 /** 조각을 다 맞춘 뒤: 완성했으면 졸업 시기, 아니면 고칠 점 하나 */
-export function FinishCard({ finish, date, heading, onRun }: { finish: Finish; /** "2029년 2월" */ date: string | null; heading: Ref<HTMLHeadingElement>; onRun: (i: NextIssue) => void }) {
+export function FinishCard({ finish, date, heading, onRun, onConfirm }: { /** 학과에 확인하러: 상담 준비 */ onConfirm: () => void; finish: Finish; /** "2029년 2월" */ date: string | null; heading: Ref<HTMLHeadingElement>; onRun: (i: NextIssue) => void }) {
   if (finish.complete)
     return (
       <section data-finish="complete" className="mb-3 rounded-card bg-success-bg p-4 text-center lg:p-6">
         <h2 ref={heading} tabIndex={-1} className="scroll-mt-20 text-section font-bold text-success outline-none">
-          {t.complete}
+          {finish.confirm > 0 ? t.completeConfirm : t.complete}
         </h2>
         {date && <p className="font-display text-title text-deep">{t.graduate(date)}</p>}
         {finish.note && <p className="mt-1 text-caption text-ink">{t.note(finish.note)}</p>}
+        {finish.confirm > 0 && (
+          <button type="button" data-finish-confirm onClick={onConfirm} className={`${SMALL} mt-1 px-4 text-blue`}>
+            {t.confirmGo}
+            <Icon name="chevron-right" size={16} />
+          </button>
+        )}
       </section>
     );
   const issue = finish.issue;
