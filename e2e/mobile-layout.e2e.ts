@@ -179,7 +179,7 @@ for (const width of [360, 412]) {
   }
 }
 
-test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 바닥까지 한 장 안(D-080)', async ({ page }) => {
+test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 바닥까지 다섯 장 안(D-086)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -187,5 +187,5 @@ test('첫 화면(처음 방문자) 길이: 휴대폰 390×844에서 바닥까지
   for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 900);
   await expect(page.locator('[data-landing-hero] a')).toHaveCount(2);
   const h = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(h).toBeLessThanOrEqual(844);
+  expect(h).toBeLessThanOrEqual(844 * 5);
 });

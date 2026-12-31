@@ -1,6 +1,7 @@
 {
   "_note": "업데이트 노트(/changes). 사람이 읽는 말로 한 줄씩. git log·docs/design-changelog.md·docs/decisions.md에 있는 사실만 옮긴다. 새 PR마다 맨 위에 한 줄을 더한다(docs/data-refresh.md \"업데이트 노트\"). kind: feature 새 기능 · data 학교 자료 · design 디자인 · fix 고침",
   "entries": [
+    { "date": "2026-12-31", "kind": "design", "ref": "D-086", "title": "첫 화면에서 무엇을 하는 곳인지 보여요", "body": "네 단계와 완성한 4년 로드맵, 자주 묻는 질문을 첫 화면에서 바로 볼 수 있어요." },
     { "date": "2026-12-31", "kind": "design", "ref": "D-085", "title": "비슷한 메뉴를 하나로 모았어요", "body": "졸업에 관한 것은 「졸업」, 트랙 조합과 트랙 바꾸면?은 「트랙」에 있어요." },
     { "date": "2026-12-31", "kind": "design", "ref": "D-084", "title": "졸업요건이 짧아졌어요", "body": "남은 학점과 할 일 세 개만 먼저 보여요. 나머지는 접힌 칸을 열면 그대로 있어요." },
     { "date": "2026-12-31", "kind": "feature", "ref": "D-083", "title": "로드맵을 다 맞추면 4년이 한눈에 보여요", "body": "학기를 누르면 바로 바꿀 수 있고, 목표와 이어진 과목에는 「목표」라고 적혀 있어요." },

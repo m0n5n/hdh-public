@@ -1,5 +1,5 @@
 // 사용법(/how-to-use, AK-1) 단계 그림 네 장을 실제 앱 화면에서 찍는다: npm run build 뒤 node --experimental-strip-types scripts/how-to-shots.mts
-// 체험 가상 학생(#song, 성적·이름은 지어낸 값)으로 연다. 실제 학생 정보는 없다. 결과: public/how-to-use/step-1~4.jpg(720×450)
+// 체험 가상 학생(#song, 성적·이름은 지어낸 값)으로 연다. 실제 학생 정보는 없다. 결과: public/how-to-use/step-1~4.jpg(720×450)와 첫 화면 그림 public/landing
 // 선택: --base http://localhost:3310(이미 떠 있는 서버) --student song
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
@@ -49,6 +49,24 @@ try {
     await page.waitForTimeout(800);
     await page.screenshot({ path: `public/how-to-use/${s.file}`, type: 'jpeg', quality: 72 });
     console.log(`public/how-to-use/${s.file}`);
+    await ctx.close();
+  }
+  // 첫 화면(D-086)의 "4년이 한눈에": 정규 8학기에 끝나는 가상 학생(#kim)의 다 맞춘 로드맵을 PC 폭과 휴대폰 폭으로
+  for (const s of [
+    { file: 'roadmap-pc.jpg', width: 1100, height: 495, out: 1600 },
+    { file: 'roadmap-phone.jpg', width: 390, height: 450, out: 780 },
+  ]) {
+    const ctx = await browser.newContext({ viewport: { width: s.width, height: 2400 }, deviceScaleFactor: s.out / s.width, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/#kim/roadmap`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(800);
+    const fill = page.locator('[data-tray-fill]');
+    if (await fill.count()) await fill.click();
+    await page.locator('[data-overview]').waitFor();
+    await page.waitForTimeout(800);
+    const box = (await page.locator('[data-overview]').boundingBox())!;
+    await page.screenshot({ path: `public/landing/${s.file}`, type: 'jpeg', quality: 76, clip: { x: 0, y: box.y - 16, width: s.width, height: s.height } });
+    console.log(`public/landing/${s.file}`);
     await ctx.close();
   }
   await browser.close();
