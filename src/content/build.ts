@@ -49,5 +49,5 @@ export const build = {
   pickGoal: (career: string) => `목표: ${career}`,
   start: '이 조합으로 로드맵 짜기',
   /** 진로와 트랙을 고르고 로드맵을 열었을 때 */
-  started: '빈 로드맵이 준비됐어요. 1학년 1학기부터 놓아 보세요',
+  started: '필수 교양은 넣어 뒀어요. 1학년 1학기부터 골라 보세요',
 } as const;

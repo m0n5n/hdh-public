@@ -60,7 +60,7 @@ import { buildRemaining, type RemainingRow } from '../remaining';
 import { buildReviewView, reviewOf } from '../review';
 import type { RoadId } from '../roads';
 import { buildTray, hasMissing, isBuilding, placeRest, trayChoices, trayTarget, withTerms, type TrayItem } from '../tray';
-import { buildFinish, buildNeedLeft, buildPuzzle, nextPiece, pickSlots, termRoom, type PickOptions } from '../puzzle';
+import { buildFinish, buildGuide, buildNeedLeft, buildPuzzle, nextPiece, pickSlots, termRoom, type PickOptions } from '../puzzle';
 import { problemText } from '../viewModel';
 import { BoardHead } from './BoardHead';
 import { BoardItemSheet } from './BoardSheet';
@@ -70,7 +70,7 @@ import { BuildSteps, CourseTray } from './CourseTray';
 import { ShiftOnce, ShiftPick } from './CourseReviews';
 import { VacationHelp } from './VacationHelp';
 import { Board, NeedBars, NextLine, Term, toneOf, type BoardActions } from './RoadmapBoard';
-import { DonePanel, Overview, FillPanel, FinishCard, PanelTabs, PuzzleBoard } from './SimpleRoadmap';
+import { DonePanel, Overview, FillPanel, FinishCard, GuideRoadmap, PanelTabs, PuzzleBoard } from './SimpleRoadmap';
 import { markRoadDone, setSimpleView, useSimpleView } from '@/features/app/simpleView';
 import { GoalLane } from './GoalLane';
 import { ItemSheetBody } from './RoadmapItem';
@@ -211,12 +211,18 @@ export function RoadmapEditor() {
   const stage = !puzzle ? '' : complete ? 'complete' : finish?.issue ? `issue:${finish.issue.id}` : `${piece?.open ? 'fill' : 'done'}:${box?.term}`;
   const heading = useRef<HTMLHeadingElement>(null);
   const boxAt = useRef<HTMLDivElement>(null);
+  const stay = useRef(false);
   const was = useRef({ stage, roadmap, termPick, simple });
   useEffect(() => {
     const w = was.current;
     was.current = { stage, roadmap, termPick, simple };
     if (!simple || !w.simple || roadmap.id !== w.roadmap.id) return;
     const picked = termPick !== w.termPick;
+    // 아래 4년 추천에서 넣었으면 보던 자리에 그대로 둔다(D-088)
+    if (stay.current) {
+      stay.current = false;
+      return;
+    }
     if (stage !== w.stage && (picked || roadmap !== w.roadmap)) {
       heading.current?.focus({ preventScroll: true });
       const top = document.querySelector('[data-puzzle]');
@@ -320,6 +326,22 @@ export function RoadmapEditor() {
     log('roadmap_tray', { how: at ? 'drag' : 'tap' });
     // 과목을 나중에 고르는 칸이면 넣자마자 고르는 창을 연다
     if (simple && item.slot) openItem(to, index);
+  };
+  /** 아래 4년 추천에서: 추천 학기에 넣고 화면은 그대로 둔다. 초점은 그 학기 이름으로 */
+  const addGuide = (item: TrayItem) => {
+    const to = trayTarget(trayChoices(context, item.rest), item.rest.term);
+    if (to === null) return showToast(build.tray.noRoom(item.name));
+    haptic();
+    const next = placeRest(roadmap, item.rest, to);
+    const index = next.terms.find((t) => t.term === to)?.items.findIndex((i) => i === item.rest.item || (i.kind === 'course' && item.rest.item.kind === 'course' && i.code === item.rest.item.code)) ?? 0;
+    stay.current = true;
+    document.querySelector<HTMLElement>(`[data-guide-term="${to}"] h3`)?.focus({ preventScroll: true });
+    updateRoadmap(roadmap.id, (r) => placeRest(r, item.rest, to));
+    // 보고 있던 학기를 그대로 둔다
+    setTermPick(focus);
+    showToast(build.tray.added(item.name, termLabel(to)));
+    log('roadmap_tray', { how: 'guide' });
+    if (item.slot) openItem(to, index);
   };
   const dropTray = (index: number, to: number, at: Dropped['at']) => {
     const item = trayNow?.items[index];
@@ -593,10 +615,11 @@ export function RoadmapEditor() {
     );
   };
 
+  const filling = !!puzzle && !complete && !finish?.issue;
+  const guide = filling ? buildGuide(student, terms, tray) : null;
   const needsLeft = useMemo(() => buildNeedLeft(bars), [bars]);
   const weekGoals = useMemo(() => [...goalCodes], [goalCodes]);
   const tones = Object.fromEntries(bars.map((x) => [x.id, x.tone]));
-  const filling = !!puzzle && !complete && !finish?.issue;
   const showTray = puzzle ? filling && (trayNow?.items.length ?? 0) > 0 : !!tray && !!trayNow;
   const planTotal = check.projected?.report.total;
   // 총학점을 다 넣어도 전공 · 교양이 모자라면 추천이 센 학점을 보인다
@@ -816,6 +839,8 @@ export function RoadmapEditor() {
           <Board key={`${studentId}:${roadmap.id}`} years={years} need={need} landed={landed} actions={boardActions} />
         )}
       </div>
+
+      {guide && <GuideRoadmap terms={guide} focus={box?.term ?? focus} tones={tones} onAdd={addGuide} />}
 
       {puzzle && (
         <>

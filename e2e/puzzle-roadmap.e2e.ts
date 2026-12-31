@@ -30,18 +30,18 @@ async function finishAll(page: Page) {
   }
 }
 
-test('첫 화면: 퍼즐 판과 추천 과목이 스크롤 없이 보이고, 누를 것이 여섯 개를 넘지 않는다', async ({ page }, info) => {
+test('첫 화면: 퍼즐 판과 추천 과목이 스크롤 없이 보이고, 누를 것이 여덟 개를 넘지 않는다', async ({ page }, info) => {
   await page.setViewportSize(info.project.name === 'mobile' ? { width: 390, height: 844 } : { width: 1280, height: 664 });
   await startBlank(page);
   await expect(puzzle(page)).toContainText('8조각 중 0조각 맞췄어요');
   await expect(piece(page, 1)).toHaveAttribute('aria-current', 'step');
   for (const i of [0, 1]) await expect(page.locator('[data-tray-item]').nth(i)).toBeInViewport({ ratio: 1 });
-  // 과목과 조각을 뺀 누를 것
+  // 과목과 조각을 뺀 누를 것. 필수 교양을 미리 넣어 추천 목록이 짧아져 그 아래 단추까지 첫 화면에 들어온다(D-088)
   const others = await page.locator('main').first().evaluate((main) => [...main.querySelectorAll('a[href], button, input, select, summary')].filter((e) => {
     const r = e.getBoundingClientRect();
-    return r.width > 0 && r.top < window.innerHeight && r.bottom > 0 && !e.matches('[data-tray-item], [data-slot-pick], [data-piece]');
+    return r.width > 0 && r.top < window.innerHeight && r.bottom > 0 && !e.matches('[data-guide-add], [data-tray-item], [data-slot-pick], [data-piece]');
   }).length);
-  expect(others).toBeLessThanOrEqual(6);
+  expect(others).toBeLessThanOrEqual(8);
   // 조각은 손가락으로 누를 수 있는 크기
   for (const b of await page.locator('[data-piece]').all()) {
     const r = (await b.boundingBox())!;
@@ -226,7 +226,7 @@ test('더 넣을 전공 학점이 보이고, 직접 고른 과목이 보고 있�
   const row = page.locator('[data-remaining-group="전공필수"] [data-remaining-course]:has(button)').first();
   const code = await row.getAttribute('data-remaining-course');
   await row.locator('button').click();
-  await expect(page.locator('[data-board-term="1"] [data-course-name]')).toHaveCount(1);
+  await expect(page.locator('[data-board-term="1"] [data-course-name]')).toHaveCount(4);
   await expect(need).toContainText('12');
   // 이어서 또 고를 수 있게 목록이 그대로 있고, 시간표에 그 과목이 그려진다
   await expect(page.locator('[data-panel-tab="own"]')).toHaveAttribute('aria-pressed', 'true');
@@ -241,4 +241,38 @@ test('더 넣을 전공 학점이 보이고, 직접 고른 과목이 보고 있�
   await expect(page.locator('[data-panel-tab="own"]')).toBeVisible();
   await page.locator('[data-week-open]').click();
   await page.waitForURL(/\/timetable\?term=1/);
+});
+
+test('1학년: 아래에 펼쳐 둔 4년 추천에서 하나씩 눌러 넣는다(D-088)', async ({ page }) => {
+  await startBlank(page);
+  const guide = page.locator('[data-guide-term]');
+  await expect(guide).toHaveCount(8);
+  // 필수 교양은 고정, 선필교 칸은 듣고 싶은 과목 고르기
+  await expect(page.locator('[data-guide-put="pinned"]')).toHaveCount(5);
+  await expect(page.locator('[data-guide-term="1"]')).toContainText('선필교 · 듣고 싶은 과목 고르기');
+  const third = page.locator('[data-guide-term="3"]');
+  const add = third.locator('[data-guide-add]:not(.border-dashed)').first();
+  await add.scrollIntoViewIfNeeded();
+  const before = await third.evaluate((e) => e.getBoundingClientRect().top);
+  await add.click();
+  await expect(third.locator('[data-guide-put]')).toHaveCount(1);
+  await expect(third).toContainText('1개 넣음');
+  await expect(third.locator('h3')).toBeFocused();
+  // 보던 자리와 보고 있던 학기는 그대로
+  expect(Math.abs((await third.evaluate((e) => e.getBoundingClientRect().top)) - before)).toBeLessThan(60);
+  await expect(piece(page, 1)).toHaveAttribute('aria-current', 'step');
+  // 보고 있는 학기의 과목을 누르면 위 학기 상자에도 들어간다
+  await page.locator('[data-guide-term="1"] [data-guide-add]:not(.border-dashed)').first().click();
+  await expect(page.locator('[data-board-term="1"] [data-course-name]')).toHaveCount(4);
+  // 선필교 칸을 누르면 그 영역의 과목을 고르는 창이 열리고, 고른 과목이 그 학기에 들어간다
+  await page.locator('[data-guide-term="1"] [data-guide-add]', { hasText: '선필교' }).click();
+  await page.getByRole('dialog').locator('[data-pick-course]').first().click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('[data-board-term="1"]')).toContainText('선필교 인문');
+  expect(await axe(page)).toEqual([]);
+  await noHorizontalScroll(page);
+  // 다 채우면 내 4년 로드맵으로 바뀐다
+  await page.locator('[data-tray-fill]').click();
+  await expect(page.locator('[data-overview]')).toBeVisible();
+  await expect(guide).toHaveCount(0);
 });

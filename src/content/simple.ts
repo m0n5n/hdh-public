@@ -39,6 +39,16 @@ export const simple = {
     rule: '추천 과목을 다 넣은 학기가 한 조각이에요',
     /** 전공마다 더 넣을 학점(D-087). 숫자는 전체 보기의 막대와 같다 */
     needs: { title: '더 넣을 학점', prefix: '전공', unit: '학점', credits: (n: number) => `${n}학점`, done: '다 넣었어요' },
+    /** 1학년: 아래에 늘 펼쳐 두는 4년 추천(D-088) */
+    guide: {
+      title: '4년 추천 로드맵',
+      hint: '필수 교양은 고정해 뒀어요. 선필교와 전공은 하나씩 눌러 넣어 보세요',
+      pinned: '필수 교양 · 고정',
+      area: '선필교 · 듣고 싶은 과목 고르기',
+      slot: '듣고 싶은 과목 고르기',
+      count: (put: number, all: number) => `${all}개 중 ${put}개 넣음`,
+      put: '넣음',
+    },
     tabs: { label: '과목 넣는 방법', recommend: '추천 과목', own: '직접 고르기' },
     ownTitle: (term: string) => `${term}에 직접 넣기`,
     ownHint: '아직 듣지 않은 전공 과목이에요. 누르면 이 학기에, 자리가 없으면 가까운 다른 학기에 넣어요',

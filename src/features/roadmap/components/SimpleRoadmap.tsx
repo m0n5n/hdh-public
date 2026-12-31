@@ -8,7 +8,7 @@ import { simple } from '@/content/simple';
 import { Icon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import type { BoardCell, BoardTone, BoardYear, NextIssue } from '../board';
-import type { Finish, NeedLeft, PuzzlePiece, PuzzleView } from '../puzzle';
+import type { Finish, GuideTerm, NeedLeft, PuzzlePiece, PuzzleView } from '../puzzle';
 import type { TrayItem } from '../tray';
 import { TrayRow } from './CourseTray';
 import { toneOf } from './RoadmapBoard';
@@ -133,6 +133,52 @@ function NeedsLeft({ needs }: { needs: readonly NeedLeft[] }) {
 }
 
 // ---------- 한 학기 채우기 ----------
+/** 1학년의 4년 추천(D-088): 작업 칸 아래에 늘 펼쳐 두고 하나씩 눌러 넣는다. 넣은 과목은 체크로 남는다 */
+export function GuideRoadmap({ terms, focus, tones, onAdd }: { terms: readonly GuideTerm[]; focus: number; tones: Record<string, BoardTone>; onAdd: (item: TrayItem) => void }) {
+  return (
+    <section aria-labelledby="road-guide" data-guide-road className="mb-3 mt-6">
+      <h2 id="road-guide" className="text-section font-bold text-deep">
+        {t.guide.title}
+      </h2>
+      <p className="mb-3 text-caption text-muted">{t.guide.hint}</p>
+      <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {terms.map((x) => (
+          <li key={x.term} data-guide-term={x.term} className={`rounded-card border-2 bg-card p-2 lg:p-3 ${x.term === focus ? 'border-blue' : 'border-transparent'}`}>
+            <h3 tabIndex={-1} className="text-body font-bold text-deep outline-none">
+              {x.label}
+            </h3>
+            <p className="mb-2 text-caption tabular-nums text-muted">{x.count}</p>
+            <ul className="space-y-1">
+              {x.put.map((c) => (
+                <li key={`${c.index}:${c.name}`} data-guide-put={c.pinned ? 'pinned' : 'put'} className={`flex min-h-[44px] items-center gap-1 rounded-box px-2 py-1 text-caption ${c.pinned ? 'bg-band text-ink' : 'text-muted'}`}>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere] [word-break:keep-all]">
+                    {c.name}
+                    {c.pinned && <span className="block text-muted">{t.guide.pinned}</span>}
+                  </span>
+                  <Icon name="check" size={16} className="flex-none text-success" />
+                  <span className="sr-only">{t.guide.put}</span>
+                </li>
+              ))}
+              {x.items.map(({ item: i, note }) => (
+                <li key={i.key}>
+                  <button type="button" data-guide-add={i.key} onClick={() => onAdd(i)} className={`hdh-press flex min-h-[44px] w-full items-center gap-1 rounded-box border px-2 py-1 text-left text-caption hover:border-blue ${i.slot ? `border-dashed bg-card ${toneOf(tones[i.need] ?? 'free').border}` : `border-transparent ${toneOf(tones[i.need] ?? 'free').bg}`}`}>
+                    <span className="min-w-0 flex-1 font-semibold text-ink [overflow-wrap:anywhere] [word-break:keep-all]">
+                      {i.name}
+                      {note && <span className="block font-normal text-muted">{note}</span>}
+                    </span>
+                    <Icon name="plus" size={16} className="flex-none text-blue" />
+                    <span className="sr-only">{build.tray.addTo(x.label)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** 추천 과목 · 직접 고르기(D-087): 추천에 얽매이지 않고 원하는 과목을 넣는 길을 늘 옆에 둔다 */
 export function PanelTabs({ own, onPick }: { own: boolean; onPick: (own: boolean) => void }) {
   return (

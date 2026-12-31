@@ -23,8 +23,9 @@ test('1학년: 하고 싶은 일 → 빈 로드맵 → 과목 놓기 → 자동�
   await ready(page);
 
   const main = page.locator('main');
-  await expect(page.locator('[data-term-empty]')).toHaveCount(8);
-  await expect(boardCells(page)).toHaveCount(0);
+  // 필수 교양 다섯 과목만 1학년에 들어 있다(D-088)
+  await expect(page.locator('[data-term-empty]')).toHaveCount(6);
+  await expect(boardCells(page)).toHaveCount(5);
   // 목표는 이미 골랐고 지금 할 일은 과목 넣기. 비어 있는데 졸업 시기나 고칠 점을 말하지 않는다
   await expect(page.locator('[data-build-step="courses"]')).toHaveAttribute('data-now', '');
   await expect(page.locator('[data-next]')).toHaveCount(0);
@@ -36,7 +37,7 @@ test('1학년: 하고 싶은 일 → 빈 로드맵 → 과목 놓기 → 자동�
   // 과목 이름만(목표 과목이면 옆에 화면낭독기용 글자가 붙는다)
   const name = await page.locator('[data-tray-item] span span span').first().innerText();
   await placeFirst(page);
-  await expect(boardCells(page)).toHaveCount(1);
+  await expect(boardCells(page)).toHaveCount(6);
   await expect(page.locator('[role="status"], [data-toast]').filter({ hasText: '1학년 1학기에 넣었어요' }).first()).toBeVisible();
   await expect(page.locator('[data-board-term="1"]')).toContainText(name.trim().replace(/^교양 · .*/, '교양'));
   // 한 학기 한 번에
@@ -109,7 +110,7 @@ test('체험 카드는 몇 번을 눌러도 처음부터: 다른 학생을 보�
     await page.locator('[data-pair-start]').getByRole('button', { name: '이 조합으로 로드맵 짜기' }).click();
     await page.waitForURL(/\/roadmap/);
     await ready(page);
-    await expect(page.locator('[data-term-empty]')).toHaveCount(8);
+    await expect(page.locator('[data-term-empty]')).toHaveCount(6);
     await page.locator('[data-tray-fill]').click();
     await expect(page.locator('[data-tray]')).toHaveCount(0);
   }

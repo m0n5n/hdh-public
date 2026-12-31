@@ -8,7 +8,7 @@ import { applyChange, assess, hasPassed, passedCodes as enginePassed, type Asses
 import { calendarOf, checkRoadmap, confirmSlots, draftPlan, inProgressOf, isAttending, kmoocDeadlineOn, kmoocTodos, openSlots, regularTermsLeft, seasonalWishes, semesterOf, withCombination, withInProgress, type InProgressCourse, type PlanItem, type PlanTerm, type Roadmap, type SeasonalWish } from '@/lib/roadmap';
 import { seasonalWishTime } from '@/lib/calendar/seasonal';
 import { currentSemester, loadCalendar, nextPeriod, schoolDate, sessionTermOf } from '@/lib/calendar';
-import { changeCredits, changeCreditsOf, referenceRoadmap } from '@/lib/change';
+import { addRest, changeCredits, changeCreditsOf, referenceRoadmap, restItems } from '@/lib/change';
 import { goalCourseCodes } from '@/lib/career/goalCourses';
 import type { TopicId } from '@/lib/consult';
 import { plannedChangeTodo } from '@/features/calendar/viewModel';
@@ -307,6 +307,21 @@ export function blankRoadmap(s: Pick<Student, 'completedTerms'>, full: Roadmap):
   const { afterFor: _after, ...rest } = full;
   void _after;
   return { ...rest, chosen: true, afterGraduation: [], terms: full.terms.filter((t) => t.term <= last).map((t) => (t.term === now ? { term: t.term, items: t.items.filter((i) => i.kind !== 'credits' && !(i.kind === 'activity' && i.status === 'planned')) } : t)) };
+}
+
+/** 1학년의 시작(D-088): 고를 것이 없는 필수 교양만 권장 학기에 미리 넣어 둔다. 무엇을 언제 듣는지는 넣을 과목(restItems)과 같은 계산이다. 2학년부터는 빈 로드맵 그대로 */
+export function startRoadmap(s: Student, full: Roadmap): Roadmap {
+  const blank = blankRoadmap(s, full);
+  if (s.completedTerms > 1) return blank;
+  let codes: Set<string>;
+  try {
+    codes = new Set(selectBundle(cur, withCombination(s, blank)).common.liberalRules?.required.flatMap((g) => g.oneOf) ?? []);
+  } catch (e) {
+    if (!(e instanceof BundleError)) throw e;
+    return blank;
+  }
+  const pins = restItems(s, blank, cur).filter((r) => r.item.kind === 'course' && r.item.area === 'liberal' && codes.has(r.item.code));
+  return pins.length > 0 ? addRest(blank, pins) : blank;
 }
 
 /**

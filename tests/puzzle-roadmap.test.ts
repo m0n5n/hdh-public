@@ -1,16 +1,18 @@
 // D-078 퍼즐 로드맵: 저장된 로드맵만 보고 조각과 완성을 정한다. 숫자는 있던 계산(넣을 과목 · 과목 고르기 · 점검)의 값과 같아야 한다.
 import { describe, expect, it } from 'vitest';
-import { blankRoadmap, buildInitialRoadmap, cur } from '../src/features/demo/data';
+import { blankRoadmap, buildInitialRoadmap, cur, startRoadmap } from '../src/features/demo/data';
 import { STUDENTS, STUDENT_ORDER } from '../src/features/demo/state';
 import { freshPairStudent } from '../src/features/explore/pairs';
-import { buildNext, buildPick, needBars } from '../src/features/roadmap/board';
-import { buildFinish, buildNeedLeft, buildPuzzle, nextPiece, pickSlots, roadmapComplete, termRoom, type PuzzleView } from '../src/features/roadmap/puzzle';
+import { buildBoard, buildNext, buildPick, needBars } from '../src/features/roadmap/board';
+import { buildCheckPanel, itemPlaces } from '../src/features/roadmap/checkPanel';
+import { buildFinish, buildGuide, buildNeedLeft, buildPuzzle, nextPiece, pickSlots, roadmapComplete, termRoom, type PuzzleView } from '../src/features/roadmap/puzzle';
 import { buildRemaining } from '../src/features/roadmap/remaining';
 import { buildReviewView, reviewOf } from '../src/features/roadmap/review';
-import { buildTray, hasMissing } from '../src/features/roadmap/tray';
+import { buildTray, hasMissing, placeRest, withTerms } from '../src/features/roadmap/tray';
 import { jobById, wordHits } from '../src/lib/career';
 import { goalCourseCodes } from '../src/lib/career/goalCourses';
 import { addRest } from '../src/lib/change';
+import { selectBundle } from '../src/lib/curriculum/load';
 import type { Student } from '../src/lib/curriculum/schema';
 import { autoPlanActivities, checkRoadmap, placeRemaining, remainingMajors, type Roadmap } from '../src/lib/roadmap';
 
@@ -172,5 +174,53 @@ describe('더 넣을 학점과 맞춘 까닭(D-087)', () => {
   it('맞춘 학기에 더 넣을 수 있는 학점은 그 학기의 한도에서 뺀 값이다', () => {
     expect(termRoom({ terms: [{ term: 7, credits: 12, creditCap: 18 }] } as never, 7)).toBe('지금 12학점 · 6학점 더 넣을 수 있어요');
     expect(termRoom({ terms: [{ term: 7, credits: 18, creditCap: 18 }] } as never, 7)).toBe('지금 18학점 · 이 학기 한도를 다 채웠어요');
+  });
+});
+
+describe('1학년의 4년 추천(D-088)', () => {
+  const guideOf = (s: Student, r: Roadmap) => {
+    const { check, tray } = look(s, r);
+    const panel = buildCheckPanel({ student: s, roadmap: r, cur });
+    const places = itemPlaces(s, panel.roadmap, cur, panel.moved, panel.hues);
+    const terms = buildBoard({ student: s, roadmap: tray ? withTerms(r, tray.terms.map((t) => t.term)) : r, cur, check, places }).flatMap((y) => y.terms);
+    return { tray, guide: buildGuide(s, terms, tray) };
+  };
+  it('여덟 학기의 추천이 모두 있고, 하나 넣으면 그 자리에 넣음으로 남는다', () => {
+    const s = freshPairStudent('track-biz-econ', 'track-econ-fin', 2026, () => undefined);
+    const r = blankRoadmap(s, buildInitialRoadmap('me', s));
+    const { guide, tray } = guideOf(s, r);
+    expect(guide!.map((g) => g.term)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(guide!.reduce((n, g) => n + g.items.length, 0)).toBe(tray!.count);
+    const third = guide![2];
+    const after = guideOf(s, placeRest(r, third.items[0].item.rest, 3)).guide!;
+    expect(after[2].put.map((x) => x.name)).toEqual([third.items[0].item.name]);
+    expect(after[2].items.map((i) => i.item.key)).not.toContain(third.items[0].item.key);
+    expect(after[2].count).toMatch(/^\d+개 중 1개 넣음$/);
+  });
+  it('시작하면 필수 교양만 들어 있고, 선필교 칸 → 전공 → 일반선택 순서로 남는다', () => {
+    const s = freshPairStudent('track-biz-econ', 'track-econ-fin', 2026, () => undefined);
+    const r = startRoadmap(s, buildInitialRoadmap('me', s));
+    const required = selectBundle(cur, s).common.liberalRules!.required;
+    const codes = r.terms.flatMap((t) => t.items.map((i) => (i.kind === 'course' ? i.code : i.kind)));
+    // 필수 교양 묶음마다 한 과목씩, 그 밖에는 없다
+    expect(codes.length).toBe(required.length);
+    for (const g of required) expect(codes.filter((c) => g.oneOf.includes(c)).length).toBe(1);
+    const { guide } = guideOf(s, r);
+    expect(guide!.flatMap((g) => g.put).every((p) => p.pinned)).toBe(true);
+    const notes = guide!.flatMap((g) => g.items.map((i) => i.note));
+    expect(notes).toContain('선필교 · 듣고 싶은 과목 고르기');
+    expect(notes).toContain('전공기초');
+    for (const g of guide!) {
+      const order = g.items.map((i) => (i.item.need === 'liberal' ? 0 : i.item.need === 'free' ? 2 : 1));
+      expect(order).toEqual([...order].sort());
+    }
+    // 재학생은 전처럼 비어 있다
+    const song = STUDENTS.song;
+    const full = buildInitialRoadmap('song', song);
+    expect(startRoadmap(song, full)).toEqual(blankRoadmap(song, full));
+  });
+  it('2학년부터는 나오지 않는다', () => {
+    expect(buildGuide({ completedTerms: 2 }, [], { terms: [], credits: 0, count: 0 })).toBeNull();
+    expect(buildGuide({ completedTerms: 0 }, [], null)).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import { buildStudent, type Profile, type UnknownChoice } from '@/lib/entry/buil
 import { OPEN_MAJOR } from '@/lib/curriculum/directory';
 import { inferGaps, holdOpenTerm, parseTranscript, type TranscriptParse } from '@/lib/entry/parse-transcript';
 import type { Area, Student } from '@/lib/curriculum/schema';
-import { blankRoadmap, buildInitialRoadmap, courseName, cur, directory, thisSemester, todayIso } from '@/features/demo/data';
+import { buildInitialRoadmap, courseName, cur, directory, startRoadmap, thisSemester, todayIso } from '@/features/demo/data';
 import { loadJobs } from '@/lib/career';
 import { loadPageCareers } from '@/lib/career/pageCareers';
 import { loadTrackCareers } from '@/lib/career/trackCareers';
@@ -296,8 +296,8 @@ export function Onboarding() {
     markGuideSeen();
     if (!inScene) keepDraft(null);
     const info: MyInfo = { student: mine, enrolled: freshman ? [] : enrolled, goals: { jobId: jobId || undefined, jobText: jobId === 'own' ? jobText.trim() || undefined : undefined, targetTerm: freshman || !target ? undefined : target, interests: freshman ? [] : interests }, readCourses };
-    // 신입생도 재학생도 빈 로드맵에서 하나씩 짠다(AO-1, D-079). 마친 학기와 지금 듣는 과목만 들어 있고, 나머지는 학생이 "자동으로 채우기"를 눌러야 채운다
-    saveMe(info, 'roadmap', { ...blankRoadmap(mine, buildInitialRoadmap('me', mine, info.enrolled)), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
+    // 신입생도 재학생도 빈 로드맵에서 하나씩 짠다(AO-1, D-079). 마친 학기와 지금 듣는 과목만 들어 있고, 나머지는 학생이 "자동으로 채우기"를 눌러야 채운다. 1학년은 필수 교양만 미리 넣는다(D-088)
+    saveMe(info, 'roadmap', { ...startRoadmap(mine, buildInitialRoadmap('me', mine, info.enrolled)), title: build.title, ...(jobId && jobId !== 'own' ? { goalJobId: jobId } : {}) });
   };
 
   const short = at === 'school' || at === 'first' || at === 'second' || at === 'done' ? shortNote(basic, year) : null;
