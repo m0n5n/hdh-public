@@ -428,13 +428,14 @@
         "src/data/rules/leave.json",
         "src/data/rules/practicum.json",
         "src/data/rules/retake.json",
+        "src/data/rules/international.json",
         "src/data/rules/imagine-summer-offerings.json"
       ],
-      "count": 6,
+      "count": 7,
       "unit": "파일",
       "checkedAt": "2026-11-27",
       "estimate": 0,
-      "unverified": 15,
+      "unverified": 16,
       "refresh": "year",
       "dueAt": "2027-03-01",
       "links": [
@@ -445,7 +446,7 @@
         "https://www.hansung.ac.kr/hansung/6240/subview.do",
         "https://www.hansung.ac.kr/hansung/6223/subview.do"
       ],
-      "moreLinks": 11
+      "moreLinks": 12
     },
     {
       "id": "qa",

@@ -6,6 +6,7 @@
 // - SideNav     묶음 하위 메뉴(PC 1280px 이상 왼쪽 세로 목록). 그보다 좁으면 화면 제목 아래 가로로 미는 한 줄(SubNavRow)
 // - SiteFooter  바닥 = 마지막 장면(D-026): 링크 단 · 아주 큰 서비스 이름과 로드맵 길 · 맨 아래 한 줄(기준 · "참고용 · 최종 확인은 학사 안내에서" · 버전)
 // 메뉴 구성은 features/hub/siteMenu.ts(= groups.ts)가 정한다. 키보드 동작은 siteMenu.ts의 menuKey(순수 함수)가 정한다.
+import { LanguageNote, LanguageSelect } from '@/features/app/LanguageSelect';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { motionMs, useInViewOnce } from '@/components/motion';
 import { Icon } from '@/components/icons';
@@ -202,6 +203,7 @@ function AllMenu({ onClose, opener }: { onClose: () => void; opener: RefObject<H
             <Icon name="search" size={20} className="flex-none text-ink" />
             {ko.way.menuSearch}
           </button>
+          <LanguageSelect className="mt-2 w-full" />
         </div>
         <div className="flex items-center justify-between gap-2 px-4 py-2 lg:hidden">
           <Tag>
@@ -448,6 +450,8 @@ export function SiteHeader() {
                   <Tag tone="warn">{ko.menu.demo}</Tag>
                 </span>
               )}
+              {/* D-091: 언어. 로그인 뒤에는 전체 메뉴와 바닥에 있다 */}
+              <LanguageSelect />
               {/* D-022: 로그인 전 오른쪽은 알약 버튼 "체험해 보기" 하나(링크라 본문의 같은 이름 버튼과 역할이 다르다). 체험 학생 고르기 화면에서는 숨긴다 */}
               {screen !== 'login' && (
                 <a {...link('login')} className="hdh-press hdh-pill inline-flex min-h-[44px] items-center border border-line bg-card px-5 text-caption font-bold text-ink hover:bg-tint2" data-try-demo>
@@ -649,7 +653,9 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
               </ul>
             </div>
           </div>
+          <LanguageNote className="py-2 text-small" />
           <div className="flex flex-wrap items-center gap-x-4 text-small">
+            <LanguageSelect />
             <p className="tabular-nums">{basis}</p>
             {mixedDates && (
               <a {...link('sources')} className={linkClass} data-footer-dates>
@@ -672,6 +678,7 @@ export function SiteFooter({ basis, tone = 'light' }: { basis: string; tone?: 'n
               <span>HDH</span>
             </p>
             <p className={`font-semibold text-on-night`}>{ko.site.footerAbout}</p>
+            <LanguageNote />
           </div>
           {/* 링크 단: 서비스 · 기능 · 자료 · 팀과 공모전. 휴대폰은 접는 목록 */}
           <nav aria-label={ko.site.footerLabel} className={`grid gap-x-8 gap-y-0 sm:grid-cols-4 sm:gap-y-8`}>

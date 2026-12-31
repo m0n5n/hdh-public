@@ -22,6 +22,7 @@ import { store } from '@/components/storage';
 import { usePathname } from 'next/navigation';
 import { BOOT_SCRIPT, LandingBoot } from '@/features/landing/components/LandingBoot';
 import { loadHomeHub } from '@/features/home/loadHomeHub';
+import { LanguageRuntime } from '@/features/app/LanguageSelect';
 import { useSimpleView } from '@/features/app/simpleView';
 import { hasThread } from '@/features/hub/thread';
 import type { Destination } from './screens';
@@ -55,6 +56,7 @@ function Frame({ children }: { children: ReactNode }) {
       <SkipLink />
       {/* 새 버전 알림은 맨 위 얇은 띠(D-016 P-2). 오프라인 배너·홈 화면에 추가 안내는 제자리(fixed) */}
       <AppStatus />
+      <LanguageRuntime />
       {!starting && <UtilityBar />}
       {!starting && <SiteHeader />}
       {/* 본문 높이는 적어도 화면 하나(W-3): 내용을 불러오는 동안 큰 바닥이 첫 화면에 올라왔다가 밀려나며 화면이 밀리지 않게(CLS) */}

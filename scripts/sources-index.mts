@@ -50,7 +50,7 @@ export const DATASETS: DatasetSpec[] = [
   { id: 'overseas', name: '해외 프로그램·교류대학', files: ['src/data/overseas/programs.json', 'src/data/overseas/partners.json'], count: 'programs', unit: '프로그램', refresh: 'term' },
   { id: 'grad', name: '대학원·학석사연계과정', files: ['src/data/grad/combined-degree.json', 'src/data/grad/departments.json', 'src/data/grad/faculty-fields.json'], unit: '파일', refresh: 'year' },
   { id: 'consult', name: '상담 창구·상담 프로그램', files: ['src/data/consult/desks.json', 'src/data/consult/programs.json'], count: 'desks', unit: '창구', refresh: 'term' },
-  { id: 'credit-rules', name: '학점 인정 제도·학위·휴학·현장실습 규정', files: ['src/data/rules/credit-sources.json', 'src/data/rules/diploma.json', 'src/data/rules/leave.json', 'src/data/rules/practicum.json', 'src/data/rules/retake.json', 'src/data/rules/imagine-summer-offerings.json'], unit: '파일', refresh: 'year' },
+  { id: 'credit-rules', name: '학점 인정 제도·학위·휴학·현장실습 규정', files: ['src/data/rules/credit-sources.json', 'src/data/rules/diploma.json', 'src/data/rules/leave.json', 'src/data/rules/practicum.json', 'src/data/rules/retake.json', 'src/data/rules/international.json', 'src/data/rules/imagine-summer-offerings.json'], unit: '파일', refresh: 'year' },
   { id: 'qa', name: '학교 원문 검색 색인', files: ['src/data/qa/qa-index.json'], count: 'paragraphs', unit: '문단', refresh: 'change' },
   { id: 'glossary', name: '용어 사전', files: ['src/data/glossary/terms.json'], count: 'terms', unit: '용어', refresh: 'change', linkKey: 'url' },
   { id: 'career', name: '직무 → 키워드 대응표(HDH 추천)', files: ['src/data/career/jobs.json'], count: 'jobs', unit: '직무', refresh: 'change', allEstimate: true },
