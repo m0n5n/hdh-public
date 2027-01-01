@@ -2036,5 +2036,7 @@
 "‘상상더학기’는 #학기 교과과정을 여름방학과 #학기로 나누어 수강하는 학기입니다.": "상상더학기 chia môn của học kỳ {1} ra học trong kỳ nghỉ hè và học kỳ {2}.",
 "예능계열 실기전형 학부(과)로는 옮길 수 없고, 예능계열 입학자는 전부(과)를 할 수 없어요": "Không thể chuyển vào khoa nghệ thuật tuyển bằng thi thực hành, và sinh viên vào ngành nghệ thuật không được chuyển khoa",
 "지원 인원이 모집 인원보다 많으면 시험을 볼 수 있어요. 모집 인원과 일정은 학기마다 학사공지로 나와요.": "Có thể phải thi nếu số đăng ký vượt chỉ tiêu. Chỉ tiêu và lịch có trong thông báo học vụ mỗi học kỳ.",
-"#학년도 신입생부터 컴퓨터공학부 트랙은 트랙기초 과목에서 일정 수준 이상 성취해야 선택할 수 있다.": "Từ tân sinh viên năm {1}, track của 컴퓨터공학부 yêu cầu đạt mức nhất định ở môn cơ sở track."
+"#학년도 신입생부터 컴퓨터공학부 트랙은 트랙기초 과목에서 일정 수준 이상 성취해야 선택할 수 있다.": "Từ tân sinh viên năm {1}, track của 컴퓨터공학부 yêu cầu đạt mức nhất định ở môn cơ sở track.",
+"배포할 때 돌려 통과한 계산 · 데이터 · 화면 값 테스트 수예요": "Số kiểm thử tính toán, dữ liệu và giá trị màn hình đã đạt khi phát hành",
+"목표 준비를 세고 있어요": "Đang tính phần chuẩn bị mục tiêu"
 }

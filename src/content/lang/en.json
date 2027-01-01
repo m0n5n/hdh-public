@@ -2036,5 +2036,7 @@
 "‘상상더학기’는 #학기 교과과정을 여름방학과 #학기로 나누어 수강하는 학기입니다.": "상상더학기 splits semester {1} courses between summer vacation and semester {2}.",
 "예능계열 실기전형 학부(과)로는 옮길 수 없고, 예능계열 입학자는 전부(과)를 할 수 없어요": "You can't transfer into arts departments with practical admission, and arts entrants can't transfer",
 "지원 인원이 모집 인원보다 많으면 시험을 볼 수 있어요. 모집 인원과 일정은 학기마다 학사공지로 나와요.": "There may be a test if applicants exceed the quota. Quotas and dates are in academic notices each semester.",
-"#학년도 신입생부터 컴퓨터공학부 트랙은 트랙기초 과목에서 일정 수준 이상 성취해야 선택할 수 있다.": "From {1} entrants, 컴퓨터공학부 tracks require a set level of achievement in track basics."
+"#학년도 신입생부터 컴퓨터공학부 트랙은 트랙기초 과목에서 일정 수준 이상 성취해야 선택할 수 있다.": "From {1} entrants, 컴퓨터공학부 tracks require a set level of achievement in track basics.",
+"배포할 때 돌려 통과한 계산 · 데이터 · 화면 값 테스트 수예요": "Number of calculation, data and screen value tests passed at release",
+"목표 준비를 세고 있어요": "Counting your goal progress"
 }
