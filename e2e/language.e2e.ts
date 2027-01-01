@@ -51,3 +51,15 @@ for (const lang of ['en', 'vi'] as const) {
     await noHorizontalScroll(page);
   });
 }
+
+test('en: 로드맵 전체 보기의 안내에 한국어가 남지 않는다(D-092)', async ({ page }) => {
+  await prepare(page);
+  await page.addInitScript(() => localStorage.setItem('hdh-lang', 'en'));
+  await page.goto('/#song/roadmap');
+  await ready(page);
+  const main = page.locator('main');
+  await expect(main).toContainText('All courses chosen');
+  await expect(main).toContainText('Regular semesters alone leave you');
+  await expect(main).not.toContainText(/정했어요|모자라요|채우는 방법|아직 없음|영역을 더|학기 칸으로|다른 점|마침/);
+  await noHorizontalScroll(page);
+});
