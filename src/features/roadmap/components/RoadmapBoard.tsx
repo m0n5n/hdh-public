@@ -275,7 +275,7 @@ export function Board({ years, need, landed, actions }: { years: BoardYear[]; ne
         {at.map(({ y, leave, folded, col }) => (
           <div key={y.key} data-board-year={y.key} className={`lg:contents ${y.key === shown ? '' : 'max-lg:hidden'}`}>
             {leave && (
-              <p style={place(col - 1, '1 / span 3')} data-leave className="mb-2 flex items-center justify-center rounded-card bg-band px-1 py-2 text-caption font-semibold text-muted lg:mb-0 lg:[writing-mode:vertical-rl] lg:[text-orientation:upright]">
+              <p style={place(col - 1, '1 / span 3')} data-leave className="mb-2 flex items-center justify-center rounded-card bg-band px-1 py-2 text-caption font-semibold text-muted lg:mb-0 lg:[writing-mode:vertical-rl] lg:[&:lang(ko)]:[text-orientation:upright]">
                 {leave}
               </p>
             )}
