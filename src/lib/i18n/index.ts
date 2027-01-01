@@ -83,7 +83,7 @@ function byPattern(text: string, dict: Dict): string | null {
 function inner(text: string, dict: Dict): string {
   const whole = HANGUL.test(text) ? lookup(text, dict) : text;
   if (whole !== null) return whole.trim();
-  const parts = text.split('·').map((p) => exact(p, dict));
+  const parts = text.split(/·|, /).map((p) => exact(p, dict));
   return parts.length > 1 && parts.every((p) => p !== null) ? parts.map((p) => p!.trim()).join(', ') : text;
 }
 
@@ -97,7 +97,8 @@ const lookup = (text: string, dict: Dict): string | null => exact(text, dict) ??
 /** 번역한 글. 바꿀 것이 없으면 받은 글 그대로(앞뒤 빈칸도 지킨다) */
 export function translate(text: string, dict: Dict): string {
   if (!HANGUL.test(text)) return text;
-  const body = text.trim();
+  // 앞뒤의 구분점은 두고 안쪽 글만 찾는다("· 지금 여기")
+  const body = text.trim().replace(/^· /, '').replace(/ ·$/, '');
   // "A · B"처럼 이은 글은 통째로 없으면 조각마다 찾는다
   const out = lookup(body, dict) ?? (body.includes(SEP) ? body.split(SEP).map((p) => (HANGUL.test(p) ? (lookup(p, dict) ?? p) : p)).join(SEP) : body);
   if (out === body) return text;

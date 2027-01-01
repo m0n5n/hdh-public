@@ -63,3 +63,26 @@ test('en: 로드맵 전체 보기의 안내에 한국어가 남지 않는다(D-0
   await expect(main).not.toContainText(/정했어요|모자라요|채우는 방법|아직 없음|영역을 더|학기 칸으로|다른 점|마침/);
   await noHorizontalScroll(page);
 });
+
+// 이름이 아닌 안내 문장이 남는지 본다: 이름은 "~요"로 끝나지 않는다(D-093)
+for (const [screen, text] of [
+  ['status', 'My progress'],
+  ['requirements', 'General ed. requirements'],
+  ['change', 'What changes'],
+  ['navigate', 'You graduate in'],
+  ['retake', 'Current GPA'],
+  ['inbox', 'unread alerts'],
+  ['glossary', 'Course categories'],
+] as const) {
+  test(`en: ${screen} 화면에 한국어 안내 문장이 남지 않는다(D-093)`, async ({ page }) => {
+    await prepare(page);
+    await page.addInitScript(() => localStorage.setItem('hdh-lang', 'en'));
+    await page.goto(`/#song/${screen}`);
+    await ready(page);
+    const main = page.locator('main').first();
+    await expect.poll(() => main.evaluate((m) => (m.textContent ?? '') + [...m.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' '))).toContain(text);
+    const left = (await main.innerText()).split('\n').filter((l) => /(어요|아요|해요|세요|예요|에요|돼요)[.!?]?$/.test(l.trim()));
+    expect(left).toEqual([]);
+    await noHorizontalScroll(page);
+  });
+}
